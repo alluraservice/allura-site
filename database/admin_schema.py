@@ -99,7 +99,9 @@ ADMIN_SCHEMA_STEPS = [
     CREATE OR REPLACE FUNCTION allura_set_inquiry_ref() RETURNS trigger AS $fn$
     BEGIN
         IF NEW.reference_no IS NULL OR NEW.reference_no = '' THEN
-            NEW.reference_no := 'ALR-' || to_char(COALESCE(NEW.created_at, NOW()), 'YYMM') || '-' || lpad(NEW.id::text, 5, '0');
+            -- Year and month in Philippine time (created_at is stored in UTC, UAT D-15)
+            NEW.reference_no := 'ALR-' || to_char(COALESCE(NEW.created_at AT TIME ZONE 'UTC', NOW()) AT TIME ZONE 'Asia/Manila', 'YYMM')
+                                || '-' || lpad(NEW.id::text, 5, '0');
         END IF;
         RETURN NEW;
     END

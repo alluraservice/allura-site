@@ -7,6 +7,8 @@ Use "Save as PDF" in the print dialog to get the PDF. Print logic: assets/admin_
 """
 from datetime import datetime, timedelta
 
+from utils.ph_time import now_ph
+
 import dash
 import dash_bootstrap_components as dbc
 import plotly.graph_objects as go
@@ -120,7 +122,7 @@ def _buckets(start, end, granularity):
 # ---------------------------------------------------------------------
 def _volume_chart(r):
     rows = {row['bucket'].replace(tzinfo=None): row for row in r['series']}
-    start = r['start'] or (min(rows) if rows else datetime.now() - timedelta(days=30))
+    start = r['start'] or (min(rows) if rows else now_ph() - timedelta(days=30))
     xs = _buckets(start, r['end'], r['granularity'])
     received = [int(rows.get(x, {}).get('received', 0)) for x in xs]
     resolved = [int(rows.get(x, {}).get('resolved', 0)) for x in xs]
@@ -296,7 +298,7 @@ def render_report(period, s_email, s_name):
             ], className="d-flex align-items-center gap-3"),
             html.Div([
                 html.Div([html.B("Period: "), f"{r['period_label']} ({span})"]),
-                html.Div([html.B("Generated: "), datetime.now().strftime('%b %d, %Y %I:%M %p')]),
+                html.Div([html.B("Generated: "), now_ph().strftime('%b %d, %Y %I:%M %p') + " (PH time)"]),
                 html.Div([html.B("Prepared by: "), prepared_by]),
             ], className="meta"),
         ], className="report-head"),

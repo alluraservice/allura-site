@@ -1,3 +1,4 @@
+from utils.ph_time import SQL_PH_TODAY_START, SQL_PH_YEAR_START, now_ph, ph_to_utc, sql_ph, to_ph
 from database.dbconnect import getdblocation
 
 
@@ -344,11 +345,11 @@ def get_top_inquiring_institutions(limit=5):
 
 
 _PERIOD_SQL = {
-    'today': "i.created_at >= date_trunc('day', NOW())",
+    'today': f"i.created_at >= {SQL_PH_TODAY_START}",     # Philippine day (UAT D-15)
     '7d': "i.created_at >= NOW() - INTERVAL '7 days'",
     '30d': "i.created_at >= NOW() - INTERVAL '30 days'",
     '90d': "i.created_at >= NOW() - INTERVAL '90 days'",
-    'year': "i.created_at >= date_trunc('year', NOW())",
+    'year': f"i.created_at >= {SQL_PH_YEAR_START}",
 }
 
 _SORT_SQL = {
@@ -440,7 +441,7 @@ def get_inquiry_folder_counts(me_id=None):
             COUNT(*) FILTER (WHERE {_NOT_ARCHIVED} AND COALESCE(i.source, 'Contact Us') = 'Service Page') AS "source:Service Page",
             COUNT(*) FILTER (WHERE {_NOT_ARCHIVED} AND COALESCE(i.source, 'Contact Us') = 'Contact Us') AS "source:Contact Us",
             COUNT(*) FILTER (WHERE COALESCE(i.is_archived, FALSE)) AS archived,
-            COUNT(*) FILTER (WHERE i.created_at >= date_trunc('day', NOW())) AS today
+            COUNT(*) FILTER (WHERE i.created_at >= {SQL_PH_TODAY_START}) AS today
         FROM inquiries i;
     """, [me_id or -1], fetch='one') or {}
     return {k: int(v or 0) for k, v in row.items()}
@@ -738,8 +739,10 @@ PERIOD_LABELS = {
 
 
 def period_bounds(period, now=None):
-    """Returns (start, end, prev_start, prev_end, comparison_label). start=None means all time."""
-    now = now or datetime.now()
+    """Returns (start, end, prev_start, prev_end, comparison_label). start=None means all time.
+    All in Philippine time (months, quarters and years start at midnight in Manila); convert with
+    ph_to_utc() before comparing with stored times."""
+    now = now or now_ph()
     end = now
     if period == '7d':
         start = now - timedelta(days=7); prev = (start - timedelta(days=7), start); lbl = 'vs previous 7 days'
@@ -764,13 +767,14 @@ def period_bounds(period, now=None):
 
 
 def get_analytics_report(period='30d'):
-    start, end, prev_start, prev_end, cmp_label = period_bounds(period)
+    start, end, prev_start, prev_end, cmp_label = period_bounds(period)     # Philippine time
+    u_start, u_end = ph_to_utc(start), ph_to_utc(end)                       # stored times are UTC
     if start is None:
         win, wp = "TRUE", []
-        first = _run("SELECT MIN(created_at) FROM inquiries;", fetch='scalar')
-        start_for_series = first or datetime.now() - timedelta(days=30)
+        first = to_ph(_run("SELECT MIN(created_at) FROM inquiries;", fetch='scalar'))
+        start_for_series = first or now_ph() - timedelta(days=30)
     else:
-        win, wp = "i.created_at >= %s AND i.created_at < %s", [start, end]
+        win, wp = "i.created_at >= %s AND i.created_at < %s", [u_start, u_end]
         start_for_series = start
 
     span_days = max(1, (end - start_for_series).days)
@@ -796,7 +800,7 @@ def get_analytics_report(period='30d'):
     prev_total = None
     if prev_start is not None:
         prev_total = _run("SELECT COUNT(*) FROM inquiries i WHERE i.created_at >= %s AND i.created_at < %s;",
-                          [prev_start, prev_end], fetch='scalar') or 0
+                          [ph_to_utc(prev_start), ph_to_utc(prev_end)], fetch='scalar') or 0
 
     open_now = _run("SELECT COUNT(*) FROM inquiries WHERE status <> 'Resolved' AND COALESCE(is_archived, FALSE) = FALSE;",
                     fetch='scalar') or 0
@@ -804,7 +808,7 @@ def get_analytics_report(period='30d'):
                                WHERE status <> 'Resolved' AND COALESCE(is_archived, FALSE) = FALSE;""", fetch='scalar')
 
     series = _run(f"""
-        SELECT date_trunc('{granularity}', i.created_at) AS bucket,
+        SELECT date_trunc('{granularity}', {sql_ph('i.created_at')}) AS bucket,      -- Philippine days
                COUNT(*) AS received,
                COUNT(*) FILTER (WHERE i.status = 'Resolved') AS resolved
         FROM inquiries i WHERE {win}
@@ -843,7 +847,7 @@ def get_analytics_report(period='30d'):
         HAVING COUNT(i.id) > 0
             OR (SELECT COUNT(*) FROM inquiry_messages m WHERE m.kind = 'reply' AND LOWER(m.author_email) = LOWER(a.email)) > 0
         ORDER BY assigned DESC, a.name LIMIT 6;
-    """, ([start, end] if start else []) + wp)
+    """, ([u_start, u_end] if start else []) + wp)
 
     catalog_items = _run("SELECT COUNT(*) FROM items WHERE COALESCE(is_active, TRUE);", fetch='scalar') or 0
     active_accounts = _run("SELECT COUNT(*) FROM accounts WHERE status = 'Active';", fetch='scalar') or 0

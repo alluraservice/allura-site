@@ -12,8 +12,10 @@ Each function returns a complete, self-contained HTML page. The Inquiries page l
 hidden frame and opens the browser's print dialog, where "Save as PDF" produces the PDF.
 The reference number is printed on every page (repeating footer).
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from html import escape
+
+from utils.ph_time import to_ph, today_ph
 
 from app import app
 from utils.site_content import settings as site_settings
@@ -59,18 +61,17 @@ def doc_date(value=None):
             value = datetime.fromisoformat(value)
         except ValueError:
             return value
-    value = value or date.today()
+    value = value or today_ph()
     return f"{value.day} {value.strftime('%B %Y')}"
 
 
 def doc_datetime(value):
+    """A stored time (UTC) in Philippine time (UAT D-15)."""
     if not value:
         return '—'
-    if isinstance(value, str):
-        try:
-            value = datetime.fromisoformat(value)
-        except ValueError:
-            return value
+    value = to_ph(value)
+    if not isinstance(value, datetime):
+        return str(value)
     return f"{doc_date(value)}, {value.strftime('%I:%M %p').lstrip('0')}"
 
 
@@ -283,7 +284,7 @@ def inquiry_record_html(iq, messages, include_thread=True, include_internal=Fals
     if thread:
         body += ["<h2>" + ("Conversation and activity" if include_internal else "Replies sent") + "</h2>", *thread]
 
-    printed = f"Printed {doc_datetime(datetime.now())}" + (f" by {printed_by}" if printed_by else "")
+    printed = f"Printed {doc_datetime(datetime.now(timezone.utc))} (PH time)" + (f" by {printed_by}" if printed_by else "")
     foot = f"{COMPANY['name']} · Inquiry record · {escape(printed)}" + (" · Internal, do not forward" if include_internal else "")
     title = f"{ref} Inquiry - {iq.get('customer_name') or ''}".strip(' -')
     return _page(title, header, "\n".join(body), foot, ref), title

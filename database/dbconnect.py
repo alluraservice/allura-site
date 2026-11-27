@@ -31,7 +31,10 @@ def _connect_kwargs():
     # Render sets DATABASE_URL in Environment Variables
     db_url = os.environ.get('DATABASE_URL')
     keepalive = dict(keepalives=1, keepalives_idle=30, keepalives_interval=10, keepalives_count=3,
-                     connect_timeout=10)
+                     connect_timeout=10,
+                     # Store and compare every time in UTC, whatever the server's own setting (local PCs are
+                     # often set to Manila). Times are shown in Philippine time by utils/ph_time.py (UAT D-15).
+                     options='-c timezone=UTC')
     if db_url:
         # Production (Render)
         return dict(dsn=db_url, sslmode='require', **keepalive)

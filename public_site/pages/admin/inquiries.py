@@ -22,8 +22,10 @@ The document is built in print_docs.py, loaded into a hidden frame and sent to t
 dialog; choose "Save as PDF" there to get the PDF. Printing a quotation is logged in the activity thread.
 """
 import re
-from datetime import date
+from datetime import date, datetime
 from urllib.parse import parse_qs
+
+from utils.ph_time import now_ph, to_ph, today_ph
 
 import dash
 import dash_bootstrap_components as dbc
@@ -985,7 +987,7 @@ def open_print_window(_p, _c, _x, active_id):
     intro = (f"Thank you for your inquiry (reference {iq.get('reference_no')}) regarding {topic}. "
              f"Below is our quotation for {iq.get('customer_name') or 'your facility'}.")
     first_line = dict(EMPTY_LINE, item=iq.get('source_detail') or '')
-    return (True, None, to_block, date.today().isoformat(), f"Quotation for {topic}", salutation, intro,
+    return (True, None, to_block, today_ph().isoformat(), f"Quotation for {topic}", salutation, intro,
             [first_line], QUOTE_DEFAULTS['validity'], QUOTE_DEFAULTS['delivery'], QUOTE_DEFAULTS['warranty'],
             QUOTE_DEFAULTS['payment'], '')
 
@@ -1151,8 +1153,15 @@ def export_csv(n, ids):
     if not n:
         raise dash.exceptions.PreventUpdate
     rows = get_inquiries_by_ids(ids or [])
+    # Times in Philippine time, labelled as such (UAT D-15)
+    time_cols = ('created_at', 'first_response_at', 'resolved_at')
+    for r in rows:
+        for c in time_cols:
+            v = to_ph(r.get(c))
+            r[c] = v.strftime('%Y-%m-%d %H:%M') if isinstance(v, datetime) else v
     df = pd.DataFrame(rows)
     if df.empty:
         df = pd.DataFrame(columns=['reference_no', 'id', 'created_at', 'customer_name', 'source'])
-    stamp = pd.Timestamp.now().strftime('%Y%m%d-%H%M')
+    df = df.rename(columns={c: f"{c} (PH time)" for c in time_cols if c in df.columns})
+    stamp = now_ph().strftime('%Y%m%d-%H%M')
     return dcc.send_data_frame(df.to_csv, f"allura-inquiries-{stamp}.csv", index=False)

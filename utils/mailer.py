@@ -22,6 +22,8 @@ from datetime import datetime
 from email.message import EmailMessage
 from email.utils import formataddr, make_msgid
 
+from utils.ph_time import now_ph
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 OUTBOX_DIR = os.path.join(ROOT, 'outbox')
 
@@ -161,7 +163,7 @@ def send_email(to, subject, text_body, html_body=None, reply_to=None):
 def _save_to_outbox(msg, to):
     os.makedirs(OUTBOX_DIR, exist_ok=True)
     safe_to = ''.join(c if c.isalnum() else '_' for c in to)[:40]
-    name = f"{datetime.now():%Y%m%d-%H%M%S}-{safe_to}.eml"
+    name = f"{now_ph():%Y%m%d-%H%M%S}-{safe_to}.eml"
     path = os.path.join(OUTBOX_DIR, name)
     with open(path, 'wb') as f:
         f.write(bytes(msg))
@@ -253,7 +255,7 @@ def send_password_reset_link(to, full_name, link, minutes=60):
 
 def send_password_changed_notice(to, full_name):
     first = _first(full_name)
-    when = datetime.now().strftime('%B %d, %Y at %I:%M %p')
+    when = now_ph().strftime('%B %d, %Y at %I:%M %p') + " (Philippine time)"
     title = "Your Allura password was changed"
     text = (f"Hi {first},\n\nThe password for your Allura Enterprise admin account was changed on {when}.\n"
             f"If this was you, no action is needed. If it wasn't, contact your administrator right away.\n\n- Allura Enterprise")

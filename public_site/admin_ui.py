@@ -1,6 +1,8 @@
 """Shared building blocks for the admin pages (styles: assets/css/*.css, mainly 50_admin.css)."""
 from datetime import datetime, date
 
+from utils.ph_time import now_ph, to_ph
+
 import dash_bootstrap_components as dbc
 from dash import Input, Output, clientside_callback, dcc, html
 
@@ -64,13 +66,10 @@ def avatar(name, size_class=''):
 
 
 def fmt_date(value, with_time=False):
+    """Stored times (UTC) are shown in Philippine time (UAT D-15)."""
     if not value:
         return '—'
-    if isinstance(value, str):
-        try:
-            value = datetime.fromisoformat(value)
-        except ValueError:
-            return value
+    value = to_ph(value)
     if isinstance(value, datetime):
         return value.strftime('%b %d, %Y %I:%M %p' if with_time else '%b %d, %Y')
     if isinstance(value, date):
@@ -82,12 +81,10 @@ def short_when(value):
     """Gmail-style: time today, 'Oct 3' this year, '10/03/25' otherwise."""
     if not value:
         return ''
-    if isinstance(value, str):
-        try:
-            value = datetime.fromisoformat(value)
-        except ValueError:
-            return value
-    now = datetime.now()
+    value = to_ph(value)
+    if not isinstance(value, datetime):
+        return str(value)
+    now = now_ph()
     if value.date() == now.date():
         return value.strftime('%I:%M %p').lstrip('0')
     if value.year == now.year:
@@ -98,9 +95,10 @@ def short_when(value):
 def time_ago(value):
     if not value:
         return 'never'
-    if isinstance(value, str):
-        value = datetime.fromisoformat(value)
-    secs = (datetime.now() - value).total_seconds()
+    value = to_ph(value)
+    if not isinstance(value, datetime):
+        return fmt_date(value)
+    secs = (now_ph() - value).total_seconds()
     if secs < 60:
         return 'just now'
     for unit, n in (('day', 86400), ('hour', 3600), ('minute', 60)):

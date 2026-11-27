@@ -4,7 +4,7 @@ Shows what needs attention (unread / urgent / unassigned inquiries), quick links
 and the latest inquiries (each opens straight into the inbox).
 Signed-out visitors are sent back to /home, as before.
 """
-from datetime import datetime
+from utils.ph_time import now_ph
 
 import dash
 from dash import Input, Output, State, callback, dcc, html
@@ -25,7 +25,7 @@ layout = html.Div([
 
 
 def _greeting():
-    h = datetime.now().hour
+    h = now_ph().hour
     return "Good morning" if h < 12 else ("Good afternoon" if h < 18 else "Good evening")
 
 
@@ -89,7 +89,7 @@ def protect_and_render_dashboard(first_name, session_email):
     header = ui.page_header(
         f"{_greeting()}, {first_name}!",
         "Here's what's happening with inquiries, the catalog and your team today.",
-        crumbs=datetime.now().strftime('%A, %B %d, %Y').replace(' 0', ' '),
+        crumbs=now_ph().strftime('%A, %B %d, %Y').replace(' 0', ' '),
         variant='grey',
         actions=[html.A("View website ↗", href='/home', target='_blank', className="a-btn a-btn-light")],
     )

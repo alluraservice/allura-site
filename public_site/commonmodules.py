@@ -1,5 +1,5 @@
 """Public navbar (with the Login / Forgot password pop-up) and the site footer."""
-from datetime import datetime
+from utils.ph_time import now_ph
 from urllib.parse import quote
 
 import dash
@@ -275,7 +275,7 @@ def get_footer():
                     ]),
                 ], className='col-lg-4 col-md-6'),
             ], className='row justify-content-between'),
-            html.Div(html.P(f"© {datetime.now().year} {s['company_name']}. All Rights Reserved.", className="text-center small mb-0 opacity-75"),
+            html.Div(html.P(f"© {now_ph().year} {s['company_name']}. All Rights Reserved.", className="text-center small mb-0 opacity-75"),
                      className="footer-bottom"),
         ], className="container"),
         className="site-footer"
