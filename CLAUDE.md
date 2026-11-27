@@ -25,6 +25,10 @@ python -m database.apply_data_update
 
 # Backup + restore test of the Render DB
 DATABASE_URL="<external url>" ./scripts/backup_db.sh
+
+# Rebuild the admin Guides (SOPs, User Manual, Start Here, Social Media Plan) from a Google Drive export
+# (the unzipped "allura-guides-source" folder). Writes public_site/guides/; commit the result.
+python scripts/build_guides.py <path to allura-guides-source>
 ```
 
 Local DB fallback (when `DATABASE_URL` is unset): `postgres:admin@localhost:5432/allura_db`.
@@ -54,6 +58,26 @@ Note: `Procfile` says `gunicorn app:app`, but `app.py` only creates the Dash ins
 
 **Email (`utils/mailer.py`).** SMTP via `SMTP_*` env vars (or a root `.env`). If unconfigured, messages are written as `.eml` files to `/outbox` instead of sent.
 
+**Admin navigation and pages.** The admin sidebar is built from `ADMIN_NAV` in `admin_commonmodules.py` (groups of `(label, href, icon, soon)`); the Dashboard's Quick access cards are generated from the same list (C-12), so a new admin page needs only an `ADMIN_NAV` entry plus a route in `index.py`. Pages: Dashboard, Reports & Analytics, Inquiries, Items, Categories & Modalities (`/admin/categories`), Icons bank (`/admin/icons`), Website Content, Social Media & Drive (`/admin/social-media`), Guides (`/admin/guides`, one page per guide at `/admin/guides/<slug>`), Accounts, My Account. Tabbed pages (Website Content, Guides, Social Media & Drive) use `dbc.Tabs(className="wc-tabs")`; Guides and Social Media & Drive also open a tab from `?tab=<id>`.
+
+**Icons bank (`utils/icons.py`, `pages/admin/icons_bank.py`).** Every icon the site can use: the SVGs in `assets/icons/` plus SVGs uploaded in Admin › Icons bank. Uploads are cleaned by `clean_svg` (whitelist of drawing tags/attributes, no scripts/links/DOCTYPE, 200 KB max), stored in the `uploaded_icons` table and served publicly at `/icons/<id>.svg`. Icon keys are `"file:<name>"` or `"upload:<id>"`; categories and modalities store one in their `icon` column (C-09), and `site_ui.entity_icon(key, name)` resolves it, falling back to `catalog_icon(name)`. `icon_tiles(..., picker=...)` is the shared grid, reused as the icon picker. An uploaded icon can't be deleted while a category or modality uses it.
+
+**Guides (`pages/admin/guides.py`, `public_site/guides/`).** Built output of `scripts/build_guides.py`: `pages.json` (slug, group, title, sections, heading anchors) and `content/<slug>.md`. Screenshots are served only to signed-in admins at `/guides-img/...`. The build rewrites Google Docs links and every "SOP-xx" mention into links to the matching guide page (C-04) and refuses to finish if a link has no target. Edit the Drive master documents and rebuild; don't hand-edit the generated Markdown.
+
+**Social Media & Drive (`pages/admin/social_media.py`).** Post templates live in the `social_templates` table (seeded once from `database/seed/social_templates.json`, thumbnails in `assets/pictures/social/`, uploaded thumbnails as `/media/<id>`); "Create post" opens a template's Google Slides file in a new tab (no Google API) and shows its ready captions. Brand Library links and Google Drive folder links are Site settings (`brand_library`, `drive_*_url`, `social_files`) edited in Website Content. `public_site/guides/social_posts.json` is still written by the guides build but no page reads it any more.
+
+**Seed files.** `database/seed/*.json` are read by `admin_schema.py` one-time updates. A seed only fills empty settings or inserts with `ON CONFLICT DO NOTHING`, so staff edits are never overwritten and deleted rows don't come back.
+
+**Shared admin UI (`admin_ui.py`, `site_ui.py`).** Use these instead of new one-offs:
+- buttons: `ic(label, icon)` for a labelled button, `icon(name)` + `named(label)` for an icon-only button (tooltip and accessible name). Icons are CSS masks (`.btn-i`) in `currentColor`.
+- forms and lists: `labeled(label, component, for_id)` for filter labels; `search_box(target, placeholder, id)` with `ITEM` / `filter_item(text)` / `filter_group(text)` / `filter_empty()` for live search (`assets/js/list_filter.js`, no callback needed).
+- windows: `delete_modal` / `deleting_state` for delete confirmations; `message_window` + `problem_body` + `register_message_close` for result and validation pop-ups.
+- page header: `page_header(..., crumbs=[ADMIN_HOME, (label, href), ...], guide='manual-4')`, where `guide` adds the "User guide" button.
+
+**Dash gotchas found in this codebase.** `dcc.Link` accepts no `aria-label` and `html.Img` no `loading`. An unknown keyword raises a TypeError, which empties whatever the callback was drawing (an empty Items list once came from this). For a link's accessible name, use hidden text (`className="visually-hidden"`) plus `title`. Test a changed callback by calling it directly or by loading the page.
+
+**Font.** Public Sans (variable font) is self-hosted in `assets/fonts/` and set through the `--font-brand` token in `assets/css/00_base.css`; weights 700 headings, 600 buttons/labels/nav, 400 body. Use the tokens in `00_base.css` for colours and fonts; don't hard-code them.
+
 **Assets.** `app.py` sets `assets_folder='../assets'`; Dash auto-loads `assets/css/*.css` in filename order (`00_base` → `10_motion`) and `assets/js/*.js`. Several module docstrings reference older CSS filenames (`20_layout.css`, `50_admin.css`, `allubot.css`, `assets/allubot.js`) — map them to the current numbered files.
 
 ## Environment variables
@@ -71,7 +95,7 @@ Comments and docstrings are written for non-developer maintainers and often cite
 - Every button gets a left icon from the Allura icon set (`assets/icons`; 18 px, 8 px gap). Icon-only buttons need an accessible name.
 - One defect per change. Keep changes small and test locally before committing.
 - Never commit secrets, passwords or database URLs; settings come from environment variables on Render.
-- Commit message format: `Fix D-12: <short description>`.
+- Commit message format: `Fix D-12: <short description>` for UAT defects; `Change C-12: <short description>` for the Nov 27 change requests (C-01 to C-20).
 - Do not push or deploy unless the developer asks.
 - Name the chat helper "Allura Bot" (never "AlluBot") in all user-facing text.
 - Offices: Head office = BGC, Taguig; Main office = Legazpi City. No satellite office (the `satellite_office*` settings exist but are kept empty).
@@ -85,7 +109,9 @@ Source: "Round 2 · UAT and Usability Evaluation Sheet" (Google Sheets, Defect L
 - Public website: accepted. Admin website: not yet (tasks needing help in inquiries, sign-in, dashboard).
 - Google Drive (SOPs, manuals, brand files): weakest area; tester not used to Drive.
 
-### Open defects to fix
+### Defects
+Status (Nov 28, 2026): D-08, D-12 to D-16 and D-18 to D-21 are fixed (see `git log`); D-09, D-10 and D-11 were closed by D-16 and D-19. D-17 stays blocked until website email is on.
+
 
 | ID | Area | Problem | Fix wanted |
 |---|---|---|---|
