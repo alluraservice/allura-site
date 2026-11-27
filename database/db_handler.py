@@ -1010,3 +1010,123 @@ def get_item_counts():
                COUNT(*) FILTER (WHERE COALESCE(is_featured, FALSE)) AS featured
         FROM items;
     """, fetch='one') or {'total': 0, 'visible': 0, 'hidden': 0, 'featured': 0}
+
+
+# =====================================================================
+#  Categories & modalities (Admin › Catalog › Categories & Modalities, UAT D-20)
+#  Product categories only (types.name = 'Products'); service categories are not managed here.
+#  Every function returns (ok, message) so the page can show the result in a pop-up.
+# =====================================================================
+NAME_MAX = 100
+
+
+def get_catalog_tree():
+    """Product categories, each with its modalities and how many items use each modality."""
+    cats = _run("""
+        SELECT c.id, c.name, COALESCE(c.description, '') AS description
+        FROM categories c JOIN types t ON t.id = c.type_id
+        WHERE LOWER(t.name) = 'products'
+        ORDER BY c.id;
+    """)
+    mods = _run("""
+        SELECT m.id, m.name, COALESCE(m.description, '') AS description, m.category_id,
+               COUNT(i.id) AS item_count,
+               COUNT(i.id) FILTER (WHERE COALESCE(i.is_active, TRUE)) AS visible_count
+        FROM modalities m LEFT JOIN items i ON i.modality_id = m.id
+        GROUP BY m.id
+        ORDER BY m.id;
+    """)
+    by_cat = {}
+    for m in mods:
+        by_cat.setdefault(m['category_id'], []).append(m)
+    for c in cats:
+        c['modalities'] = by_cat.get(c['id'], [])
+    return cats
+
+
+def _clean_name(name):
+    name = ' '.join((name or '').split())
+    if not name:
+        return None, "Enter a name."
+    if len(name) > NAME_MAX:
+        return None, f"Keep the name under {NAME_MAX} characters."
+    return name, None
+
+
+def create_category(name, description=None):
+    name, err = _clean_name(name)
+    if err:
+        return False, err
+    same = _run("SELECT name FROM categories WHERE LOWER(name) = LOWER(%s);", [name], fetch='one')
+    if same:
+        return False, f"A category named “{same['name']}” already exists."
+    type_id = _run("SELECT id FROM types WHERE LOWER(name) = 'products';", fetch='scalar')
+    new_id = _run("INSERT INTO categories (type_id, name, description) VALUES (%s, %s, %s) RETURNING id;",
+                  [type_id, name, (description or '').strip() or None], fetch='scalar', commit=True)
+    return (True, f"Category “{name}” added.") if new_id else (False, "The category couldn't be saved. Please try again.")
+
+
+def update_category(category_id, name, description=None):
+    name, err = _clean_name(name)
+    if err:
+        return False, err
+    same = _run("SELECT name FROM categories WHERE LOWER(name) = LOWER(%s) AND id <> %s;", [name, category_id], fetch='one')
+    if same:
+        return False, f"A category named “{same['name']}” already exists."
+    ok = _run("UPDATE categories SET name = %s, description = %s WHERE id = %s;",
+              [name, (description or '').strip() or None, category_id], fetch='none', commit=True)
+    return (True, f"Category “{name}” saved.") if ok else (False, "The category couldn't be saved. Please try again.")
+
+
+def delete_category(category_id):
+    cat = _run("SELECT name FROM categories WHERE id = %s;", [category_id], fetch='one')
+    if not cat:
+        return False, "That category no longer exists."
+    n = _run("SELECT COUNT(*) FROM modalities WHERE category_id = %s;", [category_id], fetch='scalar') or 0
+    if n:
+        return False, (f"“{cat['name']}” still has {n} modalit{'y' if n == 1 else 'ies'}. Move them to another "
+                       "category (Edit › Category) or delete them first, then delete the category.")
+    ok = _run("DELETE FROM categories WHERE id = %s;", [category_id], fetch='none', commit=True)
+    return (True, f"Category “{cat['name']}” deleted.") if ok else (False, "The category couldn't be deleted. Please try again.")
+
+
+def create_modality(category_id, name, description=None):
+    name, err = _clean_name(name)
+    if err:
+        return False, err
+    if not category_id:
+        return False, "Choose a category."
+    same = _run("SELECT name FROM modalities WHERE category_id = %s AND LOWER(name) = LOWER(%s);",
+                [category_id, name], fetch='one')
+    if same:
+        return False, f"This category already has a modality named “{same['name']}”."
+    new_id = _run("INSERT INTO modalities (category_id, name, description) VALUES (%s, %s, %s) RETURNING id;",
+                  [category_id, name, (description or '').strip() or None], fetch='scalar', commit=True)
+    return (True, f"Modality “{name}” added.") if new_id else (False, "The modality couldn't be saved. Please try again.")
+
+
+def update_modality(modality_id, name, description=None, category_id=None):
+    name, err = _clean_name(name)
+    if err:
+        return False, err
+    if not category_id:
+        return False, "Choose a category."
+    same = _run("SELECT name FROM modalities WHERE category_id = %s AND LOWER(name) = LOWER(%s) AND id <> %s;",
+                [category_id, name, modality_id], fetch='one')
+    if same:
+        return False, f"That category already has a modality named “{same['name']}”."
+    ok = _run("UPDATE modalities SET name = %s, description = %s, category_id = %s WHERE id = %s;",
+              [name, (description or '').strip() or None, category_id, modality_id], fetch='none', commit=True)
+    return (True, f"Modality “{name}” saved.") if ok else (False, "The modality couldn't be saved. Please try again.")
+
+
+def delete_modality(modality_id):
+    mod = _run("SELECT name FROM modalities WHERE id = %s;", [modality_id], fetch='one')
+    if not mod:
+        return False, "That modality no longer exists."
+    n = _run("SELECT COUNT(*) FROM items WHERE modality_id = %s;", [modality_id], fetch='scalar') or 0
+    if n:
+        return False, (f"{n} item{'s' if n != 1 else ''} (including hidden ones) still use “{mod['name']}”. "
+                       "Move them to another modality (Items › Edit item) or delete them first.")
+    ok = _run("DELETE FROM modalities WHERE id = %s;", [modality_id], fetch='none', commit=True)
+    return (True, f"Modality “{mod['name']}” deleted.") if ok else (False, "The modality couldn't be deleted. Please try again.")

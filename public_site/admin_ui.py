@@ -124,9 +124,9 @@ def delete_item_text(name):
             "To take it off the website for now, hide it instead."]
 
 
-def delete_modal(prefix):
+def delete_modal(prefix, title="Delete item?"):
     return dbc.Modal(dbc.ModalBody([
-        html.H4("Delete item?"),
+        html.H4(title, id=f'{prefix}-delete-title'),
         html.P(id=f'{prefix}-delete-text', className="modal-sub"),
         html.Div([
             html.Button("Cancel", id=f'{prefix}-delete-cancel', n_clicks=0, className="a-btn a-btn-outline"),

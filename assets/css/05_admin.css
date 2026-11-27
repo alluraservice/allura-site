@@ -388,3 +388,15 @@ body:has(.signin-page) .allubot-panel { display: none; }
     .admin-sidebar, .admin-topbar, .admin-side-backdrop { display: none !important; }
     .admin-layout #page_content { margin-left: 0 !important; }
 }
+
+/* Categories & Modalities page (UAT D-20) */
+.cm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.cm-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid var(--a-line-soft);
+}
+.cm-name { font-weight: 700; color: var(--a-ink); }
+.cm-desc { font-size: .8rem; color: var(--a-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-count { text-decoration: none; white-space: nowrap; }
+.cm-actions { display: flex; gap: 6px; flex-shrink: 0; }
+@media (max-width: 560px) { .cm-row { grid-template-columns: minmax(0, 1fr) auto; } .cm-actions { grid-column: 1 / -1; } }
