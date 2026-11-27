@@ -66,6 +66,7 @@
     --a-ink: #1f2e1f;
     --a-muted: #66766a;
     --a-faint: #94a294;
+    --a-label-ink: #4a5a4d;   /* small uppercase field labels: 7.3:1 on white (UAT D-18; --a-faint was 2.7:1) */
     --a-hover: #f3f7ec;
     --a-select: #e8f1dc;
     --a-radius: 14px;

@@ -80,7 +80,7 @@
 .reader-controls .form-select { padding-top: 6px; padding-bottom: 6px; font-size: .84rem; }
 .reader-body { padding: 16px 20px; }
 .detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 18px; margin-bottom: 16px; }
-.detail-grid .k { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--a-faint); font-weight: 700; }
+.detail-grid .k { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--a-label-ink); font-weight: 700; }
 .detail-grid .v { font-size: .88rem; color: var(--a-ink); word-break: break-word; }
 .detail-grid .v a { color: var(--green); }
 .message-card { border: 1px solid var(--a-line); border-radius: 12px; padding: 14px 16px; background: #fff; margin-bottom: 10px; }
@@ -122,7 +122,7 @@
 .profile-card h4 { margin: 12px 0 2px; font-size: 1.15rem; }
 .profile-card .role { color: var(--a-muted); font-size: .85rem; }
 .profile-facts { text-align: left; margin-top: 18px; border-top: 1px solid var(--a-line-soft); padding-top: 14px; display: grid; gap: 10px; }
-.profile-facts .k { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--a-faint); font-weight: 700; }
+.profile-facts .k { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--a-label-ink); font-weight: 700; }
 .profile-facts .v { font-size: .86rem; word-break: break-word; }
 .perm-box { border: 1px solid var(--a-line); border-radius: 12px; padding: 4px 14px; margin-top: 4px; }
 .perm-note { font-size: .78rem; color: var(--a-muted); margin-top: 6px; }
@@ -209,6 +209,7 @@
 .wc-sticky { position: sticky; top: 64px; z-index: 20; background: var(--a-bg, #f6f8f3); padding: 10px 0 6px; margin-bottom: 8px; }
 .wc-tabs { border-bottom: 1px solid var(--a-line); flex-wrap: wrap; }
 .wc-tabs .nav-link { color: var(--a-muted); font-weight: 600; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 8px 14px; }
+.wc-field .a-label { color: var(--a-label-ink); }   /* Website Content field labels, e.g. "Head office address" (UAT D-18) */
 .wc-tabs .nav-link.active { color: var(--dark-green); border-bottom-color: var(--green); background: transparent; }
 .wc-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 0; }
 .wc-list .wc-rows { display: flex; flex-direction: column; gap: 10px; }
