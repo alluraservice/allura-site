@@ -98,7 +98,7 @@ def layout(*args, **kwargs):
             html.Div([
                 html.Div([html.Div(group[0]['post'], className="sm-post-t"),
                           html.Div(group[0]['file'].replace('_', ' '), className="text-muted", style={'fontSize': '.78rem'})]),
-                html.A("Open post file ↗", href=f['url'], target='_blank', rel='noopener',
+                html.A(ui.ic("Open post file", "external_link"), href=f['url'], target='_blank', rel='noopener',
                        className="a-btn a-btn-primary a-btn-sm", title=f['label']) if f else
                 html.Span("File link not set", className="chip plain", title="Add it in Website Content › Site settings"),
             ], className="sm-post-head"),
@@ -109,8 +109,8 @@ def layout(*args, **kwargs):
     drive_tip = ["In Google Drive, open the file and choose ", html.B("File › Download"), " (or right-click › ",
                  html.B("Download"), "). Drive has no “Save” option. You need view access to the files; ask the "
                  "Brand Custodian if a link says you don't have access."]
-    pages = [html.A(label, href=s[key], target='_blank', rel='noopener', className="a-btn a-btn-outline a-btn-sm")
-             for label, key in (("Open Facebook ↗", 'facebook_url'), ("Open LinkedIn ↗", 'linkedin_url')) if s.get(key)]
+    pages = [html.A(ui.ic(label, "external_link"), href=s[key], target='_blank', rel='noopener', className="a-btn a-btn-outline a-btn-sm")
+             for label, key in (("Open Facebook", 'facebook_url'), ("Open LinkedIn", 'linkedin_url')) if s.get(key)]
 
     return html.Div([
         ui.page_header("Social Media Files",
@@ -118,7 +118,7 @@ def layout(*args, **kwargs):
                        crumbs="Admin  /  Website  /  Social Media Files", guide='manual-9'),
         html.Div([
             _card("Google Drive", [
-                ui.drive_button(s.get('drive_social_url'), "Open Drive folder ↗"),
+                ui.drive_button(s.get('drive_social_url'), "Open Drive folder"),
                 html.Div("Other files", className="a-section-title mt-3") if other_files else None,
                 _link_list([_file_link(f) for f in other_files]) if other_files else None,
                 html.Div(drive_tip, className="a-help mt-3"),

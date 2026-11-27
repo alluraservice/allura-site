@@ -73,7 +73,7 @@ def layout():
                        className="photo-drop", className_active="photo-drop dragging",
                        max_size=-1),
             html.Div([
-                html.Button("Remove photo", id='item-photo-remove', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+                html.Button(ui.ic("Remove photo", "trash"), id='item-photo-remove', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
                 html.Span("Tip: a product on a plain white or transparent background looks best on the cards.",
                           className="a-help m-0"),
             ], id='item-photo-tools', className="d-flex align-items-center gap-3 mt-2 flex-wrap", style={'display': 'none'}),
@@ -97,7 +97,7 @@ def layout():
             html.Span("Permanently removes the item and its uploaded photo. This can't be undone. "
                       "To take it off the website temporarily, turn off “Show on website” instead.",
                       className="text-muted", style={'fontSize': '.84rem'}),
-            html.Button("Delete item", id='item-f-delete', n_clicks=0, className="a-btn a-btn-danger"),
+            html.Button(ui.ic("Delete item", "trash"), id='item-f-delete', n_clicks=0, className="a-btn a-btn-danger"),
         ], className="a-card-body d-flex justify-content-between align-items-center gap-3 flex-wrap"),
     ], id='item-danger-zone', className="a-card danger-zone mb-3", style={'display': 'none'})
 
@@ -124,14 +124,14 @@ def layout():
 
         ui.page_header("Add item", "Add a product to the catalog.", crumbs="Admin  /  Items  /  Add item", guide='manual-3#s-3-2',
                        title_id='item-f-title', crumbs_id='item-f-crumbs',
-                       actions=[dcc.Link("Back to items", id='item-f-back', href='/admin/items', className="a-btn a-btn-light")]),
+                       actions=[dcc.Link(ui.ic("Back to items", "arrow_left"), id='item-f-back', href='/admin/items', className="a-btn a-btn-light")]),
         html.Div([
             html.Div([
                 html.Div([
                     details, photo, visibility, danger,
                     html.Div([
-                        dcc.Link("Cancel", id='item-f-cancel', href='/admin/items', className="a-btn a-btn-outline"),
-                        html.Button("Save item", id='item-f-save', n_clicks=0, className="a-btn a-btn-primary"),
+                        dcc.Link(ui.ic("Cancel", "close"), id='item-f-cancel', href='/admin/items', className="a-btn a-btn-outline"),
+                        html.Button(ui.ic("Save item", "save", label_id='item-f-save-label'), id='item-f-save', n_clicks=0, className="a-btn a-btn-primary"),
                     ], className="editor-actions"),
                 ]),
                 preview,
@@ -332,7 +332,7 @@ def render_preview(name, desc, category, modality, new_photo, current, cat_opts,
     State('item-f-active', 'value'),
     State('item-f-featured', 'value'),
     running=[(Output('item-f-save', 'disabled'), True, False),
-             (Output('item-f-save', 'children'), "Saving…", "Save item")],
+             (Output('item-f-save-label', 'children'), "Saving…", "Save item")],
     prevent_initial_call=True,
 )
 def save_item(n, item_id, name, modality, desc, new_photo, current, active, featured):
@@ -357,7 +357,7 @@ def save_item(n, item_id, name, modality, desc, new_photo, current, active, feat
             intro=[html.Span(["An item named ", html.B(f"“{same['name']}”"),
                               " is already in this modality, so nothing was saved. Use a different name, "
                               "or open the existing item."])],
-            extra=dcc.Link("Open existing item", href=f"/admin/item-details?id={same['id']}",
+            extra=dcc.Link(ui.ic("Open existing item", "eye"), href=f"/admin/item-details?id={same['id']}",
                            className="a-btn a-btn-outline")), no_update
 
     image_url = current or DEFAULT_ITEM_IMAGE

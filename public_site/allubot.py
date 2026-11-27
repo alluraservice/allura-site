@@ -343,7 +343,7 @@ def widget():
                 html.B("Allura Bot"),
                 html.Span([html.I(className="allubot-dot"), "Allura's help guide"]),
             ], className="allubot-head-text"),
-            html.Button("↺", id="allubot-reset", n_clicks=0, className="allubot-icon-btn", title="Start over"),
+            html.Button("↺", id="allubot-reset", n_clicks=0, className="allubot-icon-btn", title="Start over", **{"aria-label": "Start over"}),
             html.Button("×", id="allubot-close", className="allubot-icon-btn", title="Close", **{"aria-label": "Close chat"}),
         ], className="allubot-head"),
         html.Div(id="allubot-messages", className="allubot-messages", **{"aria-live": "polite"}),
@@ -391,8 +391,8 @@ def render(store):
     nav = []
     if current != "main":
         if len(store["path"]) > 2:
-            nav.append(html.Button("Back", id={"type": "allubot-opt", "key": BACK}, n_clicks=0, className="allubot-nav-btn"))
-        nav.append(html.Button("Main menu", id={"type": "allubot-opt", "key": MENU}, n_clicks=0, className="allubot-nav-btn"))
+            nav.append(html.Button(ui.ic("Back", "arrow_left"), id={"type": "allubot-opt", "key": BACK}, n_clicks=0, className="allubot-nav-btn"))
+        nav.append(html.Button(ui.ic("Main menu", "home"), id={"type": "allubot-opt", "key": MENU}, n_clicks=0, className="allubot-nav-btn"))
     return [_bubble(m) for m in store["messages"]], options, nav
 
 

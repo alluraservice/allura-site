@@ -51,7 +51,7 @@ def _today_card(n, latest):
             html.Ul(rows, className="today-list") if rows else
             html.Div("No new inquiries yet today.", className="today-none"),
         ], className="today-latest"),
-        dcc.Link("View today's inquiries", href='/admin/inquiries?period=today',
+        dcc.Link(ui.ic("View today's inquiries", "eye"), href='/admin/inquiries?period=today',
                  className="a-btn a-btn-primary today-btn"),
     ], className="today-card mb-3" + (" has-new" if n else ""))
 
@@ -91,7 +91,7 @@ def protect_and_render_dashboard(first_name, session_email):
         "Here's what's happening with inquiries, the catalog and your team today.",
         crumbs=now_ph().strftime('%A, %B %d, %Y').replace(' 0', ' '),
         variant='grey', guide='manual-1#s-1-3',
-        actions=[html.A("View website ↗", href='/home', target='_blank', className="a-btn a-btn-light")],
+        actions=[html.A(ui.ic("View website", "external_link"), href='/home', target='_blank', className="a-btn a-btn-light")],
     )
 
     today = _today_card(counts.get('today', 0), search_inquiries('inbox', period='today', sort='newest', limit=3))
@@ -148,7 +148,7 @@ def protect_and_render_dashboard(first_name, session_email):
             html.Div([ui.status_chip(iq['status']), html.Div(ui.short_when(iq.get('created_at')), className="mt-1")], className="w"),
         ], href=f"/admin/inquiries?open={iq['id']}", className="recent-row"))
     recent_card = html.Div([
-        html.Div([html.H6("Latest inquiries"), dcc.Link("Open inbox", href='/admin/inquiries', className="a-btn a-btn-outline a-btn-sm")],
+        html.Div([html.H6("Latest inquiries"), dcc.Link(ui.ic("Open inbox", "inquiries"), href='/admin/inquiries', className="a-btn a-btn-outline a-btn-sm")],
                  className="a-card-head"),
         html.Div(rows or [html.Div("No inquiries yet.", className="a-card-body text-muted")], className="recent-list"),
     ], className="a-card mb-3")

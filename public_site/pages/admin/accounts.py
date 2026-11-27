@@ -68,7 +68,7 @@ def layout():
     add_modal = dbc.Modal(dbc.ModalBody([
         html.Div([
             html.Div([html.H4("Invite a new admin"),
-                      html.Button(id='acc-add-x', n_clicks=0, className="btn-close")],
+                      html.Button(id='acc-add-x', n_clicks=0, className="btn-close", **{'aria-label': 'Close'})],
                      className="d-flex justify-content-between align-items-center"),
             html.P("We'll email an invite to this address with their login (the same email) and a temporary password.",
                    className="modal-sub"),
@@ -86,13 +86,13 @@ def layout():
             ], id='acc-add-perms', style=HIDE),
             html.Div(id='acc-add-feedback', className="mt-3"),
             html.Div([
-                html.Button("Cancel", id='acc-add-cancel', n_clicks=0, className="a-btn a-btn-outline"),
-                html.Button("Send invite", id='acc-add-save', n_clicks=0, className="a-btn a-btn-primary"),
+                html.Button(ui.ic("Cancel", "close"), id='acc-add-cancel', n_clicks=0, className="a-btn a-btn-outline"),
+                html.Button(ui.ic("Send invite", "send"), id='acc-add-save', n_clicks=0, className="a-btn a-btn-primary"),
             ], className="modal-actions"),
         ], id='acc-add-form'),
         html.Div([
             html.Div(id='acc-add-result'),
-            html.Div(html.Button("Done", id='acc-add-done', n_clicks=0, className="a-btn a-btn-primary"),
+            html.Div(html.Button(ui.ic("Done", "check"), id='acc-add-done', n_clicks=0, className="a-btn a-btn-primary"),
                      className="modal-actions"),
         ], id='acc-add-done-view', style=HIDE),
     ]), id='acc-add-modal', size='lg', centered=True, is_open=False, className="a-modal", backdrop='static')
@@ -100,7 +100,7 @@ def layout():
     manage_modal = dbc.Modal(dbc.ModalBody([
         dcc.Store(id='acc-manage-id'),
         html.Div([html.Div(id='acc-manage-head'),
-                  html.Button(id='acc-manage-x', n_clicks=0, className="btn-close")],
+                  html.Button(id='acc-manage-x', n_clicks=0, className="btn-close", **{'aria-label': 'Close'})],
                  className="d-flex justify-content-between align-items-start mb-3"),
         html.Div([
             _field("Role", _role_select('acc-m-role')),
@@ -118,31 +118,31 @@ def layout():
             html.Div("Password", className="a-section-title mt-4"),
             html.Div([
                 html.Div(id='acc-m-pw-info', className="text-muted", style={'fontSize': '.84rem'}),
-                html.Button("Reset password", id='acc-m-reset', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+                html.Button(ui.ic("Reset password", "key"), id='acc-m-reset', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
             ], className="d-flex justify-content-between align-items-center gap-3 flex-wrap"),
             html.Div("Delete account", className="a-section-title mt-4"),
             html.Div([
                 html.Div("Removes their access to the admin site. Inquiries assigned to them become unassigned.",
                          className="text-muted", style={'fontSize': '.84rem'}),
-                html.Button("Delete account", id='acc-m-delete', n_clicks=0, className="a-btn a-btn-danger a-btn-sm"),
+                html.Button(ui.ic("Delete account", "trash"), id='acc-m-delete', n_clicks=0, className="a-btn a-btn-danger a-btn-sm"),
             ], className="d-flex justify-content-between align-items-center gap-3 flex-wrap"),
         ], id='acc-m-manage-tools'),
         html.Div(id='acc-manage-feedback', className="mt-3"),
         html.Div([
-            html.Button("Cancel", id='acc-manage-cancel', n_clicks=0, className="a-btn a-btn-outline"),
-            html.Button("Save changes", id='acc-manage-save', n_clicks=0, className="a-btn a-btn-primary"),
+            html.Button(ui.ic("Cancel", "close"), id='acc-manage-cancel', n_clicks=0, className="a-btn a-btn-outline"),
+            html.Button(ui.ic("Save changes", "save"), id='acc-manage-save', n_clicks=0, className="a-btn a-btn-primary"),
         ], className="modal-actions"),
     ]), id='acc-manage-modal', size='lg', centered=True, is_open=False, className="a-modal")
 
     return html.Div([
         # Confirmation pop-ups for the Manage window (docs/BRAND_RULES.md 3: confirm in a pop-up, not the browser)
-        ui.delete_modal('acc-reset', "Reset password?", confirm="Reset password", danger=False),
+        ui.delete_modal('acc-reset', "Reset password?", confirm="Reset password", danger=False, confirm_icon="key"),
         ui.delete_modal('acc-del', "Delete account?", confirm="Delete account"),
         dcc.Store(id='acc-refresh', data=0),
         dcc.Store(id='acc-me', data={}),
         ui.page_header("Accounts", "Admin users, their roles, and who can manage access to this site.",
                        crumbs="Admin  /  Accounts", guide='manual-6',
-                       actions=[html.Button("Invite admin", id='acc-add-open', n_clicks=0,
+                       actions=[html.Button(ui.ic("Invite admin", "user_plus"), id='acc-add-open', n_clicks=0,
                                             className="a-btn a-btn-light", style=HIDE)]),
         html.Div([
             dbc.Alert(id='acc-toast', is_open=False, duration=5000, dismissable=True, className="a-alert a-alert-ok mb-3"),
@@ -260,7 +260,7 @@ def render_accounts(_, search, role, status, me):
             html.Td(chips, className="nowrap"),
             html.Td(powers or html.Span("View only", className="text-muted"), className="nowrap"),
             html.Td(ui.time_ago(a.get('last_login')) if a.get('last_login') else 'Never', className="muted nowrap"),
-            html.Td(html.Button("Manage", id={'type': 'acc-manage-open', 'index': a['id']}, n_clicks=0,
+            html.Td(html.Button(ui.ic("Manage", "settings"), id={'type': 'acc-manage-open', 'index': a['id']}, n_clicks=0,
                                 className="a-btn a-btn-outline a-btn-sm") if can_open else None, className="num"),
         ]))
     table = html.Table([

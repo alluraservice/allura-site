@@ -12,6 +12,7 @@ from utils.mailer import send_password_reset_link, site_url
 from utils.security import new_reset_token
 from utils.site_content import settings as site_settings
 from utils.auth import safe_admin_next, start_session
+from site_ui import ic   # button icons (C-19)
 
 RESET_MINUTES = 60
 NAV_LINKS = [('Home', '/home'), ('About Us', '/about_us'), ('Products', '/products'),
@@ -91,10 +92,10 @@ navbar = [
                                     className="input-box", autoComplete="current-password", n_submit=0)], className="mb-3"),
                 html.Div([
                     dbc.Checkbox(label="Remember me", id="login-remember-me", className="small text-muted"),
-                    html.Button("Forgot password?", id="login-forgot-password", n_clicks=0, type="button", className="a-link small"),
+                    html.Button(ic("Forgot password?", "key"), id="login-forgot-password", n_clicks=0, type="button", className="a-link small"),
                 ], className="d-flex justify-content-between align-items-center mb-3 px-1"),
                 html.Div(id='login-feedback'),
-                html.Div(dbc.Button("Sign in", id="btn-submit-login", n_clicks=0,
+                html.Div(dbc.Button(ic("Sign in", "key"), id="btn-submit-login", n_clicks=0,
                                     className="a-btn a-btn-primary a-btn-lg px-5"),
                          className="d-flex justify-content-center mt-4"),
             ], id='login-view', className="px-3 py-2"),
@@ -108,8 +109,8 @@ navbar = [
                                     className="input-box", n_submit=0)], className="mb-3"),
                 html.Div(id='forgot-feedback'),
                 html.Div([
-                    html.Button("Back to sign-in", id="forgot-back", n_clicks=0, type="button", className="a-link small"),
-                    dbc.Button("Send recovery email", id="btn-send-recovery", n_clicks=0,
+                    html.Button(ic("Back to sign-in", "arrow_left"), id="forgot-back", n_clicks=0, type="button", className="a-link small"),
+                    dbc.Button(ic("Send recovery email", "send"), id="btn-send-recovery", n_clicks=0,
                                className="a-btn a-btn-primary a-btn-lg"),
                 ], className="d-flex justify-content-between align-items-center mt-4"),
             ], id='forgot-view', className="px-3 py-2", style={'display': 'none'}),

@@ -496,3 +496,8 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .sm-links a { display: inline-flex; align-items: center; min-height: 36px; color: var(--green); font-weight: 600; text-decoration: none; }
 .sm-links a:hover { text-decoration: underline; }
 @media (pointer: coarse) { .sm-links a { min-height: 44px; } }
+
+/* Reading pane header: when the action buttons don't fit beside the name, they move under it
+   (instead of squeezing the name to one word per line). Rebuilt in C-17. */
+.reader-head > .d-flex { flex-wrap: wrap; }
+#inq-reader-head { flex: 1 1 240px; }

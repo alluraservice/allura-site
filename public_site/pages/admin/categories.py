@@ -45,8 +45,8 @@ def _editor():
             html.Div(id='cat-ed-desc-help', className="a-help"),
         ]),
         html.Div([
-            html.Button("Cancel", id='cat-ed-cancel', n_clicks=0, className="a-btn a-btn-outline"),
-            html.Button("Save", id='cat-ed-save', n_clicks=0, className="a-btn a-btn-primary"),
+            html.Button(ui.ic("Cancel", "close"), id='cat-ed-cancel', n_clicks=0, className="a-btn a-btn-outline"),
+            html.Button(ui.ic("Save", "save", label_id='cat-ed-save-label'), id='cat-ed-save', n_clicks=0, className="a-btn a-btn-primary"),
         ], className="modal-actions"),
     ]), id='cat-ed-modal', centered=True, is_open=False, className="a-modal")
 
@@ -58,7 +58,7 @@ def layout(*args, **kwargs):
         dcc.Store(id='cat-del-target'),
         ui.page_header("Categories & Modalities", "How the product catalog is organised on the website.",
                        crumbs="Admin  /  Catalog  /  Categories & Modalities", guide='manual-3',
-                       actions=[html.Button("Add category", id='cat-add', n_clicks=0, className="a-btn a-btn-light")]),
+                       actions=[html.Button(ui.ic("Add category", "plus"), id='cat-add', n_clicks=0, className="a-btn a-btn-light")]),
         html.Div([
             html.P(["Each ", html.B("category"), " (e.g. Imaging & Radiology) holds ", html.B("modalities"),
                     " (e.g. Ultrasound), and every item belongs to one modality. Changes show on the website straight away."],
@@ -86,10 +86,10 @@ def _mod_row(m):
         dcc.Link(count, href=f"/admin/items?type=modality&id={m['id']}", className="chip plain cm-count",
                  title="Open these items"),
         html.Div([
-            html.Button("Edit", id={'type': 'cat-edit', 'kind': 'modality', 'index': m['id']}, n_clicks=0,
-                        className="a-btn a-btn-outline a-btn-sm"),
-            html.Button("Delete modality", id={'type': 'cat-del', 'kind': 'modality', 'index': m['id']}, n_clicks=0,
-                        className="a-btn a-btn-danger a-btn-sm"),
+            html.Button(ui.icon("edit"), id={'type': 'cat-edit', 'kind': 'modality', 'index': m['id']}, n_clicks=0,
+                        className="a-btn a-btn-outline a-btn-sm a-btn-icon", **ui.named(f"Edit modality {m['name']}")),
+            html.Button(ui.icon("trash"), id={'type': 'cat-del', 'kind': 'modality', 'index': m['id']}, n_clicks=0,
+                        className="a-btn a-btn-danger a-btn-sm a-btn-icon", **ui.named(f"Delete modality {m['name']}")),
         ], className="cm-actions"),
     ], className="cm-row")
 
@@ -103,10 +103,10 @@ def _category_card(c):
                 html.Div(c['description'], className="cm-desc mt-1") if c['description'] else None,
             ], style={'minWidth': 0}),
             html.Div([
-                html.Button("Edit", id={'type': 'cat-edit', 'kind': 'category', 'index': c['id']}, n_clicks=0,
-                            className="a-btn a-btn-outline a-btn-sm"),
-                html.Button("Delete category", id={'type': 'cat-del', 'kind': 'category', 'index': c['id']}, n_clicks=0,
-                            className="a-btn a-btn-danger a-btn-sm"),
+                html.Button(ui.icon("edit"), id={'type': 'cat-edit', 'kind': 'category', 'index': c['id']}, n_clicks=0,
+                            className="a-btn a-btn-outline a-btn-sm a-btn-icon", **ui.named(f"Edit category {c['name']}")),
+                html.Button(ui.icon("trash"), id={'type': 'cat-del', 'kind': 'category', 'index': c['id']}, n_clicks=0,
+                            className="a-btn a-btn-danger a-btn-sm a-btn-icon", **ui.named(f"Delete category {c['name']}")),
             ], className="cm-actions"),
         ], className="a-card-head cm-head"),
         html.Div([
@@ -190,7 +190,7 @@ def open_editor(*_):
     State('cat-ed-desc', 'value'),
     State('cat-ed-category', 'value'),
     State('cat-refresh', 'data'),
-    running=[(Output('cat-ed-save', 'disabled'), True, False), (Output('cat-ed-save', 'children'), "Saving…", "Save")],
+    running=[(Output('cat-ed-save', 'disabled'), True, False), (Output('cat-ed-save-label', 'children'), "Saving…", "Save")],
     prevent_initial_call=True,
 )
 def save_editor(n, target, name, desc, category, refresh):

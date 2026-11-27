@@ -35,7 +35,7 @@ def layout():
             actions=[
                 dbc.Select(id='an-period', value='30d', className="a-input", style={'width': '170px'},
                            options=[{'label': v, 'value': k} for k, v in PERIOD_LABELS.items()]),
-                html.Button("Print report", id='an-print', n_clicks=0, className="a-btn a-btn-light"),
+                html.Button(ui.ic("Print report", "print"), id='an-print', n_clicks=0, className="a-btn a-btn-light"),
             ],
         ),
         html.Div([

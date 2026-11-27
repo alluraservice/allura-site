@@ -2,6 +2,7 @@
 from datetime import datetime, date
 
 from utils.ph_time import now_ph, to_ph
+from site_ui import ic, icon, named   # shared button icons (C-19)
 
 import dash_bootstrap_components as dbc
 from dash import Input, Output, clientside_callback, dcc, html
@@ -17,7 +18,7 @@ def page_header(title, subtitle=None, crumbs="Admin", actions=None, variant=None
     """Green page hero, identical spacing to the public pages. variant='grey' = dashboard header.
     guide='manual-4#s-4-3' adds a "User guide" button to that Guides page (opens in a new tab, UAT D-19)."""
     if guide:
-        actions = list(actions or []) + [html.A("User guide ↗", href=f"/admin/guides/{guide}", target='_blank',
+        actions = list(actions or []) + [html.A(ic("User guide", "book"), href=f"/admin/guides/{guide}", target='_blank',
                                                 rel='noopener', className="a-btn a-btn-light",
                                                 title="Open the User Manual section for this page")]
     return html.Div(
@@ -130,14 +131,14 @@ def delete_item_text(name):
             "To take it off the website for now, hide it instead."]
 
 
-def delete_modal(prefix, title="Delete item?", confirm="Delete permanently", danger=True):
+def delete_modal(prefix, title="Delete item?", confirm="Delete permanently", danger=True, confirm_icon="trash"):
     """Confirmation pop-up. danger=False gives a green (primary) confirm button, e.g. "Reset password"."""
     return dbc.Modal(dbc.ModalBody([
         html.H4(title, id=f'{prefix}-delete-title'),
         html.P(id=f'{prefix}-delete-text', className="modal-sub"),
         html.Div([
-            html.Button("Cancel", id=f'{prefix}-delete-cancel', n_clicks=0, className="a-btn a-btn-outline"),
-            html.Button(confirm, id=f'{prefix}-delete-confirm', n_clicks=0,
+            html.Button(ic("Cancel", "close"), id=f'{prefix}-delete-cancel', n_clicks=0, className="a-btn a-btn-outline"),
+            html.Button(ic(confirm, confirm_icon, label_id=f'{prefix}-delete-confirm-label'), id=f'{prefix}-delete-confirm', n_clicks=0,
                         className="a-btn " + ("a-btn-danger" if danger else "a-btn-primary")),
         ], className="modal-actions"),
     ]), id=f'{prefix}-delete-modal', centered=True, is_open=False, className="a-modal")
@@ -146,16 +147,17 @@ def delete_modal(prefix, title="Delete item?", confirm="Delete permanently", dan
 def deleting_state(prefix, busy="Deleting…", label="Delete permanently"):
     """While the action runs, the confirm button is disabled and reads busy (no double click)."""
     return [(Output(f'{prefix}-delete-confirm', 'disabled'), True, False),
-            (Output(f'{prefix}-delete-confirm', 'children'), busy, label)]
+            (Output(f'{prefix}-delete-confirm-label', 'children'), busy, label)]
 
 
 # ---------------------------------------------------------------- Google Drive buttons
-def drive_button(url, label="Open in Google Drive ↗"):
+def drive_button(url, label="Open in Google Drive"):
     """Opens a Drive folder in a new tab, or explains where to add the link if it isn't set yet."""
     if (url or '').strip().startswith('https://'):
-        return html.A(label, href=url.strip(), target='_blank', rel='noopener', className="a-btn a-btn-primary")
+        return html.A(ic(label.replace("↗", "").strip(), "external_link"), href=url.strip(), target='_blank', rel='noopener',
+                      className="a-btn a-btn-primary")
     return html.Div([
-        html.Button("Link not set yet", disabled=True, className="a-btn a-btn-outline"),
+        html.Button(ic("Link not set yet", "link"), disabled=True, className="a-btn a-btn-outline"),
         html.Div(["Add it in ", dcc.Link("Website Content › Site settings", href='/admin/website'),
                   " › Google Drive links."], className="a-help mt-1"),
     ])
@@ -172,7 +174,7 @@ def coming_soon(text):
 def message_window(prefix):
     return dbc.Modal(dbc.ModalBody([
         html.Div(id=f'{prefix}-msg-body'),
-        html.Div(html.Button("Close", id=f'{prefix}-msg-ok', n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
+        html.Div(html.Button(ic("Close", "close"), id=f'{prefix}-msg-ok', n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
                  className="modal-actions justify-content-center"),
     ]), id=f'{prefix}-msg-modal', is_open=False, centered=True, className="a-modal inquiry-done-modal")
 

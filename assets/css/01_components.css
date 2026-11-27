@@ -74,6 +74,19 @@
 .a-btn-sm { padding: 6px 13px; font-size: .78rem; min-height: 34px; }   /* compact on desktop; 44 px on touch (below) */
 .a-btn-lg { padding: 12px 24px; font-size: .95rem; min-height: 48px; }
 
+/* Icon on the left of every button (C-19): 18 px, 8 px gap, drawn in the text colour */
+.btn-i {
+    display: inline-block; flex: none; width: 18px; height: 18px; background-color: currentColor;
+    -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
+}
+.a-btn-sm .btn-i, .tile-btn .btn-i { width: 16px; height: 16px; }
+.a-btn, .btn-green, .btn-white, .a-link, .a-link-light, .tile-btn { gap: 8px; }
+/* Icon-only buttons (repeated row actions: edit, delete, move): square, named with site_ui.named() */
+.a-btn-icon { padding: 0; width: 44px; }
+.a-btn-sm.a-btn-icon { width: 34px; }
+.tile-btn.tile-icon { padding: 0; width: 34px; }
+@media (pointer: coarse) { .a-btn-sm.a-btn-icon, .tile-btn.tile-icon { width: 44px; } }
+
 /* Disabled (and while "Saving…" / "Sending…"): Neutral status styling */
 .a-btn:disabled, .a-btn[disabled], .btn-green:disabled, .btn-white:disabled {
     background: var(--st-neutral-bg) !important; color: var(--st-neutral) !important;

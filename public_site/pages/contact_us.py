@@ -40,7 +40,7 @@ def layout(*args, **kwargs):
             ], className="form-row"),
             html.Div(id="contact-feedback", className="mt-3"),
             html.Div(
-                dbc.Button("Send inquiry", id="contact-submit-btn", n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
+                dbc.Button(ui.ic("Send inquiry", "send", label_id='contact-submit-btn-label'), id="contact-submit-btn", n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
                 className="d-flex justify-content-end mt-4"),
         ], className="a-card-body", style={"padding": "20px 22px 22px"}),
     ], className="a-card")

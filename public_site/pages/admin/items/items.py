@@ -59,7 +59,7 @@ def layout(*args, **kwargs):
 
         ui.page_header("Items", "The product catalog exactly as visitors see it, with tools to add, edit, hide and remove items.",
                        crumbs="Admin  /  Items", guide='manual-3#s-3-1',
-                       actions=[dcc.Link("Add item", id='adm-items-add-link', href='/admin/items/add', className="a-btn a-btn-light")]),
+                       actions=[dcc.Link(ui.ic("Add item", "plus"), id='adm-items-add-link', href='/admin/items/add', className="a-btn a-btn-light")]),
         html.Div([
             dbc.Alert(id='adm-items-toast', is_open=False, duration=5000, dismissable=True, className="a-alert a-alert-ok mb-3"),
             html.Div([
@@ -120,11 +120,12 @@ def _tile(item):
         ], href=f"/admin/item-details?id={item['id']}", className="item-card"),
         html.Div(badges, className="tile-badges"),
         html.Div([
-            dcc.Link("Edit", href=f"/admin/items/add?id={item['id']}", className="tile-btn", title="Edit"),
-            html.Button("Show" if hidden else "Hide", id={'type': 'adm-items-toggle', 'index': item['id']}, n_clicks=0,
-                        className="tile-btn", title="Show on website" if hidden else "Hide from website"),
-            html.Button("Delete item", id={'type': 'adm-items-delete', 'index': item['id']}, n_clicks=0,
-                        className="tile-btn danger", title="Delete item"),
+            dcc.Link(ui.icon("edit"), href=f"/admin/items/add?id={item['id']}", className="tile-btn tile-icon",
+                     **ui.named(f"Edit {item['name']}")),
+            html.Button(ui.icon("eye"), id={'type': 'adm-items-toggle', 'index': item['id']}, n_clicks=0, className="tile-btn tile-icon",
+                        **ui.named(f"{'Show' if hidden else 'Hide'} {item['name']} {'on' if hidden else 'from'} the website")),
+            html.Button(ui.icon("trash"), id={'type': 'adm-items-delete', 'index': item['id']}, n_clicks=0,
+                        className="tile-btn tile-icon danger", **ui.named(f"Delete {item['name']}")),
         ], className="tile-actions"),
     ], className="item-tile" + (" is-hidden" if hidden else "")), className="col-lg-4 col-md-6 mb-4 item-col")
 

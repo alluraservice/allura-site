@@ -92,3 +92,26 @@ def catalog_icon(name, fallback='product_icon.svg'):
 def icon_img(src, alt="", class_name="ico-img"):
     """A decorative icon <img>. The site's icons are white SVGs; CSS tints them where needed."""
     return html.Img(src=src, alt=alt, className=class_name, **({'aria-hidden': 'true'} if not alt else {}))
+
+
+# ---------------------------------------------------------------- button icons (C-19, docs/BRAND_RULES.md 3)
+def icon(name, rotate=None, cls="btn-i"):
+    """An Allura icon (assets/icons/<name>.svg) drawn in the current text colour with a CSS mask, so it is
+    white on green buttons, green on outline / white ones, red on Delete and grey when disabled."""
+    style = {'--i': f"url('/assets/icons/{name}.svg')"}
+    if rotate:
+        style['transform'] = f'rotate({rotate}deg)'
+    return html.Span(className=cls, style=style, **{'aria-hidden': 'true'})
+
+
+def ic(label, name, label_id=None, rotate=None):
+    """Button content: icon on the left, then the label. Pass label_id when a callback changes the text
+    (e.g. "Saving…"); the callback then updates <label_id> and the icon stays."""
+    text = html.Span(label, id=label_id, className="btn-t") if label_id else html.Span(label, className="btn-t")
+    return [icon(name, rotate=rotate), text]
+
+
+def named(label):
+    """Keyword args for an icon-only button: the tooltip and the accessible name, e.g.
+    html.Button(icon("trash"), className="a-btn a-btn-danger a-btn-sm a-btn-icon", **named("Delete category X"))."""
+    return {'title': label, 'aria-label': label}

@@ -266,9 +266,9 @@ def _photo_field(path, label, value):
         html.Div([
             html.Img(src=value, className="wc-photo-thumb") if has else html.Div("No photo", className="wc-photo-empty"),
             html.Div([
-                dcc.Upload(html.Span("Upload a new photo", className="a-btn a-btn-outline a-btn-sm"),
+                dcc.Upload(html.Span(ui.ic("Upload a new photo", "upload"), className="a-btn a-btn-outline a-btn-sm"),
                            id={'type': 'wc-upload', 'path': path}, multiple=False, accept="image/*", max_size=-1),
-                html.Button("Remove photo", id={'type': 'wc-photo-del', 'path': path}, n_clicks=0,
+                html.Button(ui.ic("Remove photo", "trash"), id={'type': 'wc-photo-del', 'path': path}, n_clicks=0,
                             className="a-btn a-btn-danger a-btn-sm") if has else None,
                 html.Div("JPG, PNG or WEBP, up to 8 MB. Large photos are resized automatically.", className="a-help"),
             ], className="wc-photo-tools"),
@@ -287,10 +287,12 @@ def _list_block(section, key, label, help_text, fields, opts, rows):
             head.append(html.Span(row.get('key'), className="chip plain chip-ref ms-2"))
         if not fixed:
             head.append(html.Div([
-                html.Button("Move up", id={'type': 'wc-up', 'path': base}, n_clicks=0,
-                            className="a-btn a-btn-outline a-btn-sm", disabled=i == 0),
-                html.Button(f"Remove {opts.get('item', 'row').lower()}", id={'type': 'wc-del', 'path': base}, n_clicks=0,
-                            className="a-btn a-btn-danger a-btn-sm",
+                html.Button(ui.icon("arrow_left", rotate=90), id={'type': 'wc-up', 'path': base}, n_clicks=0,
+                            className="a-btn a-btn-outline a-btn-sm a-btn-icon", disabled=i == 0,
+                            **ui.named(f"Move {opts.get('item', 'row').lower()} {i + 1} up")),
+                html.Button(ui.icon("trash"), id={'type': 'wc-del', 'path': base}, n_clicks=0,
+                            className="a-btn a-btn-danger a-btn-sm a-btn-icon",
+                            **ui.named(f"Remove {opts.get('item', 'row').lower()} {i + 1}"),
                             disabled=len(rows) <= opts.get('min', 1)),
             ], className="ms-auto d-flex gap-2"))
         inner = []
@@ -303,7 +305,7 @@ def _list_block(section, key, label, help_text, fields, opts, rows):
                                className="wc-row"))
     add = None
     if not fixed and len(rows) < opts.get('max', 20):
-        add = html.Button(f"Add {opts.get('item', 'row').lower()}", id={'type': 'wc-add', 'path': key}, n_clicks=0,
+        add = html.Button(ui.ic(f"Add {opts.get('item', 'row').lower()}", "plus"), id={'type': 'wc-add', 'path': key}, n_clicks=0,
                           className="a-btn a-btn-outline a-btn-sm mt-2")
     return html.Div([
         html.Label(label, className="a-label"),
@@ -369,7 +371,7 @@ def layout(*args, **kwargs):
         "Website Content",
         "Change the words, contact details and photos on the public website. Products are managed in Items.",
         crumbs="Admin  /  Website Content", guide='manual-7',
-        actions=[html.A("View website ↗", href='/home', target='_blank', className="a-btn a-btn-light")],
+        actions=[html.A(ui.ic("View website", "external_link"), href='/home', target='_blank', className="a-btn a-btn-light")],
     )
     toolbar = html.Div([
         html.Div([dbc.Tabs([dbc.Tab(label=label, tab_id=key) for key, label in TABS], id='wc-tabs',
@@ -377,10 +379,10 @@ def layout(*args, **kwargs):
         html.Div([
             html.Div(id='wc-status', className="text-muted small"),
             html.Div([
-                html.A("View page ↗", id='wc-view', href='/contact_us', target='_blank', className="a-btn a-btn-outline a-btn-sm"),
-                html.Button("Undo last save", id='wc-undo', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
-                html.Button("Restore original", id='wc-restore-open', n_clicks=0, className="a-btn a-btn-danger a-btn-sm"),
-                html.Button("Save changes", id='wc-save', n_clicks=0, className="a-btn a-btn-primary"),
+                html.A(ui.ic("View page", "external_link"), id='wc-view', href='/contact_us', target='_blank', className="a-btn a-btn-outline a-btn-sm"),
+                html.Button(ui.ic("Undo last save", "undo"), id='wc-undo', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+                html.Button(ui.ic("Restore original", "restore"), id='wc-restore-open', n_clicks=0, className="a-btn a-btn-danger a-btn-sm"),
+                html.Button(ui.ic("Save changes", "save"), id='wc-save', n_clicks=0, className="a-btn a-btn-primary"),
             ], className="d-flex flex-wrap gap-2 align-items-center"),
         ], className="wc-toolbar"),
         html.Div(id='wc-feedback'),
@@ -391,8 +393,8 @@ def layout(*args, **kwargs):
         dbc.ModalBody([
             html.P(id='wc-restore-text', className="text-muted"),
             html.Div([
-                html.Button("Cancel", id='wc-restore-cancel', n_clicks=0, className="a-btn a-btn-outline"),
-                html.Button("Restore original", id='wc-restore-yes', n_clicks=0, className="a-btn a-btn-danger"),
+                html.Button(ui.ic("Cancel", "close"), id='wc-restore-cancel', n_clicks=0, className="a-btn a-btn-outline"),
+                html.Button(ui.ic("Restore original", "restore"), id='wc-restore-yes', n_clicks=0, className="a-btn a-btn-danger"),
             ], className="d-flex justify-content-end gap-2"),
         ]),
     ], id='wc-restore-modal', is_open=False, centered=True, className="a-modal")
@@ -480,7 +482,7 @@ def editor(tab, _save, _undo, _restore, _add, _del, _up, uploads, _pdel, filenam
             feedback = ui.alert(["Not saved: ", ", ".join(problems), "."], 'warn')
         elif save_content(tab, _to_store(tab, data), saved_by=who):
             feedback = ui.alert([html.B("Saved. "), "The website shows the change within a minute. ",
-                                 html.A("View page ↗", href=VIEW_LINKS[tab], target='_blank')], 'ok')
+                                 html.A("View page", href=VIEW_LINKS[tab], target='_blank')], 'ok')
             drafts[tab] = _load(tab)
         else:
             feedback = ui.alert("The changes couldn't be saved. Check the database connection and try again.", 'err')

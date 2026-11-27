@@ -16,6 +16,7 @@ from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 
 from app import app
 from commonmodules import attempt_sign_in, recovery_message
+from site_ui import ic   # button icons (C-19)
 
 
 def layout(search=None):
@@ -40,10 +41,10 @@ def layout(search=None):
                     html.Label("Password", htmlFor='signin-password', className="a-label"),
                     dbc.Input(id='signin-password', type='password', name='password', autoComplete='current-password',
                               placeholder="Your password", className="input-box", n_submit=0),
-                    html.Div(html.Button("Forgot password?", id='signin-show-forgot', n_clicks=0, type='button',
+                    html.Div(html.Button(ic("Forgot password?", "key"), id='signin-show-forgot', n_clicks=0, type='button',
                                          className="a-link small"), className="text-end mt-2 mb-3"),
                     html.Div(id='signin-feedback'),
-                    html.Button("Sign in", id='signin-submit', n_clicks=0, type='button',
+                    html.Button(ic("Sign in", "key", label_id='signin-submit-label'), id='signin-submit', n_clicks=0, type='button',
                                 className="a-btn a-btn-primary a-btn-lg w-100 mt-2"),
                 ], id='signin-form', autoComplete='on', className="signin-form",
                     # the browser offers to save the password only for a real form; Dash handles the submit
@@ -59,13 +60,13 @@ def layout(search=None):
                 dbc.Input(id='signin-forgot-email', type='email', placeholder="name@example.com",
                           className="input-box mb-3", n_submit=0),
                 html.Div(id='signin-forgot-feedback'),
-                html.Button("Send recovery email", id='signin-send-recovery', n_clicks=0, type='button',
+                html.Button(ic("Send recovery email", "send"), id='signin-send-recovery', n_clicks=0, type='button',
                             className="a-btn a-btn-primary a-btn-lg w-100 mt-2"),
-                html.Div(html.Button("Back to sign-in", id='signin-show-login', n_clicks=0, type='button',
+                html.Div(html.Button(ic("Back to sign-in", "arrow_left"), id='signin-show-login', n_clicks=0, type='button',
                                      className="a-link small"), className="text-center mt-3"),
             ], id='signin-forgot-view', style={'display': 'none'}),
 
-            html.Div(dcc.Link("Back to the Allura website", href='/home'), className="signin-back"),
+            html.Div(dcc.Link(ic("Back to the Allura website", "arrow_left"), href='/home'), className="signin-back"),
         ], className="signin-card"),
     ], className="signin-page")
 
@@ -94,7 +95,7 @@ def switch_view(_forgot, _login):
     State('signin-password', 'value'),
     State('signin-next', 'data'),
     running=[(Output('signin-submit', 'disabled'), True, False),
-             (Output('signin-submit', 'children'), "Signing in…", "Sign in")],
+             (Output('signin-submit-label', 'children'), "Signing in…", "Sign in")],
     prevent_initial_call=True,
 )
 def sign_in_page(_clicks, _enter, email, password, nxt):

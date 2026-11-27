@@ -163,7 +163,7 @@ def _print_modal():
         _field("Opening paragraph", dbc.Textarea(id='inq-pr-intro', className="a-input", style={'height': '70px'})),
 
         html.Div([html.Div("Items", className="a-label mb-0"),
-                  html.Button("Add line", id='inq-pr-add-row', n_clicks=0, className="a-btn a-btn-outline a-btn-sm")],
+                  html.Button(ui.ic("Add line", "plus"), id='inq-pr-add-row', n_clicks=0, className="a-btn a-btn-outline a-btn-sm")],
                  className="d-flex justify-content-between align-items-center mt-3 mb-1"),
         items_table,
         html.Div(id='inq-pr-total', className="pr-total"),
@@ -211,12 +211,12 @@ def _print_modal():
             html.Div([html.Span("!", className="warn-badge"), html.H5("Before printing", className="mb-0")],
                      className="d-flex align-items-center gap-2 mb-2"),
             html.Div(id='inq-pr-warn-body'),
-            html.Div(html.Button("OK, I'll fix it", id='inq-pr-warn-ok', n_clicks=0, className="a-btn a-btn-primary"),
+            html.Div(html.Button(ui.ic("OK, I'll fix it", "check"), id='inq-pr-warn-ok', n_clicks=0, className="a-btn a-btn-primary"),
                      className="modal-actions"),
         ]), id='inq-pr-warn', is_open=False, centered=True, size='sm', className="a-modal pr-warn-modal"),
         html.Div([
-            html.Button("Cancel", id='inq-pr-cancel', n_clicks=0, className="a-btn a-btn-outline"),
-            html.Button("Print / Save as PDF", id='inq-pr-go', n_clicks=0, className="a-btn a-btn-primary"),
+            html.Button(ui.ic("Cancel", "close"), id='inq-pr-cancel', n_clicks=0, className="a-btn a-btn-outline"),
+            html.Button(ui.ic("Print / Save as PDF", "print"), id='inq-pr-go', n_clicks=0, className="a-btn a-btn-primary"),
         ], className="modal-actions"),
     ]), id='inq-pr-modal', is_open=False, size='lg', centered=True, scrollable=True, className="a-modal")
 
@@ -271,10 +271,10 @@ def layout():
         ], className="inq-list-tools"),
         html.Div([
             html.Span(id='inq-bulk-count', className="fw-bold me-1", style={'fontSize': '.8rem'}),
-            html.Button("Mark read", id='inq-bulk-read', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
-            html.Button("Mark unread", id='inq-bulk-unread', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
-            html.Button("Star", id='inq-bulk-star', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
-            html.Button("Archive", id='inq-bulk-archive', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+            html.Button(ui.ic("Mark read", "check"), id='inq-bulk-read', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+            html.Button(ui.ic("Mark unread", "bell"), id='inq-bulk-unread', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+            html.Button(ui.ic("Star", "star"), id='inq-bulk-star', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+            html.Button(ui.ic("Archive", "archive"), id='inq-bulk-archive', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
             _select('inq-bulk-status', INQUIRY_STATUSES, 'Set status…', cls="a-input form-select-sm"),
             _select('inq-bulk-assign', assignee_opts, 'Assign to…', cls="a-input form-select-sm"),
         ], id='inq-bulkbar', className="inq-bulkbar", style={'display': 'none'}),
@@ -294,12 +294,12 @@ def layout():
                 html.Div([
                     html.Div(id='inq-reader-head', style={'minWidth': 0}),
                     html.Div([
-                        html.Button("Print / PDF", id='inq-act-print', n_clicks=0,
+                        html.Button(ui.ic("Print / PDF", "print"), id='inq-act-print', n_clicks=0,
                                     className="a-btn a-btn-outline a-btn-sm", title="Print the inquiry or a quotation"),
                         # Text labels, not symbols (docs/BRAND_RULES.md 3: icons only from the Allura set)
-                        html.Button("Star", id='inq-act-star', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
-                        html.Button("Mark unread", id='inq-act-unread', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
-                        html.Button("Archive", id='inq-act-archive', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+                        html.Button(ui.ic("Star", "star"), id='inq-act-star', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+                        html.Button(ui.ic("Mark unread", "bell"), id='inq-act-unread', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+                        html.Button(ui.ic("Archive", "archive"), id='inq-act-archive', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
                     ], className="reader-actions"),
                 ], className="d-flex justify-content-between gap-3"),
             ], className="reader-head"),
@@ -316,7 +316,7 @@ def layout():
                                   html.Div([
                                       _select('inq-ctl-assignee', [{'label': a['name'], 'value': str(a['id'])} for a in accounts],
                                               'Unassigned', cls="a-input"),
-                                      html.Button("Assign to me", id='inq-assign-me', n_clicks=0,
+                                      html.Button(ui.ic("Assign to me", "user_plus"), id='inq-assign-me', n_clicks=0,
                                                   className="a-btn a-btn-outline a-btn-sm", title="Assign this inquiry to yourself"),
                                   ], className="handle-assign")]),
                         html.Div([html.Label("Status", className="a-label", htmlFor='inq-ctl-status'),
@@ -333,7 +333,7 @@ def layout():
                         dbc.Textarea(id='inq-note-body', className="a-input", style={'height': '70px'},
                                      placeholder="e.g. Called the client, waiting for their PO."),
                         html.Div([html.Div(id='inq-note-status', className="composer-status mt-0"),
-                                  html.Button("Add note", id='inq-add-note', n_clicks=0, className="a-btn a-btn-primary a-btn-sm ms-auto")],
+                                  html.Button(ui.ic("Add note", "note"), id='inq-add-note', n_clicks=0, className="a-btn a-btn-primary a-btn-sm ms-auto")],
                                  className="composer-row mt-2"),
                     ], className="handle-note"),
                 ], className="handle-panel"),
@@ -357,7 +357,7 @@ def layout():
                             html.Div(_select('inq-reply-then', [{'label': 'Set to In Progress', 'value': 'In Progress'},
                                                                 {'label': 'Set to Resolved', 'value': 'Resolved'}],
                                              'Keep current status', cls="a-input form-select-sm"), style={'width': '190px'}),
-                            html.Button("Send reply", id='inq-send', n_clicks=0, className="a-btn a-btn-primary ms-auto"),
+                            html.Button(ui.ic("Send reply", "send"), id='inq-send', n_clicks=0, className="a-btn a-btn-primary ms-auto"),
                         ], className="composer-row mt-2"),
                     ], id='inq-compose-reply'),
                     html.Div(id='inq-compose-status', className="composer-status"),
@@ -384,7 +384,7 @@ def layout():
             "Inquiries",
             "Every quote and service request from the website, filed by the page it came from.",
             crumbs="Admin  /  Inquiries", guide='manual-4',
-            actions=[html.Button("Export CSV", id='inq-export', n_clicks=0, className="a-btn a-btn-light")],
+            actions=[html.Button(ui.ic("Export CSV", "download"), id='inq-export', n_clicks=0, className="a-btn a-btn-light")],
         ),
         html.Div([
             dbc.Alert(id='inq-toast', is_open=False, duration=5000, dismissable=True,
@@ -436,7 +436,8 @@ def _row(iq, active_id):
     return html.Div([
         dbc.Checkbox(id={'type': 'inq-check', 'index': iq['id']}, value=False),
         html.Button("★" if iq['is_starred'] else "☆", id={'type': 'inq-star', 'index': iq['id']}, n_clicks=0,
-                    className="star-btn" + (" on" if iq['is_starred'] else ""), title="Star"),
+                    className="star-btn" + (" on" if iq['is_starred'] else ""), title="Star",
+                    **{'aria-label': 'Unstar' if iq['is_starred'] else 'Star'}),
         html.Div([
             html.Div([
                 html.Span(className=f"prio prio-{iq['priority']}", title=f"{iq['priority']} priority"),
@@ -544,7 +545,7 @@ def render_list(folder, search, source, priority, assignee, period, sort, _refre
                         className="inq-empty")
     count_txt = f"{len(rows)} {'inquiry' if len(rows) == 1 else 'inquiries'}"
     return (body, title, count_txt, count_out, [r['id'] for r in rows], False,
-            "Move to inbox" if folder == 'archived' else "Archive")
+            ui.ic("Move to inbox", "restore") if folder == 'archived' else ui.ic("Archive", "archive"))
 
 
 # ---------------------------------------------------------------------
@@ -674,8 +675,8 @@ def render_reader(active_id, _refresh):
     return ({'display': 'none'}, shown, head, body,
             iq.get('status') or 'New', iq.get('priority_v') or 'Normal',
             str(iq['assigned_to']) if iq.get('assigned_to') else ANY, labels,
-            "Starred" if starred else "Star", "a-btn a-btn-sm " + ("a-btn-primary" if starred else "a-btn-outline"),
-            "Move to inbox" if iq.get('is_archived') else "Archive", subject)
+            ui.ic("Starred" if starred else "Star", "star"), "a-btn a-btn-sm " + ("a-btn-primary" if starred else "a-btn-outline"),
+            ui.ic("Move to inbox", "restore") if iq.get('is_archived') else ui.ic("Archive", "archive"), subject)
 
 
 # ---------------------------------------------------------------------

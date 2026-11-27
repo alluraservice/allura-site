@@ -17,6 +17,7 @@ from dash import Input, Output, clientside_callback, html
 from database.db_handler import create_inquiry
 from utils.mailer import is_configured as email_is_configured, send_inquiry_acknowledgement
 from utils.site_content import settings as site_settings
+from site_ui import ic   # button icons (C-19)
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -112,7 +113,7 @@ def confirm_window(prefix):
     wasn't sent (problem_body). Put it in the page layout."""
     return dbc.Modal(dbc.ModalBody([
         html.Div(id=f'{prefix}-done-body'),
-        html.Div(html.Button("Close", id=f'{prefix}-done-ok', n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
+        html.Div(html.Button(ic("Close", "close"), id=f'{prefix}-done-ok', n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
                  className="modal-actions justify-content-center"),
     ]), id=f'{prefix}-done-modal', is_open=False, centered=True, className="a-modal inquiry-done-modal")
 
@@ -160,4 +161,5 @@ def register_confirm_close(prefix):
 def sending_state(button_id, label="Submit"):
     """While an inquiry is being saved, the Submit button is greyed out and reads "Sending…",
     so it can't be pressed twice (UAT D-01)."""
-    return [(Output(button_id, 'disabled'), True, False), (Output(button_id, 'children'), "Sending…", label)]
+    # The button's text sits in <button_id>-label (see site_ui.ic), so the icon stays while it reads "Sending…"
+    return [(Output(button_id, 'disabled'), True, False), (Output(f'{button_id}-label', 'children'), "Sending…", label)]

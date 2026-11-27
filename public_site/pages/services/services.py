@@ -41,7 +41,7 @@ def layout(*args, **kwargs):
             html.Div([
                 html.H3(c['banner_title'], className="card-title"),
                 html.P(c['banner_text'], className="card-text"),
-                html.Button([ui.icon_img("/assets/icons/service_icon.svg", class_name="btn-ico"), "Service Inquiry"],
+                html.Button(ui.ic("Service Inquiry", "service_icon"),
                             id="btn-open-service-modal", n_clicks=0, className="btn-white"),
             ], className="section-card-content")
         ], className="section-card", style={
@@ -85,9 +85,9 @@ def layout(*args, **kwargs):
                 html.H3(c['lifecycle_title']),
                 html.P(c['lifecycle_text']),
                 html.Div([
-                    html.Button("Request a service", id="btn-open-service-modal-2", n_clicks=0,
+                    html.Button(ui.ic("Request a service", "service_icon"), id="btn-open-service-modal-2", n_clicks=0,
                                 className="a-btn a-btn-white a-btn-lg"),
-                    html.A("Browse products ›", href="/products", className="a-link-light"),
+                    html.A(ui.ic("Browse products", "grid"), href="/products", className="a-link-light"),
                 ], className="d-flex flex-wrap gap-2"),
             ], className="left"),
             html.Div([
@@ -129,7 +129,7 @@ def layout(*args, **kwargs):
 
             html.Div(id='service-inquiry-feedback', className="mt-3"),
             html.Div([
-                html.Button("Send inquiry", id='btn-submit-service-inquiry', n_clicks=0, className='a-btn a-btn-primary a-btn-lg'),
+                html.Button(ui.ic("Send inquiry", "send", label_id='btn-submit-service-inquiry-label'), id='btn-submit-service-inquiry', n_clicks=0, className='a-btn a-btn-primary a-btn-lg'),
             ], className="modal-actions"),
         ])
     ], id='service-inquiry-modal', size='lg', centered=True, is_open=False, className="a-modal")

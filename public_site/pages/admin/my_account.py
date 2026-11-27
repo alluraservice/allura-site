@@ -47,7 +47,7 @@ def layout():
                 _field("Role", dbc.Input(id='me-role', className="a-input", disabled=True)),
             ], className="form-grid"),
             html.Div(id='me-profile-feedback', className="mt-3"),
-            html.Div(html.Button("Save changes", id='me-save-profile', n_clicks=0, className="a-btn a-btn-primary"),
+            html.Div(html.Button(ui.ic("Save changes", "save"), id='me-save-profile', n_clicks=0, className="a-btn a-btn-primary"),
                      className="d-flex justify-content-end mt-3"),
         ], className="a-card-body"),
     ], className="a-card mb-3")
@@ -73,7 +73,7 @@ def layout():
             html.Ul(id='me-pw-rules', className="pw-rules"),
             dbc.Checkbox(id='me-pw-show', label="Show passwords", value=False, className="mt-2", style={'fontSize': '.82rem'}),
             html.Div(id='me-pw-feedback', className="mt-3"),
-            html.Div(html.Button("Update password", id='me-pw-save', n_clicks=0, className="a-btn a-btn-primary", disabled=True),
+            html.Div(html.Button(ui.ic("Update password", "key", label_id='me-pw-save-label'), id='me-pw-save', n_clicks=0, className="a-btn a-btn-primary", disabled=True),
                      className="d-flex justify-content-end mt-3"),
         ], className="a-card-body"),
     ], className="a-card")
@@ -87,7 +87,7 @@ def layout():
             html.Div([
                 html.H5("You're not signed in"),
                 html.P("Sign in from the Login icon on the website to manage your account.", className="text-muted mb-3"),
-                dcc.Link("Go to the website", href='/home', className="a-btn a-btn-primary"),
+                dcc.Link(ui.ic("Go to the website", "home"), href='/home', className="a-btn a-btn-primary"),
             ], id='me-signed-out', className="a-card a-card-body text-center", style={'display': 'none'}),
             html.Div([
                 html.Div(id='me-profile', className="a-card profile-card"),
@@ -237,7 +237,7 @@ def toggle_show(show):
     State('session-admin-email', 'data'),
     State('me-refresh', 'data'),
     State('url', 'search'),
-    running=[(Output('me-pw-save', 'children'), "Updating…", "Update password")],
+    running=[(Output('me-pw-save-label', 'children'), "Updating…", "Update password")],
     prevent_initial_call=True,
 )
 def change_password(n, current, new, confirm, session_email, refresh, search):

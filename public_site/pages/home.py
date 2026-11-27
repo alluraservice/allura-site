@@ -104,7 +104,7 @@ def layout(*args, **kwargs):
             ], className="know-item")
             for i, w in enumerate(c['why'], start=1)
         ], className="a-card know-grid"),
-        html.Div(html.A("Read our story", href="/about_us", className="a-btn a-btn-outline"), className="text-center mt-3"),
+        html.Div(html.A(ui.ic("Read our story", "book"), href="/about_us", className="a-btn a-btn-outline"), className="text-center mt-3"),
     ], className="home-section")
 
     next_steps = html.Div([
@@ -124,8 +124,8 @@ def layout(*args, **kwargs):
                 html.H1(c['hero_title'], className="hero-title"),
                 html.P(c['hero_lead'], className="hero-lead"),
                 html.Div([
-                    html.A("Browse our catalog", href="/products", className="btn-white"),
-                    html.A("Talk to our team ›", href="/contact_us", className="a-link-light"),
+                    html.A(ui.ic("Browse our catalog", "grid"), href="/products", className="btn-white"),
+                    html.A(ui.ic("Talk to our team", "headset"), href="/contact_us", className="a-link-light"),
                 ], className="hero-actions"),
             ], className="hero-content text-center")
         ], className="hero-section", style={"backgroundImage": "linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/assets/pictures/home/cover_photo.jpg')"}),
@@ -185,7 +185,7 @@ def layout(*args, **kwargs):
                         html.Div([
                             html.H3(c['allubot_title'], className="card-title text-white"),
                             html.P(c['allubot_text'], className="card-text text-white"),
-                            html.Button([ui.icon_img("/assets/icons/allubot1.svg", class_name="btn-ico"), "Chat with Allura Bot"],
+                            html.Button(ui.ic("Chat with Allura Bot", "allubot1"),
                                         id="home_open_chatbot_btn",
                                         className="btn-white mt-3 d-inline-flex align-items-center")
                         ], className="p-5 d-flex flex-column justify-content-center h-100")

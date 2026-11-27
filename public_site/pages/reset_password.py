@@ -35,7 +35,7 @@ def layout(*args, **kwargs):
         ], className="d-flex align-items-center gap-2 mt-2"),
         html.Ul(id='rp-rules', className="pw-rules"),
         html.Div(id='rp-feedback', className="mt-3"),
-        html.Div(html.Button("Set new password", id='rp-save', n_clicks=0, disabled=True, className="a-btn a-btn-primary a-btn-lg"),
+        html.Div(html.Button(ui.ic("Set new password", "key"), id='rp-save', n_clicks=0, disabled=True, className="a-btn a-btn-primary a-btn-lg"),
                  className="d-flex justify-content-end mt-3"),
     ], id='rp-form', style={'display': 'none'})
 
@@ -43,7 +43,7 @@ def layout(*args, **kwargs):
         html.H5("This link has expired or was already used"),
         html.P("Reset links work once and expire after an hour. Request a new one from the Login pop-up "
                "(“Forgot password?”).", className="text-muted"),
-        dcc.Link("Sign in", href='/home?login=1', refresh=True, className="a-btn a-btn-primary"),
+        dcc.Link(ui.ic("Sign in", "key"), href='/home?login=1', refresh=True, className="a-btn a-btn-primary"),
     ], id='rp-invalid', className="text-center", style={'display': 'none'})
 
     return html.Div([

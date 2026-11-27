@@ -90,7 +90,7 @@ def layout(*args, **kwargs):
     return html.Div([
         ui.page_header("Guides", "The SOPs and the User Manual for the website team. Open one, or print it as a PDF.",
                        crumbs="Admin  /  Help  /  Guides",
-                       actions=[html.A("Open Drive folder ↗", href=drive, target='_blank', rel='noopener',
+                       actions=[html.A(ui.ic("Open Drive folder", "external_link"), href=drive, target='_blank', rel='noopener',
                                        className="a-btn a-btn-light")] if drive else None),
         html.Div([
             html.P("Draft v0.2 of the SOPs and User Manual. Google Drive keeps the master copy; these pages are "
@@ -111,7 +111,7 @@ def page_layout(slug):
         return html.Div([
             ui.page_header("Guide not found", crumbs="Admin  /  Help  /  Guides"),
             html.Div(html.Div([html.P("That guide doesn't exist (any more)."),
-                               dcc.Link("Back to guides", href='/admin/guides', className="a-btn a-btn-primary")],
+                               dcc.Link(ui.ic("Back to guides", "arrow_left"), href='/admin/guides', className="a-btn a-btn-primary")],
                               className="a-card a-card-body"), className="admin-container"),
         ], className="admin-shell")
 
@@ -125,9 +125,9 @@ def page_layout(slug):
         dbc.Select(id='guide-paper', value='A4', className="a-input guide-paper",
                    options=[{'label': 'A4 paper', 'value': 'A4'}, {'label': 'Letter', 'value': 'letter'},
                             {'label': 'Legal', 'value': 'legal'}]),
-        html.Button("Print / PDF", id='guide-print', n_clicks=0, className="a-btn a-btn-light",
+        html.Button(ui.ic("Print / PDF", "print"), id='guide-print', n_clicks=0, className="a-btn a-btn-light",
                     title="Print this guide, or choose “Save as PDF” in the print window"),
-        dcc.Link("Back to guides", href='/admin/guides', className="a-btn a-btn-light"),
+        dcc.Link(ui.ic("Back to guides", "arrow_left"), href='/admin/guides', className="a-btn a-btn-light"),
     ]
     toc = html.Nav([
         html.Div("On this page", className="a-section-title"),

@@ -18,6 +18,7 @@ import dash_bootstrap_components as dbc
 from dash import ALL, Input, Output, State, callback, clientside_callback, dcc, html
 
 from app import app
+from site_ui import ic   # button icons (C-19)
 
 ADMIN_NAV = [
     ("Overview", [("Dashboard", '/admin/dashboard', 'office.svg', False),
@@ -53,7 +54,7 @@ admin_navbar = [
 
     # 1. Top bar for small screens only: Menu button + logo
     html.Div([
-        html.Button(html.Img(src=app.get_asset_url('icons/menu.svg'), alt='Menu'), id='adm-side-open', n_clicks=0,
+        html.Button(html.Img(src=app.get_asset_url('icons/menu.svg'), alt=''), id='adm-side-open', n_clicks=0, **{'aria-label': 'Menu'},
                     className='admin-topbar-menu', title='Menu'),
         dcc.Link(html.Img(src=app.get_asset_url('logos/alluralogo1.png'), alt='Allura Enterprise Admin', height='36px'),
                  href='/admin/dashboard', className='admin-topbar-brand'),
@@ -74,7 +75,7 @@ admin_navbar = [
             html.A([html.Img(src=app.get_asset_url('icons/website_globe.svg'), alt='', className='side-ico'),
                     html.Span("View website ↗", className='side-label')],
                    href='/home', target='_blank', className='side-link'),
-            html.Button("Log out", id='btn-open-logout-modal', n_clicks=0, className='a-btn a-btn-primary side-logout'),
+            html.Button(ic("Log out", "logout"), id='btn-open-logout-modal', n_clicks=0, className='a-btn a-btn-primary side-logout'),
         ], className='side-foot'),
     ], id='adm-sidebar', className='admin-sidebar'),
     html.Div(id='adm-side-backdrop', n_clicks=0, className='admin-side-backdrop'),
@@ -90,8 +91,8 @@ admin_navbar = [
                 html.Div([
                     html.P("You'll need to sign in again to use the admin site.", className="text-muted mb-0 px-2 fs-6"),
                     html.Div([
-                        html.Button("Cancel", id='btn-logout-no', n_clicks=0, className="a-btn a-btn-outline"),
-                        html.Button("Log out", id='btn-logout-yes', n_clicks=0, className="a-btn a-btn-primary"),
+                        html.Button(ic("Cancel", "close"), id='btn-logout-no', n_clicks=0, className="a-btn a-btn-outline"),
+                        html.Button(ic("Log out", "logout"), id='btn-logout-yes', n_clicks=0, className="a-btn a-btn-primary"),
                     ], className="modal-actions"),
                 ], className="px-3 py-2")
             ),

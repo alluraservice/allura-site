@@ -71,7 +71,7 @@ def layout(*args, **kwargs):
                         html.H4("Installation, maintenance and power protection, from the same team",
                                 style={"fontSize": "1.1rem", "margin": 0}),
                     ]),
-                    html.A("See our services", href="/services", className="a-btn a-btn-primary"),
+                    html.A(ui.ic("See our services", "service_icon"), href="/services", className="a-btn a-btn-primary"),
                 ], className="d-flex flex-wrap justify-content-between align-items-center gap-3"),
             ], className="a-card site-card-pad mt-2"),
         ], className="site-container"),

@@ -59,7 +59,7 @@ def layout(id=None, **kwargs):
 
             html.Div(id='quote-inquiry-feedback', className="mt-3"),
             html.Div([
-                html.Button("Send request", id='btn-submit-inquiry', n_clicks=0, className='a-btn a-btn-primary a-btn-lg'),
+                html.Button(ui.ic("Send request", "send", label_id='btn-submit-inquiry-label'), id='btn-submit-inquiry', n_clicks=0, className='a-btn a-btn-primary a-btn-lg'),
             ], className="modal-actions"),
         ])
     ], id='quote-inquiry-modal', size='lg', centered=True, is_open=False, className="a-modal")
@@ -105,7 +105,7 @@ def update_product_detail_page(search):
         return html.Div([
             html.H3("Product Not Found", className="text-muted mb-2"),
             html.P("This product may have been moved or is no longer listed.", className="text-muted"),
-            dcc.Link("Back to products", href="/products/all", className="a-btn a-btn-primary a-btn-lg mt-2"),
+            dcc.Link(ui.ic("Back to products", "arrow_left"), href="/products/all", className="a-btn a-btn-primary a-btn-lg mt-2"),
         ], className="a-card site-card-pad text-center py-5")
 
     item_name = item.get("name") or item.get("title") or "Product Details"
@@ -149,7 +149,7 @@ def update_product_detail_page(search):
                                                              class_name="fact-ico"),
                                                  modality_name], href=mod_href), className="v")]),
                 ], className="detail-facts"),
-                html.Button([ui.icon_img("/assets/icons/contact_us.svg", class_name="btn-ico btn-ico-white"), "Contact Sales"],
+                html.Button(ui.ic("Contact Sales", "headset"),
                             id="btn-open-quote-modal", n_clicks=0,
                             className="a-btn a-btn-primary a-btn-lg"),
                 html.Div([
