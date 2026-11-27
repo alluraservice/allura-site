@@ -12,14 +12,24 @@ Templates (C-15) are rows in the social_templates table (database/admin_schema.p
 database/seed/social_templates.json; thumbnails of the seeded ones are in assets/pictures/social/, uploaded ones are
 stored like item photos (/media/<id>). Clicking a template opens its Google Slides file in a new tab (no Google API):
 staff make a copy there and edit it. The caption rules come from the same JSON file.
+
+Live previews: a card's picture is /social-thumb/<id> (register_social_routes). It fetches Google Drive's own preview
+of the Slides file, so an edit to the post shows here too (Google refreshes its preview a few minutes after an edit;
+this site keeps a copy for LIVE_THUMB_SECONDS). That only works when the file is shared as "Anyone with the link can
+view"; otherwise Google answers with a sign-in page and the stored picture is shown instead.
 """
 import json
 import os
+import re
+import threading
+import time
+import urllib.request
 from urllib.parse import parse_qs
 
 import dash
 import dash_bootstrap_components as dbc
 from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
+from flask import Response, abort, redirect
 
 import admin_ui as ui
 from database.db_handler import (create_social_template, delete_social_template, find_social_template_by_name,
@@ -36,6 +46,65 @@ GROUPS = [('launch', "Launch posts"), ('reusable', "Reusable templates")]
 CHANNELS = ('Facebook', 'LinkedIn')
 DRIVE_LINK_START = ('https://docs.google.com/', 'https://drive.google.com/')
 NO_THUMB = '/assets/icons/image.svg'
+
+# ---------------------------------------------------------------------
+# Live previews from Google Drive
+# ---------------------------------------------------------------------
+LIVE_THUMB_SECONDS = 30 * 60      # how long a fetched preview is reused before asking Google again
+FAILED_SECONDS = 10 * 60          # after a failure (file not shared by link, Google unreachable), wait this long
+MAX_THUMB_BYTES = 5 * 1024 * 1024
+_DRIVE_ID = re.compile(r'(?:/d/|[?&]id=)([A-Za-z0-9_-]{20,})')
+_thumb_cache = {}                 # template id -> (time, mime, bytes or None)
+_thumb_lock = threading.Lock()
+
+
+def drive_file_id(url):
+    """The Google Drive file id in a Slides / Drive link, or None."""
+    m = _DRIVE_ID.search(url or '')
+    return m.group(1) if m else None
+
+
+def _fetch_drive_preview(file_id):
+    """Google's current preview of the file as (mime, bytes), or None when it isn't shared by link."""
+    req = urllib.request.Request(f"https://drive.google.com/thumbnail?id={file_id}&sz=w800",
+                                 headers={'User-Agent': 'Mozilla/5.0 (compatible; website-preview)'})
+    try:
+        with urllib.request.urlopen(req, timeout=6) as r:
+            mime = (r.headers.get('Content-Type') or '').split(';')[0].strip().lower()
+            if not mime.startswith('image/'):          # a sign-in page: the file isn't shared by link
+                return None
+            data = r.read(MAX_THUMB_BYTES + 1)
+            return (mime, data) if 0 < len(data) <= MAX_THUMB_BYTES else None
+    except Exception:
+        return None
+
+
+def register_social_routes(server):
+    """/social-thumb/<id>: the template's live Google preview (signed-in admins only), else its stored picture."""
+    @server.route('/social-thumb/<int:template_id>')
+    def social_thumb(template_id):
+        from utils.auth import current_email
+        if not current_email():
+            abort(403)
+        t = get_social_template(template_id)
+        if not t:
+            abort(404)
+        now = time.time()
+        with _thumb_lock:
+            hit = _thumb_cache.get(template_id)
+        fresh = hit and now - hit[0] < (LIVE_THUMB_SECONDS if hit[2] else FAILED_SECONDS)
+        if not fresh:
+            file_id = drive_file_id(t.get('open_url'))
+            got = _fetch_drive_preview(file_id) if file_id else None
+            hit = (now, got[0], got[1]) if got else (now, None, None)
+            with _thumb_lock:
+                _thumb_cache[template_id] = hit
+        if hit[2]:
+            resp = Response(hit[2], mimetype=hit[1])
+            resp.headers['X-Content-Type-Options'] = 'nosniff'
+            resp.headers['Cache-Control'] = 'private, max-age=300'
+            return resp
+        return redirect(t.get('thumbnail') or NO_THUMB, code=302)   # stored picture
 
 # Icons for the Brand Library sections (Website Content › Site settings › Brand Library links); others get "folder"
 BRAND_ICONS = {'brand bible': 'book', 'logos': 'image', 'icons and fonts': 'icons_bank', 'document templates': 'file_text',
@@ -105,7 +174,8 @@ def _chips(t):
 
 
 def _thumb(t):
-    src = t.get('thumbnail') or NO_THUMB
+    # The live Google preview when the link is a Drive / Slides file (falls back to the stored picture by itself)
+    src = f"/social-thumb/{t['id']}" if drive_file_id(t.get('open_url')) else (t.get('thumbnail') or NO_THUMB)
     return html.Div(html.Img(src=src, alt=f"{t['name']}: preview",
                              className="sm-thumb-img" + (" is-icon" if src == NO_THUMB else "")), className="sm-thumb")
 
