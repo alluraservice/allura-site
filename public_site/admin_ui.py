@@ -12,8 +12,14 @@ AVATAR_COLORS = ['#006400', '#084008', '#2f7d32', '#1d5f8f', '#7a5c00', '#5b3f8c
 SOURCE_CHIP = {'Product Page': 'chip-src-product', 'Service Page': 'chip-src-service', 'Contact Us': 'chip-src-contact'}
 
 
-def page_header(title, subtitle=None, crumbs="Admin", actions=None, variant=None, title_id=None, crumbs_id=None):
-    """Green page hero, identical spacing to the public pages. variant='grey' = dashboard header."""
+def page_header(title, subtitle=None, crumbs="Admin", actions=None, variant=None, title_id=None, crumbs_id=None,
+                guide=None):
+    """Green page hero, identical spacing to the public pages. variant='grey' = dashboard header.
+    guide='manual-4#s-4-3' adds a "User guide" button to that Guides page (opens in a new tab, UAT D-19)."""
+    if guide:
+        actions = list(actions or []) + [html.A("User guide ↗", href=f"/admin/guides/{guide}", target='_blank',
+                                                rel='noopener', className="a-btn a-btn-light",
+                                                title="Open the User Manual section for this page")]
     return html.Div(
         html.Div(
             html.Div([

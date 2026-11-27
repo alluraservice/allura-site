@@ -1,0 +1,1458 @@
+[
+ {
+  "slug": "sops-about",
+  "group": "sop",
+  "title": "About these SOPs",
+  "summary": "How to use the SOPs, roles, key links and revision history.",
+  "sections": [
+   {
+    "id": "h-summary",
+    "title": "Summary"
+   },
+   {
+    "id": "h-table-of-contents",
+    "title": "Table of contents"
+   },
+   {
+    "id": "h-roles-used-in-these-sops",
+    "title": "Roles used in these SOPs"
+   },
+   {
+    "id": "h-key-links",
+    "title": "Key links"
+   },
+   {
+    "id": "h-how-the-sops-fit-together",
+    "title": "How the SOPs fit together"
+   },
+   {
+    "id": "h-related-sops-and-user-manual-sections",
+    "title": "Related SOPs and User Manual sections"
+   },
+   {
+    "id": "h-about-this-file",
+    "title": "About this file"
+   },
+   {
+    "id": "h-what-it-contains",
+    "title": "What it contains"
+   },
+   {
+    "id": "h-how-to-use-it",
+    "title": "How to use it"
+   },
+   {
+    "id": "h-who-keeps-it-current",
+    "title": "Who keeps it current"
+   },
+   {
+    "id": "h-where-it-fits-in-the-project",
+    "title": "Where it fits in the project"
+   }
+  ],
+  "anchors": [
+   "h-allura-website-sops",
+   "h-summary",
+   "h-table-of-contents",
+   "h-about-these-sops",
+   "h-how-to-use-an-sop",
+   "h-draft-status-and-user-testing",
+   "h-roles-used-in-these-sops",
+   "h-key-links",
+   "h-how-the-sops-fit-together",
+   "h-revision-history",
+   "h-comprehensive-guide-allura-website-sops",
+   "h-related-sops-and-user-manual-sections",
+   "h-about-this-file",
+   "h-what-it-contains",
+   "h-how-to-use-it",
+   "h-who-keeps-it-current",
+   "h-where-it-fits-in-the-project"
+  ]
+ },
+ {
+  "slug": "sop-01",
+  "group": "sop",
+  "title": "Admin Site: Signing In and Account Security",
+  "number": "SOP-01",
+  "owner": "Website Administrator",
+  "often": "Every sign-in",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-01-admin-site-signing-in-and-account-security",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-sign-in",
+   "h-b-set-your-own-password-first-sign-in-or-change-it",
+   "h-c-keep-your-profile-current",
+   "h-d-recover-a-forgotten-password",
+   "h-e-sign-out",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-02",
+  "group": "sop",
+  "title": "Admin Site: Managing Products (Items)",
+  "number": "SOP-02",
+  "owner": "Website Administrator",
+  "often": "As needed; quarterly catalog review",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-02-admin-site-managing-products-items",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-find-an-item",
+   "h-b-add-a-new-item",
+   "h-c-edit-an-item-or-replace-its-photo",
+   "h-d-hide-or-show-an-item-temporary",
+   "h-e-delete-an-item-permanent",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-03",
+  "group": "sop",
+  "title": "Admin Site: Handling Inquiries and Quotations",
+  "number": "SOP-03",
+  "owner": "Website Administrator",
+  "often": "Every working day",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-03-admin-site-handling-inquiries-and-quotations",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-daily-check-every-working-day",
+   "h-b-triage-a-new-inquiry",
+   "h-c-reply-to-the-client",
+   "h-d-log-calls-visits-and-decisions",
+   "h-e-print-an-inquiry-record-or-a-quotation",
+   "h-f-close-archive-and-export",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-04",
+  "group": "sop",
+  "title": "Admin Site: Dashboard and Monthly Inquiry Report",
+  "number": "SOP-04",
+  "owner": "Website Administrator",
+  "often": "Daily; monthly report",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-04-admin-site-dashboard-and-monthly-inquiry-report",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-daily-read-the-dashboard",
+   "h-b-read-reports-analytics",
+   "h-c-monthly-save-and-share-the-report",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-05",
+  "group": "sop",
+  "title": "Admin Site: Managing Admin Accounts",
+  "number": "SOP-05",
+  "owner": "Admin with “Can manage accounts”",
+  "often": "Joiners, movers, leavers; quarterly review",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-05-admin-site-managing-admin-accounts",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-invite-a-new-admin",
+   "h-b-change-role-status-contact-details-or-powers",
+   "h-c-remove-access-when-someone-leaves-or-changes-job",
+   "h-d-reset-someone-s-password",
+   "h-e-quarterly-access-review-january-april-july-october",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-06",
+  "group": "sop",
+  "title": "Website Content Updates (Site Settings, Home, About Us, Services)",
+  "number": "SOP-06",
+  "owner": "Brand Custodian",
+  "often": "As needed; quarterly page review",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-06-website-content-updates-site-settings-home-about-us-s",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-request-and-approve-the-change",
+   "h-b-make-the-change-in-website-content",
+   "h-c-check-the-result",
+   "h-d-changes-that-need-code",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-07",
+  "group": "sop",
+  "title": "Social Media Posting and Page Care (Facebook and LinkedIn)",
+  "number": "SOP-07",
+  "owner": "Social Media Point Person",
+  "often": "Per post; comments daily",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-07-social-media-posting-and-page-care-facebook-and-linke",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-prepare-and-clear-the-post",
+   "h-b-publish",
+   "h-c-update-the-covers",
+   "h-d-comments-and-messages-every-working-day",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-08",
+  "group": "sop",
+  "title": "Website Folder Management (Google Drive)",
+  "number": "SOP-08",
+  "owner": "Brand Custodian",
+  "often": "Every file; quarterly review",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-08-website-folder-management-google-drive",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-save-a-new-file",
+   "h-b-replace-an-old-version",
+   "h-c-sharing-and-ownership",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-09",
+  "group": "sop",
+  "title": "Making New Materials with the Brand Bible",
+  "number": "SOP-09",
+  "owner": "Brand Custodian",
+  "often": "Every new material",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-09-making-new-materials-with-the-brand-bible",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-start-from-a-template",
+   "h-b-apply-the-brand-rules",
+   "h-c-check-and-approve",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-10",
+  "group": "sop",
+  "title": "Website Code: Maintenance and Publishing Updates",
+  "number": "SOP-10",
+  "owner": "Technical Maintainer",
+  "often": "As needed; quarterly check",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-10-website-code-maintenance-and-publishing-updates",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-know-the-structure",
+   "h-b-run-the-site-on-your-computer",
+   "h-c-make-and-test-a-change",
+   "h-d-publish",
+   "h-e-roll-back-a-broken-update",
+   "h-f-quarterly-maintenance",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-11",
+  "group": "sop",
+  "title": "Hosting, Domain and Database Upkeep",
+  "number": "SOP-11",
+  "owner": "Render & Domain Account Holder",
+  "often": "Daily alerts; weekly backup; yearly renewal",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-11-hosting-domain-and-database-upkeep",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-know-the-plan-limits-to-confirm-the-plans-in-use",
+   "h-b-monitor-the-site",
+   "h-c-back-up-the-database-weekly",
+   "h-d-test-a-restore",
+   "h-e-if-the-website-is-down",
+   "h-f-renew-the-domain",
+   "h-g-keep-settings-safe",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-12",
+  "group": "sop",
+  "title": "Allura Bot: Keeping Answers Correct",
+  "number": "SOP-12",
+  "owner": "Brand Custodian (wording) / Technical Maintainer (new questions)",
+  "often": "When products, services or contacts change; quarterly",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-12-allura-bot-keeping-answers-correct",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-change-the-wording-no-code",
+   "h-b-contact-details",
+   "h-c-add-a-new-question-code",
+   "h-d-test-after-any-change",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-13",
+  "group": "sop",
+  "title": "Reporting and Fixing Website Problems",
+  "number": "SOP-13",
+  "owner": "Technical Maintainer",
+  "often": "Whenever something is wrong",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-13-reporting-and-fixing-website-problems",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-report-the-problem",
+   "h-b-judge-how-urgent-it-is",
+   "h-c-fix-check-and-close",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-14",
+  "group": "sop",
+  "title": "Access Register and Turnover of Accounts",
+  "number": "SOP-14",
+  "owner": "Allura Management",
+  "often": "When people change; quarterly; at turnover",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-14-access-register-and-turnover-of-accounts",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-keep-the-register",
+   "h-b-someone-joins-changes-role-or-leaves",
+   "h-c-quarterly-review",
+   "h-d-turnover-from-the-developer-december-18-2026",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "sop-15",
+  "group": "sop",
+  "title": "Content Planning and Website–Social Media Sync",
+  "number": "SOP-15",
+  "owner": "Brand Custodian",
+  "often": "Monthly plan; per website change",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   },
+   {
+    "id": "s-9",
+    "title": "9. Open points for the final version"
+   }
+  ],
+  "anchors": [
+   "h-sop-15-content-planning-and-website-social-media-sync",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "h-a-plan-the-month-last-week-of-each-month",
+   "h-b-write-captions",
+   "h-c-website-changes-that-trigger-a-post",
+   "h-d-review",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ },
+ {
+  "slug": "manual-about",
+  "group": "manual",
+  "title": "About the User Manual",
+  "summary": "What the manual covers, how to read it, and its revision history.",
+  "sections": [
+   {
+    "id": "h-summary",
+    "title": "Summary"
+   },
+   {
+    "id": "h-table-of-contents",
+    "title": "Table of contents"
+   },
+   {
+    "id": "h-related-sops-and-user-manual-sections",
+    "title": "Related SOPs and User Manual sections"
+   },
+   {
+    "id": "h-about-this-file",
+    "title": "About this file"
+   },
+   {
+    "id": "h-what-it-contains",
+    "title": "What it contains"
+   },
+   {
+    "id": "h-how-to-use-it",
+    "title": "How to use it"
+   },
+   {
+    "id": "h-who-keeps-it-current",
+    "title": "Who keeps it current"
+   },
+   {
+    "id": "h-where-it-fits-in-the-project",
+    "title": "Where it fits in the project"
+   }
+  ],
+  "anchors": [
+   "h-allura-website-user-manual",
+   "h-summary",
+   "h-table-of-contents",
+   "h-revision-history",
+   "h-comprehensive-guide-allura-website-user-manual",
+   "h-related-sops-and-user-manual-sections",
+   "h-about-this-file",
+   "h-what-it-contains",
+   "h-how-to-use-it",
+   "h-who-keeps-it-current",
+   "h-where-it-fits-in-the-project"
+  ]
+ },
+ {
+  "slug": "manual-1",
+  "group": "manual",
+  "title": "Getting started",
+  "number": "Chapter 1",
+  "sections": [
+   {
+    "id": "s-1-1",
+    "title": "1.1 The public website at a glance"
+   },
+   {
+    "id": "s-1-2",
+    "title": "1.2 Signing in"
+   },
+   {
+    "id": "s-1-3",
+    "title": "1.3 The admin menu and the Home dashboard"
+   },
+   {
+    "id": "s-1-4",
+    "title": "1.4 Signing out"
+   }
+  ],
+  "anchors": [
+   "s-1",
+   "s-1-1",
+   "s-1-2",
+   "s-1-3",
+   "s-1-4"
+  ]
+ },
+ {
+  "slug": "manual-2",
+  "group": "manual",
+  "title": "My Account and passwords",
+  "number": "Chapter 2",
+  "sections": [
+   {
+    "id": "s-2-1",
+    "title": "2.1 Your profile and password"
+   },
+   {
+    "id": "s-2-2",
+    "title": "2.2 Setting your own password on first sign-in"
+   },
+   {
+    "id": "s-2-3",
+    "title": "2.3 Recovering a forgotten password"
+   }
+  ],
+  "anchors": [
+   "s-2",
+   "s-2-1",
+   "s-2-2",
+   "s-2-3"
+  ]
+ },
+ {
+  "slug": "manual-3",
+  "group": "manual",
+  "title": "Items (product catalog)",
+  "number": "Chapter 3",
+  "sections": [
+   {
+    "id": "s-3-1",
+    "title": "3.1 The Items page"
+   },
+   {
+    "id": "s-3-2",
+    "title": "3.2 Adding or editing an item"
+   },
+   {
+    "id": "s-3-3",
+    "title": "3.3 Hiding, showing and deleting"
+   }
+  ],
+  "anchors": [
+   "s-3",
+   "s-3-1",
+   "s-3-2",
+   "s-3-3"
+  ]
+ },
+ {
+  "slug": "manual-4",
+  "group": "manual",
+  "title": "Inquiries and quotations",
+  "number": "Chapter 4",
+  "sections": [
+   {
+    "id": "s-4-1",
+    "title": "4.1 The inbox"
+   },
+   {
+    "id": "s-4-2",
+    "title": "4.2 Reading and sorting out an inquiry (triage)"
+   },
+   {
+    "id": "s-4-3",
+    "title": "4.3 Replying to a client and adding internal notes"
+   },
+   {
+    "id": "s-4-4",
+    "title": "4.4 Printing an inquiry record or a quotation"
+   },
+   {
+    "id": "s-4-5",
+    "title": "4.5 Working on several inquiries, archiving and exporting"
+   }
+  ],
+  "anchors": [
+   "s-4",
+   "s-4-1",
+   "s-4-2",
+   "s-4-3",
+   "s-4-4",
+   "s-4-5"
+  ]
+ },
+ {
+  "slug": "manual-5",
+  "group": "manual",
+  "title": "Reports & Analytics",
+  "number": "Chapter 5",
+  "sections": [
+   {
+    "id": "s-5-1",
+    "title": "5.1 The Reports & Analytics page"
+   },
+   {
+    "id": "s-5-2",
+    "title": "5.2 Saving the monthly report as PDF"
+   }
+  ],
+  "anchors": [
+   "s-5",
+   "s-5-1",
+   "s-5-2"
+  ]
+ },
+ {
+  "slug": "manual-6",
+  "group": "manual",
+  "title": "Accounts",
+  "number": "Chapter 6",
+  "sections": [
+   {
+    "id": "s-6-1",
+    "title": "6.1 The Accounts page"
+   },
+   {
+    "id": "s-6-2",
+    "title": "6.2 Inviting a new admin"
+   },
+   {
+    "id": "s-6-3",
+    "title": "6.3 Changing, resetting, deactivating or deleting an account"
+   }
+  ],
+  "anchors": [
+   "s-6",
+   "s-6-1",
+   "s-6-2",
+   "s-6-3"
+  ]
+ },
+ {
+  "slug": "manual-7",
+  "group": "manual",
+  "title": "Website Content",
+  "number": "Chapter 7",
+  "sections": [
+   {
+    "id": "s-7-1",
+    "title": "7.1 The Website Content page"
+   },
+   {
+    "id": "s-7-2",
+    "title": "7.2 Site settings: contact details, offices and links"
+   },
+   {
+    "id": "s-7-3",
+    "title": "7.3 Home, About Us and Services: text, lists and photos"
+   },
+   {
+    "id": "s-7-4",
+    "title": "7.4 Allura Bot wording"
+   },
+   {
+    "id": "s-7-5",
+    "title": "7.5 Saving, checking, undoing and restoring"
+   }
+  ],
+  "anchors": [
+   "s-7",
+   "s-7-1",
+   "s-7-2",
+   "s-7-3",
+   "s-7-4",
+   "s-7-5"
+  ]
+ },
+ {
+  "slug": "manual-8",
+  "group": "manual",
+  "title": "Allura Bot on the website",
+  "number": "Chapter 8",
+  "sections": [],
+  "anchors": [
+   "s-8"
+  ]
+ },
+ {
+  "slug": "manual-9",
+  "group": "manual",
+  "title": "Facebook and LinkedIn pages",
+  "number": "Chapter 9",
+  "sections": [
+   {
+    "id": "s-9-1",
+    "title": "9.1 Downloading a post image"
+   },
+   {
+    "id": "s-9-2",
+    "title": "9.2 Posting or scheduling on Facebook"
+   },
+   {
+    "id": "s-9-3",
+    "title": "9.3 Posting or scheduling on LinkedIn"
+   },
+   {
+    "id": "s-9-4",
+    "title": "9.4 Updating the page covers"
+   },
+   {
+    "id": "s-9-5",
+    "title": "9.5 Comments, messages and page roles"
+   }
+  ],
+  "anchors": [
+   "s-9",
+   "s-9-1",
+   "s-9-2",
+   "s-9-3",
+   "s-9-4",
+   "s-9-5"
+  ]
+ },
+ {
+  "slug": "manual-10",
+  "group": "manual",
+  "title": "Google Drive and brand templates",
+  "number": "Chapter 10",
+  "sections": [
+   {
+    "id": "s-10-1",
+    "title": "10.1 Where files go"
+   },
+   {
+    "id": "s-10-2",
+    "title": "10.2 Naming files"
+   },
+   {
+    "id": "s-10-3",
+    "title": "10.3 Starting from a brand template"
+   },
+   {
+    "id": "s-10-4",
+    "title": "10.4 Adding the League Spartan font"
+   }
+  ],
+  "anchors": [
+   "s-10",
+   "s-10-1",
+   "s-10-2",
+   "s-10-3",
+   "s-10-4"
+  ]
+ },
+ {
+  "slug": "manual-11",
+  "group": "manual",
+  "title": "Technical reference",
+  "number": "Chapter 11",
+  "sections": [
+   {
+    "id": "s-11-1",
+    "title": "11.1 Code structure"
+   },
+   {
+    "id": "s-11-2",
+    "title": "11.2 Where website content lives now"
+   },
+   {
+    "id": "s-11-3",
+    "title": "11.3 Running the site on a computer"
+   },
+   {
+    "id": "s-11-4",
+    "title": "11.4 Publishing and rolling back"
+   },
+   {
+    "id": "s-11-5",
+    "title": "11.5 Database backup and restore"
+   },
+   {
+    "id": "s-11-6",
+    "title": "11.6 Settings (Render environment variables)"
+   }
+  ],
+  "anchors": [
+   "s-11",
+   "s-11-1",
+   "s-11-2",
+   "s-11-3",
+   "s-11-4",
+   "s-11-5",
+   "s-11-6"
+  ]
+ },
+ {
+  "slug": "manual-12",
+  "group": "manual",
+  "title": "On-screen messages and what to do",
+  "number": "Chapter 12",
+  "sections": [],
+  "anchors": [
+   "s-12"
+  ]
+ },
+ {
+  "slug": "start-here",
+  "group": "other",
+  "title": "Start Here: Allura Website Files in Google Drive",
+  "summary": "What is in each Google Drive folder and which one to open.",
+  "sections": [],
+  "anchors": [
+   "h-folders",
+   "h-rules-for-this-folder"
+  ]
+ },
+ {
+  "slug": "social-media-plan",
+  "group": "other",
+  "title": "Social Media Plan (v1.0)",
+  "summary": "Channels, audiences, what we post, approval workflow and roles.",
+  "sections": [
+   {
+    "id": "h-related-sops-and-user-manual-sections",
+    "title": "Related SOPs and User Manual sections"
+   },
+   {
+    "id": "h-about-this-file",
+    "title": "About this file"
+   },
+   {
+    "id": "h-what-it-contains",
+    "title": "What it contains"
+   },
+   {
+    "id": "h-how-to-use-it",
+    "title": "How to use it"
+   },
+   {
+    "id": "h-who-keeps-it-current",
+    "title": "Who keeps it current"
+   },
+   {
+    "id": "h-where-it-fits-in-the-project",
+    "title": "Where it fits in the project"
+   },
+   {
+    "id": "h-contents",
+    "title": "Contents"
+   }
+  ],
+  "anchors": [
+   "h-comprehensive-guide-allura-social-media-plan-v1-0",
+   "h-related-sops-and-user-manual-sections",
+   "h-about-this-file",
+   "h-what-it-contains",
+   "h-how-to-use-it",
+   "h-who-keeps-it-current",
+   "h-where-it-fits-in-the-project",
+   "h-contents",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "s-6",
+   "s-7",
+   "s-8",
+   "s-9"
+  ]
+ }
+]

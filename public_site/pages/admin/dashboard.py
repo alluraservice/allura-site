@@ -90,7 +90,7 @@ def protect_and_render_dashboard(first_name, session_email):
         f"{_greeting()}, {first_name}!",
         "Here's what's happening with inquiries, the catalog and your team today.",
         crumbs=now_ph().strftime('%A, %B %d, %Y').replace(' 0', ' '),
-        variant='grey',
+        variant='grey', guide='manual-1#s-1-3',
         actions=[html.A("View website ↗", href='/home', target='_blank', className="a-btn a-btn-light")],
     )
 

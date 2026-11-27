@@ -81,6 +81,12 @@ SCHEMA = {
         ('text', 'drive_brand_url', "03 Brand Library folder", "Logos, letterhead and templates (editable master files)."),
         ('text', 'drive_sops_url', "01 SOPs and User Manuals folder", "Shown on the Guides page until the SOPs move into the admin site."),
         ('text', 'drive_files_url', "Allura Website Files (main folder)", None),
+        ('list', 'social_files', "Social media files",
+         "Buttons on Admin › Social Media Files. Start a post's name with its number and a word from its file name "
+         "(e.g. “03 Website post” for 03_Allura_Website_Post) so its captions show next to it. Staff need view access "
+         "in Google Drive; the link alone doesn't give it.",
+         [('text', 'label', 'Name', None), ('text', 'url', 'Google Drive link', None)],
+         {'item': 'File', 'max': 30, 'min': 0}),
     ],
     'home': [
         ('head', "Top banner and introduction", None),
@@ -362,7 +368,7 @@ def layout(*args, **kwargs):
     header = ui.page_header(
         "Website Content",
         "Change the words, contact details and photos on the public website. Products are managed in Items.",
-        crumbs="Admin  /  Website Content",
+        crumbs="Admin  /  Website Content", guide='manual-7',
         actions=[html.A("View website ↗", href='/home', target='_blank', className="a-btn a-btn-light")],
     )
     toolbar = html.Div([

@@ -81,7 +81,7 @@ def layout():
     return html.Div([
         dcc.Store(id='me-refresh', data=0),
         dcc.Location(id='me-redirect', refresh=True),
-        ui.page_header("My Account", "Your profile and sign-in security.", crumbs="Admin  /  My Account"),
+        ui.page_header("My Account", "Your profile and sign-in security.", crumbs="Admin  /  My Account", guide='manual-2'),
         html.Div([
             html.Div(id='me-pw-banner'),           # temporary-password notice, above everything else
             html.Div([

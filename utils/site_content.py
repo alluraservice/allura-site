@@ -53,6 +53,10 @@ DEFAULTS = {
         'drive_sops_url': "",
         'drive_social_url': "",
         'drive_brand_url': "",
+        # Social media files in Google Drive: [{'label': "03 Website post", 'url': "https://..."}, ...]
+        # Shown on Admin › Social Media Files; a label starting with a post number ("03 …") is matched to that
+        # post's caption. Filled once by database/admin_schema.py (2026_11_27_guides_drive_links).
+        'social_files': [],
         'footer_text': ("Allura Enterprise is a premier Philippine medical equipment distributor and service provider, "
                         "delivering reliable radiology, imaging, and hospital infrastructure solutions nationwide."),
     },

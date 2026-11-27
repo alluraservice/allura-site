@@ -1,53 +1,137 @@
 """
-Social Media Files (admin sidebar › Website). UAT D-19 / D-10: social media files stay in Google Drive,
-but staff open them straight from the admin site instead of finding their way through Drive.
-The folder links are set in Website Content › Site settings › Google Drive links.
+Social Media Files (admin sidebar › Website). UAT D-19 / D-10: the files stay in Google Drive, but staff open
+them straight from here, with each launch post's captions ready to copy.
+
+- Links: Website Content › Site settings › Google Drive links ("Social media files" list, the folder links).
+- Captions and schedule: public_site/guides/social_posts.json, built from the Drive export by
+  scripts/build_guides.py. A file whose name starts with the post's number ("03 Website post") is shown
+  with that post.
 """
+import json
+import os
+import re
+
 import dash
-from dash import html
+from dash import dcc, html
 
 import admin_ui as ui
 from utils.site_content import settings as site_settings
 
 dash.register_page(__name__, path='/admin/social-media')
 
+POSTS_FILE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'guides', 'social_posts.json'))
 
-def _card(title, text, url, tip=None):
+
+def _posts():
+    try:
+        return json.load(open(POSTS_FILE, encoding='utf-8'))
+    except (OSError, ValueError):
+        return []
+
+
+def _num(text):
+    m = re.match(r'^\s*(\d{2})(?!\d)', text or '')
+    return m.group(1) if m else None
+
+
+def _words(text):
+    return set(re.findall(r'[a-z]+', (text or '').lower()))
+
+
+def _matches(label, file_code):
+    """'03 Website post' belongs to the post graphic '03_Allura_Website_Post': same number and a shared word
+    ("02 Social Media folder" does not match '02_LinkedIn_Cover_1128x191')."""
+    return _num(label) == _num(file_code) and bool(_words(label) & _words(file_code))
+
+
+def _file_btn(f, cls="a-btn a-btn-outline a-btn-sm"):
+    return html.A(f"{f['label']} ↗", href=f['url'], target='_blank', rel='noopener', className=cls)
+
+
+def _card(title, body, extra=None):
+    return html.Div([html.Div([html.H6(title), extra] if extra else html.H6(title), className="a-card-head"),
+                     html.Div(body, className="a-card-body")], className="a-card mb-3")
+
+
+def _caption(p):
+    cid = f"sm-cap-{p['platform'].lower()}-{p['no']}"
+    no_caption = p['caption'].startswith('(')
     return html.Div([
-        html.Div(html.H6(title), className="a-card-head"),
         html.Div([
-            html.P(text, className="mb-3"),
-            ui.drive_button(url),
-            html.Div(tip, className="a-help mt-3") if tip else None,
-        ], className="a-card-body"),
-    ], className="a-card mb-3")
+            html.B(p['platform']), html.Span(f" · {p['schedule']}", className="text-muted"),
+            html.Span(f" · link: {p['link']}", className="text-muted") if p.get('link') else None,
+            html.Div([dcc.Clipboard(content=p['caption'], className="sm-copy", title="Copy caption"),
+                      html.Span("Copy caption", className="sm-copy-label")], className="sm-copy-wrap")
+            if not no_caption else None,
+        ], className="sm-cap-head"),
+        html.Div(p['caption'], id=cid, className="sm-cap-text"),
+    ], className="sm-cap")
 
 
 def layout(*args, **kwargs):
     s = site_settings()
-    pages = [html.A(label, href=s[key], target='_blank', rel='noopener', className="a-btn a-btn-outline")
+    files = [f for f in (s.get('social_files') or []) if (f.get('url') or '').startswith('https://')]
+    files = [f for f in files if f['url'] != s.get('drive_social_url')]      # the folder has its own button
+    posts = _posts()
+
+    # Launch posts: one block per graphic (same file on Facebook and LinkedIn), in posting order
+    by_file, order = {}, []
+    for p in posts:
+        key = p['file']
+        if key not in by_file:
+            by_file[key] = []
+            order.append(key)
+        by_file[key].append(p)
+    order.sort(key=lambda k: (_num(k) or '99', k))
+    used = set()
+    blocks = []
+    for key in order:
+        group = by_file[key]
+        f = next((f for f in files if _matches(f['label'], key)), None)
+        if f:
+            used.add(f['url'])
+        blocks.append(html.Div([
+            html.Div([
+                html.Div([html.Div(group[0]['post'], className="sm-post-t"),
+                          html.Div(group[0]['file'].replace('_', ' '), className="text-muted", style={'fontSize': '.78rem'})]),
+                _file_btn(f, "a-btn a-btn-primary a-btn-sm") if f else
+                html.Span("File link not set", className="chip plain", title="Add it in Website Content › Site settings"),
+            ], className="sm-post-head"),
+            *[_caption(p) for p in group],
+        ], className="sm-post"))
+
+    other_files = [f for f in files if f['url'] not in used]
+    drive_tip = ["In Google Drive, open the file and choose ", html.B("File › Download"), " (or right-click › ",
+                 html.B("Download"), "). Drive has no “Save” option. You need view access to the files; ask the "
+                 "Brand Custodian if a link says you don't have access."]
+    pages = [html.A(label, href=s[key], target='_blank', rel='noopener', className="a-btn a-btn-outline a-btn-sm")
              for label, key in (("Facebook page ↗", 'facebook_url'), ("LinkedIn page ↗", 'linkedin_url')) if s.get(key)]
+
     return html.Div([
         ui.page_header("Social Media Files",
                        "Launch posts, captions and brand files stay in Google Drive. Open them from here.",
-                       crumbs="Admin  /  Website  /  Social Media Files"),
+                       crumbs="Admin  /  Website  /  Social Media Files", guide='manual-9'),
         html.Div([
-            _card("Social media posts and captions",
-                  "The 02 Social Media folder: launch posts in each size (square 1:1 and others) and their captions.",
-                  s.get('drive_social_url'),
-                  tip=["To save a post to this computer: in Google Drive, right-click the file and choose ",
-                       html.B("Download"), " (Drive has no “Save” option). It goes to your Downloads folder."]),
-            _card("Brand Library",
-                  "Logos, letterhead and templates. These are the editable master files: make a copy before you change one.",
-                  s.get('drive_brand_url')),
-            _card("All Allura Website Files",
-                  "The main Google Drive folder, kept as the back-up of everything above.",
-                  s.get('drive_files_url')),
-            html.Div([
-                html.Div(html.H6("Post on"), className="a-card-head"),
-                html.Div(html.Div(pages, className="d-flex gap-2 flex-wrap") if pages else
-                         html.Div("No social media pages are set in Website Content › Site settings.", className="text-muted"),
-                         className="a-card-body"),
-            ], className="a-card"),
-        ], className="admin-container", style={'maxWidth': '900px'}),
+            _card("Google Drive", [
+                html.Div([ui.drive_button(s.get('drive_social_url'), "Open the 02 Social Media folder ↗"),
+                          *[_file_btn(f) for f in other_files]], className="d-flex gap-2 flex-wrap align-items-start"),
+                html.Div(drive_tip, className="a-help mt-3"),
+            ]),
+            _card("Launch posts and captions", blocks or html.Div("No launch posts found.", className="text-muted"),
+                  extra=html.Span("Copy the caption as is; SOP-07 says who clears a post first.",
+                                  className="text-muted", style={'fontSize': '.78rem'})),
+            _card("Guides", html.Div([
+                dcc.Link("Social Media Plan", href='/admin/guides/social-media-plan', className="a-btn a-btn-outline a-btn-sm"),
+                dcc.Link("SOP-07 Social media posting", href='/admin/guides/sop-07', className="a-btn a-btn-outline a-btn-sm"),
+                dcc.Link("SOP-15 Content planning", href='/admin/guides/sop-15', className="a-btn a-btn-outline a-btn-sm"),
+                dcc.Link("User Manual ch. 9", href='/admin/guides/manual-9', className="a-btn a-btn-outline a-btn-sm"),
+            ], className="d-flex gap-2 flex-wrap")),
+            _card("Brand Library", [
+                html.P("Logos, letterhead and templates. These are the editable master files: make a copy before you "
+                       "change one.", className="mb-3"),
+                ui.drive_button(s.get('drive_brand_url')),
+            ]),
+            _card("Post on", html.Div(pages, className="d-flex gap-2 flex-wrap") if pages else
+                  html.Div("No social media pages are set in Website Content › Site settings.", className="text-muted")),
+        ], className="admin-container", style={'maxWidth': '1000px'}),
     ], className="admin-shell")

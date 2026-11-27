@@ -122,7 +122,7 @@ def layout():
         dcc.Store(id='item-photo-current'),            # existing image_url when editing
         dcc.Store(id='item-photo-new'),                 # {'contents': data-uri, 'filename': ...} not yet saved
 
-        ui.page_header("Add item", "Add a product to the catalog.", crumbs="Admin  /  Items  /  Add item",
+        ui.page_header("Add item", "Add a product to the catalog.", crumbs="Admin  /  Items  /  Add item", guide='manual-3#s-3-2',
                        title_id='item-f-title', crumbs_id='item-f-crumbs',
                        actions=[dcc.Link("← Back to items", id='item-f-back', href='/admin/items', className="a-btn a-btn-light")]),
         html.Div([

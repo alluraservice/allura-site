@@ -337,6 +337,21 @@ UPDATE site_content
 UPDATE site_content SET value = replace(value::text, 'AlluBot', 'Allura Bot')::jsonb
  WHERE value::text LIKE '%AlluBot%';
 """),
+    # D-19: the Google Drive links for Admin › Social Media Files and Guides (from the Drive export README,
+    # Nov 27). Filled once and only where still empty; after that they are edited in Website Content › Site settings.
+    ("2026_11_27_guides_drive_links", """
+INSERT INTO site_content (key, value, updated_at, updated_by) VALUES ('settings', '{}'::jsonb, NOW(), 'system')
+ON CONFLICT (key) DO NOTHING;
+UPDATE site_content
+   SET value = value
+       || CASE WHEN COALESCE(value->>'drive_social_url', '') = '' THEN '{"drive_social_url": "https://drive.google.com/drive/folders/1hvo2qUI9-QZnNCIYf5WvA6Brkzh7423a"}'::jsonb ELSE '{}'::jsonb END
+       || CASE WHEN COALESCE(value->>'drive_sops_url', '') = '' THEN '{"drive_sops_url": "https://drive.google.com/drive/folders/1kr5TI5e0Y9XnV6cqDjwbTxwIe7J5X_2D"}'::jsonb ELSE '{}'::jsonb END
+       || CASE WHEN jsonb_typeof(value->'social_files') = 'array' AND jsonb_array_length(value->'social_files') > 0
+               THEN '{}'::jsonb
+               ELSE '{"social_files": [{"label": "02 Social Media folder", "url": "https://drive.google.com/drive/folders/1hvo2qUI9-QZnNCIYf5WvA6Brkzh7423a"}, {"label": "Launch Posts + Captions (sheet)", "url": "https://docs.google.com/spreadsheets/d/1Y7qYqjZBbuWsJA05EziCWZDDaCvFsLsCrRlTuLB5A5g/edit"}, {"label": "Social Media Plan v1.0 (doc)", "url": "https://docs.google.com/document/d/1uQIqhudve2DQqIy_hCBVQNf6ZLlQrKb6g29P4xivJ4c/edit"}, {"label": "Profile Texts and Templates (sheet)", "url": "https://docs.google.com/spreadsheets/d/13qk2_YqKXTM2jhkumfLvKuW_sQhC1MPydKWH-4-sxnA/edit"}, {"label": "01 Facebook Cover 1640×924", "url": "https://docs.google.com/presentation/d/1-SNr2NdId4NkJfuhvSfH0aptsxFS1ZCW1OVbYD1OM5U/edit"}, {"label": "02 LinkedIn Cover 1128×191", "url": "https://docs.google.com/presentation/d/15OmGoZWRBXWf75MmjgEl2Ei9d6eBjjwBwq8vlTZY-mY/edit"}, {"label": "03 Website post", "url": "https://docs.google.com/presentation/d/1hrmkezX3zZmxXM7ue5amde78dUj6DVKAaNA2kVLRjUQ/edit"}, {"label": "04 About Us post", "url": "https://docs.google.com/presentation/d/1VBIlgrxrU0nqZCFL1PzYouRggNnQkEHETZLPEppRDUY/edit"}, {"label": "05 Products post", "url": "https://docs.google.com/presentation/d/1MmJuSYvNHUYreu2ZVYspC_WXz-iKNW-3cwGXhhtxIms/edit"}, {"label": "06 Services post", "url": "https://docs.google.com/presentation/d/1j8gLR7YHsB0wU-qZlBhOw_3C-qUyxjItM5-8SGxcLV4/edit"}, {"label": "07 Social media mockups (PDF)", "url": "https://drive.google.com/file/d/1llutXPbqMj4DziHdfkVfLYkNMJGSUvQw/view"}]}'::jsonb END,
+       updated_at = NOW()
+ WHERE key = 'settings';
+"""),
 ]
 
 

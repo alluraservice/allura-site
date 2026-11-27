@@ -27,7 +27,7 @@ ADMIN_NAV = [
                  ("Categories & Modalities", '/admin/categories', 'product_icon.svg', False)]),         # D-20
     ("Website", [("Website Content", '/admin/website', 'website_globe.svg', False),
                  ("Social Media Files", '/admin/social-media', 'facebook.svg', False)]),               # D-19
-    ("Help", [("Guides: SOPs & User Manual", '/admin/guides', 'quote.svg', True)]),                    # D-19
+    ("Help", [("Guides: SOPs & User Manual", '/admin/guides', 'quote.svg', False)]),                   # D-19
     ("Admin", [("Accounts", '/admin/accounts', 'accounts.svg', False)]),
 ]
 

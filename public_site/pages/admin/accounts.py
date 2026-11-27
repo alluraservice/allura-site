@@ -144,7 +144,7 @@ def layout():
         dcc.Store(id='acc-refresh', data=0),
         dcc.Store(id='acc-me', data={}),
         ui.page_header("Accounts", "Admin users, their roles, and who can manage access to this site.",
-                       crumbs="Admin  /  Accounts",
+                       crumbs="Admin  /  Accounts", guide='manual-6',
                        actions=[html.Button("+  Invite admin", id='acc-add-open', n_clicks=0,
                                             className="a-btn a-btn-light", style=HIDE)]),
         html.Div([

@@ -22,6 +22,10 @@ ensure_admin_schema()
 from utils.media import register_media_routes
 register_media_routes(server)
 
+# Guide screenshots at /guides-img/... (signed-in admins only, see pages/admin/guides.py)
+from pages.admin.guides import register_guides_routes
+register_guides_routes(server)
+
 # Importing commonmodules and pages
 import commonmodules as cm
 import admin_commonmodules as admin_cm
@@ -155,8 +159,10 @@ def displaypage(pathname, session_email, search):
         returnlayout = _render(categories)
     elif pathname == '/admin/social-media':
         returnlayout = _render(social_media)
-    elif pathname == '/admin/guides':
+    elif pathname in ('/admin/guides', '/admin/guides/'):
         returnlayout = _render(guides)
+    elif pathname.startswith('/admin/guides/'):
+        returnlayout = guides.page_layout(pathname[len('/admin/guides/'):].strip('/'))
     else:
         returnlayout = 'error404'
 
