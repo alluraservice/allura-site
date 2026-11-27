@@ -35,6 +35,27 @@ def _stat(href, k, v, s=None, cls=''):
                     href=href, className="stat-link")
 
 
+def _today_card(n, latest):
+    """The big "New today" card at the top of the Dashboard (UAT D-08: the small counter was hard to find)."""
+    rows = [html.Li([html.B(iq.get('customer_name') or '(no name)'),
+                     html.Span(ui.short_when(iq.get('created_at')), className="when")])
+            for iq in latest]
+    return html.Div([
+        html.Div([
+            html.Div("New today", className="today-k"),
+            html.Div(str(n), className="today-num"),
+            html.Div("inquiry received today" if n == 1 else "inquiries received today", className="today-s"),
+        ], className="today-count"),
+        html.Div([
+            html.Div("Latest today", className="today-k") if rows else None,
+            html.Ul(rows, className="today-list") if rows else
+            html.Div("No new inquiries yet today.", className="today-none"),
+        ], className="today-latest"),
+        dcc.Link("View today's inquiries →", href='/admin/inquiries?period=today',
+                 className="a-btn a-btn-primary today-btn"),
+    ], className="today-card mb-3" + (" has-new" if n else ""))
+
+
 def _quick(href, icon, title, sub, bg):
     return dcc.Link(html.Div([
         html.Img(src=app.get_asset_url(icon), className='admin-card-icon'),
@@ -73,10 +94,9 @@ def protect_and_render_dashboard(first_name, session_email):
         actions=[html.A("View website ↗", href='/home', target='_blank', className="a-btn a-btn-light")],
     )
 
+    today = _today_card(counts.get('today', 0), search_inquiries('inbox', period='today', sort='newest', limit=3))
+
     stats = html.Div([
-        # UAT T8.1: "how many new inquiries came in today" now has its own counter
-        _stat('/admin/inquiries', "New today", counts.get('today', 0), "Inquiries received today",
-              'amber' if counts.get('today') else ''),
         _stat('/admin/inquiries', "Unread inquiries", counts.get('unread', 0), "Waiting in the inbox",
               'amber' if counts.get('unread') else ''),
         _stat('/admin/inquiries', "Urgent", counts.get('Urgent', 0), "Marked urgent, not resolved",
@@ -136,6 +156,7 @@ def protect_and_render_dashboard(first_name, session_email):
     content = html.Div([
         header,
         html.Div([
+            today,
             stats,
             html.Div([
                 html.Div([quick, attention_card]),

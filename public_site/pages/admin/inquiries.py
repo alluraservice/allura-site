@@ -552,6 +552,18 @@ def open_inquiry(_, refresh):
 
 
 @callback(
+    Output('inq-f-period', 'value'),
+    Input('url', 'search'),
+)
+def period_from_link(search):
+    """/admin/inquiries?period=today (the Dashboard's "View today's inquiries") opens with that filter set."""
+    value = (parse_qs((search or '').lstrip('?')).get('period') or [None])[0]
+    if value not in ('today', '7d', '30d', '90d', 'year'):
+        raise dash.exceptions.PreventUpdate
+    return value
+
+
+@callback(
     Output('inq-active', 'data', allow_duplicate=True),
     Output('inq-refresh', 'data', allow_duplicate=True),
     Input('url', 'search'),
