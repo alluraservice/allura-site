@@ -113,7 +113,7 @@ def _category_card(c):
         html.Div([
             *[_mod_row(m) for m in mods],
             html.Div("No modalities yet.", className="text-muted py-2") if not mods else None,
-            html.Button("Add modality", id={'type': 'cat-add-mod', 'index': c['id']}, n_clicks=0,
+            html.Button(ui.ic("Add modality", "plus"), id={'type': 'cat-add-mod', 'index': c['id']}, n_clicks=0,
                         className="a-btn a-btn-outline a-btn-sm mt-2"),
         ], className="a-card-body"),
     ], className="a-card mb-3", **ui.filter_group(f"{c['name']} {c['description']}"))
