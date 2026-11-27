@@ -61,11 +61,11 @@ def layout(search=None):
                 html.Div(id='signin-forgot-feedback'),
                 html.Button("Send recovery email", id='signin-send-recovery', n_clicks=0, type='button',
                             className="a-btn a-btn-primary a-btn-lg w-100 mt-2"),
-                html.Div(html.Button("← Back to sign-in", id='signin-show-login', n_clicks=0, type='button',
+                html.Div(html.Button("Back to sign-in", id='signin-show-login', n_clicks=0, type='button',
                                      className="a-link small"), className="text-center mt-3"),
             ], id='signin-forgot-view', style={'display': 'none'}),
 
-            html.Div(dcc.Link("← Back to the Allura website", href='/home'), className="signin-back"),
+            html.Div(dcc.Link("Back to the Allura website", href='/home'), className="signin-back"),
         ], className="signin-card"),
     ], className="signin-page")
 

@@ -50,8 +50,11 @@
     .item-card-title { font-size: .84rem; }
     .item-tile .tile-badges { top: 8px; left: 8px; }
 
-    /* ---------- Contact form: full-width submit button ---------- */
-    #contact-submit-btn { width: 100%; }
+    /* ---------- Main buttons full width on phones (Brand Bible p. 41, docs/BRAND_RULES.md 3) ---------- */
+    .a-btn-lg, .btn-green, .btn-white { width: 100%; }
+    .modal-actions { flex-direction: column-reverse; align-items: stretch; }   /* main action on top */
+    .modal-actions .a-btn { width: 100%; }
+    .editor-actions .a-btn { flex: 1 1 0; }
 
     /* ---------- Analytics report on screen: stack the header ---------- */
     .report-sheet { padding: 18px 16px 14px; }

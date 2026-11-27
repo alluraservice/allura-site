@@ -25,7 +25,7 @@ def _category_cards():
                         html.P(cat.get("description") or "Explore advanced diagnostic solutions and clinical essentials.",
                                className="category-desc"),
                     ], className="category-text-group"),
-                    html.Span("view products", className="category-link-btn")
+                    html.Span("view products ›", className="category-link-btn")
                 ], className="category-content")
             ], href=ui.catalog_href('category', cat['id']), className="category-card", style={"width": "100%"})
         ], className="col-lg-4 col-md-6 mb-4 category-col")
@@ -51,7 +51,6 @@ def layout(*args, **kwargs):
                         "and essential supplies engineered for superior patient care.",
                         className="card-text"
                     ),
-                    html.A("View All Products", href="/products/all", className="btn-white")
                 ], className="section-card-content")
             ], className="section-card", style={
                 "backgroundImage": "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/assets/pictures/products/radiology/radiology_cover.jpg')",

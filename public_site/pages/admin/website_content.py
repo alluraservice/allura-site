@@ -13,7 +13,7 @@ Lets Allura staff change the website's words and photos without editing code:
 How the editor works
 - Each tab edits one section. Edits are kept while switching tabs, but only "Save changes" puts them
   on the website (the public pages read utils/site_content.py, cached for up to 20 seconds).
-- Lists (stats, timeline, leaders…) have "+ Add" and "Remove" buttons, except lists with a fixed
+- Lists (stats, timeline, leaders…) have "Add …", "Move up" and "Remove …" buttons, except lists with a fixed
   layout (the three Home cards, the three service areas and the Allura Bot questions).
 - "Undo last save" goes back one save. "Restore original" brings back the content the website had
   before this editor existed. Every save is kept in site_content_history.
@@ -287,9 +287,9 @@ def _list_block(section, key, label, help_text, fields, opts, rows):
             head.append(html.Span(row.get('key'), className="chip plain chip-ref ms-2"))
         if not fixed:
             head.append(html.Div([
-                html.Button("↑", id={'type': 'wc-up', 'path': base}, n_clicks=0, title="Move up",
+                html.Button("Move up", id={'type': 'wc-up', 'path': base}, n_clicks=0,
                             className="a-btn a-btn-outline a-btn-sm", disabled=i == 0),
-                html.Button("Remove", id={'type': 'wc-del', 'path': base}, n_clicks=0,
+                html.Button(f"Remove {opts.get('item', 'row').lower()}", id={'type': 'wc-del', 'path': base}, n_clicks=0,
                             className="a-btn a-btn-danger a-btn-sm",
                             disabled=len(rows) <= opts.get('min', 1)),
             ], className="ms-auto d-flex gap-2"))
@@ -303,7 +303,7 @@ def _list_block(section, key, label, help_text, fields, opts, rows):
                                className="wc-row"))
     add = None
     if not fixed and len(rows) < opts.get('max', 20):
-        add = html.Button(f"+ Add {opts.get('item', 'row').lower()}", id={'type': 'wc-add', 'path': key}, n_clicks=0,
+        add = html.Button(f"Add {opts.get('item', 'row').lower()}", id={'type': 'wc-add', 'path': key}, n_clicks=0,
                           className="a-btn a-btn-outline a-btn-sm mt-2")
     return html.Div([
         html.Label(label, className="a-label"),

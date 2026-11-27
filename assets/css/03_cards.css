@@ -71,7 +71,7 @@
 .category-title { font-size: 1.45rem; font-weight: 700; margin-bottom: 8px; color: var(--dark-green); }
 .category-desc { font-size: .9rem; line-height: 1.45; color: var(--a-muted); margin-bottom: 0; }
 .category-link-btn {
-    background-color: var(--green); color: #fff; padding: 8px 24px; border-radius: 50px; font-weight: 600; font-size: .9rem;
+    background-color: var(--green); color: var(--white); padding: 8px 24px; border-radius: 999px; font-weight: 600; font-size: .9rem;
     text-transform: lowercase; box-shadow: 0 4px 10px rgba(0, 100, 0, .18); transition: background-color .2s ease;
 }
 .category-card:hover .category-link-btn { background-color: var(--dark-green); }
@@ -94,15 +94,15 @@
 .modality-card:hover .modality-link { color: rgba(255, 255, 255, .85); }
 
 .carousel-btn {
-    position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; width: 45px; height: 90px;
-    background-color: rgba(0,0,0,.25); border: none; color: #fff; font-size: 1.5rem;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-    transition: background-color .3s ease, opacity .3s ease;
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; width: 44px; height: 44px;
+    background-color: var(--white); border: none; border-radius: 50%; color: var(--green); font-size: 1.5rem; line-height: 1;
+    box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: background-color .2s ease, opacity .3s ease;
 }
-.carousel-btn:hover { background-color: rgba(0,0,0,.4); }
+.carousel-btn:hover { background-color: var(--a-select); color: var(--dark-green); }
 .carousel-btn.hidden { opacity: 0; pointer-events: none; }   /* toggled by assets/carousel.js */
-.carousel-btn-left { left: 0; border-radius: 0 45px 45px 0; }
-.carousel-btn-right { right: 0; border-radius: 45px 0 0 45px; }
+.carousel-btn-left { left: 8px; }
+.carousel-btn-right { right: 8px; }
 
 /* ---------- Item cards (public product list + admin items + editor preview) ---------- */
 .item-card {

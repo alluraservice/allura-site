@@ -59,7 +59,7 @@ def layout(id=None, **kwargs):
 
             html.Div(id='quote-inquiry-feedback', className="mt-3"),
             html.Div([
-                html.Button("Submit", id='btn-submit-inquiry', n_clicks=0, className='a-btn a-btn-primary a-btn-lg'),
+                html.Button("Send request", id='btn-submit-inquiry', n_clicks=0, className='a-btn a-btn-primary a-btn-lg'),
             ], className="modal-actions"),
         ])
     ], id='quote-inquiry-modal', size='lg', centered=True, is_open=False, className="a-modal")
@@ -105,7 +105,7 @@ def update_product_detail_page(search):
         return html.Div([
             html.H3("Product Not Found", className="text-muted mb-2"),
             html.P("This product may have been moved or is no longer listed.", className="text-muted"),
-            dcc.Link("Back to Product List", href="/products/all", className="a-btn a-btn-primary a-btn-lg mt-2"),
+            dcc.Link("Back to products", href="/products/all", className="a-btn a-btn-primary a-btn-lg mt-2"),
         ], className="a-card site-card-pad text-center py-5")
 
     item_name = item.get("name") or item.get("title") or "Product Details"
@@ -127,8 +127,8 @@ def update_product_detail_page(search):
         html.Span(item_name, className="here"),
         html.Div(className="grow"),
         html.Span("Featured", className="chip chip-pending plain") if item.get('is_featured') else None,
-        dcc.Link("← Back to Product List", href=mod_href if item.get('modality_id') else "/products/all",
-                 className="a-btn a-btn-outline a-btn-sm"),
+        dcc.Link("Back to products", href=mod_href if item.get('modality_id') else "/products/all",
+                 className="crumb crumb-back"),
     ], className="detail-bar")
 
     details_body = html.Div([
@@ -151,10 +151,10 @@ def update_product_detail_page(search):
                 ], className="detail-facts"),
                 html.Button([ui.icon_img("/assets/icons/contact_us.svg", class_name="btn-ico btn-ico-white"), "Contact Sales"],
                             id="btn-open-quote-modal", n_clicks=0,
-                            className="btn btn-green rounded-pill fw-semibold px-4 py-2 text-white"),
+                            className="a-btn a-btn-primary a-btn-lg"),
                 html.Div([
                     "Need installation, maintenance or power protection for this equipment? ",
-                    dcc.Link("See our services →", href="/services", style={"whiteSpace": "nowrap"}),  # keep the link on one line
+                    dcc.Link("See our services ›", href="/services", style={"whiteSpace": "nowrap"}),  # keep the link on one line
                 ], className="service-note"),
             ], className="col-lg-7 col-md-6 ps-lg-5"),
         ], className="row align-items-center"),
@@ -209,7 +209,7 @@ def toggle_quote_modal(open_clicks, close_clicks, item_name, image_path):
     Input('btn-submit-inquiry', 'n_clicks'),
     *[State(i, 'value') for i in FIELD_IDS],
     State('modal-item-name-store', 'data'),
-    running=sending_state('btn-submit-inquiry'),
+    running=sending_state('btn-submit-inquiry', "Send request"),
     prevent_initial_call=True,
 )
 def submit_quote_inquiry(n, customer, address, person, dept, phone, email, machine, remarks, item_name):

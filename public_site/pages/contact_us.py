@@ -40,7 +40,7 @@ def layout(*args, **kwargs):
             ], className="form-row"),
             html.Div(id="contact-feedback", className="mt-3"),
             html.Div(
-                dbc.Button("Submit", id="contact-submit-btn", n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
+                dbc.Button("Send inquiry", id="contact-submit-btn", n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
                 className="d-flex justify-content-end mt-4"),
         ], className="a-card-body", style={"padding": "20px 22px 22px"}),
     ], className="a-card")
@@ -102,7 +102,7 @@ def layout(*args, **kwargs):
     *[Output(i, 'value') for i in FIELD_IDS],
     Input('contact-submit-btn', 'n_clicks'),
     *[State(i, 'value') for i in FIELD_IDS],
-    running=sending_state('contact-submit-btn'),
+    running=sending_state('contact-submit-btn', "Send inquiry"),
     prevent_initial_call=True,
 )
 def submit_contact_inquiry(n, customer, address, person, dept, phone, email, inquiry, remarks):

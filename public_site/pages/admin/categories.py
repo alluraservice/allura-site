@@ -58,7 +58,7 @@ def layout(*args, **kwargs):
         dcc.Store(id='cat-del-target'),
         ui.page_header("Categories & Modalities", "How the product catalog is organised on the website.",
                        crumbs="Admin  /  Catalog  /  Categories & Modalities", guide='manual-3',
-                       actions=[html.Button("+  Add category", id='cat-add', n_clicks=0, className="a-btn a-btn-light")]),
+                       actions=[html.Button("Add category", id='cat-add', n_clicks=0, className="a-btn a-btn-light")]),
         html.Div([
             html.P(["Each ", html.B("category"), " (e.g. Imaging & Radiology) holds ", html.B("modalities"),
                     " (e.g. Ultrasound), and every item belongs to one modality. Changes show on the website straight away."],
@@ -88,7 +88,7 @@ def _mod_row(m):
         html.Div([
             html.Button("Edit", id={'type': 'cat-edit', 'kind': 'modality', 'index': m['id']}, n_clicks=0,
                         className="a-btn a-btn-outline a-btn-sm"),
-            html.Button("Delete", id={'type': 'cat-del', 'kind': 'modality', 'index': m['id']}, n_clicks=0,
+            html.Button("Delete modality", id={'type': 'cat-del', 'kind': 'modality', 'index': m['id']}, n_clicks=0,
                         className="a-btn a-btn-danger a-btn-sm"),
         ], className="cm-actions"),
     ], className="cm-row")
@@ -105,14 +105,14 @@ def _category_card(c):
             html.Div([
                 html.Button("Edit", id={'type': 'cat-edit', 'kind': 'category', 'index': c['id']}, n_clicks=0,
                             className="a-btn a-btn-outline a-btn-sm"),
-                html.Button("Delete", id={'type': 'cat-del', 'kind': 'category', 'index': c['id']}, n_clicks=0,
+                html.Button("Delete category", id={'type': 'cat-del', 'kind': 'category', 'index': c['id']}, n_clicks=0,
                             className="a-btn a-btn-danger a-btn-sm"),
             ], className="cm-actions"),
         ], className="a-card-head cm-head"),
         html.Div([
             *[_mod_row(m) for m in mods],
             html.Div("No modalities yet.", className="text-muted py-2") if not mods else None,
-            html.Button("+  Add modality", id={'type': 'cat-add-mod', 'index': c['id']}, n_clicks=0,
+            html.Button("Add modality", id={'type': 'cat-add-mod', 'index': c['id']}, n_clicks=0,
                         className="a-btn a-btn-outline a-btn-sm mt-2"),
         ], className="a-card-body"),
     ], className="a-card mb-3")

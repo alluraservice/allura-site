@@ -43,7 +43,7 @@ def layout(*args, **kwargs):
         html.H5("This link has expired or was already used"),
         html.P("Reset links work once and expire after an hour. Request a new one from the Login pop-up "
                "(“Forgot password?”).", className="text-muted"),
-        dcc.Link("Go to login", href='/home?login=1', refresh=True, className="a-btn a-btn-primary"),
+        dcc.Link("Sign in", href='/home?login=1', refresh=True, className="a-btn a-btn-primary"),
     ], id='rp-invalid', className="text-center", style={'display': 'none'})
 
     return html.Div([
@@ -114,7 +114,7 @@ def save_new_password(n, new, confirm, search):
     if notify:
         send_password_changed_notice(notify, reset.get('name'))
     return html.Div([html.B("Your password was changed. "), "You can now sign in with it. ",
-                     dcc.Link("Go to login", href='/home?login=1', refresh=True)],
+                     dcc.Link("Sign in", href='/home?login=1', refresh=True)],
                     className="a-alert a-alert-ok"), True, '', ''
 
 

@@ -39,7 +39,7 @@ def layout(*args, **kwargs):
         categories = []
 
     sidebar_children = [
-        html.Button("ALL PRODUCTS", id={'type': 'filter-btn', 'filter_type': 'all', 'target_id': 'none'},
+        html.Button("All products", id={'type': 'filter-btn', 'filter_type': 'all', 'target_id': 'none'},
                     className="sidebar-row sidebar-all-products btn bg-transparent text-start w-100 active")
     ]
     mobile_options = [{'label': 'All products', 'value': 'all|none'}]

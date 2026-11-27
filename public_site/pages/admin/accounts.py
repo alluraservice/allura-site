@@ -118,19 +118,13 @@ def layout():
             html.Div("Password", className="a-section-title mt-4"),
             html.Div([
                 html.Div(id='acc-m-pw-info', className="text-muted", style={'fontSize': '.84rem'}),
-                dcc.ConfirmDialogProvider(
-                    html.Button("Reset & email a temporary password", className="a-btn a-btn-outline a-btn-sm"),
-                    id='acc-m-reset', message="Generate a new temporary password for this user and email it to them? "
-                                              "Their current password will stop working."),
+                html.Button("Reset password", id='acc-m-reset', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
             ], className="d-flex justify-content-between align-items-center gap-3 flex-wrap"),
             html.Div("Delete account", className="a-section-title mt-4"),
             html.Div([
                 html.Div("Removes their access to the admin site. Inquiries assigned to them become unassigned.",
                          className="text-muted", style={'fontSize': '.84rem'}),
-                dcc.ConfirmDialogProvider(
-                    html.Button("Delete account", className="a-btn a-btn-danger a-btn-sm"),
-                    id='acc-m-delete', message="Delete this account permanently? They will no longer be able to sign in. "
-                                               "This can't be undone."),
+                html.Button("Delete account", id='acc-m-delete', n_clicks=0, className="a-btn a-btn-danger a-btn-sm"),
             ], className="d-flex justify-content-between align-items-center gap-3 flex-wrap"),
         ], id='acc-m-manage-tools'),
         html.Div(id='acc-manage-feedback', className="mt-3"),
@@ -141,11 +135,14 @@ def layout():
     ]), id='acc-manage-modal', size='lg', centered=True, is_open=False, className="a-modal")
 
     return html.Div([
+        # Confirmation pop-ups for the Manage window (docs/BRAND_RULES.md 3: confirm in a pop-up, not the browser)
+        ui.delete_modal('acc-reset', "Reset password?", confirm="Reset password", danger=False),
+        ui.delete_modal('acc-del', "Delete account?", confirm="Delete account"),
         dcc.Store(id='acc-refresh', data=0),
         dcc.Store(id='acc-me', data={}),
         ui.page_header("Accounts", "Admin users, their roles, and who can manage access to this site.",
                        crumbs="Admin  /  Accounts", guide='manual-6',
-                       actions=[html.Button("+  Invite admin", id='acc-add-open', n_clicks=0,
+                       actions=[html.Button("Invite admin", id='acc-add-open', n_clicks=0,
                                             className="a-btn a-btn-light", style=HIDE)]),
         html.Div([
             dbc.Alert(id='acc-toast', is_open=False, duration=5000, dismissable=True, className="a-alert a-alert-ok mb-3"),
@@ -490,12 +487,50 @@ def save_manage(n, account_id, role, status, personal_email, contact, can_manage
 
 
 @callback(
+    Output('acc-reset-delete-modal', 'is_open'),
+    Output('acc-reset-delete-text', 'children'),
+    Input('acc-m-reset', 'n_clicks'),
+    Input('acc-reset-delete-cancel', 'n_clicks'),
+    State('acc-manage-id', 'data'),
+    prevent_initial_call=True,
+)
+def ask_reset(_open, _cancel, account_id):
+    if ctx.triggered_id == 'acc-reset-delete-cancel':
+        return False, no_update
+    a = get_account_by_id(account_id) if account_id else None
+    if not (ctx.triggered and ctx.triggered[0].get('value')) or not a:
+        raise dash.exceptions.PreventUpdate
+    return True, ["A new temporary password will be made for ", html.B(a['name']), " and emailed to them. "
+                  "Their current password stops working."]
+
+
+@callback(
+    Output('acc-del-delete-modal', 'is_open'),
+    Output('acc-del-delete-text', 'children'),
+    Input('acc-m-delete', 'n_clicks'),
+    Input('acc-del-delete-cancel', 'n_clicks'),
+    State('acc-manage-id', 'data'),
+    prevent_initial_call=True,
+)
+def ask_delete_account(_open, _cancel, account_id):
+    if ctx.triggered_id == 'acc-del-delete-cancel':
+        return False, no_update
+    a = get_account_by_id(account_id) if account_id else None
+    if not (ctx.triggered and ctx.triggered[0].get('value')) or not a:
+        raise dash.exceptions.PreventUpdate
+    return True, [html.B(a['name']), " will no longer be able to sign in. Inquiries assigned to them become "
+                  "unassigned. This can't be undone."]
+
+
+@callback(
+    Output('acc-reset-delete-modal', 'is_open', allow_duplicate=True),
     Output('acc-manage-feedback', 'children', allow_duplicate=True),
     Output('acc-refresh', 'data', allow_duplicate=True),
-    Input('acc-m-reset', 'submit_n_clicks'),
+    Input('acc-reset-delete-confirm', 'n_clicks'),
     State('acc-manage-id', 'data'),
     State('acc-refresh', 'data'),
     State('session-admin-email', 'data'),
+    running=ui.deleting_state('acc-reset', "Resetting…", "Reset password"),
     prevent_initial_call=True,
 )
 def reset_password(n, account_id, refresh, session_email):
@@ -503,7 +538,7 @@ def reset_password(n, account_id, refresh, session_email):
         raise dash.exceptions.PreventUpdate
     me = _me(session_email)
     if not me or not me.get('can_manage_accounts'):
-        return ui.alert("You don't have permission to reset passwords.", 'err'), no_update
+        return False, ui.alert("You don't have permission to reset passwords.", 'err'), no_update
     a = get_account_by_id(account_id)
     if not a:
         raise dash.exceptions.PreventUpdate
@@ -512,37 +547,39 @@ def reset_password(n, account_id, refresh, session_email):
     to = a.get('personal_email') or a['email']
     sent, info = send_account_credentials(to, a['name'], a['email'], temp_pw, a.get('role'), is_reset=True)
     if sent:
-        return ui.alert(f"Password reset. A temporary password was emailed to {to}.", 'ok'), (refresh or 0) + 1
-    return ui.alert([f"Password reset, but the email failed ({info}). Temporary password: ",
-                     html.Code(temp_pw), " (shown once)."], 'err'), (refresh or 0) + 1
+        return False, ui.alert(f"Password reset. A temporary password was emailed to {to}.", 'ok'), (refresh or 0) + 1
+    return False, ui.alert([f"Password reset, but the email failed ({info}). Temporary password: ",
+                            html.Code(temp_pw), " (shown once)."], 'err'), (refresh or 0) + 1
 
 
 @callback(
+    Output('acc-del-delete-modal', 'is_open', allow_duplicate=True),
     Output('acc-manage-modal', 'is_open', allow_duplicate=True),
     Output('acc-manage-feedback', 'children', allow_duplicate=True),
     Output('acc-refresh', 'data', allow_duplicate=True),
     Output('acc-toast', 'children', allow_duplicate=True),
     Output('acc-toast', 'is_open', allow_duplicate=True),
-    Input('acc-m-delete', 'submit_n_clicks'),
+    Input('acc-del-delete-confirm', 'n_clicks'),
     State('acc-manage-id', 'data'),
     State('acc-refresh', 'data'),
     State('session-admin-email', 'data'),
+    running=ui.deleting_state('acc-del', "Deleting…", "Delete account"),
     prevent_initial_call=True,
 )
 def remove_account(n, account_id, refresh, session_email):
     if not n or not account_id:
         raise dash.exceptions.PreventUpdate
-    keep = (no_update, no_update, no_update)
+    keep = (no_update, no_update, no_update)          # refresh, toast text, toast open
     me = _me(session_email)
     a = get_account_by_id(account_id)
     if not me or not me.get('can_manage_accounts'):
-        return (no_update, ui.alert("You don't have permission to delete accounts.", 'err')) + keep
+        return (False, no_update, ui.alert("You don't have permission to delete accounts.", 'err')) + keep
     if not a:
         raise dash.exceptions.PreventUpdate
     if a['id'] == me['id']:
-        return (no_update, ui.alert("You can't delete your own account.", 'warn')) + keep
+        return (False, no_update, ui.alert("You can't delete your own account.", 'warn')) + keep
     if a.get('can_grant_access') and count_access_granters(exclude_id=a['id']) == 0:
-        return (no_update, ui.alert("This is the only account that can grant access, so it can't be deleted.", 'warn')) + keep
+        return (False, no_update, ui.alert("This is the only account that can grant access, so it can't be deleted.", 'warn')) + keep
     if not delete_account(account_id):
-        return (no_update, ui.alert("The account couldn't be deleted. Check the database connection.", 'err')) + keep
-    return False, None, (refresh or 0) + 1, f"Deleted the account for {a['name']}.", True
+        return (False, no_update, ui.alert("The account couldn't be deleted. Check the database connection.", 'err')) + keep
+    return False, False, None, (refresh or 0) + 1, f"Deleted the account for {a['name']}.", True

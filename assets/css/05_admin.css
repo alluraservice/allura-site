@@ -44,7 +44,8 @@
 .inq-row.active { background: var(--a-select); border-left-color: var(--dark-green); }
 .inq-row .form-check { margin: 2px 0 0; min-height: 0; padding-left: 0; }
 .inq-row .form-check-input { margin: 0; float: none; cursor: pointer; }
-.star-btn { border: 0; background: transparent; padding: 0; line-height: 1; font-size: 1.05rem; color: #c3ccbf; cursor: pointer; margin-top: -1px; }
+.star-btn { border: 0; background: transparent; padding: 0; line-height: 1; font-size: 1.05rem; color: #c3ccbf; cursor: pointer; margin-top: -1px; position: relative; }
+.star-btn::after { content: ""; position: absolute; inset: -14px; }   /* 44 px tap area without moving the layout */
 .star-btn:hover { color: #c99700; }
 .star-btn.on { color: #e0a800; }
 .inq-row-main { cursor: pointer; min-width: 0; }
@@ -145,11 +146,12 @@
 .item-tile:hover .tile-actions, .item-tile:focus-within .tile-actions { opacity: 1; transform: none; }
 @media (hover: none) { .item-tile .tile-actions { opacity: 1; transform: none; } }
 .tile-btn {
-    height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--a-line); background: #fff;
+    min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--green); background: var(--white);
     display: inline-flex; align-items: center; justify-content: center; font-size: .74rem; font-weight: 700; line-height: 1;
     font-family: var(--glacial); color: var(--dark-green); box-shadow: 0 2px 8px rgba(8,64,8,.12); cursor: pointer; text-decoration: none;
 }
-.tile-btn:hover { background: var(--green); color: #fff; border-color: var(--green); }
+.tile-btn:hover { background: var(--green); color: var(--white); border-color: var(--green); }
+.tile-btn.danger { color: var(--st-urgent); border-color: var(--st-urgent); }
 .tile-btn.danger:hover { background: var(--st-urgent); border-color: var(--st-urgent); }
 .item-add-card {
     height: 100%; min-height: 230px; border: 2px dashed #c9d8bb; border-radius: 14px; background: #fafcf7;
@@ -337,7 +339,7 @@ body:has(.signin-page) .allubot-panel { display: none; }
     padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--a-line); background: #fafcf7; display: grid; gap: 2px;
 }
-.side-foot .side-logout { margin: 8px 10px 0; border: 0; }
+.side-foot .side-logout { margin: 8px 10px 0; }
 
 .admin-topbar, .admin-side-backdrop { display: none; }
 
@@ -374,7 +376,7 @@ body:has(.signin-page) .allubot-panel { display: none; }
         padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px; background: #fff; border-bottom: 1px solid var(--a-line);
     }
     .admin-topbar-menu {
-        display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+        display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
         border: 0; border-radius: 10px; background: var(--green);
     }
     .admin-topbar-menu img { width: 20px; height: 20px; }
@@ -482,7 +484,15 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .sm-cap { border-top: 1px dashed var(--a-line); padding-top: 8px; margin-top: 8px; }
 .sm-cap-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .82rem; }
 .sm-cap-text { white-space: pre-line; font-size: .88rem; margin-top: 6px; background: #fafcf7; border-radius: 8px; padding: 8px 10px; }
-.sm-copy-wrap { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
-                border: 1px solid var(--a-line); border-radius: 999px; font-weight: 700; color: var(--green); }
-.sm-copy { cursor: pointer; display: inline-flex; }
-.sm-copy-label { font-size: .76rem; }
+/* "Copy caption": the whole outline pill is the clickable dcc.Clipboard (label added here) */
+.sm-copy {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px;
+    border: 1.5px solid var(--green); border-radius: 999px; background: var(--white); color: var(--green);
+    font-family: var(--glacial); font-weight: 700; font-size: .78rem; cursor: pointer;
+}
+.sm-copy::after { content: "Copy caption"; }
+.sm-copy:hover { background: var(--a-select); color: var(--dark-green); }
+.sm-links { margin: 6px 0 0; padding-left: 0; list-style: none; display: grid; gap: 2px; }
+.sm-links a { display: inline-flex; align-items: center; min-height: 36px; color: var(--green); font-weight: 600; text-decoration: none; }
+.sm-links a:hover { text-decoration: underline; }
+@media (pointer: coarse) { .sm-links a { min-height: 44px; } }

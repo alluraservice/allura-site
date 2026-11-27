@@ -44,8 +44,13 @@ def _matches(label, file_code):
     return _num(label) == _num(file_code) and bool(_words(label) & _words(file_code))
 
 
-def _file_btn(f, cls="a-btn a-btn-outline a-btn-sm"):
-    return html.A(f"{f['label']} ↗", href=f['url'], target='_blank', rel='noopener', className=cls)
+def _file_link(f):
+    """A Drive file in a plain link list (file names aren't button labels, docs/BRAND_RULES.md 3)."""
+    return html.Li(html.A(f"{f['label']} ↗", href=f['url'], target='_blank', rel='noopener'))
+
+
+def _link_list(items):
+    return html.Ul(items, className="sm-links")
 
 
 def _card(title, body, extra=None):
@@ -60,8 +65,7 @@ def _caption(p):
         html.Div([
             html.B(p['platform']), html.Span(f" · {p['schedule']}", className="text-muted"),
             html.Span(f" · link: {p['link']}", className="text-muted") if p.get('link') else None,
-            html.Div([dcc.Clipboard(content=p['caption'], className="sm-copy", title="Copy caption"),
-                      html.Span("Copy caption", className="sm-copy-label")], className="sm-copy-wrap")
+            dcc.Clipboard(content=p['caption'], className="sm-copy", title="Copy caption")   # label from CSS
             if not no_caption else None,
         ], className="sm-cap-head"),
         html.Div(p['caption'], id=cid, className="sm-cap-text"),
@@ -94,7 +98,8 @@ def layout(*args, **kwargs):
             html.Div([
                 html.Div([html.Div(group[0]['post'], className="sm-post-t"),
                           html.Div(group[0]['file'].replace('_', ' '), className="text-muted", style={'fontSize': '.78rem'})]),
-                _file_btn(f, "a-btn a-btn-primary a-btn-sm") if f else
+                html.A("Open post file ↗", href=f['url'], target='_blank', rel='noopener',
+                       className="a-btn a-btn-primary a-btn-sm", title=f['label']) if f else
                 html.Span("File link not set", className="chip plain", title="Add it in Website Content › Site settings"),
             ], className="sm-post-head"),
             *[_caption(p) for p in group],
@@ -105,7 +110,7 @@ def layout(*args, **kwargs):
                  html.B("Download"), "). Drive has no “Save” option. You need view access to the files; ask the "
                  "Brand Custodian if a link says you don't have access."]
     pages = [html.A(label, href=s[key], target='_blank', rel='noopener', className="a-btn a-btn-outline a-btn-sm")
-             for label, key in (("Facebook page ↗", 'facebook_url'), ("LinkedIn page ↗", 'linkedin_url')) if s.get(key)]
+             for label, key in (("Open Facebook ↗", 'facebook_url'), ("Open LinkedIn ↗", 'linkedin_url')) if s.get(key)]
 
     return html.Div([
         ui.page_header("Social Media Files",
@@ -113,19 +118,20 @@ def layout(*args, **kwargs):
                        crumbs="Admin  /  Website  /  Social Media Files", guide='manual-9'),
         html.Div([
             _card("Google Drive", [
-                html.Div([ui.drive_button(s.get('drive_social_url'), "Open the 02 Social Media folder ↗"),
-                          *[_file_btn(f) for f in other_files]], className="d-flex gap-2 flex-wrap align-items-start"),
+                ui.drive_button(s.get('drive_social_url'), "Open Drive folder ↗"),
+                html.Div("Other files", className="a-section-title mt-3") if other_files else None,
+                _link_list([_file_link(f) for f in other_files]) if other_files else None,
                 html.Div(drive_tip, className="a-help mt-3"),
             ]),
             _card("Launch posts and captions", blocks or html.Div("No launch posts found.", className="text-muted"),
                   extra=html.Span("Copy the caption as is; SOP-07 says who clears a post first.",
                                   className="text-muted", style={'fontSize': '.78rem'})),
-            _card("Guides", html.Div([
-                dcc.Link("Social Media Plan", href='/admin/guides/social-media-plan', className="a-btn a-btn-outline a-btn-sm"),
-                dcc.Link("SOP-07 Social media posting", href='/admin/guides/sop-07', className="a-btn a-btn-outline a-btn-sm"),
-                dcc.Link("SOP-15 Content planning", href='/admin/guides/sop-15', className="a-btn a-btn-outline a-btn-sm"),
-                dcc.Link("User Manual ch. 9", href='/admin/guides/manual-9', className="a-btn a-btn-outline a-btn-sm"),
-            ], className="d-flex gap-2 flex-wrap")),
+            _card("Guides", _link_list([
+                html.Li(dcc.Link("Social Media Plan", href='/admin/guides/social-media-plan')),
+                html.Li(dcc.Link("SOP-07 Social media posting and page care", href='/admin/guides/sop-07')),
+                html.Li(dcc.Link("SOP-15 Content planning", href='/admin/guides/sop-15')),
+                html.Li(dcc.Link("User Manual chapter 9: Facebook and LinkedIn pages", href='/admin/guides/manual-9')),
+            ])),
             _card("Brand Library", [
                 html.P("Logos, letterhead and templates. These are the editable master files: make a copy before you "
                        "change one.", className="mb-3"),

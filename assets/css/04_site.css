@@ -125,7 +125,6 @@
     letter-spacing: .05em; user-select: all;
 }
 .inquiry-done-modal .modal-actions { display: flex; justify-content: center; margin-top: 18px; }
-button[disabled].a-btn, .a-btn:disabled { opacity: .65; cursor: progress; }
 
 /* ---------- Product details (also used by the admin item page) ---------- */
 .detail-bar {
@@ -136,6 +135,8 @@ button[disabled].a-btn, .a-btn:disabled { opacity: .65; cursor: progress; }
 .detail-bar .grow { flex: 1; }
 .detail-bar a.crumb { color: var(--a-muted); text-decoration: none; font-size: .86rem; }
 .detail-bar a.crumb:hover { color: var(--green); text-decoration: underline; }
+/* "Back to products": a link, not a button (a product page has exactly one button, Contact Sales) */
+.detail-bar a.crumb-back { min-height: 44px; display: inline-flex; align-items: center; color: var(--green); font-weight: 600; }
 .detail-bar .sep { color: var(--a-faint); font-size: .86rem; }
 .detail-bar .here { font-size: .86rem; font-weight: 700; color: var(--a-ink); }
 .detail-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin: 0 0 22px; padding: 14px 0; border-top: 1px solid var(--a-line-soft); border-bottom: 1px solid var(--a-line-soft); }
@@ -166,10 +167,11 @@ button[disabled].a-btn, .a-btn:disabled { opacity: .65; cursor: progress; }
 }
 /* Same white pill as .category-link-btn on the product category cards */
 .home-card-link {
-    margin-top: auto; background: #fff; color: #0f3f23; padding: 8px 24px; border-radius: 50px; font-weight: 600;
-    font-size: .9rem; text-decoration: none; box-shadow: 0 4px 10px rgba(0, 0, 0, .15); transition: background-color .2s, color .2s;
+    margin-top: auto; background: var(--white); color: var(--green); padding: 8px 24px; border-radius: 999px; font-weight: 600;
+    font-size: .9rem; text-decoration: none; box-shadow: var(--shadow); transition: background-color .2s, color .2s;
+    min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
 }
-.home-card-link:hover { background: #0f3f23; color: #fff; }
+.home-card-link:hover { background: var(--a-select); color: var(--dark-green); }
 .know-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .know-item { display: flex; gap: 14px; padding: 22px 24px; border-bottom: 1px solid var(--a-line-soft); }
 .know-item:nth-child(odd) { border-right: 1px solid var(--a-line-soft); }

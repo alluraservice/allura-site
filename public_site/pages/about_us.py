@@ -55,8 +55,8 @@ def layout(*args, **kwargs):
                                 for i, (t, d) in enumerate(capabilities)
                             ], className="a-card-body"),
                             html.Div([
-                                html.A("Our Products", href="/products", className="a-btn a-btn-primary a-btn-sm"),
-                                html.A("Our Services", href="/services", className="a-btn a-btn-outline a-btn-sm"),
+                                html.A("Browse products", href="/products", className="a-btn a-btn-primary a-btn-sm"),
+                                html.A("See our services", href="/services", className="a-btn a-btn-outline a-btn-sm"),
                             ], className="a-card-body pt-0 d-flex gap-2"),
                         ], className="a-card"),
                     ], className="col-lg-6"),

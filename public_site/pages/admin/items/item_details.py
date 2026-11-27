@@ -51,7 +51,7 @@ def update_admin_item_detail_page(search, _refresh):
     if not item:
         return html.Div([
             html.H3("Item Not Found", className="text-center text-muted py-5"),
-            html.Div(dcc.Link("Back to Items", href="/admin/items", className="a-btn a-btn-primary"), className="text-center"),
+            html.Div(dcc.Link("Back to items", href="/admin/items", className="a-btn a-btn-primary"), className="text-center"),
         ], className="a-card a-card-body py-5")
 
     item_name = item.get("name") or "Item Details"
@@ -76,13 +76,12 @@ def update_admin_item_detail_page(search, _refresh):
         html.Button("Show on website" if not active else "Hide from website", id='admin-item-toggle', n_clicks=0,
                     className="a-btn a-btn-outline a-btn-sm"),
         dcc.Link("Edit item", href=f"/admin/items/add?id={item['id']}", className="a-btn a-btn-primary a-btn-sm"),
-        html.Button("Delete", id='admin-item-delete', n_clicks=0, className="a-btn a-btn-danger a-btn-sm"),
+        html.Button("Delete item", id='admin-item-delete', n_clicks=0, className="a-btn a-btn-danger a-btn-sm"),
     ], className="detail-bar")
 
     # ---- below: same structure as the public product_details.py ----
     navigation_header = html.Div([
-        dcc.Link("← Back to Items", href="/admin/items",
-                 className="btn btn-outline-secondary rounded-pill btn-sm px-3 mb-3 fw-semibold text-decoration-none"),
+        dcc.Link("Back to items", href="/admin/items", className="a-btn a-btn-outline a-btn-sm mb-3"),
         html.P([
             dcc.Link("Items", href="/admin/items", className="text-decoration-none text-muted"), " / ",
             dcc.Link(category_name, href=cat_href, className="text-decoration-none text-muted"), " / ",
@@ -107,7 +106,7 @@ def update_admin_item_detail_page(search, _refresh):
                            className="mb-4 text-secondary"),
                 ]),
                 html.Button("Contact Sales", disabled=True, title="Visitors see this button on the public page",
-                            className="btn btn-green rounded-pill fw-semibold px-4 py-2 text-white btn-preview-only"),
+                            className="a-btn a-btn-primary a-btn-lg btn-preview-only"),
                 html.Div("Visitors use this button to send a quote request (it appears in Inquiries under Product Page).",
                          className="a-help mt-2"),
             ], className="col-lg-7 col-md-6 ps-lg-5"),

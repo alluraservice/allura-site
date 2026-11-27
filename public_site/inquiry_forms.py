@@ -112,7 +112,7 @@ def confirm_window(prefix):
     wasn't sent (problem_body). Put it in the page layout."""
     return dbc.Modal(dbc.ModalBody([
         html.Div(id=f'{prefix}-done-body'),
-        html.Div(html.Button("OK", id=f'{prefix}-done-ok', n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
+        html.Div(html.Button("Close", id=f'{prefix}-done-ok', n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
                  className="modal-actions justify-content-center"),
     ]), id=f'{prefix}-done-modal', is_open=False, centered=True, className="a-modal inquiry-done-modal")
 
@@ -148,7 +148,7 @@ def confirm_for(reference_no, email):
 
 
 def register_confirm_close(prefix):
-    """Closes the pop-up window when OK is pressed (runs in the browser)."""
+    """Closes the pop-up window when Close is pressed (runs in the browser)."""
     clientside_callback(
         "function(n) { if (!n) { return window.dash_clientside.no_update; } return false; }",
         Output(f'{prefix}-done-modal', 'is_open', allow_duplicate=True),

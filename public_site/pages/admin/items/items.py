@@ -27,7 +27,7 @@ def _product_categories():
 
 def layout(*args, **kwargs):
     sidebar_children = [
-        html.Button("ALL PRODUCTS", id={'type': 'adm-items-filter', 'filter_type': 'all', 'target_id': 'none'},
+        html.Button("All products", id={'type': 'adm-items-filter', 'filter_type': 'all', 'target_id': 'none'},
                     className="sidebar-row sidebar-all-products btn bg-transparent text-start w-100 active")
     ]
     for cat in _product_categories():
@@ -59,7 +59,7 @@ def layout(*args, **kwargs):
 
         ui.page_header("Items", "The product catalog exactly as visitors see it, with tools to add, edit, hide and remove items.",
                        crumbs="Admin  /  Items", guide='manual-3#s-3-1',
-                       actions=[dcc.Link("+  Add item", id='adm-items-add-link', href='/admin/items/add', className="a-btn a-btn-light")]),
+                       actions=[dcc.Link("Add item", id='adm-items-add-link', href='/admin/items/add', className="a-btn a-btn-light")]),
         html.Div([
             dbc.Alert(id='adm-items-toast', is_open=False, duration=5000, dismissable=True, className="a-alert a-alert-ok mb-3"),
             html.Div([
@@ -123,8 +123,8 @@ def _tile(item):
             dcc.Link("Edit", href=f"/admin/items/add?id={item['id']}", className="tile-btn", title="Edit"),
             html.Button("Show" if hidden else "Hide", id={'type': 'adm-items-toggle', 'index': item['id']}, n_clicks=0,
                         className="tile-btn", title="Show on website" if hidden else "Hide from website"),
-            html.Button("Delete", id={'type': 'adm-items-delete', 'index': item['id']}, n_clicks=0,
-                        className="tile-btn danger", title="Delete"),
+            html.Button("Delete item", id={'type': 'adm-items-delete', 'index': item['id']}, n_clicks=0,
+                        className="tile-btn danger", title="Delete item"),
         ], className="tile-actions"),
     ], className="item-tile" + (" is-hidden" if hidden else "")), className="col-lg-4 col-md-6 mb-4 item-col")
 

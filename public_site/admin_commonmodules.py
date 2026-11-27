@@ -74,7 +74,7 @@ admin_navbar = [
             html.A([html.Img(src=app.get_asset_url('icons/website_globe.svg'), alt='', className='side-ico'),
                     html.Span("View website ↗", className='side-label')],
                    href='/home', target='_blank', className='side-link'),
-            dbc.Button("Logout", id='btn-open-logout-modal', className='btn btn-green rounded-pill fw-semibold side-logout'),
+            html.Button("Log out", id='btn-open-logout-modal', n_clicks=0, className='a-btn a-btn-primary side-logout'),
         ], className='side-foot'),
     ], id='adm-sidebar', className='admin-sidebar'),
     html.Div(id='adm-side-backdrop', n_clicks=0, className='admin-side-backdrop'),
@@ -83,19 +83,17 @@ admin_navbar = [
     dbc.Modal(
         [
             dbc.ModalHeader(
-                dbc.ModalTitle("Confirm Logout", className="fw-bold px-2", style={'color': 'var(--dark-green)'}),
+                dbc.ModalTitle("Log out?", className="fw-bold px-2", style={'color': 'var(--dark-green)'}),
                 close_button=True, id='btn-close-logout-modal', className="border-0 pb-0"
             ),
             dbc.ModalBody(
                 html.Div([
-                    html.P("Are you sure you want to logout?", className="text-muted mb-4 px-2 fs-6"),
+                    html.P("You'll need to sign in again to use the admin site.", className="text-muted mb-0 px-2 fs-6"),
                     html.Div([
-                        dbc.Button("YES", id='btn-logout-yes',
-                                   className="btn btn-green rounded-pill fw-semibold px-5 py-2 text-white shadow-sm me-3"),
-                        dbc.Button("NO", id='btn-logout-no',
-                                   className="btn btn-green rounded-pill fw-semibold px-5 py-2 text-white shadow-sm"),
-                    ], className="d-flex justify-content-center align-items-center gap-3 mt-2 mb-2"),
-                ], className="px-3 py-3 text-center")
+                        html.Button("Cancel", id='btn-logout-no', n_clicks=0, className="a-btn a-btn-outline"),
+                        html.Button("Log out", id='btn-logout-yes', n_clicks=0, className="a-btn a-btn-primary"),
+                    ], className="modal-actions"),
+                ], className="px-3 py-2")
             ),
         ],
         id='logout-confirm-modal', is_open=False, centered=True, backdrop=True, className="a-modal"

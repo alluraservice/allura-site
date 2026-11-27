@@ -85,9 +85,9 @@ def layout(*args, **kwargs):
                 html.H3(c['lifecycle_title']),
                 html.P(c['lifecycle_text']),
                 html.Div([
-                    html.Button("Request a Service", id="btn-open-service-modal-2", n_clicks=0,
+                    html.Button("Request a service", id="btn-open-service-modal-2", n_clicks=0,
                                 className="a-btn a-btn-white a-btn-lg"),
-                    html.A("Browse Products", href="/products", className="a-btn a-btn-light a-btn-lg"),
+                    html.A("Browse products ›", href="/products", className="a-link-light"),
                 ], className="d-flex flex-wrap gap-2"),
             ], className="left"),
             html.Div([
@@ -129,7 +129,7 @@ def layout(*args, **kwargs):
 
             html.Div(id='service-inquiry-feedback', className="mt-3"),
             html.Div([
-                html.Button("Submit", id='btn-submit-service-inquiry', n_clicks=0, className='a-btn a-btn-primary a-btn-lg'),
+                html.Button("Send inquiry", id='btn-submit-service-inquiry', n_clicks=0, className='a-btn a-btn-primary a-btn-lg'),
             ], className="modal-actions"),
         ])
     ], id='service-inquiry-modal', size='lg', centered=True, is_open=False, className="a-modal")
@@ -174,7 +174,7 @@ def toggle_service_modal(_o1, _o2, _close):
     *[Output(i, 'value') for i in FIELD_IDS],
     Input('btn-submit-service-inquiry', 'n_clicks'),
     *[State(i, 'value') for i in FIELD_IDS],
-    running=sending_state('btn-submit-service-inquiry'),
+    running=sending_state('btn-submit-service-inquiry', "Send inquiry"),
     prevent_initial_call=True,
 )
 def submit_service_inquiry(n, customer, address, person, dept, phone, email, details, remarks):

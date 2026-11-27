@@ -391,8 +391,8 @@ def render(store):
     nav = []
     if current != "main":
         if len(store["path"]) > 2:
-            nav.append(html.Button("← Back", id={"type": "allubot-opt", "key": BACK}, n_clicks=0, className="allubot-nav-btn"))
-        nav.append(html.Button("☰ Main menu", id={"type": "allubot-opt", "key": MENU}, n_clicks=0, className="allubot-nav-btn"))
+            nav.append(html.Button("Back", id={"type": "allubot-opt", "key": BACK}, n_clicks=0, className="allubot-nav-btn"))
+        nav.append(html.Button("Main menu", id={"type": "allubot-opt", "key": MENU}, n_clicks=0, className="allubot-nav-btn"))
     return [_bubble(m) for m in store["messages"]], options, nav
 
 

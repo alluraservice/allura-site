@@ -130,21 +130,23 @@ def delete_item_text(name):
             "To take it off the website for now, hide it instead."]
 
 
-def delete_modal(prefix, title="Delete item?"):
+def delete_modal(prefix, title="Delete item?", confirm="Delete permanently", danger=True):
+    """Confirmation pop-up. danger=False gives a green (primary) confirm button, e.g. "Reset password"."""
     return dbc.Modal(dbc.ModalBody([
         html.H4(title, id=f'{prefix}-delete-title'),
         html.P(id=f'{prefix}-delete-text', className="modal-sub"),
         html.Div([
             html.Button("Cancel", id=f'{prefix}-delete-cancel', n_clicks=0, className="a-btn a-btn-outline"),
-            html.Button("Delete permanently", id=f'{prefix}-delete-confirm', n_clicks=0, className="a-btn a-btn-danger"),
+            html.Button(confirm, id=f'{prefix}-delete-confirm', n_clicks=0,
+                        className="a-btn " + ("a-btn-danger" if danger else "a-btn-primary")),
         ], className="modal-actions"),
     ]), id=f'{prefix}-delete-modal', centered=True, is_open=False, className="a-modal")
 
 
-def deleting_state(prefix):
-    """While the delete runs, the confirm button is disabled and reads "Deleting…" (no double delete)."""
+def deleting_state(prefix, busy="Deleting…", label="Delete permanently"):
+    """While the action runs, the confirm button is disabled and reads busy (no double click)."""
     return [(Output(f'{prefix}-delete-confirm', 'disabled'), True, False),
-            (Output(f'{prefix}-delete-confirm', 'children'), "Deleting…", "Delete permanently")]
+            (Output(f'{prefix}-delete-confirm', 'children'), busy, label)]
 
 
 # ---------------------------------------------------------------- Google Drive buttons
@@ -170,7 +172,7 @@ def coming_soon(text):
 def message_window(prefix):
     return dbc.Modal(dbc.ModalBody([
         html.Div(id=f'{prefix}-msg-body'),
-        html.Div(html.Button("OK", id=f'{prefix}-msg-ok', n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
+        html.Div(html.Button("Close", id=f'{prefix}-msg-ok', n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
                  className="modal-actions justify-content-center"),
     ]), id=f'{prefix}-msg-modal', is_open=False, centered=True, className="a-modal inquiry-done-modal")
 
@@ -188,7 +190,7 @@ def problem_body(title, problems=None, intro=None, extra=None):
 
 
 def register_message_close(prefix):
-    """OK closes the window (in the browser)."""
+    """Close shuts the window (in the browser)."""
     clientside_callback(
         "function(n) { if (!n) { return window.dash_clientside.no_update; } return false; }",
         Output(f'{prefix}-msg-modal', 'is_open', allow_duplicate=True),

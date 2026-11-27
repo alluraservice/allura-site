@@ -125,7 +125,7 @@ def layout(*args, **kwargs):
                 html.P(c['hero_lead'], className="hero-lead"),
                 html.Div([
                     html.A("Browse our catalog", href="/products", className="btn-white"),
-                    html.A("Talk to our team", href="/contact_us", className="a-btn a-btn-light a-btn-lg"),
+                    html.A("Talk to our team ›", href="/contact_us", className="a-link-light"),
                 ], className="hero-actions"),
             ], className="hero-content text-center")
         ], className="hero-section", style={"backgroundImage": "linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/assets/pictures/home/cover_photo.jpg')"}),
@@ -142,9 +142,9 @@ def layout(*args, **kwargs):
             ui.section_head(
                 "Featured", c['featured_title'], c['featured_text'], center=True),
             html.Div([
-                html.Button("‹", className="carousel-btn carousel-btn-left hidden"),
+                html.Button("‹", className="carousel-btn carousel-btn-left hidden", **{"aria-label": "Previous"}),
                 html.Div(_modality_cards(), className="cards-scroll-container d-flex gap-3 overflow-hidden"),
-                html.Button("›", className="carousel-btn carousel-btn-right"),
+                html.Button("›", className="carousel-btn carousel-btn-right", **{"aria-label": "Next"}),
             ], className="carousel-wrapper position-relative align-items-center d-flex justify-content-center container")
         ], className="home-section"),
 
@@ -158,8 +158,7 @@ def layout(*args, **kwargs):
         _section_card(
             c['contact_title'],
             c['contact_text'],
-            html.A([ui.icon_img("/assets/icons/contact_us.svg", class_name="btn-ico"), "Connect with Us"],
-                   href="/contact_us", className="btn-white"),
+            html.A("Contact our team", href="/contact_us", className="btn-white"),
             "/assets/pictures/home/home_contact_card.jpg",   # cropped from home_photo_1.jpeg (no logos)
             "center top",
         ),

@@ -94,8 +94,8 @@ navbar = [
                     html.Button("Forgot password?", id="login-forgot-password", n_clicks=0, type="button", className="a-link small"),
                 ], className="d-flex justify-content-between align-items-center mb-3 px-1"),
                 html.Div(id='login-feedback'),
-                html.Div(dbc.Button("LOGIN", id="btn-submit-login", n_clicks=0,
-                                    className="btn btn-green rounded-pill fw-semibold px-5 py-2 text-white shadow-sm"),
+                html.Div(dbc.Button("Sign in", id="btn-submit-login", n_clicks=0,
+                                    className="a-btn a-btn-primary a-btn-lg px-5"),
                          className="d-flex justify-content-center mt-4"),
             ], id='login-view', className="px-3 py-2"),
 
@@ -108,9 +108,9 @@ navbar = [
                                     className="input-box", n_submit=0)], className="mb-3"),
                 html.Div(id='forgot-feedback'),
                 html.Div([
-                    html.Button("← Back to login", id="forgot-back", n_clicks=0, type="button", className="a-link small"),
+                    html.Button("Back to sign-in", id="forgot-back", n_clicks=0, type="button", className="a-link small"),
                     dbc.Button("Send recovery email", id="btn-send-recovery", n_clicks=0,
-                               className="btn btn-green rounded-pill fw-semibold px-4 py-2 text-white shadow-sm"),
+                               className="a-btn a-btn-primary a-btn-lg"),
                 ], className="d-flex justify-content-between align-items-center mt-4"),
             ], id='forgot-view', className="px-3 py-2", style={'display': 'none'}),
         ]),

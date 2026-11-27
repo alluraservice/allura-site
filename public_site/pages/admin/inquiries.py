@@ -163,7 +163,7 @@ def _print_modal():
         _field("Opening paragraph", dbc.Textarea(id='inq-pr-intro', className="a-input", style={'height': '70px'})),
 
         html.Div([html.Div("Items", className="a-label mb-0"),
-                  html.Button("+ Add line", id='inq-pr-add-row', n_clicks=0, className="a-btn a-btn-outline a-btn-sm")],
+                  html.Button("Add line", id='inq-pr-add-row', n_clicks=0, className="a-btn a-btn-outline a-btn-sm")],
                  className="d-flex justify-content-between align-items-center mt-3 mb-1"),
         items_table,
         html.Div(id='inq-pr-total', className="pr-total"),
@@ -215,7 +215,7 @@ def _print_modal():
                      className="modal-actions"),
         ]), id='inq-pr-warn', is_open=False, centered=True, size='sm', className="a-modal pr-warn-modal"),
         html.Div([
-            html.Button("Cancel", id='inq-pr-cancel', n_clicks=0, className="a-btn a-btn-light"),
+            html.Button("Cancel", id='inq-pr-cancel', n_clicks=0, className="a-btn a-btn-outline"),
             html.Button("Print / Save as PDF", id='inq-pr-go', n_clicks=0, className="a-btn a-btn-primary"),
         ], className="modal-actions"),
     ]), id='inq-pr-modal', is_open=False, size='lg', centered=True, scrollable=True, className="a-modal")
@@ -272,7 +272,7 @@ def layout():
         html.Div([
             html.Span(id='inq-bulk-count', className="fw-bold me-1", style={'fontSize': '.8rem'}),
             html.Button("Mark read", id='inq-bulk-read', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
-            html.Button("Unread", id='inq-bulk-unread', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+            html.Button("Mark unread", id='inq-bulk-unread', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
             html.Button("Star", id='inq-bulk-star', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
             html.Button("Archive", id='inq-bulk-archive', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
             _select('inq-bulk-status', INQUIRY_STATUSES, 'Set status…', cls="a-input form-select-sm"),
@@ -296,9 +296,10 @@ def layout():
                     html.Div([
                         html.Button("Print / PDF", id='inq-act-print', n_clicks=0,
                                     className="a-btn a-btn-outline a-btn-sm", title="Print the inquiry or a quotation"),
-                        html.Button("☆", id='inq-act-star', n_clicks=0, className="a-icon-btn", title="Star"),
-                        html.Button("✉", id='inq-act-unread', n_clicks=0, className="a-icon-btn", title="Mark as unread"),
-                        html.Button("▤", id='inq-act-archive', n_clicks=0, className="a-icon-btn", title="Archive"),
+                        # Text labels, not symbols (docs/BRAND_RULES.md 3: icons only from the Allura set)
+                        html.Button("Star", id='inq-act-star', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+                        html.Button("Mark unread", id='inq-act-unread', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+                        html.Button("Archive", id='inq-act-archive', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
                     ], className="reader-actions"),
                 ], className="d-flex justify-content-between gap-3"),
             ], className="reader-head"),
@@ -621,7 +622,7 @@ def star_from_list(_, refresh):
     Output('inq-ctl-labels', 'value'),
     Output('inq-act-star', 'children'),
     Output('inq-act-star', 'className'),
-    Output('inq-act-archive', 'title'),
+    Output('inq-act-archive', 'children'),
     Output('inq-reply-subject', 'value'),
     Input('inq-active', 'data'),
     Input('inq-refresh', 'data'),
@@ -673,7 +674,7 @@ def render_reader(active_id, _refresh):
     return ({'display': 'none'}, shown, head, body,
             iq.get('status') or 'New', iq.get('priority_v') or 'Normal',
             str(iq['assigned_to']) if iq.get('assigned_to') else ANY, labels,
-            "★" if starred else "☆", "a-icon-btn" + (" is-on" if starred else ""),
+            "Starred" if starred else "Star", "a-btn a-btn-sm " + ("a-btn-primary" if starred else "a-btn-outline"),
             "Move to inbox" if iq.get('is_archived') else "Archive", subject)
 
 

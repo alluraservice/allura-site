@@ -124,7 +124,7 @@ def layout():
 
         ui.page_header("Add item", "Add a product to the catalog.", crumbs="Admin  /  Items  /  Add item", guide='manual-3#s-3-2',
                        title_id='item-f-title', crumbs_id='item-f-crumbs',
-                       actions=[dcc.Link("← Back to items", id='item-f-back', href='/admin/items', className="a-btn a-btn-light")]),
+                       actions=[dcc.Link("Back to items", id='item-f-back', href='/admin/items', className="a-btn a-btn-light")]),
         html.Div([
             html.Div([
                 html.Div([
@@ -357,7 +357,7 @@ def save_item(n, item_id, name, modality, desc, new_photo, current, active, feat
             intro=[html.Span(["An item named ", html.B(f"“{same['name']}”"),
                               " is already in this modality, so nothing was saved. Use a different name, "
                               "or open the existing item."])],
-            extra=dcc.Link("Open the existing item →", href=f"/admin/item-details?id={same['id']}",
+            extra=dcc.Link("Open existing item", href=f"/admin/item-details?id={same['id']}",
                            className="a-btn a-btn-outline")), no_update
 
     image_url = current or DEFAULT_ITEM_IMAGE
