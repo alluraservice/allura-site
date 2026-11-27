@@ -254,3 +254,108 @@
 .signin-back a:hover { text-decoration: underline; }
 body:has(.signin-page) .allubot-panel { display: none; }
 @media (max-width: 480px) { .signin-card { padding: 28px 20px 20px; } }
+
+/* =====================================================================
+   Admin sidebar (UAT D-21) - public_site/admin_commonmodules.py
+   992px and up: fixed on the left, page content beside it (#app-root.admin-layout, set in index.py).
+   Below 992px: slim top bar + Menu button; the sidebar slides in over the page.
+   ===================================================================== */
+:root { --side-w: 252px; }
+.admin-sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 1040; width: var(--side-w);
+    display: flex; flex-direction: column; background: #fff; color: var(--a-ink);
+    border-right: 1px solid var(--a-line); box-shadow: 2px 0 12px rgba(31,46,31,.04);
+    padding-top: env(safe-area-inset-top, 0px); overflow-y: auto; overscroll-behavior: contain;
+}
+/* Logo block, divided from the menu by a line */
+.side-brand {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 16px 20px 14px; border-bottom: 1px solid var(--a-line); text-decoration: none;
+}
+.side-brand img { max-width: 150px; height: auto; max-height: 40px; }
+.side-brand-tag {
+    font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--dark-green); background: var(--a-select); padding: 3px 8px; border-radius: 999px;
+}
+.side-nav { flex: 1; padding: 4px 12px 12px; }
+/* Each section (Overview, Work, Catalog...) is divided from the one above by a line */
+.side-group { padding: 12px 0 8px; }
+.side-group + .side-group { border-top: 1px solid var(--a-line-soft); }
+.side-group-title {
+    font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--a-label-ink); padding: 0 10px 6px;
+}
+.side-link {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px;
+    color: var(--a-ink); text-decoration: none; font-size: .9rem; font-weight: 600; line-height: 1.25;
+    transition: background .15s ease, color .15s ease;
+}
+.side-link:hover { background: var(--a-hover); color: var(--dark-green); }
+.side-link.active { background: var(--a-select); color: var(--dark-green); box-shadow: inset 3px 0 0 var(--green); }
+.side-link:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* The icons are white line drawings: tint them dark green */
+.side-ico {
+    width: 18px; height: 18px; flex-shrink: 0; opacity: .7;
+    filter: brightness(0) saturate(100%) invert(16%) sepia(37%) saturate(1500%) hue-rotate(82deg) brightness(92%);
+}
+.side-link:hover .side-ico, .side-link.active .side-ico { opacity: 1; }
+.side-label { flex: 1; min-width: 0; }
+.side-soon {
+    font-size: .6rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    padding: 2px 6px; border-radius: 999px; background: var(--st-progress-bg); color: #6b4600;
+}
+.side-foot {
+    padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--a-line); background: #fafcf7; display: grid; gap: 2px;
+}
+.side-foot .side-logout { margin: 8px 10px 0; border: 0; }
+
+.admin-topbar, .admin-side-backdrop { display: none; }
+
+@media (min-width: 992px) {
+    .admin-layout #page_content { margin-left: var(--side-w); }
+    /* These used to sit under the old top navbar */
+    .admin-layout .wc-sticky { top: 0; }
+    .admin-layout .item-editor .preview-col { top: 16px; }
+}
+/* With the sidebar the content area is 252px narrower than the window, so the page layouts above switch
+   at their usual content width: each breakpoint here = the original one + 252px. */
+@media (min-width: 992px) and (max-width: 1532px) {
+    .admin-layout .inbox { grid-template-columns: 180px minmax(300px, 380px) minmax(0, 1fr); }
+    .admin-layout .reader-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 992px) and (max-width: 1276px) {
+    .admin-layout .inbox { grid-template-columns: 1fr; height: auto; }
+    .admin-layout .folders { display: flex; overflow-x: auto; gap: 4px; padding: 8px; }
+    .admin-layout .folders .a-section-title, .admin-layout .folder-divider { display: none; }
+    .admin-layout .folder { width: auto; white-space: nowrap; }
+    .admin-layout .inq-list { max-height: 420px; }
+    .admin-layout .reader { min-height: 520px; }
+}
+@media (min-width: 992px) and (max-width: 1352px) {
+    .admin-layout .item-editor { grid-template-columns: 1fr; }
+    .admin-layout .item-editor .preview-col { position: static; }
+}
+@media (min-width: 992px) and (max-width: 1252px) { .admin-layout .dash-grid { grid-template-columns: 1fr; } }
+@media (min-width: 992px) and (max-width: 1152px) { .admin-layout .acc-grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 991.98px) {
+    .admin-topbar {
+        display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 1030;
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px; background: #fff; border-bottom: 1px solid var(--a-line);
+    }
+    .admin-topbar-menu {
+        display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+        border: 0; border-radius: 10px; background: var(--green);
+    }
+    .admin-topbar-menu img { width: 20px; height: 20px; }
+    .admin-sidebar { transform: translateX(-100%); transition: transform .22s ease; box-shadow: none; }
+    .admin-sidebar.open { transform: translateX(0); box-shadow: 0 0 40px rgba(0,0,0,.25); }
+    .admin-side-backdrop.show { display: block; position: fixed; inset: 0; z-index: 1035; background: rgba(0,0,0,.35); }
+}
+@media (prefers-reduced-motion: reduce) { .admin-sidebar { transition: none; } }
+
+@media print {
+    .admin-sidebar, .admin-topbar, .admin-side-backdrop { display: none !important; }
+    .admin-layout #page_content { margin-left: 0 !important; }
+}

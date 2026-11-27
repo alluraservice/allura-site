@@ -48,6 +48,11 @@ DEFAULTS = {
         'satellite_map_url': "",
         'facebook_url': "https://www.facebook.com/profile.php?id=61589813960476",
         'linkedin_url': "https://www.linkedin.com/company/allura-enterprise/",
+        # Google Drive folder links for the admin site (Social Media Files and Guides pages). Never shown publicly.
+        'drive_files_url': "",
+        'drive_sops_url': "",
+        'drive_social_url': "",
+        'drive_brand_url': "",
         'footer_text': ("Allura Enterprise is a premier Philippine medical equipment distributor and service provider, "
                         "delivering reliable radiology, imaging, and hospital infrastructure solutions nationwide."),
     },

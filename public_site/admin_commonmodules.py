@@ -1,65 +1,85 @@
-"""Admin navbar: logo on the far left, section links in the middle, My Account + Logout on the far right
-(same arrangement as the public navbar in commonmodules.py)."""
+"""
+Admin navigation: a sidebar on the left (UAT D-21: the admin site has more pages than the public top bar can hold).
+
+- Wide screens (992px and up): the sidebar is always shown; index.py gives the page root the class
+  "admin-layout" so the page content starts to the right of it.
+- Smaller screens: a slim top bar with a Menu button opens the sidebar over the page; picking a page,
+  or tapping outside, closes it.
+- The current page's link is highlighted (in the browser, no server call).
+Styles: assets/css/05_admin.css, section "Admin sidebar".
+
+To add a page: add (label, href, icon, soon) to the right group in ADMIN_NAV, and route it in index.py.
+soon=True shows a small "Soon" tag (page exists but its full feature is not built yet).
+"""
+import json
+
 import dash
 import dash_bootstrap_components as dbc
-from dash import Input, Output, State, callback, dcc, html
+from dash import ALL, Input, Output, State, callback, clientside_callback, dcc, html
 
 from app import app
 
-ADMIN_LINKS = [('Home', '/admin/dashboard'), ('Inquiries', '/admin/inquiries'), ('Items', '/admin/items'),
-               ('Website', '/admin/website'), ('Accounts', '/admin/accounts'), ('Reports & Analytics', '/admin/analytics')]
+ADMIN_NAV = [
+    ("Overview", [("Dashboard", '/admin/dashboard', 'office.svg', False),
+                  ("Reports & Analytics", '/admin/analytics', 'analytics.svg', False)]),
+    ("Work", [("Inquiries", '/admin/inquiries', 'inquiries.svg', False)]),
+    ("Catalog", [("Items", '/admin/items', 'items.svg', False),
+                 ("Categories & Modalities", '/admin/categories', 'product_icon.svg', True)]),          # D-20
+    ("Website", [("Website Content", '/admin/website', 'website_globe.svg', False),
+                 ("Social Media Files", '/admin/social-media', 'facebook.svg', False)]),               # D-19
+    ("Help", [("Guides: SOPs & User Manual", '/admin/guides', 'quote.svg', True)]),                    # D-19
+    ("Admin", [("Accounts", '/admin/accounts', 'accounts.svg', False)]),
+]
 
-# --- ADMIN NAVBAR COMPONENT ---
+# Other addresses that belong to a sidebar entry (so the entry stays highlighted there)
+ALSO_ACTIVE = {
+    '/admin/dashboard': ['/admin', '/dashboard'],
+    '/admin/items': ['/admin/item-details'],
+    '/admin/website': ['/admin/website-content'],
+    '/admin/my-account': ['/admin/my_account'],
+}
+
+
+def _link(label, href, icon, soon=False):
+    return dcc.Link([
+        html.Img(src=app.get_asset_url(f'icons/{icon}'), alt='', className='side-ico'),
+        html.Span(label, className='side-label'),
+        html.Span("Soon", className='side-soon') if soon else None,
+    ], href=href, id={'type': 'adm-side-link', 'index': href}, className='side-link')
+
+
 admin_navbar = [
     # Session stores live in app.layout (index.py)
 
-    # 1. MAIN STICKY ADMIN NAVIGATION BAR
-    html.Header(
-        dbc.Navbar(
-            dbc.Container(
-                [
-                    # Left end: logo
-                    html.A(
-                        html.Img(src=app.get_asset_url('logos/alluralogo1.png'), height='45px', alt='Allura Enterprise Admin'),
-                        href='/admin/dashboard',
-                        className='navbar-brand d-flex align-items-center me-0 gap-3'
-                    ),
+    # 1. Top bar for small screens only: Menu button + logo
+    html.Div([
+        html.Button(html.Img(src=app.get_asset_url('icons/menu.svg'), alt='Menu'), id='adm-side-open', n_clicks=0,
+                    className='admin-topbar-menu', title='Menu'),
+        dcc.Link(html.Img(src=app.get_asset_url('logos/alluralogo1.png'), alt='Allura Enterprise Admin', height='36px'),
+                 href='/admin/dashboard', className='admin-topbar-brand'),
+    ], className='admin-topbar'),
 
-                    # Middle: sections (Menu button on small screens, see the right end)
-                    html.Div(
-                        [dbc.NavLink(label, href=href, className='btn-nav') for label, href in ADMIN_LINKS],
-                        className='nav-container d-none d-md-flex align-items-center justify-content-center gap-3'
-                    ),
+    # 2. The sidebar
+    html.Aside([
+        dcc.Link([html.Img(src=app.get_asset_url('logos/alluralogo1.png'), alt='Allura Enterprise', height='40px'),
+                  html.Span("Admin", className='side-brand-tag')],
+                 href='/admin/dashboard', className='side-brand'),
+        html.Nav([
+            html.Div([html.Div(group, className='side-group-title'),
+                      *[_link(*entry) for entry in entries]], className='side-group')
+            for group, entries in ADMIN_NAV
+        ], className='side-nav', **{'aria-label': 'Admin pages'}),
+        html.Div([
+            _link("My Account", '/admin/my-account', 'my_account.svg'),
+            html.A([html.Img(src=app.get_asset_url('icons/website_globe.svg'), alt='', className='side-ico'),
+                    html.Span("View website ↗", className='side-label')],
+                   href='/home', target='_blank', className='side-link'),
+            dbc.Button("Logout", id='btn-open-logout-modal', className='btn btn-green rounded-pill fw-semibold side-logout'),
+        ], className='side-foot'),
+    ], id='adm-sidebar', className='admin-sidebar'),
+    html.Div(id='adm-side-backdrop', n_clicks=0, className='admin-side-backdrop'),
 
-                    # Right end: My Account (icon button, brand green) + Logout
-                    html.Div(
-                        [
-                            dbc.DropdownMenu(
-                                [dbc.DropdownMenuItem(label, href=href) for label, href in ADMIN_LINKS],
-                                label=html.Img(src=app.get_asset_url('icons/menu.svg'), alt='Menu'),
-                                align_end=True, className='nav-menu d-md-none',
-                                toggleClassName='btn-nav-icon nav-menu-toggle', toggle_style={'border': 0},
-                            ),
-                            dcc.Link(
-                                html.Img(src=app.get_asset_url('icons/my_account.svg'), alt='My Account'),
-                                href='/admin/my-account', title='My Account', className='btn-nav-icon'
-                            ),
-                            dbc.Button("Logout", id='btn-open-logout-modal',
-                                       className='btn btn-green rounded-pill fw-semibold text-white'),
-                        ],
-                        className='nav-actions'
-                    )
-                ],
-                fluid=True,
-                className='d-flex align-items-center justify-content-between w-100 px-4 gap-3'
-            ),
-            color='white',
-            className='main-nav-bar shadow-sm py-2'
-        ),
-        style={'position': 'sticky', 'top': '0', 'zIndex': '1030', 'backgroundColor': 'white'}
-    ),
-
-    # 2. CONFIRM LOGOUT POP-UP MODAL
+    # 3. CONFIRM LOGOUT POP-UP MODAL
     dbc.Modal(
         [
             dbc.ModalHeader(
@@ -84,6 +104,44 @@ admin_navbar = [
     # Location component to handle redirection upon logout
     dcc.Location(id='admin-logout-redirect', refresh=True)
 ]
+
+
+# ==========================================
+# Sidebar: highlight the current page, open/close on small screens (browser-side, no server call)
+# ==========================================
+clientside_callback(
+    """
+    function(pathname, hrefs) {
+        const also = %s;
+        const p = (pathname || '').replace(/\\/+$/, '') || '/';
+        return hrefs.map(function(h) {
+            const extra = also[h] || [];
+            const on = p === h || p.indexOf(h + '/') === 0 || extra.indexOf(p) !== -1;
+            return on ? 'side-link active' : 'side-link';
+        });
+    }
+    """ % json.dumps(ALSO_ACTIVE),
+    Output({'type': 'adm-side-link', 'index': ALL}, 'className'),
+    Input('url', 'pathname'),
+    State({'type': 'adm-side-link', 'index': ALL}, 'href'),
+)
+
+clientside_callback(
+    """
+    function(_open, _backdrop, _path) {
+        const t = (window.dash_clientside.callback_context.triggered[0] || {}).prop_id || '';
+        const open = t.indexOf('adm-side-open') === 0;
+        return [open ? 'admin-sidebar open' : 'admin-sidebar',
+                open ? 'admin-side-backdrop show' : 'admin-side-backdrop'];
+    }
+    """,
+    Output('adm-sidebar', 'className'),
+    Output('adm-side-backdrop', 'className'),
+    Input('adm-side-open', 'n_clicks'),
+    Input('adm-side-backdrop', 'n_clicks'),
+    Input('url', 'pathname'),
+    prevent_initial_call=True,
+)
 
 
 # ==========================================

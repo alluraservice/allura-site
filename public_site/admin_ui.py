@@ -2,7 +2,7 @@
 from datetime import datetime, date
 
 import dash_bootstrap_components as dbc
-from dash import Output, html
+from dash import Output, dcc, html
 
 AVATAR_COLORS = ['#006400', '#084008', '#2f7d32', '#1d5f8f', '#7a5c00', '#5b3f8c', '#8a3b12']
 
@@ -141,3 +141,20 @@ def deleting_state(prefix):
     """While the delete runs, the confirm button is disabled and reads "Deleting…" (no double delete)."""
     return [(Output(f'{prefix}-delete-confirm', 'disabled'), True, False),
             (Output(f'{prefix}-delete-confirm', 'children'), "Deleting…", "Delete permanently")]
+
+
+# ---------------------------------------------------------------- Google Drive buttons
+def drive_button(url, label="Open in Google Drive ↗"):
+    """Opens a Drive folder in a new tab, or explains where to add the link if it isn't set yet."""
+    if (url or '').strip().startswith('https://'):
+        return html.A(label, href=url.strip(), target='_blank', rel='noopener', className="a-btn a-btn-primary")
+    return html.Div([
+        html.Button("Link not set yet", disabled=True, className="a-btn a-btn-outline"),
+        html.Div(["Add it in ", dcc.Link("Website Content › Site settings", href='/admin/website'),
+                  " › Google Drive links."], className="a-help mt-1"),
+    ])
+
+
+def coming_soon(text):
+    return html.Div([html.Span("Coming soon", className="chip chip-pending plain"), html.P(text, className="mt-2 mb-0")],
+                    className="a-alert a-alert-info mb-3")

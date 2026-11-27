@@ -46,6 +46,9 @@ from pages.admin.items import add_item
 from pages.admin import accounts
 from pages.admin import my_account
 from pages.admin import website_content
+from pages.admin import social_media
+from pages.admin import guides
+from pages.admin import categories
 
 # Sign-in security: signed sessions, admin callback guard, default-password check (C-01)
 from utils.auth import configure as configure_auth, flag_default_password, session_matches
@@ -62,7 +65,8 @@ app.layout = html.Div(
         html.Div(id='footer-container'),
         # Floating Allura Bot chat (public pages only; hidden on admin pages by 70_allubot.css)
         allubot.widget(),
-    ]
+    ],
+    id='app-root',      # gets class "admin-layout" on admin pages (room for the sidebar), see update_navbar
 )
 
 
@@ -147,6 +151,12 @@ def displaypage(pathname, session_email, search):
         returnlayout = _render(add_item)
     elif pathname in ['/admin/item-details', '/admin/items/details']:
         returnlayout = _render(item_details)
+    elif pathname == '/admin/categories':
+        returnlayout = _render(categories)
+    elif pathname == '/admin/social-media':
+        returnlayout = _render(social_media)
+    elif pathname == '/admin/guides':
+        returnlayout = _render(guides)
     else:
         returnlayout = 'error404'
 
@@ -156,14 +166,15 @@ def displaypage(pathname, session_email, search):
 @app.callback(
     Output('navbar-container', 'children'),
     Output('footer-container', 'children'),
+    Output('app-root', 'className'),
     Input('url', 'pathname')
 )
 def update_navbar(pathname):
     if pathname in SIGN_IN_PATHS:
-        return None, None                           # the sign-in page stands on its own
+        return None, None, None                     # the sign-in page stands on its own
     if pathname and pathname.startswith('/admin'):
-        return admin_cm.admin_navbar, None          # no footer on the admin pages
-    return cm.get_navbar(), cm.get_footer()
+        return admin_cm.admin_navbar, None, 'admin-layout'   # sidebar; no footer on the admin pages
+    return cm.get_navbar(), cm.get_footer(), None
 
 
 # Must run after every page (and its callbacks) is imported
