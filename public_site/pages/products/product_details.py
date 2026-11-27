@@ -142,10 +142,10 @@ def update_product_detail_page(search):
                 html.P(short_desc, className="text-muted mb-4 fs-6", style={"lineHeight": "1.65"}),
                 html.Div([
                     html.Div([html.Div("Category", className="k"),
-                              html.Div(dcc.Link([ui.icon_img(ui.catalog_icon(category_name), class_name="fact-ico"),
+                              html.Div(dcc.Link([ui.icon_img(ui.entity_icon(item.get("category_icon"), category_name), class_name="fact-ico"),
                                                  category_name], href=cat_href), className="v")]),
                     html.Div([html.Div("Modality", className="k"),
-                              html.Div(dcc.Link([ui.icon_img(ui.catalog_icon(modality_name, ui.catalog_icon(category_name).rsplit('/', 1)[-1]),
+                              html.Div(dcc.Link([ui.icon_img(ui.entity_icon(item.get("modality_icon"), modality_name, ui.catalog_icon(category_name).rsplit('/', 1)[-1]),
                                                              class_name="fact-ico"),
                                                  modality_name], href=mod_href), className="v")]),
                 ], className="detail-facts"),

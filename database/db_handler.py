@@ -7,7 +7,7 @@ def get_categories_by_type(type_name):
     db = getdblocation()
     cur = db.cursor()
     query = """
-        SELECT c.id, c.name, c.description, c.image_url
+        SELECT c.id, c.name, c.description, c.image_url, c.icon
         FROM categories c
         JOIN types t ON c.type_id = t.id
         WHERE LOWER(t.name) = LOWER(%s);
@@ -56,7 +56,7 @@ def get_modalities():
     """Fetches all modalities for homepage carousels or general views"""
     db = getdblocation()
     cur = db.cursor()
-    cur.execute("SELECT id, name, description, image_url, category_id FROM modalities;")
+    cur.execute("SELECT id, name, description, image_url, category_id, icon FROM modalities;")
     columns = [desc[0] for desc in cur.description]
     results = [dict(zip(columns, row)) for row in cur.fetchall()]
     db.close()
@@ -73,19 +73,20 @@ def get_categories_with_types():
             c.name AS category_name,
             COALESCE(
                 json_agg(
-                    json_build_object('id', m.id, 'name', m.name)
+                    json_build_object('id', m.id, 'name', m.name, 'icon', m.icon)
                 ) FILTER (WHERE m.id IS NOT NULL), '[]'
-            ) AS types
+            ) AS types,
+            c.icon AS category_icon
         FROM categories c
         JOIN types t ON c.type_id = t.id
         LEFT JOIN modalities m ON c.id = m.category_id
         WHERE LOWER(t.name) NOT LIKE '%service%'
-        GROUP BY c.id, c.name
+        GROUP BY c.id, c.name, c.icon
         ORDER BY c.id;
     """
     cur.execute(query)
     rows = cur.fetchall()
-    categories = [{"id": row[0], "name": row[1], "types": row[2]} for row in rows]
+    categories = [{"id": row[0], "name": row[1], "types": row[2], "icon": row[3]} for row in rows]
     cur.close()
     db.close()
     return categories
@@ -135,7 +136,8 @@ def get_item_by_id(item_id):
         cur = db.cursor()
         query = """
             SELECT i.id, i.name, i.description, i.image_url, c.name AS category_name, m.name AS modality_name,
-                   i.modality_id, m.category_id, COALESCE(i.is_active, TRUE), COALESCE(i.is_featured, FALSE)
+                   i.modality_id, m.category_id, COALESCE(i.is_active, TRUE), COALESCE(i.is_featured, FALSE),
+                   c.icon, m.icon
             FROM items i
             LEFT JOIN modalities m ON i.modality_id = m.id
             LEFT JOIN categories c ON m.category_id = c.id
@@ -148,6 +150,7 @@ def get_item_by_id(item_id):
                 "id": row[0], "name": row[1], "description": row[2], "image_url": row[3],
                 "category_name": row[4] or "Products", "modality_name": row[5] or "General",
                 "modality_id": row[6], "category_id": row[7], "is_active": row[8], "is_featured": row[9],
+                "category_icon": row[10], "modality_icon": row[11],
             }
         return None
     except Exception as e:
@@ -1023,13 +1026,13 @@ NAME_MAX = 100
 def get_catalog_tree():
     """Product categories, each with its modalities and how many items use each modality."""
     cats = _run("""
-        SELECT c.id, c.name, COALESCE(c.description, '') AS description
+        SELECT c.id, c.name, COALESCE(c.description, '') AS description, c.icon
         FROM categories c JOIN types t ON t.id = c.type_id
         WHERE LOWER(t.name) = 'products'
         ORDER BY c.id;
     """)
     mods = _run("""
-        SELECT m.id, m.name, COALESCE(m.description, '') AS description, m.category_id,
+        SELECT m.id, m.name, COALESCE(m.description, '') AS description, m.category_id, m.icon,
                COUNT(i.id) AS item_count,
                COUNT(i.id) FILTER (WHERE COALESCE(i.is_active, TRUE)) AS visible_count
         FROM modalities m LEFT JOIN items i ON i.modality_id = m.id
@@ -1053,7 +1056,7 @@ def _clean_name(name):
     return name, None
 
 
-def create_category(name, description=None):
+def create_category(name, description=None, icon=None):
     name, err = _clean_name(name)
     if err:
         return False, err
@@ -1061,20 +1064,20 @@ def create_category(name, description=None):
     if same:
         return False, f"A category named “{same['name']}” already exists."
     type_id = _run("SELECT id FROM types WHERE LOWER(name) = 'products';", fetch='scalar')
-    new_id = _run("INSERT INTO categories (type_id, name, description) VALUES (%s, %s, %s) RETURNING id;",
-                  [type_id, name, (description or '').strip() or None], fetch='scalar', commit=True)
+    new_id = _run("INSERT INTO categories (type_id, name, description, icon) VALUES (%s, %s, %s, %s) RETURNING id;",
+                  [type_id, name, (description or '').strip() or None, icon or None], fetch='scalar', commit=True)
     return (True, f"Category “{name}” added.") if new_id else (False, "The category couldn't be saved. Please try again.")
 
 
-def update_category(category_id, name, description=None):
+def update_category(category_id, name, description=None, icon=None):
     name, err = _clean_name(name)
     if err:
         return False, err
     same = _run("SELECT name FROM categories WHERE LOWER(name) = LOWER(%s) AND id <> %s;", [name, category_id], fetch='one')
     if same:
         return False, f"A category named “{same['name']}” already exists."
-    ok = _run("UPDATE categories SET name = %s, description = %s WHERE id = %s;",
-              [name, (description or '').strip() or None, category_id], fetch='none', commit=True)
+    ok = _run("UPDATE categories SET name = %s, description = %s, icon = %s WHERE id = %s;",
+              [name, (description or '').strip() or None, icon or None, category_id], fetch='none', commit=True)
     return (True, f"Category “{name}” saved.") if ok else (False, "The category couldn't be saved. Please try again.")
 
 
@@ -1090,7 +1093,7 @@ def delete_category(category_id):
     return (True, f"Category “{cat['name']}” deleted.") if ok else (False, "The category couldn't be deleted. Please try again.")
 
 
-def create_modality(category_id, name, description=None):
+def create_modality(category_id, name, description=None, icon=None):
     name, err = _clean_name(name)
     if err:
         return False, err
@@ -1100,12 +1103,12 @@ def create_modality(category_id, name, description=None):
                 [category_id, name], fetch='one')
     if same:
         return False, f"This category already has a modality named “{same['name']}”."
-    new_id = _run("INSERT INTO modalities (category_id, name, description) VALUES (%s, %s, %s) RETURNING id;",
-                  [category_id, name, (description or '').strip() or None], fetch='scalar', commit=True)
+    new_id = _run("INSERT INTO modalities (category_id, name, description, icon) VALUES (%s, %s, %s, %s) RETURNING id;",
+                  [category_id, name, (description or '').strip() or None, icon or None], fetch='scalar', commit=True)
     return (True, f"Modality “{name}” added.") if new_id else (False, "The modality couldn't be saved. Please try again.")
 
 
-def update_modality(modality_id, name, description=None, category_id=None):
+def update_modality(modality_id, name, description=None, category_id=None, icon=None):
     name, err = _clean_name(name)
     if err:
         return False, err
@@ -1115,8 +1118,8 @@ def update_modality(modality_id, name, description=None, category_id=None):
                 [category_id, name, modality_id], fetch='one')
     if same:
         return False, f"That category already has a modality named “{same['name']}”."
-    ok = _run("UPDATE modalities SET name = %s, description = %s, category_id = %s WHERE id = %s;",
-              [name, (description or '').strip() or None, category_id, modality_id], fetch='none', commit=True)
+    ok = _run("UPDATE modalities SET name = %s, description = %s, category_id = %s, icon = %s WHERE id = %s;",
+              [name, (description or '').strip() or None, category_id, icon or None, modality_id], fetch='none', commit=True)
     return (True, f"Modality “{name}” saved.") if ok else (False, "The modality couldn't be saved. Please try again.")
 
 

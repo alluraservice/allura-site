@@ -44,7 +44,8 @@ def layout(*args, **kwargs):
     ]
     mobile_options = [{'label': 'All products', 'value': 'all|none'}]
     for cat in categories:
-        cat_icon = ui.catalog_icon(cat["name"])
+        cat_icon = ui.entity_icon(cat.get("icon"), cat["name"])
+        cat_fallback = ui.catalog_icon(cat["name"]).rsplit('/', 1)[-1]     # for modalities without their own icon
         sidebar_children.append(html.Button(
             [ui.icon_img(cat_icon, class_name="side-ico"), cat["name"]],
             id={'type': 'filter-btn', 'filter_type': 'category', 'target_id': str(cat['id'])},
@@ -52,7 +53,7 @@ def layout(*args, **kwargs):
         mobile_options.append({'label': cat["name"], 'value': f"category|{cat['id']}"})
         for t in cat['types']:
             sidebar_children.append(html.Button(
-                [ui.icon_img(ui.catalog_icon(t["name"], cat_icon.rsplit('/', 1)[-1]), class_name="side-ico"), t["name"]],
+                [ui.icon_img(ui.entity_icon(t.get("icon"), t["name"], cat_fallback), class_name="side-ico"), t["name"]],
                 id={'type': 'filter-btn', 'filter_type': 'modality', 'target_id': str(t['id'])},
                 className="sidebar-row sidebar-modality-link btn bg-transparent text-start w-100"))
             mobile_options.append({'label': f"   {t['name']}", 'value': f"modality|{t['id']}"})

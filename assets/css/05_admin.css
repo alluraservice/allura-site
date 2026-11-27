@@ -522,3 +522,12 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .bank-pick:hover { border-color: var(--green); background: var(--a-hover); }
 .bank-card.selected { border-color: var(--green); background: var(--a-select); box-shadow: inset 0 0 0 1px var(--green); }
 .bank-file { font-size: .82rem; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Category / modality icons (C-09) */
+.cm-with-icon { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cm-icon { flex: none; display: inline-flex; color: var(--green); }
+.cm-icon .btn-i { width: 24px; height: 24px; }
+.cm-icon-lg .btn-i { width: 30px; height: 30px; }
+.cm-icon-preview { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px 4px 10px;
+                   border: 1px solid var(--a-line); border-radius: 999px; background: var(--a-surface); }
+.cm-icon-label { font-size: .86rem; font-weight: 600; color: var(--a-ink); }

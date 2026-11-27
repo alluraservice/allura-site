@@ -19,7 +19,7 @@ def _category_cards():
         html.Div([
             html.A([
                 html.Div([
-                    html.Span(ui.icon_img(ui.catalog_icon(cat["name"])), className="category-icon"),
+                    html.Span(ui.icon_img(ui.entity_icon(cat.get("icon"), cat["name"])), className="category-icon"),
                     html.Div([
                         html.H3(cat["name"], className="category-title"),
                         html.P(cat.get("description") or "Explore advanced diagnostic solutions and clinical essentials.",

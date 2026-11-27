@@ -225,6 +225,12 @@ ADMIN_SCHEMA_STEPS = [
     );
     CREATE INDEX IF NOT EXISTS idx_site_content_history_key ON site_content_history(key);
     """,
+    # ---------- Chosen icon for categories and modalities (C-09): "file:<name>" or "upload:<id>" (utils/icons.py).
+    # Empty = pick the icon from the name, as before. ----------
+    """
+    ALTER TABLE categories ADD COLUMN IF NOT EXISTS icon TEXT;
+    ALTER TABLE modalities ADD COLUMN IF NOT EXISTS icon TEXT;
+    """,
 ]
 
 

@@ -44,7 +44,7 @@ def _modality_cards():
         modalities = []
     return [
         html.A([
-            html.Span(ui.icon_img(ui.catalog_icon(mod["name"], 'radiology.svg')), className="modality-icon"),
+            html.Span(ui.icon_img(ui.entity_icon(mod.get("icon"), mod["name"], 'radiology.svg')), className="modality-icon"),
             html.H4(mod["name"], className="modality-title"),
             html.Span("view products  ›", className="modality-link")
         ], href=ui.catalog_href('modality', mod['id']), className="modality-card")

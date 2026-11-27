@@ -89,6 +89,14 @@ def catalog_icon(name, fallback='product_icon.svg'):
     return f"/assets/icons/{fallback}"
 
 
+def entity_icon(icon_key, name, fallback='product_icon.svg'):
+    """Icon URL for a category / modality: the icon chosen in Admin (C-09), else the one matched from its name."""
+    if icon_key:
+        from utils.icons import icon_src
+        return icon_src(icon_key, default=catalog_icon(name, fallback))
+    return catalog_icon(name, fallback)
+
+
 def icon_img(src, alt="", class_name="ico-img"):
     """A decorative icon <img>. The site's icons are white SVGs; CSS tints them where needed."""
     return html.Img(src=src, alt=alt, className=class_name, **({'aria-hidden': 'true'} if not alt else {}))
