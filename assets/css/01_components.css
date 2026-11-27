@@ -206,7 +206,8 @@ textarea.a-input, textarea.input-box { resize: vertical; line-height: 1.5; }
 }
 
 /* ---------- Stat tiles ---------- */
-.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+/* Every card in a row of stats has the same width and height, at any screen size */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); grid-auto-rows: 1fr; gap: 14px; }
 .stat {
     background: var(--white); border: 1px solid var(--a-line); border-radius: var(--a-radius); padding: 14px 16px;
     box-shadow: var(--a-shadow); position: relative; overflow: hidden;
@@ -216,12 +217,13 @@ textarea.a-input, textarea.input-box { resize: vertical; line-height: 1.5; }
 .stat-head { display: flex; align-items: center; gap: 10px; }
 /* Stat card with an icon: label across the top, then the tile beside the number and its caption */
 .stat.stat-with-icon {
-    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "tile v" "tile s";
-    column-gap: 12px; align-items: center;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "tile v" ". s";
+    column-gap: 12px; align-items: center; align-content: start;   /* same spot in every card, caption may wrap */
 }
 .stat.stat-with-icon .k { grid-area: k; margin-bottom: 8px; letter-spacing: .06em; }
-.stat.stat-with-icon .stat-tile { grid-area: tile; width: 44px; height: 44px; border-radius: 12px; align-self: center; }
-.stat.stat-with-icon .stat-tile .btn-i { width: 22px; height: 22px; }
+/* The icon on its own (no tile): brand green, centred beside the number and caption */
+.stat.stat-with-icon .stat-tile { grid-area: tile; width: 30px; height: 30px; background: none; color: var(--green); align-self: center; }
+.stat.stat-with-icon .stat-tile .btn-i { width: 30px; height: 30px; }
 .stat.stat-with-icon .v { grid-area: v; margin-top: 0; line-height: 1.1; }
 .stat.stat-with-icon .s { grid-area: s; margin-top: 2px; }
 .stat-tile, .icon-tile {
@@ -235,8 +237,11 @@ textarea.a-input, textarea.input-box { resize: vertical; line-height: 1.5; }
 .stat .v { font-size: 1.6rem; font-weight: 700; color: var(--dark-green); line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .site-shell .stat .v { font-size: 1.7rem; }
 .stat .s { font-size: .76rem; color: var(--a-muted); margin-top: 2px; }
-.stat-link { text-decoration: none; color: inherit; display: block; transition: transform .15s, box-shadow .15s; }
-.stat-link:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(8,64,8,.10); }
+/* The link fills its grid cell and the card fills the link, so all cards are the same height;
+   the hover lift and shadow are on the card itself (not on the invisible link around it) */
+.stat-link { text-decoration: none; color: inherit; display: block; height: 100%; }
+.stat-link .stat { height: 100%; transition: transform .15s, box-shadow .15s; }
+.stat-link:hover .stat { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(8,64,8,.10); }
 .delta-up { color: var(--st-resolved); font-weight: 700; }
 .delta-down { color: var(--st-urgent); font-weight: 700; }
 
