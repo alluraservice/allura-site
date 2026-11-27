@@ -35,7 +35,7 @@
 /* ---------- Navbar links + icon buttons ---------- */
 .btn-nav {
     font-family: var(--glacial); background-color: transparent !important; color: var(--green) !important;
-    font-weight: 400 !important; border: none !important; box-shadow: none !important;
+    font-weight: 600 !important; border: none !important; box-shadow: none !important;
     padding: 6px 12px !important; width: auto; text-align: left; transition: color .2s ease, transform .2s ease;
 }
 .btn-nav:hover { color: var(--dark-green) !important; transform: scale(1.08); }
@@ -55,7 +55,7 @@
 
 /* ---------- Admin / site action buttons (.a-btn family) ---------- */
 .a-btn {
-    font-family: var(--glacial); font-weight: 700; font-size: .84rem; line-height: 1.15;
+    font-family: var(--glacial); font-weight: 600; font-size: .84rem; line-height: 1.15;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     border-radius: 999px; padding: 10px 18px; min-height: 44px; border: 1.5px solid transparent;
     cursor: pointer; transition: background .15s, border-color .15s, color .15s;
@@ -124,7 +124,7 @@
 .input-box::placeholder, .search-box::placeholder, .a-input::placeholder { color: var(--placeholder); }
 .a-input[disabled], .a-input[readonly] { background: #f6f8f3; color: var(--a-muted); }
 textarea.a-input, textarea.input-box { resize: vertical; line-height: 1.5; }
-.a-label { display: block; font-size: .76rem; font-weight: 700; color: var(--a-muted); margin-bottom: 4px; letter-spacing: .02em; }
+.a-label { display: block; font-size: .76rem; font-weight: 600; color: var(--a-muted); margin-bottom: 4px; letter-spacing: .02em; }
 .a-help { font-size: .76rem; color: var(--a-faint); margin-top: 4px; }
 .a-search { position: relative; }
 .a-search input { padding-left: 34px; }
@@ -154,7 +154,7 @@ textarea.a-input, textarea.input-box { resize: vertical; line-height: 1.5; }
 /* ---------- Chips ---------- */
 .chip {
     display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
-    font-size: .72rem; font-weight: 700; letter-spacing: .02em;
+    font-size: .72rem; font-weight: 600; letter-spacing: .02em;
     padding: 3px 9px; border-radius: 999px; background: var(--st-neutral-bg); color: var(--st-neutral);
 }
 .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .85; }
@@ -188,7 +188,7 @@ textarea.a-input, textarea.input-box { resize: vertical; line-height: 1.5; }
 .a-card-body { padding: 16px 18px; }
 .site-card-pad { padding: 24px 26px; }
 .a-section-title {
-    font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
     color: var(--a-muted); margin: 0 0 8px;
 }
 
@@ -201,7 +201,7 @@ textarea.a-input, textarea.input-box { resize: vertical; line-height: 1.5; }
 .stat::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--green); opacity: .85; }
 .stat.warn::after { background: var(--st-urgent); }
 .stat.amber::after { background: #c99700; }
-.stat .k { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--a-muted); font-weight: 700; }
+.stat .k { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--a-muted); font-weight: 600; }
 .stat .v { font-size: 1.6rem; font-weight: 700; color: var(--dark-green); line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .site-shell .stat .v { font-size: 1.7rem; }
 .stat .s { font-size: .76rem; color: var(--a-muted); margin-top: 2px; }
@@ -215,7 +215,7 @@ textarea.a-input, textarea.input-box { resize: vertical; line-height: 1.5; }
 .a-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .86rem; }
 .a-table thead th {
     position: sticky; top: 0; z-index: 1; background: #f7faf3; color: var(--a-muted);
-    font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
     padding: 10px 14px; border-bottom: 1px solid var(--a-line); text-align: left; white-space: nowrap;
 }
 .a-table tbody td { padding: 11px 14px; border-bottom: 1px solid var(--a-line-soft); vertical-align: middle; }

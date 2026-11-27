@@ -124,11 +124,11 @@ def _qty(q):
 # shared page shell
 # ---------------------------------------------------------------------
 def _css():
-    latin = app.get_asset_url('fonts/league-spartan-latin.woff2')
-    latin_ext = app.get_asset_url('fonts/league-spartan-latin-ext.woff2')
+    # Brand font Public Sans (Brand Bible v2.3), Arial if it can't load
+    latin = app.get_asset_url('fonts/public-sans-latin.woff2')
+    latin_ext = app.get_asset_url('fonts/public-sans-latin-ext.woff2')
     face = """
-@font-face {{ font-family: 'League Spartan'; font-weight: 100 900; font-display: block;
-  ascent-override: 91%; descent-override: 25%; line-gap-override: 0%;
+@font-face {{ font-family: 'Public Sans'; font-style: normal; font-weight: 100 900; font-display: block;
   src: url('{u}') format('woff2-variations'), url('{u}') format('woff2'); unicode-range: {r}; }}"""
     return (face.format(u=latin, r="U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, "
                                    "U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, "
@@ -139,7 +139,7 @@ def _css():
 @page { size: A4 portrait; margin: 16mm 20mm 12mm; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 html, body { margin: 0; padding: 0; background: #fff; }
-body { font-family: 'League Spartan', Arial, sans-serif; font-size: 10pt; line-height: 1.4; color: #1f2e1f; }
+body { font-family: 'Public Sans', Arial, sans-serif; font-size: 10pt; line-height: 1.4; color: #1f2e1f; }
 .sheet { width: 100%; border-collapse: collapse; }
 .sheet > thead td, .sheet > tfoot td { padding: 0; }
 .foot-space { height: 14mm; }

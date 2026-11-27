@@ -22,7 +22,7 @@
 .nav-container .btn-nav { white-space: nowrap; }
 .nav-menu .dropdown-toggle {
     display: inline-flex; align-items: center; gap: 6px; border-radius: 999px !important;
-    border: 1.5px solid var(--a-line) !important; padding: 7px 14px !important; font-weight: 700 !important;
+    border: 1.5px solid var(--a-line) !important; padding: 7px 14px !important; font-weight: 600 !important;
 }
 .nav-menu .dropdown-toggle::after { display: none; }
 /* Menu button = the menu icon (same round icon button as Login / Allura Bot) */
@@ -61,7 +61,7 @@
 .page-hero .crumbs { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; opacity: .75; margin-bottom: 8px; }
 .page-hero .crumbs a { color: #fff; text-decoration: none; }
 .page-hero .crumbs a:hover { text-decoration: underline; }
-.page-hero h1 { color: #fff; font-size: 1.75rem; letter-spacing: .04em; margin: 0; line-height: 1.2; }
+.page-hero h1 { color: #fff; font-size: 1.75rem; letter-spacing: -0.01em; margin: 0; line-height: 1.2; }
 .page-hero p { margin: 8px 0 0; opacity: .85; font-size: .93rem; max-width: 680px; }
 .page-hero .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
@@ -84,7 +84,7 @@
 }
 
 /* ---------- Section headings (public) ---------- */
-.site-eyebrow { font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--green); margin: 0 0 6px; }
+.site-eyebrow { font-size: .74rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--green); margin: 0 0 6px; }
 .site-h2 { font-size: 1.6rem; margin: 0 0 8px; line-height: 1.25; }
 .site-lead { color: var(--a-muted); font-size: 1rem; line-height: 1.65; margin: 0; max-width: 720px; }
 .site-section { margin-top: 44px; }

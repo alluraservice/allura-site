@@ -5,46 +5,55 @@
    (Replaces brand.css + the :root block that used to live in admin.css)
    ===================================================================== */
 
-/* ---------- Brand font: League Spartan (SIL Open Font License, see assets/fonts) ----------
-   Self-hosted variable font: one file covers every weight from 100 to 900, so any
-   font-weight in the CSS renders as a true weight (e.g. 600 is a real semi-bold).
-   Two files: basic Latin, and extended Latin (accented letters, the â‚± sign). */
+/* ---------- Brand font: Public Sans (Brand Bible v2.3; SIL Open Font License, see assets/fonts) ----------
+   Self-hosted variable font: one file covers every weight from 100 to 900.
+   Basic Latin and extended Latin (accented letters, the peso sign), upright and italic.
+   Public Sans has normal line metrics, so no ascent/descent overrides are needed.
+   Weights (docs/BRAND_RULES.md 2): 700 headings, 600 buttons/labels/navigation, 400 body. */
 @font-face {
-    font-family: 'League Spartan';
+    font-family: 'Public Sans';
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
-    /* League Spartan's built-in metrics put capitals at the top of the line box
-       (text looks high inside buttons/pills). These overrides centre the capitals
-       and restore a ~1.16em line height, close to Glacial Indifference. */
-    ascent-override: 91%;
-    descent-override: 25%;
-    line-gap-override: 0%;
-    src: url('../fonts/league-spartan-latin.woff2') format('woff2-variations'),
-         url('../fonts/league-spartan-latin.woff2') format('woff2');
+    src: url('../fonts/public-sans-latin.woff2') format('woff2-variations'),
+         url('../fonts/public-sans-latin.woff2') format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
                    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-    font-family: 'League Spartan';
+    font-family: 'Public Sans';
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
-    /* League Spartan's built-in metrics put capitals at the top of the line box
-       (text looks high inside buttons/pills). These overrides centre the capitals
-       and restore a ~1.16em line height, close to Glacial Indifference. */
-    ascent-override: 91%;
-    descent-override: 25%;
-    line-gap-override: 0%;
-    src: url('../fonts/league-spartan-latin-ext.woff2') format('woff2-variations'),
-         url('../fonts/league-spartan-latin-ext.woff2') format('woff2');
+    src: url('../fonts/public-sans-latin-ext.woff2') format('woff2-variations'),
+         url('../fonts/public-sans-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+                   U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Public Sans';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/public-sans-latin-italic.woff2') format('woff2-variations'),
+         url('../fonts/public-sans-latin-italic.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+                   U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Public Sans';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/public-sans-latin-ext-italic.woff2') format('woff2-variations'),
+         url('../fonts/public-sans-latin-ext-italic.woff2') format('woff2');
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
                    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
     /* Brand */
-    --font-brand: 'League Spartan', sans-serif;
+    --font-brand: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --glacial: var(--font-brand);   /* old name, kept so every existing var(--glacial) picks up the new font */
     --green: #006400;
     --dark-green: #084008;
@@ -99,6 +108,8 @@ h1, h2, h3, h4, h5, h6 {
     color: var(--dark-green);
     font-weight: var(--title-weight);
 }
+/* Large headings sit slightly tighter (Brand Bible v2.3) */
+h1, h2, .page-hero h1, .hero-title { letter-spacing: -0.01em; }
 
 /* ---------- Page shells ---------- */
 .site-shell { background: var(--a-bg); min-height: 60vh; color: var(--a-ink); }

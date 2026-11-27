@@ -38,7 +38,7 @@ body:has(.admin-shell) .allubot-panel { display: none; }
 .allubot-bubble.bot { background: #fff; color: var(--a-ink); border: 1px solid var(--a-line); border-radius: 16px 16px 16px 4px; }
 .allubot-bubble.user { background: var(--green); color: #fff; border-radius: 16px 16px 4px 16px; max-width: 80%; }
 .allubot-links { display: flex; flex-wrap: wrap; gap: 6px; }
-.allubot-link { display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 999px; background: var(--a-select); color: var(--dark-green); font-size: .78rem; font-weight: 700; text-decoration: none; transition: background .15s, color .15s; }
+.allubot-link { display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 999px; background: var(--a-select); color: var(--dark-green); font-size: .78rem; font-weight: 600; text-decoration: none; transition: background .15s, color .15s; }
 .allubot-link::after { content: "\2192"; margin-left: 5px; }
 .allubot-link:hover { background: var(--green); color: #fff; }
 
@@ -47,7 +47,7 @@ body:has(.admin-shell) .allubot-panel { display: none; }
 .allubot-option {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
     text-align: left; border: 1.5px solid var(--a-line); background: #fff; color: var(--dark-green);
-    border-radius: 12px; padding: 9px 12px; font-family: var(--glacial); font-size: .86rem; font-weight: 700;
+    border-radius: 12px; padding: 9px 12px; font-family: var(--glacial); font-size: .86rem; font-weight: 600;
     line-height: 1.3; cursor: pointer; transition: background .15s, border-color .15s, color .15s;
 }
 .allubot-option .arrow { color: var(--green); font-size: 1.1rem; line-height: 1; flex-shrink: 0; }
@@ -55,7 +55,7 @@ body:has(.admin-shell) .allubot-panel { display: none; }
 .allubot-option:focus-visible, .allubot-nav-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .allubot-nav { display: flex; gap: 6px; justify-content: center; padding-top: 8px; }
 .allubot-nav:empty { display: none; }
-.allubot-nav-btn { border: 0; background: transparent; color: var(--a-muted); font-family: var(--glacial); font-size: .78rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+.allubot-nav-btn { border: 0; background: transparent; color: var(--a-muted); font-family: var(--glacial); font-size: .78rem; font-weight: 600; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
 .allubot-nav-btn:hover { background: var(--a-hover); color: var(--green); }
 .allubot-foot { font-size: .68rem; color: var(--a-faint); text-align: center; padding: 0 14px 10px; background: #fff; }
 
