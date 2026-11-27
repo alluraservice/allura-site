@@ -29,8 +29,10 @@ def _greeting():
     return "Good morning" if h < 12 else ("Good afternoon" if h < 18 else "Good evening")
 
 
-def _stat(href, k, v, s=None, cls=''):
-    return dcc.Link(html.Div([html.Div(k, className="k"), html.Div(v, className="v"),
+def _stat(href, k, v, s=None, cls='', icon=None):
+    head = html.Div([html.Span(ui.icon(icon), className="stat-tile"), html.Div(k, className="k")], className="stat-head") \
+        if icon else html.Div(k, className="k")
+    return dcc.Link(html.Div([head, html.Div(v, className="v"),
                               html.Div(s, className="s") if s else None], className=f"stat {cls}"),
                     href=href, className="stat-link")
 
@@ -41,6 +43,7 @@ def _today_card(n, latest):
                      html.Span(ui.short_when(iq.get('created_at')), className="when")])
             for iq in latest]
     return html.Div([
+        html.Span(ui.icon("inquiries"), className="icon-tile today-tile"),
         html.Div([
             html.Div("New today", className="today-k"),
             html.Div(str(n), className="today-num"),
@@ -98,15 +101,16 @@ def protect_and_render_dashboard(first_name, session_email):
 
     stats = html.Div([
         _stat('/admin/inquiries', "Unread inquiries", counts.get('unread', 0), "Waiting in the inbox",
-              'amber' if counts.get('unread') else ''),
+              'amber' if counts.get('unread') else '', icon='bell'),
         _stat('/admin/inquiries', "Urgent", counts.get('Urgent', 0), "Marked urgent, not resolved",
-              'warn' if counts.get('Urgent') else ''),
+              'warn' if counts.get('Urgent') else '', icon='info'),
         _stat('/admin/inquiries', "Open inquiries", open_count,
-              f"{counts.get('mine', 0)} assigned to you" if me else "New, urgent or in progress"),
+              f"{counts.get('mine', 0)} assigned to you" if me else "New, urgent or in progress", icon='inquiries'),
         _stat('/admin/items', "Items on website", int(items.get('visible') or 0),
-              f"{int(items['hidden'])} hidden" if items.get('hidden') else f"{int(items.get('total') or 0)} in the catalog"),
+              f"{int(items['hidden'])} hidden" if items.get('hidden') else f"{int(items.get('total') or 0)} in the catalog",
+              icon='items'),
         _stat('/admin/accounts', "Active accounts", active_accounts,
-              f"{pending} awaiting first login" if pending else "Admin users"),
+              f"{pending} awaiting first login" if pending else "Admin users", icon='accounts'),
     ], className="stat-row mb-3")
 
     quick = html.Div([

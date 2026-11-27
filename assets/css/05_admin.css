@@ -37,11 +37,11 @@
 .inq-list { overflow-y: auto; flex: 1; }
 .inq-row {
     display: grid; grid-template-columns: 22px 24px minmax(0, 1fr); gap: 4px; align-items: start;
-    padding: 11px 12px 11px 10px; border-bottom: 1px solid var(--a-line-soft); border-left: 3px solid transparent; transition: background .12s;
+    padding: 11px 12px 11px 13px; border-bottom: 1px solid var(--a-line-soft); transition: background .12s;
 }
 .inq-row:hover { background: var(--a-hover); }
-.inq-row.unread { border-left-color: var(--green); background: #fbfdf8; }
-.inq-row.active { background: var(--a-select); border-left-color: var(--dark-green); }
+.inq-row.unread { background: var(--white); }
+.inq-row.active { background: var(--a-select); }
 .inq-row .form-check { margin: 2px 0 0; min-height: 0; padding-left: 0; }
 .inq-row .form-check-input { margin: 0; float: none; cursor: pointer; }
 .star-btn { border: 0; background: transparent; padding: 0; line-height: 1; font-size: 1.05rem; color: #c3ccbf; cursor: pointer; margin-top: -1px; position: relative; }
@@ -94,10 +94,11 @@
 .message-card .mc-head { display: flex; justify-content: space-between; gap: 8px; font-size: .78rem; color: var(--a-muted); margin-bottom: 8px; }
 .message-card .mc-head b { color: var(--a-ink); }
 .message-card .mc-body { white-space: pre-wrap; line-height: 1.55; font-size: .9rem; }
-.message-card.from-client { border-left: 3px solid var(--st-new); }
-.message-card.reply { border-left: 3px solid var(--green); background: #fbfdf8; }
-.message-card.reply.failed { border-left-color: var(--st-urgent); background: #fff8f7; }
-.message-card.note { border-left: 3px solid #d9a400; background: #fffbea; }
+/* C-05: no coloured left bars; each card's header says who wrote it (client, reply, internal note) */
+.message-card.from-client { background: var(--white); }
+.message-card.reply { background: var(--a-hover); }
+.message-card.reply.failed { background: var(--st-urgent-bg); }
+.message-card.note { background: var(--st-progress-bg); }
 .thread-event { font-size: .76rem; color: var(--a-muted); padding: 2px 0 10px 16px; position: relative; }
 .thread-event::before { content: ""; position: absolute; left: 4px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--a-line); }
 
@@ -214,14 +215,15 @@
 
 /* "New today" card at the top of the Dashboard (UAT D-08) */
 .today-card {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px 28px; align-items: center;
-    background: #fff; border: 1px solid var(--a-line); border-left: 6px solid var(--green);
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 18px 24px; align-items: center;
+    background: var(--white); border: 1px solid var(--a-line);
     border-radius: var(--a-radius); box-shadow: var(--a-shadow); padding: 18px 22px;
 }
-.today-card.has-new { border-left-color: #c99700; background: linear-gradient(90deg, #fffaf0, #fff 55%); }
+.today-tile { width: 52px; height: 52px; }
+.today-tile .btn-i { width: 28px; height: 28px; }
 .today-k { font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--a-label-ink); }
 .today-num { font-size: 3rem; font-weight: 700; line-height: 1; color: var(--dark-green); margin-top: 4px; font-variant-numeric: tabular-nums; }
-.today-card.has-new .today-num { color: #8a5a00; }
+.today-card.has-new .today-num { color: var(--st-progress); }   /* status colour on the number only */
 .today-s { font-size: .82rem; color: var(--a-muted); margin-top: 4px; }
 .today-count { padding-right: 28px; border-right: 1px solid var(--a-line-soft); }
 .today-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
@@ -230,7 +232,8 @@
 .today-list .when { font-size: .78rem; color: var(--a-muted); white-space: nowrap; }
 .today-none { color: var(--a-muted); }
 @media (max-width: 760px) {
-    .today-card { grid-template-columns: 1fr; }
+    .today-card { grid-template-columns: auto 1fr; }
+    .today-latest, .today-btn { grid-column: 1 / -1; }
     .today-count { padding-right: 0; border-right: 0; }
     .today-btn { justify-self: start; }
 }
@@ -322,7 +325,7 @@ body:has(.signin-page) .allubot-panel { display: none; }
     transition: background .15s ease, color .15s ease;
 }
 .side-link:hover { background: var(--a-hover); color: var(--dark-green); }
-.side-link.active { background: var(--a-select); color: var(--dark-green); box-shadow: inset 3px 0 0 var(--green); }
+.side-link.active { background: var(--a-select); color: var(--dark-green); }
 .side-link:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 /* The icons are white line drawings: tint them dark green */
 .side-ico {

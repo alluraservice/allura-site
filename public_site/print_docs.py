@@ -170,8 +170,8 @@ p { margin: 0 0 8px; }
 .box { border: 1px solid #e2e9d8; border-radius: 8px; padding: 10px 12px; }
 .box.tint { background: #f5f7f1; }
 
-.msg { border-left: 3px solid #0b6e0b; padding: 6px 0 6px 12px; margin: 0 0 10px; break-inside: avoid; }
-.msg.note { border-left-color: #c99700; }
+.msg { border: 1px solid #e2e9d8; border-radius: 6px; padding: 8px 12px; margin: 0 0 10px; break-inside: avoid; }
+.msg.note { background: #fff3d6; }
 .msg .mh { display: flex; justify-content: space-between; gap: 12px; font-size: 8.5pt; color: #66766a; margin-bottom: 3px; }
 .msg .mh b { color: #1f2e1f; }
 .event { font-size: 8.5pt; color: #66766a; margin: 0 0 6px 15px; }

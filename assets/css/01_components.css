@@ -208,12 +208,19 @@ textarea.a-input, textarea.input-box { resize: vertical; line-height: 1.5; }
 /* ---------- Stat tiles ---------- */
 .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
 .stat {
-    background: #fff; border: 1px solid var(--a-line); border-radius: var(--a-radius); padding: 14px 16px;
+    background: var(--white); border: 1px solid var(--a-line); border-radius: var(--a-radius); padding: 14px 16px;
     box-shadow: var(--a-shadow); position: relative; overflow: hidden;
 }
-.stat::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--green); opacity: .85; }
-.stat.warn::after { background: var(--st-urgent); }
-.stat.amber::after { background: #c99700; }
+/* C-05: no coloured left bars. Brand pattern instead: a small icon on a light-green tile next to the label,
+   and the status colour only on the number (always beside words that say what it means). */
+.stat-head { display: flex; align-items: center; gap: 10px; }
+.stat-tile, .icon-tile {
+    width: 36px; height: 36px; border-radius: 25%; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--a-select); color: var(--green);
+}
+.stat-tile .btn-i, .icon-tile .btn-i { width: 20px; height: 20px; }
+.stat.warn .v { color: var(--st-urgent); }
+.stat.amber .v { color: var(--st-progress); }
 .stat .k { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--a-muted); font-weight: 600; }
 .stat .v { font-size: 1.6rem; font-weight: 700; color: var(--dark-green); line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .site-shell .stat .v { font-size: 1.7rem; }
