@@ -385,7 +385,7 @@ def layout():
         ui.page_header(
             "Inquiries",
             "Every quote and service request from the website, filed by the page it came from.",
-            crumbs="Admin  /  Inquiries", guide='manual-4',
+            crumbs=[ui.ADMIN_HOME, ("Inquiries", None)], guide='manual-4',
             actions=[html.Button(ui.ic("Export CSV", "download"), id='inq-export', n_clicks=0, className="a-btn a-btn-light")],
         ),
         html.Div([

@@ -117,7 +117,7 @@ def layout(*args, **kwargs):
     return html.Div([
         ui.page_header("Social Media Files",
                        "Launch posts, captions and brand files stay in Google Drive. Open them from here.",
-                       crumbs="Admin  /  Website  /  Social Media Files", guide='manual-9'),
+                       crumbs=[ui.ADMIN_HOME, ("Website", "/admin/website"), ("Social Media Files", None)], guide='manual-9'),
         html.Div([
             html.Div(ui.search_box('#sm-sections', "Post, caption, file or guide…", 'sm-search'), className="list-search"),
             html.Div([

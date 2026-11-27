@@ -13,9 +13,26 @@ AVATAR_COLORS = ['#006400', '#084008', '#2f7d32', '#1d5f8f', '#7a5c00', '#5b3f8c
 SOURCE_CHIP = {'Product Page': 'chip-src-product', 'Service Page': 'chip-src-service', 'Contact Us': 'chip-src-contact'}
 
 
+ADMIN_HOME = ("Admin", "/admin/dashboard")
+
+
+def crumb_links(crumbs):
+    """[(label, href), ...] -> links separated by " / "; an item with href None (the current page) is plain text."""
+    if not isinstance(crumbs, (list, tuple)):
+        return crumbs
+    bits = []
+    for i, (label, href) in enumerate(crumbs):
+        if i:
+            bits.append(html.Span("/", className="crumb-sep", **{'aria-hidden': 'true'}))
+        bits.append(dcc.Link(label, href=href) if href else html.Span(label, **{'aria-current': 'page'}))
+    return html.Nav(bits, **{'aria-label': 'Breadcrumb'})
+
+
 def page_header(title, subtitle=None, crumbs="Admin", actions=None, variant=None, title_id=None, crumbs_id=None,
                 guide=None):
     """Green page hero, identical spacing to the public pages. variant='grey' = dashboard header.
+    crumbs: list of (label, href) like the public site_ui.page_header (C-06: every part but the current page is a
+    link), or plain text (e.g. the Dashboard's date).
     guide='manual-4#s-4-3' adds a "User guide" button to that Guides page (opens in a new tab, UAT D-19)."""
     if guide:
         actions = list(actions or []) + [html.A(ic("User guide", "book"), href=f"/admin/guides/{guide}", target='_blank',
@@ -25,7 +42,7 @@ def page_header(title, subtitle=None, crumbs="Admin", actions=None, variant=None
         html.Div(
             html.Div([
                 html.Div([
-                    html.Div(crumbs, className="crumbs", **({'id': crumbs_id} if crumbs_id else {})),
+                    html.Div(crumb_links(crumbs), className="crumbs", **({'id': crumbs_id} if crumbs_id else {})),
                     html.H1(title, **({'id': title_id} if title_id else {})),
                     html.P(subtitle) if subtitle else None,
                 ]),

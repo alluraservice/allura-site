@@ -31,7 +31,7 @@ def layout():
         ui.page_header(
             "Reports & Analytics",
             "Inquiry demand, response performance and team workload.",
-            crumbs="Admin  /  Reports & Analytics", guide='manual-5',
+            crumbs=[ui.ADMIN_HOME, ("Reports & Analytics", None)], guide='manual-5',
             actions=[
                 ui.labeled("Period", dbc.Select(id='an-period', value='30d', className="a-input", style={'width': '170px'},
                            options=[{'label': v, 'value': k} for k, v in PERIOD_LABELS.items()]), for_id='an-period', on_green=True),

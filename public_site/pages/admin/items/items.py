@@ -59,7 +59,7 @@ def layout(*args, **kwargs):
         dcc.Store(id='adm-items-delete-id'),
 
         ui.page_header("Items", "The product catalog exactly as visitors see it, with tools to add, edit, hide and remove items.",
-                       crumbs="Admin  /  Items", guide='manual-3#s-3-1',
+                       crumbs=[ui.ADMIN_HOME, ("Items", None)], guide='manual-3#s-3-1',
                        actions=[dcc.Link(ui.ic("Add item", "plus"), id='adm-items-add-link', href='/admin/items/add', className="a-btn a-btn-light")]),
         html.Div([
             dbc.Alert(id='adm-items-toast', is_open=False, duration=5000, dismissable=True, className="a-alert a-alert-ok mb-3"),

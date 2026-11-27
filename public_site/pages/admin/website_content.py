@@ -370,7 +370,7 @@ def layout(*args, **kwargs):
     header = ui.page_header(
         "Website Content",
         "Change the words, contact details and photos on the public website. Products are managed in Items.",
-        crumbs="Admin  /  Website Content", guide='manual-7',
+        crumbs=[ui.ADMIN_HOME, ("Website Content", None)], guide='manual-7',
         actions=[html.A(ui.ic("View website", "external_link"), href='/home', target='_blank', className="a-btn a-btn-light")],
     )
     toolbar = html.Div([

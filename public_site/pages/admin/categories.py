@@ -57,7 +57,7 @@ def layout(*args, **kwargs):
         dcc.Store(id='cat-ed-target'),        # {'kind': 'category'|'modality', 'id': int|None}
         dcc.Store(id='cat-del-target'),
         ui.page_header("Categories & Modalities", "How the product catalog is organised on the website.",
-                       crumbs="Admin  /  Catalog  /  Categories & Modalities", guide='manual-3',
+                       crumbs=[ui.ADMIN_HOME, ("Catalog", "/admin/items"), ("Categories & Modalities", None)], guide='manual-3',
                        actions=[html.Button(ui.ic("Add category", "plus"), id='cat-add', n_clicks=0, className="a-btn a-btn-light")]),
         html.Div([
             html.P(["Each ", html.B("category"), " (e.g. Imaging & Radiology) holds ", html.B("modalities"),

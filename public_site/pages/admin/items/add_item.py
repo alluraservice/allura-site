@@ -122,7 +122,7 @@ def layout():
         dcc.Store(id='item-photo-current'),            # existing image_url when editing
         dcc.Store(id='item-photo-new'),                 # {'contents': data-uri, 'filename': ...} not yet saved
 
-        ui.page_header("Add item", "Add a product to the catalog.", crumbs="Admin  /  Items  /  Add item", guide='manual-3#s-3-2',
+        ui.page_header("Add item", "Add a product to the catalog.", crumbs=[ui.ADMIN_HOME, ("Items", "/admin/items"), ("Add item", None)], guide='manual-3#s-3-2',
                        title_id='item-f-title', crumbs_id='item-f-crumbs',
                        actions=[dcc.Link(ui.ic("Back to items", "arrow_left"), id='item-f-back', href='/admin/items', className="a-btn a-btn-light")]),
         html.Div([
@@ -172,7 +172,7 @@ def load_item(search, modality_map):
             current = it.get('image_url')
             if not current or str(current).strip() in ('', 'None', DEFAULT_ITEM_IMAGE):
                 current = None
-            return (it['id'], "Edit item", f"Admin  /  Items  /  {it['name']}", it['name'],
+            return (it['id'], "Edit item", ui.crumb_links([ui.ADMIN_HOME, ("Items", "/admin/items"), (it['name'], f"/admin/item-details?id={it['id']}"), ("Edit", None)]), it['name'],
                     str(it['category_id']) if it.get('category_id') else NONE,
                     str(it['modality_id']) if it.get('modality_id') else NONE,
                     it.get('description') or '', current, bool(it.get('is_active', True)), bool(it.get('is_featured')),
@@ -188,7 +188,7 @@ def load_item(search, modality_map):
     cat = q.get('category', [None])[0]
     if cat and cat_val == NONE and str(cat) in (modality_map or {}):
         cat_val = str(cat)
-    return (None, "Add item", "Admin  /  Items  /  Add item", '', cat_val, mod_val, '', None, True, False,
+    return (None, "Add item", ui.crumb_links([ui.ADMIN_HOME, ("Items", "/admin/items"), ("Add item", None)]), '', cat_val, mod_val, '', None, True, False,
             {'display': 'none'}, '/admin/items', '/admin/items')
 
 

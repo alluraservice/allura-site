@@ -103,7 +103,7 @@ def layout(*args, **kwargs):
     drive = s.get('drive_sops_url')
     return html.Div([
         ui.page_header("Guides", "The SOPs and the User Manual for the website team. Open one, or print it as a PDF.",
-                       crumbs="Admin  /  Help  /  Guides",
+                       crumbs=[ui.ADMIN_HOME, ("Help", "/admin/guides"), ("Guides", None)],
                        actions=[html.A(ui.ic("Open Drive folder", "external_link"), href=drive, target='_blank', rel='noopener',
                                        className="a-btn a-btn-light")] if drive else None),
         html.Div([
@@ -123,7 +123,7 @@ def page_layout(slug):
     md = _content(slug) if page else None
     if not page or md is None:
         return html.Div([
-            ui.page_header("Guide not found", crumbs="Admin  /  Help  /  Guides"),
+            ui.page_header("Guide not found", crumbs=[ui.ADMIN_HOME, ("Help", "/admin/guides"), ("Guides", None)]),
             html.Div(html.Div([html.P("That guide doesn't exist (any more)."),
                                dcc.Link(ui.ic("Back to guides", "arrow_left"), href='/admin/guides', className="a-btn a-btn-primary")],
                               className="a-card a-card-body"), className="admin-container"),
@@ -157,7 +157,7 @@ def page_layout(slug):
         dcc.Store(id='guide-print-done'),
         dcc.Store(id='guide-scroll-done'),
         dcc.Store(id='guide-anchors', data=page.get('anchors', [])),
-        ui.page_header(_label(page), subtitle, crumbs=f"Admin  /  Help  /  Guides  /  {page.get('number') or page['title']}",
+        ui.page_header(_label(page), subtitle, crumbs=[ui.ADMIN_HOME, ("Help", "/admin/guides"), ("Guides", "/admin/guides"), (page.get('number') or page['title'], None)],
                        actions=actions),
         html.Div([
             html.Div([

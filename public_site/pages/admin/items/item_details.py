@@ -21,7 +21,7 @@ def layout(id=None, **kwargs):
         dcc.Location(id='admin-item-detail-url', refresh=False),
         dcc.Location(id='admin-item-detail-redirect', refresh=True),
         dcc.Store(id='admin-item-detail-refresh', data=0),
-        ui.page_header("Item details", "This is how the product page looks to visitors.", crumbs="Admin  /  Items  /  Details", guide='manual-3#s-3-3'),
+        ui.page_header("Item details", "This is how the product page looks to visitors.", crumbs=[ui.ADMIN_HOME, ("Items", "/admin/items"), ("Details", None)], guide='manual-3#s-3-3'),
         html.Div([
             dbc.Alert(id='admin-item-detail-toast', is_open=False, duration=5000, dismissable=True,
                       className="a-alert a-alert-ok mb-3"),

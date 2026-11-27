@@ -59,8 +59,10 @@
 .page-hero-inner { max-width: 1680px; margin: 0 auto; padding: 0 var(--hero-pad-x); }
 .page-hero.is-site .page-hero-inner { max-width: 1240px; }
 .page-hero .crumbs { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; opacity: .75; margin-bottom: 8px; }
-.page-hero .crumbs a { color: #fff; text-decoration: none; }
+.page-hero .crumbs a { color: var(--white); text-decoration: none; }
 .page-hero .crumbs a:hover { text-decoration: underline; }
+.page-hero .crumbs a:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; border-radius: 4px; }
+.page-hero .crumbs .crumb-sep { margin: 0 .55em; }   /* C-06: admin breadcrumbs are links too */
 .page-hero h1 { color: #fff; font-size: 1.75rem; letter-spacing: -0.01em; margin: 0; line-height: 1.2; }
 .page-hero p { margin: 8px 0 0; opacity: .85; font-size: .93rem; max-width: 680px; }
 .page-hero .header-actions { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
