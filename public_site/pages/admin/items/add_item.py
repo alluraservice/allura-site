@@ -97,8 +97,7 @@ def layout():
             html.Span("Permanently removes the item and its uploaded photo. This can't be undone. "
                       "To take it off the website temporarily, turn off “Show on website” instead.",
                       className="text-muted", style={'fontSize': '.84rem'}),
-            dcc.ConfirmDialogProvider(html.Button("Delete item", className="a-btn a-btn-danger"),
-                                      id='item-f-delete', message="Delete this item permanently? This can't be undone."),
+            html.Button("Delete item", id='item-f-delete', n_clicks=0, className="a-btn a-btn-danger"),
         ], className="a-card-body d-flex justify-content-between align-items-center gap-3 flex-wrap"),
     ], id='item-danger-zone', className="a-card danger-zone mb-3", style={'display': 'none'})
 
@@ -139,6 +138,7 @@ def layout():
                 preview,
             ], className="item-editor"),
         ], className="admin-container"),
+        ui.delete_modal('item-f'),
     ], className="admin-shell")
 
 
@@ -375,11 +375,35 @@ def save_item(n, item_id, name, modality, desc, new_photo, current, active, feat
     return None, f"/admin/item-details?id={target}&saved=1"
 
 
+# ---------------------------------------------------------------------
+# Delete (same confirmation window as the item list, UAT D-13)
+# ---------------------------------------------------------------------
 @callback(
+    Output('item-f-delete-modal', 'is_open'),
+    Output('item-f-delete-text', 'children'),
+    Input('item-f-delete', 'n_clicks'),
+    Input('item-f-delete-cancel', 'n_clicks'),
+    State('item-f-id', 'data'),
+    prevent_initial_call=True,
+)
+def ask_delete_from_editor(_open, _cancel, item_id):
+    if ctx.triggered_id == 'item-f-delete-cancel':
+        return False, no_update
+    if not (ctx.triggered and ctx.triggered[0].get('value')) or not item_id:
+        raise dash.exceptions.PreventUpdate
+    item = get_item_by_id(item_id)
+    if not item:
+        raise dash.exceptions.PreventUpdate
+    return True, ui.delete_item_text(item['name'])
+
+
+@callback(
+    Output('item-f-delete-modal', 'is_open', allow_duplicate=True),
     Output('item-f-redirect', 'href', allow_duplicate=True),
     Output('item-f-feedback', 'children', allow_duplicate=True),
-    Input('item-f-delete', 'submit_n_clicks'),
+    Input('item-f-delete-confirm', 'n_clicks'),
     State('item-f-id', 'data'),
+    running=ui.deleting_state('item-f'),
     prevent_initial_call=True,
 )
 def delete_from_editor(n, item_id):
@@ -387,5 +411,5 @@ def delete_from_editor(n, item_id):
         raise dash.exceptions.PreventUpdate
     ok, message = delete_item(item_id)
     if ok:
-        return "/admin/items?deleted=1", no_update
-    return no_update, ui.alert(message, 'err')
+        return False, "/admin/items?deleted=1", no_update
+    return False, no_update, ui.alert(message, 'err')

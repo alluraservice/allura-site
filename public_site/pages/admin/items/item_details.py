@@ -8,7 +8,7 @@ from urllib.parse import parse_qs
 
 import dash
 import dash_bootstrap_components as dbc
-from dash import Input, Output, State, callback, dcc, html, no_update
+from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 
 import admin_ui as ui
 from database.db_handler import delete_item, get_item_by_id, set_item_active
@@ -27,6 +27,7 @@ def layout(id=None, **kwargs):
                       className="a-alert a-alert-ok mb-3"),
             html.Div(id='admin-item-detail-content'),
         ], className="admin-container"),
+        ui.delete_modal('admin-item'),
     ], className="admin-shell")
 
 
@@ -75,8 +76,7 @@ def update_admin_item_detail_page(search, _refresh):
         html.Button("Show on website" if not active else "Hide from website", id='admin-item-toggle', n_clicks=0,
                     className="a-btn a-btn-outline a-btn-sm"),
         dcc.Link("Edit item", href=f"/admin/items/add?id={item['id']}", className="a-btn a-btn-primary a-btn-sm"),
-        dcc.ConfirmDialogProvider(html.Button("Delete", className="a-btn a-btn-danger a-btn-sm"), id='admin-item-delete',
-                                  message=f"Delete “{item_name}” permanently? This can't be undone."),
+        html.Button("Delete", id='admin-item-delete', n_clicks=0, className="a-btn a-btn-danger a-btn-sm"),
     ], className="detail-bar")
 
     # ---- below: same structure as the public product_details.py ----
@@ -150,13 +150,35 @@ def toggle_visibility(n, search, refresh):
         "a-alert a-alert-ok mb-3"
 
 
+# Delete (same confirmation window as the item list, UAT D-13)
 @callback(
+    Output('admin-item-delete-modal', 'is_open'),
+    Output('admin-item-delete-text', 'children'),
+    Input('admin-item-delete', 'n_clicks'),
+    Input('admin-item-delete-cancel', 'n_clicks'),
+    State('admin-item-detail-url', 'search'),
+    prevent_initial_call=True,
+)
+def ask_delete(_open, _cancel, search):
+    if ctx.triggered_id == 'admin-item-delete-cancel':
+        return False, no_update
+    if not (ctx.triggered and ctx.triggered[0].get('value')):
+        raise dash.exceptions.PreventUpdate
+    item = get_item_by_id(_item_id(search))
+    if not item:
+        raise dash.exceptions.PreventUpdate
+    return True, ui.delete_item_text(item['name'])
+
+
+@callback(
+    Output('admin-item-delete-modal', 'is_open', allow_duplicate=True),
     Output('admin-item-detail-redirect', 'href'),
     Output('admin-item-detail-toast', 'children', allow_duplicate=True),
     Output('admin-item-detail-toast', 'is_open', allow_duplicate=True),
     Output('admin-item-detail-toast', 'className', allow_duplicate=True),
-    Input('admin-item-delete', 'submit_n_clicks'),
+    Input('admin-item-delete-confirm', 'n_clicks'),
     State('admin-item-detail-url', 'search'),
+    running=ui.deleting_state('admin-item'),
     prevent_initial_call=True,
 )
 def delete_this_item(n, search):
@@ -165,5 +187,5 @@ def delete_this_item(n, search):
     item_id = _item_id(search)
     ok, message = delete_item(item_id) if item_id else (False, "No item selected.")
     if ok:
-        return "/admin/items?deleted=1", no_update, no_update, no_update
-    return no_update, message, True, "a-alert a-alert-err mb-3"
+        return False, "/admin/items?deleted=1", no_update, no_update, no_update
+    return False, no_update, message, True, "a-alert a-alert-err mb-3"

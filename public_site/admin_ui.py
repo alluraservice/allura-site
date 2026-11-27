@@ -1,7 +1,8 @@
 """Shared building blocks for the admin pages (styles: assets/css/*.css, mainly 50_admin.css)."""
 from datetime import datetime, date
 
-from dash import html
+import dash_bootstrap_components as dbc
+from dash import Output, html
 
 AVATAR_COLORS = ['#006400', '#084008', '#2f7d32', '#1d5f8f', '#7a5c00', '#5b3f8c', '#8a3b12']
 
@@ -115,3 +116,28 @@ def alert(message, kind='ok'):
     if not message:
         return None
     return html.Div(message, className=f"a-alert a-alert-{kind}")
+
+
+# ---------------------------------------------------------------- delete confirmation window
+# One window for every "Delete item" button (item list, item details, Edit Item) so they look and
+# behave the same (UAT D-13). Component ids: <prefix>-delete-modal / -text / -cancel / -confirm.
+def delete_item_text(name):
+    return [html.B(name or "This item"), " and its uploaded photo will be removed permanently. "
+            "To take it off the website for now, hide it instead."]
+
+
+def delete_modal(prefix):
+    return dbc.Modal(dbc.ModalBody([
+        html.H4("Delete item?"),
+        html.P(id=f'{prefix}-delete-text', className="modal-sub"),
+        html.Div([
+            html.Button("Cancel", id=f'{prefix}-delete-cancel', n_clicks=0, className="a-btn a-btn-outline"),
+            html.Button("Delete permanently", id=f'{prefix}-delete-confirm', n_clicks=0, className="a-btn a-btn-danger"),
+        ], className="modal-actions"),
+    ]), id=f'{prefix}-delete-modal', centered=True, is_open=False, className="a-modal")
+
+
+def deleting_state(prefix):
+    """While the delete runs, the confirm button is disabled and reads "Deleting…" (no double delete)."""
+    return [(Output(f'{prefix}-delete-confirm', 'disabled'), True, False),
+            (Output(f'{prefix}-delete-confirm', 'children'), "Deleting…", "Delete permanently")]

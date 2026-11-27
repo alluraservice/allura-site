@@ -51,15 +51,6 @@ def layout(*args, **kwargs):
         html.Span(id='adm-items-count', className="count"),
     ], className="item-toolbar")
 
-    delete_modal = dbc.Modal(dbc.ModalBody([
-        html.H4("Delete item?"),
-        html.P(id='adm-items-delete-text', className="modal-sub"),
-        html.Div([
-            html.Button("Cancel", id='adm-items-delete-cancel', n_clicks=0, className="a-btn a-btn-outline"),
-            html.Button("Delete permanently", id='adm-items-delete-confirm', n_clicks=0, className="a-btn a-btn-danger"),
-        ], className="modal-actions"),
-    ]), id='adm-items-delete-modal', centered=True, is_open=False, className="a-modal")
-
     return html.Div([
         dcc.Location(id='adm-items-url', refresh=False),
         dcc.Store(id='adm-items-filter-store', data={'type': 'all', 'id': 'none'}),
@@ -76,7 +67,7 @@ def layout(*args, **kwargs):
                 html.Div([toolbar, html.Div(id='adm-items-grid', className="row")], className="col-lg-9 col-md-12"),
             ], className="row g-4"),
         ], className="admin-container catalog"),
-        delete_modal,
+        ui.delete_modal('adm-items'),
     ], className="admin-shell")
 
 
@@ -243,8 +234,7 @@ def ask_delete(_, __):
     item = get_item_by_id(ctx.triggered_id['index'])
     if not item:
         raise dash.exceptions.PreventUpdate
-    return True, item['id'], [html.B(item['name']), " and its uploaded photo will be removed permanently. "
-                              "To take it off the website for now, hide it instead."]
+    return True, item['id'], ui.delete_item_text(item['name'])
 
 
 @callback(
@@ -256,6 +246,7 @@ def ask_delete(_, __):
     Input('adm-items-delete-confirm', 'n_clicks'),
     State('adm-items-delete-id', 'data'),
     State('adm-items-refresh', 'data'),
+    running=ui.deleting_state('adm-items'),
     prevent_initial_call=True,
 )
 def confirm_delete(n, item_id, refresh):
