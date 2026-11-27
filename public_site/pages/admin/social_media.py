@@ -42,7 +42,7 @@ dash.register_page(__name__, path='/admin/social-media')
 
 SEED_FILE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'database', 'seed',
                                          'social_templates.json'))
-GROUPS = [('launch', "Launch posts"), ('reusable', "Reusable templates")]
+GROUPS = [('reusable', "Reusable templates"), ('launch', "Launch posts")]   # shown in this order (reusable first)
 CHANNELS = ('Facebook', 'LinkedIn')
 DRIVE_LINK_START = ('https://docs.google.com/', 'https://drive.google.com/')
 NO_THUMB = '/assets/icons/image.svg'
