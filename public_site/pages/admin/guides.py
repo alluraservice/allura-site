@@ -11,6 +11,7 @@ Print / PDF prints just the document, on A4 by default (Letter or Legal can be c
 """
 import json
 import os
+import re
 
 import dash
 import dash_bootstrap_components as dbc
@@ -63,13 +64,22 @@ def _label(p):
 # ---------------------------------------------------------------------
 # Index
 # ---------------------------------------------------------------------
+def _plain(md, limit=6000):
+    """Page text for the search box: Markdown marks, links and images removed."""
+    t = re.sub(r'!\[[^\]]*\]\([^)]*\)', ' ', md or '')
+    t = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', t)
+    t = re.sub(r'[#*_|>`\\]+|:?-{3,}:?', ' ', t)
+    return ' '.join(t.split())[:limit]
+
+
 def _row(p):
     meta = " · ".join(x for x in (p.get('owner'), p.get('often')) if x) or p.get('summary', '')
+    search = " ".join(x for x in (p.get('number'), p['title'], meta, _plain(_content(p['slug']))) if x)
     return html.A([
         html.Span(p.get('number', '').replace('Chapter ', 'Ch. ') or '•', className="guide-no"),
         html.Div([html.Div(p['title'], className="guide-t"), html.Div(meta, className="guide-m") if meta else None],
                  style={'minWidth': 0}),
-    ], href=f"/admin/guides/{p['slug']}", className="guide-row")
+    ], href=f"/admin/guides/{p['slug']}", className="guide-row", **ui.filter_item(search))
 
 
 def layout(*args, **kwargs):
@@ -79,12 +89,16 @@ def layout(*args, **kwargs):
         body = ui.alert("The guides haven't been built yet. Run scripts/build_guides.py (see its notes).", 'warn')
     else:
         body = html.Div([
+            html.Div(ui.search_box('#guide-lists', "Title, SOP number, owner or any word in a guide…", 'guide-search'),
+                     className="list-search"),
             html.Div([
-                html.Div([html.H6(title), html.Span(sub, className="text-muted", style={'fontSize': '.8rem'})],
-                         className="a-card-head"),
-                html.Div([_row(p) for p in pages if p['group'] == key], className="guide-list"),
-            ], className="a-card mb-3")
-            for key, title, sub in GROUPS
+                *[html.Div([
+                    html.Div([html.H6(title), html.Span(sub, className="text-muted", style={'fontSize': '.8rem'})],
+                             className="a-card-head"),
+                    html.Div([_row(p) for p in pages if p['group'] == key], className="guide-list"),
+                ], className="a-card mb-3", **ui.filter_group()) for key, title, sub in GROUPS],
+                ui.filter_empty(),
+            ], id='guide-lists'),
         ])
     drive = s.get('drive_sops_url')
     return html.Div([

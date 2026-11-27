@@ -64,7 +64,8 @@ def layout(*args, **kwargs):
                     " (e.g. Ultrasound), and every item belongs to one modality. Changes show on the website straight away."],
                    className="text-muted mb-3"),
             dbc.Alert(id='cat-toast', is_open=False, duration=5000, dismissable=True, className="a-alert a-alert-ok mb-3"),
-            html.Div(id='cat-tree'),
+            html.Div(ui.search_box('#cat-list', "Category or modality name…", 'cat-search'), className="list-search"),
+            html.Div([html.Div(id='cat-tree'), ui.filter_empty()], id='cat-list'),
         ], className="admin-container", style={'maxWidth': '1000px'}),
         _editor(),
         ui.delete_modal('cat', "Delete?"),
@@ -91,7 +92,7 @@ def _mod_row(m):
             html.Button(ui.icon("trash"), id={'type': 'cat-del', 'kind': 'modality', 'index': m['id']}, n_clicks=0,
                         className="a-btn a-btn-danger a-btn-sm a-btn-icon", **ui.named(f"Delete modality {m['name']}")),
         ], className="cm-actions"),
-    ], className="cm-row")
+    ], className="cm-row", **ui.filter_item(f"{m['name']} {m['description']}"))
 
 
 def _category_card(c):
@@ -115,7 +116,7 @@ def _category_card(c):
             html.Button("Add modality", id={'type': 'cat-add-mod', 'index': c['id']}, n_clicks=0,
                         className="a-btn a-btn-outline a-btn-sm mt-2"),
         ], className="a-card-body"),
-    ], className="a-card mb-3")
+    ], className="a-card mb-3", **ui.filter_group(f"{c['name']} {c['description']}"))
 
 
 @callback(Output('cat-tree', 'children'), Input('cat-refresh', 'data'))

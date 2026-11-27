@@ -209,3 +209,32 @@ def labeled(label, component, for_id=None, cls=None, on_green=False):
         html.Label(label, htmlFor=for_id, className="a-filter-label" + (" on-green" if on_green else "")),
         component,
     ], className="labeled" + (f" {cls}" if cls else ""))
+
+
+# ---------------------------------------------------------------- live search for lists (C-01)
+# The filtering runs in the browser (assets/js/list_filter.js). Mark rows with **ITEM (or filter_item(text))
+# and blocks of rows with **group(text); put filter_empty() inside the list for "No results for …".
+ITEM = {'data-filter-item': ''}
+
+
+def filter_item(text=None):
+    """Keyword args for one searchable row; text replaces the row's visible text for matching (e.g. to add keywords)."""
+    return {'data-filter-item': '', **({'data-search': text} if text else {})}
+
+
+def filter_group(text=None):
+    """Keyword args for a block of rows; hidden while none of its rows match. If text matches, the whole block shows."""
+    return {'data-filter-group': '', **({'data-search': text} if text else {})}
+
+
+def filter_empty():
+    return html.Div(className="filter-empty", hidden=True, **{'data-filter-empty': ''})
+
+
+def search_box(target, placeholder="Search…", box_id=None, label="Search", cls="grow"):
+    """Search box at the top of a list page; filters the list at CSS selector target as you type."""
+    # dbc.Input (a plain <input>, like the Inquiries search) so the magnifier icon in .a-search shows
+    box = html.Div(dbc.Input(type='search', placeholder=placeholder, className="a-input", debounce=False,
+                             autocomplete='off', **({'id': box_id} if box_id else {})),
+                   className="a-search", **{'data-filter-target': target})
+    return labeled(label, box, for_id=box_id, cls=cls)

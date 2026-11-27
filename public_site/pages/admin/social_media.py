@@ -46,16 +46,18 @@ def _matches(label, file_code):
 
 def _file_link(f):
     """A Drive file in a plain link list (file names aren't button labels, docs/BRAND_RULES.md 3)."""
-    return html.Li(html.A(f"{f['label']} ↗", href=f['url'], target='_blank', rel='noopener'))
+    return html.Li(html.A(f"{f['label']} ↗", href=f['url'], target='_blank', rel='noopener'), **ui.ITEM)
 
 
 def _link_list(items):
     return html.Ul(items, className="sm-links")
 
 
-def _card(title, body, extra=None):
+def _card(title, body, extra=None, search=None):
+    """A section card; search = extra words the page search should find it by (the whole card is one block)."""
     return html.Div([html.Div([html.H6(title), extra] if extra else html.H6(title), className="a-card-head"),
-                     html.Div(body, className="a-card-body")], className="a-card mb-3")
+                     html.Div(body, className="a-card-body")], className="a-card mb-3",
+                    **ui.filter_group(f"{title} {search or ''}"))
 
 
 def _caption(p):
@@ -103,7 +105,7 @@ def layout(*args, **kwargs):
                 html.Span("File link not set", className="chip plain", title="Add it in Website Content › Site settings"),
             ], className="sm-post-head"),
             *[_caption(p) for p in group],
-        ], className="sm-post"))
+        ], className="sm-post", **ui.ITEM))
 
     other_files = [f for f in files if f['url'] not in used]
     drive_tip = ["In Google Drive, open the file and choose ", html.B("File › Download"), " (or right-click › ",
@@ -117,6 +119,8 @@ def layout(*args, **kwargs):
                        "Launch posts, captions and brand files stay in Google Drive. Open them from here.",
                        crumbs="Admin  /  Website  /  Social Media Files", guide='manual-9'),
         html.Div([
+            html.Div(ui.search_box('#sm-sections', "Post, caption, file or guide…", 'sm-search'), className="list-search"),
+            html.Div([
             _card("Google Drive", [
                 ui.drive_button(s.get('drive_social_url'), "Open Drive folder"),
                 html.Div("Other files", className="a-section-title mt-3") if other_files else None,
@@ -127,17 +131,20 @@ def layout(*args, **kwargs):
                   extra=html.Span("Copy the caption as is; SOP-07 says who clears a post first.",
                                   className="text-muted", style={'fontSize': '.78rem'})),
             _card("Guides", _link_list([
-                html.Li(dcc.Link("Social Media Plan", href='/admin/guides/social-media-plan')),
-                html.Li(dcc.Link("SOP-07 Social media posting and page care", href='/admin/guides/sop-07')),
-                html.Li(dcc.Link("SOP-15 Content planning", href='/admin/guides/sop-15')),
-                html.Li(dcc.Link("User Manual chapter 9: Facebook and LinkedIn pages", href='/admin/guides/manual-9')),
+                html.Li(dcc.Link("Social Media Plan", href='/admin/guides/social-media-plan'), **ui.ITEM),
+                html.Li(dcc.Link("SOP-07 Social media posting and page care", href='/admin/guides/sop-07'), **ui.ITEM),
+                html.Li(dcc.Link("SOP-15 Content planning", href='/admin/guides/sop-15'), **ui.ITEM),
+                html.Li(dcc.Link("User Manual chapter 9: Facebook and LinkedIn pages", href='/admin/guides/manual-9'), **ui.ITEM),
             ])),
             _card("Brand Library", [
                 html.P("Logos, letterhead and templates. These are the editable master files: make a copy before you "
                        "change one.", className="mb-3"),
                 ui.drive_button(s.get('drive_brand_url')),
-            ]),
+            ], search="logos letterhead templates brand bible"),
             _card("Post on", html.Div(pages, className="d-flex gap-2 flex-wrap") if pages else
-                  html.Div("No social media pages are set in Website Content › Site settings.", className="text-muted")),
+                  html.Div("No social media pages are set in Website Content › Site settings.", className="text-muted"),
+                  search="Facebook LinkedIn pages"),
+            ui.filter_empty(),
+            ], id='sm-sections'),
         ], className="admin-container", style={'maxWidth': '1000px'}),
     ], className="admin-shell")
