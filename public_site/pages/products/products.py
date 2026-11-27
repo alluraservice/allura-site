@@ -39,7 +39,6 @@ def layout(*args, **kwargs):
             "Products",
             "Diagnostic imaging, clinical equipment, and hospital supplies from trusted global manufacturers.",
             crumbs=[("Home", "/home"), ("Products", None)],
-            actions=[html.A("View all products", href="/products/all", className="a-btn a-btn-light")],
         ),
         html.Div([
             # Intro card
@@ -51,6 +50,8 @@ def layout(*args, **kwargs):
                         "and essential supplies engineered for superior patient care.",
                         className="card-text"
                     ),
+                    # C-07: the button sits in this card, under the text (white pill, grid icon)
+                    html.A(ui.ic("View all products", "grid"), href="/products/all", className="btn-white mt-2"),
                 ], className="section-card-content")
             ], className="section-card", style={
                 "backgroundImage": "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/assets/pictures/products/radiology/radiology_cover.jpg')",
