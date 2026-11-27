@@ -1,59 +1,57 @@
 """
-Social Media & Drive (admin sidebar › Website). UAT D-19 / D-10; tabs from C-02, visuals and Brand Library from C-14.
+Social Media & Drive (admin sidebar › Website). UAT D-19 / D-10; tabs from C-02, visuals and Brand Library from C-14,
+post templates and "Create post" from C-15.
 Each tab opens with an icon, a title and a one-line help:
-- Posts and templates (megaphone): the launch posts as cards with their Drive file, the plan and posting SOPs,
-  and the pages to post on;
-- Captions (caption): every post's ready captions with "Copy caption";
+- Posts and templates (megaphone): "Create post" and "Add template"; the post templates as thumbnail cards;
+  the plan and posting SOPs; the pages to post on;
+- Captions (caption): the caption rules and every template's ready captions with "Copy caption";
 - Brand Library (palette): the Brand Library links from Website Content › Site settings, grouped by section;
 - Drive folders (folder): the Drive folders and other files, and the Start Here guide.
-The files stay in Google Drive, but staff open them straight from here.
 
-- Links: Website Content › Site settings › Google Drive links ("Social media files" list, the folder links).
-- Captions and schedule: public_site/guides/social_posts.json, built from the Drive export by
-  scripts/build_guides.py. A file whose name starts with the post's number ("03 Website post") is shown
-  with that post.
+Templates (C-15) are rows in the social_templates table (database/admin_schema.py), seeded once from
+database/seed/social_templates.json; thumbnails of the seeded ones are in assets/pictures/social/, uploaded ones are
+stored like item photos (/media/<id>). Clicking a template opens its Google Slides file in a new tab (no Google API):
+staff make a copy there and edit it. The caption rules come from the same JSON file.
 """
 import json
 import os
-import re
+from urllib.parse import parse_qs
 
 import dash
 import dash_bootstrap_components as dbc
-from urllib.parse import parse_qs
-
-from dash import Input, Output, callback, dcc, html
+from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 
 import admin_ui as ui
+from database.db_handler import (create_social_template, delete_social_template, find_social_template_by_name,
+                                 get_social_template, list_social_templates, save_uploaded_image)
 from site_ui import icon
+from utils.media import process_upload, validate_upload
 from utils.site_content import settings as site_settings
 
 dash.register_page(__name__, path='/admin/social-media')
 
-POSTS_FILE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'guides', 'social_posts.json'))
+SEED_FILE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'database', 'seed',
+                                         'social_templates.json'))
+GROUPS = [('launch', "Launch posts"), ('reusable', "Reusable templates")]
+CHANNELS = ('Facebook', 'LinkedIn')
+DRIVE_LINK_START = ('https://docs.google.com/', 'https://drive.google.com/')
+NO_THUMB = '/assets/icons/image.svg'
+
+# Icons for the Brand Library sections (Website Content › Site settings › Brand Library links); others get "folder"
+BRAND_ICONS = {'brand bible': 'book', 'logos': 'image', 'icons and fonts': 'icons_bank', 'document templates': 'file_text',
+               'presentations and print': 'print', 'email': 'send', 'how to use the templates': 'info'}
 
 
-def _posts():
+def _caption_rules():
     try:
-        return json.load(open(POSTS_FILE, encoding='utf-8'))
+        return json.load(open(SEED_FILE, encoding='utf-8')).get('caption_rules') or {}
     except (OSError, ValueError):
-        return []
+        return {}
 
 
-def _num(text):
-    m = re.match(r'^\s*(\d{2})(?!\d)', text or '')
-    return m.group(1) if m else None
-
-
-def _words(text):
-    return set(re.findall(r'[a-z]+', (text or '').lower()))
-
-
-def _matches(label, file_code):
-    """'03 Website post' belongs to the post graphic '03_Allura_Website_Post': same number and a shared word
-    ("02 Social Media folder" does not match '02_LinkedIn_Cover_1128x191')."""
-    return _num(label) == _num(file_code) and bool(_words(label) & _words(file_code))
-
-
+# ---------------------------------------------------------------------
+# Small pieces
+# ---------------------------------------------------------------------
 def _file_link(f):
     """A Drive file in a plain link list (file names aren't button labels, docs/BRAND_RULES.md 3)."""
     return html.Li(html.A(f"{f['label']} ↗", href=f['url'], target='_blank', rel='noopener'), **ui.ITEM)
@@ -70,36 +68,99 @@ def _card(title, body, extra=None, search=None):
                     **ui.filter_group(f"{title} {search or ''}"))
 
 
-def _caption(p):
-    cid = f"sm-cap-{p['platform'].lower()}-{p['no']}"
-    no_caption = p['caption'].startswith('(')
-    return html.Div([
-        html.Div([
-            html.B(p['platform']), html.Span(f" · {p['schedule']}", className="text-muted"),
-            html.Span(f" · link: {p['link']}", className="text-muted") if p.get('link') else None,
-            dcc.Clipboard(content=p['caption'], className="sm-copy", title="Copy caption")   # label from CSS
-            if not no_caption else None,
-        ], className="sm-cap-head"),
-        html.Div(p['caption'], id=cid, className="sm-cap-text"),
-    ], className="sm-cap")
-
-
-# Icons for the Brand Library sections (Website Content › Site settings › Brand Library links); others get "folder"
-BRAND_ICONS = {'brand bible': 'book', 'logos': 'image', 'icons and fonts': 'icons_bank', 'document templates': 'file_text',
-               'presentations and print': 'print', 'email': 'send', 'how to use the templates': 'info'}
-
-
-def _intro(icon_name, title, text):
-    """The top of a tab: a large green icon, the title and one line of help."""
+def _intro(icon_name, title, text, actions=None):
+    """The top of a tab: a large green icon, the title and one line of help (and buttons on the right)."""
     return html.Div([
         html.Span(icon(icon_name), className="sm-intro-ico"),
-        html.Div([html.H5(title, className="mb-1"), html.Div(text, className="text-muted")]),
+        html.Div([html.H5(title, className="mb-1"), html.Div(text, className="text-muted")], className="grow"),
+        html.Div(actions, className="sm-intro-actions") if actions else None,
     ], className="sm-intro")
 
 
-def _channel_chips(group):
-    return html.Div([html.Span([html.B(p['platform']), f" · {p['schedule']}"], className="chip plain") for p in group],
-                    className="d-flex gap-2 flex-wrap")
+def _caption(platform, c, cid):
+    """One ready caption with its Copy button."""
+    text = (c.get('caption') or '').strip()
+    no_caption = not text or text.startswith('(')
+    return html.Div([
+        html.Div([
+            html.B(platform),
+            html.Span(f" · {c['schedule']}", className="text-muted") if c.get('schedule') else None,
+            html.Span(f" · link: {c['link']}", className="text-muted") if c.get('link') else None,
+            dcc.Clipboard(content=text, className="sm-copy", title="Copy caption") if not no_caption else None,  # label from CSS
+        ], className="sm-cap-head"),
+        html.Div(text or "(No caption yet)", id=cid, className="sm-cap-text"),
+        html.Div(c['notes'], className="a-help mt-1") if c.get('notes') else None,
+    ], className="sm-cap")
+
+
+def _captions_of(t, prefix):
+    caps = t.get('captions') or {}
+    return [_caption(p, caps[p], f"{prefix}-{t['id']}-{p.lower()}") for p in CHANNELS if caps.get(p)] + \
+           [_caption(p, c, f"{prefix}-{t['id']}-{i}") for i, (p, c) in enumerate(caps.items()) if p not in CHANNELS]
+
+
+def _chips(t):
+    return html.Div([html.Span(x, className="chip plain") for x in (t.get('kind'), t.get('size_px'), t.get('channels')) if x],
+                    className="d-flex gap-1 flex-wrap")
+
+
+def _thumb(t):
+    src = t.get('thumbnail') or NO_THUMB
+    return html.Div(html.Img(src=src, alt=f"{t['name']}: preview",
+                             className="sm-thumb-img" + (" is-icon" if src == NO_THUMB else "")), className="sm-thumb")
+
+
+def _template_card(t):
+    """A template in the Posts tab: preview, name, size and channels, open and delete."""
+    n_caps = len([c for c in (t.get('captions') or {}).values() if (c.get('caption') or '').strip()])
+    return html.Div([
+        html.A(_thumb(t), href=t['open_url'], target='_blank', rel='noopener', tabIndex='-1', **{'aria-hidden': 'true'}),
+        html.Div([
+            html.Div(t['name'], className="sm-post-t"),
+            _chips(t),
+            html.Div(f"{n_caps} ready caption{'s' if n_caps != 1 else ''}" if n_caps else "No ready caption",
+                     className="sm-post-f"),
+        ], className="sm-tpl-body"),
+        html.Div([
+            html.A(ui.ic("Open in Slides", "external_link"), href=t['open_url'], target='_blank', rel='noopener',
+                   className="a-btn a-btn-primary a-btn-sm", title="Opens the Google Slides file in a new tab"),
+            html.Button(ui.icon("trash"), id={'type': 'sm-tdel', 'index': t['id']}, n_clicks=0,
+                        className="a-btn a-btn-danger a-btn-sm a-btn-icon", **ui.named(f"Delete template {t['name']}")),
+        ], className="sm-tpl-actions"),
+    ], className="sm-tpl", **ui.filter_item(f"{t['name']} {t.get('kind') or ''} {t.get('channels') or ''} template"))
+
+
+def _pick_card(t, selected=None):
+    """A template in the Create post gallery: the whole card opens the Slides file and shows its captions below."""
+    return html.A([
+        _thumb(t),
+        html.Div([html.Div(t['name'], className="sm-post-t"), _chips(t)], className="sm-tpl-body"),
+    ], href=t['open_url'], target='_blank', rel='noopener', id={'type': 'sm-pick', 'index': t['id']}, n_clicks=0,
+        className="sm-tpl sm-tpl-pick" + (" selected" if selected == t['id'] else ""),
+        title=f"Open “{t['name']}” in Google Slides (new tab)")
+
+
+def _grouped(templates, render):
+    out = []
+    for key, title in GROUPS:
+        rows = [t for t in templates if (t.get('grp') or 'reusable') == key]
+        if rows:
+            out.append(html.Div([html.Div(title, className="a-section-title"),
+                                 html.Div([render(t) for t in rows], className="sm-tpl-grid")], className="mb-3"))
+    return out
+
+
+def _rules_card():
+    r = _caption_rules()
+    rows = [(k, r.get(k)) for k in ('language', 'hashtags', 'length', 'cadence') if r.get(k)]
+    return html.Div([
+        html.Div([html.Span(icon("caption"), className="sm-card-ico"), html.H6("Caption rules", className="mb-0")],
+                 className="sm-card-head"),
+        html.Dl([x for k, v in rows for x in (html.Dt(k.capitalize()), html.Dd(v))], className="sm-rules"),
+        html.Div([html.Div("Content pillars", className="a-section-title"),
+                  html.Div([html.Span(p, className="chip plain") for p in r.get('pillars', [])],
+                           className="d-flex gap-1 flex-wrap")]) if r.get('pillars') else None,
+    ], className="sm-card mb-3")
 
 
 def _brand_library(rows):
@@ -119,52 +180,96 @@ def _brand_library(rows):
     ], className="sm-card", **ui.filter_group(name)) for name in order]
 
 
+# ---------------------------------------------------------------------
+# Windows: Create post, Add template
+# ---------------------------------------------------------------------
+def _create_window(pages):
+    return dbc.Modal([
+        dbc.ModalHeader(dbc.ModalTitle("Create a post"), close_button=True),
+        dbc.ModalBody([
+            html.Div([html.Span("1", className="sm-step-no"),
+                      html.Div([html.H6("Pick a template", className="mb-0"),
+                                html.Div(["It opens in Google Slides in a new tab. Choose ", html.B("File › Make a copy"),
+                                          ", edit the copy, then ", html.B("File › Download"), " it as PNG or JPG."],
+                                         className="text-muted")])], className="sm-step"),
+            html.Div(id='sm-gallery'),
+            html.Div([html.Span("2", className="sm-step-no"),
+                      html.Div([html.H6("Write the caption", className="mb-0"),
+                                html.Div("Use the ready caption, or write one with the rules below.", className="text-muted")])],
+                     className="sm-step"),
+            html.Div(html.Div("Pick a template above to see its ready captions here.", className="a-card a-card-body text-muted"),
+                     id='sm-helper', className="mb-3"),
+            _rules_card(),
+            html.Div([html.Span("3", className="sm-step-no"),
+                      html.Div([html.H6("Get it cleared, then post", className="mb-0"),
+                                html.Div(["SOP-07 says who clears a post before it goes out. ",
+                                          dcc.Link("Open SOP-07", href='/admin/guides/sop-07', target='_blank'), "."],
+                                         className="text-muted")])], className="sm-step"),
+            html.Div(pages, className="d-flex gap-2 flex-wrap") if pages else None,
+        ]),
+    ], id='sm-create-modal', size='xl', scrollable=True, centered=True, is_open=False, className="a-modal")
+
+
+def _field(label, component, for_id, help_text=None, full=False):
+    return html.Div([html.Label(label, className="a-label", htmlFor=for_id), component,
+                     html.Div(help_text, className="a-help") if help_text else None],
+                    className="wc-field" + (" full" if full else ""))
+
+
+def _add_window():
+    return dbc.Modal(dbc.ModalBody([
+        html.H4("Add a template", className="mb-1"),
+        html.P("A Google Slides file staff can copy for new posts. Upload it to the Templates folder in Drive first.",
+               className="modal-sub mb-3"),
+        html.Div([
+            _field("Name", dbc.Input(id='sm-add-name', className="a-input", maxLength=160,
+                                     placeholder="e.g. Event announcement (square)"), 'sm-add-name', full=True),
+            _field("Google Slides link", dbc.Input(id='sm-add-url', className="a-input", placeholder="https://docs.google.com/presentation/…"),
+                   'sm-add-url', "Open the file in Drive and copy the address from the browser's address bar.", full=True),
+            _field("Kind", dbc.Select(id='sm-add-grp', className="a-input", value='reusable',
+                                      options=[{'label': 'Reusable template', 'value': 'reusable'},
+                                               {'label': 'Launch post', 'value': 'launch'}]), 'sm-add-grp'),
+            _field("Size", dbc.Input(id='sm-add-size', className="a-input", maxLength=60, placeholder="1080 × 1080"), 'sm-add-size'),
+            _field("Type (optional)", dbc.Input(id='sm-add-kind', className="a-input", maxLength=60, placeholder="Square post"),
+                   'sm-add-kind'),
+            _field("Channels", dbc.Input(id='sm-add-channels', className="a-input", maxLength=120, value="Facebook + LinkedIn"),
+                   'sm-add-channels'),
+            _field("Preview picture (optional)", html.Div([
+                dcc.Upload(html.Span(ui.ic("Choose picture", "upload"), className="a-btn a-btn-outline"), id='sm-add-thumb',
+                           accept='image/*', multiple=False, max_size=-1),
+                html.Span("No picture chosen", id='sm-add-thumb-name', className="text-muted bank-file"),
+            ], className="d-flex align-items-center gap-2"), 'sm-add-thumb',
+                "In Slides: File › Download › JPEG of the first slide. JPG, PNG or WEBP.", full=True),
+            _field("Facebook caption (optional)", dbc.Textarea(id='sm-add-fb', className="a-input", style={'height': '90px'}),
+                   'sm-add-fb', full=True),
+            _field("LinkedIn caption (optional)", dbc.Textarea(id='sm-add-li', className="a-input", style={'height': '90px'}),
+                   'sm-add-li', full=True),
+        ], className="form-row"),
+        html.Div([
+            html.Button(ui.ic("Cancel", "close"), id='sm-add-cancel', n_clicks=0, className="a-btn a-btn-outline"),
+            html.Button(ui.ic("Add template", "plus", label_id='sm-add-save-label'), id='sm-add-save', n_clicks=0,
+                        className="a-btn a-btn-primary"),
+        ], className="modal-actions"),
+    ]), id='sm-add-modal', size='lg', centered=True, is_open=False, className="a-modal")
+
+
+# ---------------------------------------------------------------------
+# Page
+# ---------------------------------------------------------------------
 def layout(*args, **kwargs):
     s = site_settings()
+    templates = list_social_templates()
+    template_urls = {t['open_url'] for t in templates}
     files = [f for f in (s.get('social_files') or []) if (f.get('url') or '').startswith('https://')]
-    files = [f for f in files if f['url'] != s.get('drive_social_url')]      # the folder has its own button
-    posts = _posts()
-
-    # Launch posts: one card per graphic (same file on Facebook and LinkedIn), in posting order
-    by_file, order = {}, []
-    for p in posts:
-        if p['file'] not in by_file:
-            by_file[p['file']] = []
-            order.append(p['file'])
-        by_file[p['file']].append(p)
-    order.sort(key=lambda k: (_num(k) or '99', k))
-    used, post_cards, caption_blocks = set(), [], []
-    for key in order:
-        group = by_file[key]
-        f = next((f for f in files if _matches(f['label'], key)), None)
-        if f:
-            used.add(f['url'])
-        title = group[0]['post']
-        file_name = group[0]['file'].replace('_', ' ')
-        post_cards.append(html.Div([
-            html.Div([html.Span(_num(key) or '•', className="sm-post-no"),
-                      html.Div([html.Div(title, className="sm-post-t"), html.Div(file_name, className="sm-post-f")],
-                               style={'minWidth': 0})], className="sm-card-head"),
-            _channel_chips(group),
-            html.Div(html.A(ui.ic("Open post file", "external_link"), href=f['url'], target='_blank', rel='noopener',
-                            className="a-btn a-btn-primary a-btn-sm", title=f['label']) if f else
-                     html.Span("File link not set", className="chip plain", title="Add it in Website Content › Site settings"),
-                     className="mt-auto pt-2"),
-        ], className="sm-card", **ui.ITEM))
-        caption_blocks.append(html.Div([
-            html.Div([html.Div(title, className="sm-post-t"), html.Div(file_name, className="sm-post-f")],
-                     className="sm-post-head"),
-            *[_caption(p) for p in group],
-        ], className="sm-post", **ui.ITEM))
-
-    other_files = [f for f in files if f['url'] not in used]
+    # The folder has its own button, and the templates' own files are on their cards
+    other_files = [f for f in files if f['url'] != s.get('drive_social_url') and f['url'] not in template_urls]
     drive_tip = ["In Google Drive, open the file and choose ", html.B("File › Download"), " (or right-click › ",
                  html.B("Download"), "). Drive has no “Save” option. You need view access to the files; ask the "
                  "Brand Custodian if a link says you don't have access."]
     pages = [html.A(ui.ic(label, "external_link"), href=s[key], target='_blank', rel='noopener', className="a-btn a-btn-outline a-btn-sm")
              for label, key in (("Open Facebook", 'facebook_url'), ("Open LinkedIn", 'linkedin_url')) if s.get(key)]
     folders = [(label, note, s.get(key)) for label, note, key in (
-        ("02 Social Media", "Launch posts, covers and caption sheets.", 'drive_social_url'),
+        ("02 Social Media", "Launch posts, covers, templates and caption sheets.", 'drive_social_url'),
         ("03 Brand Library", "Logos, letterhead and templates (editable master files).", 'drive_brand_url'),
         ("01 SOPs and User Manuals", "The master copies of the Guides.", 'drive_sops_url'),
         ("Allura Website Files", "The main folder with all of the above.", 'drive_files_url'))]
@@ -174,8 +279,10 @@ def layout(*args, **kwargs):
 
     posts_tab = [
         _intro("megaphone", "Posts and templates",
-               "Each launch post and the Google Slides file it is made in. Open the file to download or edit the picture."),
-        html.Div(post_cards or html.Div("No launch posts found.", className="text-muted"), className="sm-grid mb-3"),
+               "Start a new post from a template, or open a launch post. Templates open in Google Slides.",
+               actions=[html.Button(ui.ic("Create post", "plus"), id='sm-create', n_clicks=0, className="a-btn a-btn-primary"),
+                        html.Button(ui.ic("Add template", "upload"), id='sm-add', n_clicks=0, className="a-btn a-btn-outline")]),
+        html.Div(id='sm-templates', className="mb-2"),
         _card("Plan and guides", _link_list([
             html.Li(dcc.Link("Social Media Plan", href='/admin/guides/social-media-plan'), **ui.ITEM),
             html.Li(dcc.Link("SOP-07 Social media posting and page care", href='/admin/guides/sop-07'), **ui.ITEM),
@@ -188,8 +295,9 @@ def layout(*args, **kwargs):
     ]
     captions_tab = [
         _intro("caption", "Captions",
-               "Ready captions for every post. Copy the caption as is; SOP-07 says who clears a post first."),
-        html.Div(caption_blocks or html.Div("No captions found.", className="text-muted"), className="a-card a-card-body"),
+               "Ready captions for every template. Copy the caption as is; SOP-07 says who clears a post first."),
+        _rules_card(),
+        html.Div(id='sm-captions'),
     ]
     brand = _brand_library(s.get('brand_library') or [])
     brand_tab = [
@@ -219,6 +327,9 @@ def layout(*args, **kwargs):
     ]
 
     return html.Div([
+        dcc.Store(id='sm-refresh', data=0),
+        dcc.Store(id='sm-add-file'),
+        dcc.Store(id='sm-del-target'),
         ui.page_header("Social Media & Drive",
                        "Launch posts, captions, brand files and the Google Drive folders. Open them from here.",
                        crumbs=[ui.ADMIN_HOME, ("Website", "/admin/website"), ("Social Media & Drive", None)],
@@ -227,7 +338,9 @@ def layout(*args, **kwargs):
                                        title="Open SOP-07 Social media posting and page care")],
                        guide='manual-9'),
         html.Div([
-            html.Div(ui.search_box('#sm-sections', "Post, caption, file or brand item…", 'sm-search'), className="list-search"),
+            dbc.Alert(id='sm-toast', is_open=False, duration=5000, dismissable=True, className="a-alert a-alert-ok mb-3"),
+            html.Div(ui.search_box('#sm-sections', "Post, template, caption, file or brand item…", 'sm-search'),
+                     className="list-search"),
             html.Div([
                 dbc.Tabs([tab(posts_tab, "Posts and templates", 'posts'), tab(captions_tab, "Captions", 'captions'),
                           tab(brand_tab, "Brand Library", 'brand'), tab(drive_tab, "Drive folders", 'drive')],
@@ -235,7 +348,218 @@ def layout(*args, **kwargs):
                 ui.filter_empty(),
             ], id='sm-sections'),
         ], className="admin-container", style={'maxWidth': '1100px'}),
+        _create_window(pages),
+        _add_window(),
+        ui.delete_modal('sm', "Delete template?", confirm="Delete template"),
+        ui.message_window('sm'),
     ], className="admin-shell")
+
+
+# ---------------------------------------------------------------------
+# Lists (redrawn after a template is added or deleted)
+# ---------------------------------------------------------------------
+@callback(
+    Output('sm-templates', 'children'),
+    Output('sm-captions', 'children'),
+    Output('sm-gallery', 'children'),
+    Input('sm-refresh', 'data'),
+)
+def render_templates(_):
+    templates = list_social_templates()
+    if not templates:
+        empty = html.Div("No templates yet. Press Add template.", className="a-card a-card-body text-muted")
+        return empty, empty, empty
+    with_caps = [t for t in templates if any((c.get('caption') or '').strip() for c in (t.get('captions') or {}).values())]
+    captions = [html.Div([
+        html.Div([html.Div(t['name'], className="sm-post-t"), html.Div(t.get('channels') or '', className="sm-post-f")],
+                 className="sm-post-head"),
+        *_captions_of(t, 'sm-cap'),
+    ], className="sm-post", **ui.ITEM) for t in with_caps]
+    return (_grouped(templates, _template_card),
+            html.Div(captions, className="a-card a-card-body") if captions else
+            html.Div("No ready captions yet.", className="a-card a-card-body text-muted"),
+            _grouped(templates, _pick_card))
+
+
+# ---------------------------------------------------------------------
+# Create post: open the window; picking a template (it opens in a new tab) shows its captions
+# ---------------------------------------------------------------------
+@callback(Output('sm-create-modal', 'is_open'), Input('sm-create', 'n_clicks'), prevent_initial_call=True)
+def open_create(n):
+    if not n:
+        raise dash.exceptions.PreventUpdate
+    return True
+
+
+@callback(
+    Output('sm-helper', 'children'),
+    Output({'type': 'sm-pick', 'index': ALL}, 'className'),
+    Input({'type': 'sm-pick', 'index': ALL}, 'n_clicks'),
+    State({'type': 'sm-pick', 'index': ALL}, 'id'),
+    prevent_initial_call=True,
+)
+def pick_template(_, ids):
+    if not (ctx.triggered and ctx.triggered[0].get('value')):
+        raise dash.exceptions.PreventUpdate
+    tid = ctx.triggered_id['index']
+    t = get_social_template(tid)
+    classes = ["sm-tpl sm-tpl-pick" + (" selected" if i['index'] == tid else "") for i in ids]
+    if not t:
+        raise dash.exceptions.PreventUpdate
+    caps = _captions_of(t, 'sm-help')
+    body = html.Div([
+        html.Div([html.Span(icon("check"), className="sm-card-ico"),
+                  html.Div([html.Div(["Opened ", html.B(t['name']), " in a new tab."]),
+                            html.Div(f"{t.get('size_px') or ''} · {t.get('channels') or ''}".strip(' ·'), className="sm-post-f")])],
+                 className="sm-card-head mb-2"),
+        *(caps or [html.Div("This template has no ready caption. Write one with the rules below.", className="text-muted")]),
+    ], className="sm-post")
+    return body, classes
+
+
+# ---------------------------------------------------------------------
+# Add a template
+# ---------------------------------------------------------------------
+FORM_IDS = ['sm-add-name', 'sm-add-url', 'sm-add-size', 'sm-add-kind', 'sm-add-fb', 'sm-add-li']
+
+
+@callback(
+    Output('sm-add-modal', 'is_open'),
+    *[Output(i, 'value') for i in FORM_IDS],
+    Output('sm-add-file', 'data'),
+    Output('sm-add-thumb-name', 'children'),
+    Input('sm-add', 'n_clicks'),
+    Input('sm-add-cancel', 'n_clicks'),
+    prevent_initial_call=True,
+)
+def open_add(_, __):
+    if not (ctx.triggered and ctx.triggered[0].get('value')):
+        raise dash.exceptions.PreventUpdate
+    if ctx.triggered_id == 'sm-add-cancel':
+        return (False,) + (no_update,) * (len(FORM_IDS) + 2)
+    return (True,) + ('',) * len(FORM_IDS) + (None, "No picture chosen")
+
+
+@callback(
+    Output('sm-add-file', 'data', allow_duplicate=True),
+    Output('sm-add-thumb-name', 'children', allow_duplicate=True),
+    Output('sm-add-thumb', 'contents'),
+    Input('sm-add-thumb', 'contents'),
+    State('sm-add-thumb', 'filename'),
+    prevent_initial_call=True,
+)
+def receive_thumb(contents, filename):
+    if not contents:
+        raise dash.exceptions.PreventUpdate
+    # Clear the Upload's own copy so choosing the same file again still triggers
+    return {'contents': contents, 'filename': filename}, filename or "picture", None
+
+
+@callback(
+    Output('sm-add-modal', 'is_open', allow_duplicate=True),
+    Output('sm-refresh', 'data', allow_duplicate=True),
+    Output('sm-toast', 'children', allow_duplicate=True),
+    Output('sm-toast', 'is_open', allow_duplicate=True),
+    Output('sm-msg-modal', 'is_open', allow_duplicate=True),
+    Output('sm-msg-body', 'children', allow_duplicate=True),
+    Input('sm-add-save', 'n_clicks'),
+    *[State(i, 'value') for i in FORM_IDS],
+    State('sm-add-grp', 'value'),
+    State('sm-add-channels', 'value'),
+    State('sm-add-file', 'data'),
+    State('sm-refresh', 'data'),
+    State('session-admin-email', 'data'),
+    running=[(Output('sm-add-save', 'disabled'), True, False),
+             (Output('sm-add-save-label', 'children'), "Adding…", "Add template")],
+    prevent_initial_call=True,
+)
+def save_template(n, name, url, size, kind, fb, li, grp, channels, file, refresh, s_email):
+    if not n:
+        raise dash.exceptions.PreventUpdate
+    keep = (no_update,) * 4
+    name = ' '.join((name or '').split())
+    url = (url or '').strip()
+    problems = []
+    if not name:
+        problems.append(("Name", "enter a name for the template."))
+    elif find_social_template_by_name(name):
+        problems.append(("Name", f"a template called “{find_social_template_by_name(name)['name']}” already exists."))
+    if not url:
+        problems.append(("Google Slides link", "paste the link to the Slides file."))
+    elif not url.startswith(DRIVE_LINK_START):
+        problems.append(("Google Slides link", "it must be a Google Drive or Google Slides link (https://docs.google.com/… "
+                                               "or https://drive.google.com/…)."))
+    if file:
+        err = validate_upload(file.get('contents'), file.get('filename') or 'picture')
+        if err:
+            problems.append(("Preview picture", err))
+    if problems:
+        return keep + (True, ui.problem_body("Not added yet", problems, "Fix the following, then press Add template again:"))
+
+    thumbnail = None
+    if file:
+        try:
+            mime, data, w, h = process_upload(file['contents'])
+            image_id = save_uploaded_image(file.get('filename') or 'template', mime, data, w, h)
+            thumbnail = f"/media/{image_id}" if image_id else None
+        except Exception:
+            thumbnail = None
+        if not thumbnail:
+            return keep + (True, ui.problem_body("Not added", intro="The preview picture couldn't be saved. Please try again."))
+    captions = {p: {'caption': text.strip()} for p, text in (('Facebook', fb), ('LinkedIn', li)) if (text or '').strip()}
+    new_id = create_social_template(name[:160], url, grp if grp in dict(GROUPS) else 'reusable', (channels or '').strip(),
+                                    (size or '').strip(), (kind or '').strip(), thumbnail, captions, s_email)
+    if not new_id:
+        return keep + (True, ui.problem_body("Not added", intro="The template couldn't be saved. Please try again."))
+    return False, (refresh or 0) + 1, f"Template “{name}” added.", True, no_update, no_update
+
+
+# ---------------------------------------------------------------------
+# Delete a template
+# ---------------------------------------------------------------------
+@callback(
+    Output('sm-delete-modal', 'is_open'),
+    Output('sm-delete-text', 'children'),
+    Output('sm-del-target', 'data'),
+    Input({'type': 'sm-tdel', 'index': ALL}, 'n_clicks'),
+    Input('sm-delete-cancel', 'n_clicks'),
+    prevent_initial_call=True,
+)
+def ask_delete(_, __):
+    if ctx.triggered_id == 'sm-delete-cancel':
+        return False, no_update, None
+    if not (ctx.triggered and ctx.triggered[0].get('value')):
+        raise dash.exceptions.PreventUpdate
+    t = get_social_template(ctx.triggered_id['index'])
+    if not t:
+        raise dash.exceptions.PreventUpdate
+    return True, [html.B(t['name']), " will be removed from this page, with its ready captions. The Google Slides "
+                  "file in Drive is not deleted."], t['id']
+
+
+@callback(
+    Output('sm-delete-modal', 'is_open', allow_duplicate=True),
+    Output('sm-refresh', 'data', allow_duplicate=True),
+    Output('sm-toast', 'children', allow_duplicate=True),
+    Output('sm-toast', 'is_open', allow_duplicate=True),
+    Output('sm-msg-modal', 'is_open', allow_duplicate=True),
+    Output('sm-msg-body', 'children', allow_duplicate=True),
+    Input('sm-delete-confirm', 'n_clicks'),
+    State('sm-del-target', 'data'),
+    State('sm-refresh', 'data'),
+    running=ui.deleting_state('sm', label="Delete template"),
+    prevent_initial_call=True,
+)
+def confirm_delete(n, tid, refresh):
+    if not n or not tid:
+        raise dash.exceptions.PreventUpdate
+    ok, msg = delete_social_template(tid)
+    if not ok:
+        return False, no_update, no_update, no_update, True, ui.problem_body("Not deleted", intro=msg)
+    return False, (refresh or 0) + 1, msg, True, no_update, no_update
+
+
+ui.register_message_close('sm')
 
 
 # /admin/social-media?tab=brand opens that tab (posts, captions, brand, drive)

@@ -181,6 +181,7 @@ def get_modality_id_by_name(modality_name):
 # =====================================================================
 #  Shared query helper
 # =====================================================================
+import json
 import re
 import unicodedata
 from datetime import datetime, timedelta
@@ -904,6 +905,9 @@ def delete_image_if_unused(image_url):
         return
     in_use = _run("SELECT COUNT(*) FROM items WHERE TRIM(LEADING '/' FROM image_url) = %s;",
                   [f"media/{mid}"], fetch='scalar')
+    # Thumbnails of social media templates (C-15) are kept too
+    if not in_use:
+        in_use = _run("SELECT COUNT(*) FROM social_templates WHERE thumbnail = %s;", [f"/media/{mid}"], fetch='scalar')
     # Photos used on the website pages (Admin › Website Content) are kept too
     if not in_use:
         in_use = _run("""SELECT (SELECT COUNT(*) FROM site_content WHERE value::text LIKE %s)
@@ -1175,3 +1179,45 @@ def delete_uploaded_icon(icon_id):
                        f"{'it' if len(used) == 1 else 'them'} first (Categories & Modalities › Edit).")
     ok = _run("DELETE FROM uploaded_icons WHERE id = %s;", [icon_id], fetch='none', commit=True)
     return (True, f"Icon “{row['name']}” deleted.") if ok else (False, "The icon couldn't be deleted. Please try again.")
+
+
+# ---------------------------------------------------------------------
+# Social media post templates (C-15, Admin › Social Media & Drive)
+# ---------------------------------------------------------------------
+_TPL_COLS = "id, key, name, grp, channels, size_px, kind, open_url, thumbnail, captions, sort"
+
+
+def list_social_templates():
+    """Every template, launch posts first, in posting order."""
+    return _run(f"SELECT {_TPL_COLS} FROM social_templates ORDER BY (grp <> 'launch'), sort, id;", fetch='all') or []
+
+
+def get_social_template(template_id):
+    return _run(f"SELECT {_TPL_COLS} FROM social_templates WHERE id = %s;", [template_id], fetch='one')
+
+
+def find_social_template_by_name(name):
+    return _run("SELECT id, name FROM social_templates WHERE LOWER(TRIM(name)) = LOWER(TRIM(%s)) LIMIT 1;",
+                [name], fetch='one')
+
+
+def create_social_template(name, open_url, grp, channels, size_px, kind, thumbnail, captions, created_by=None):
+    """captions: {"Facebook": {"caption": "..."}, ...}. Returns the new id, or None."""
+    return _run("""
+        INSERT INTO social_templates (name, grp, channels, size_px, kind, open_url, thumbnail, captions, sort, created_by)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s::jsonb,
+                (SELECT COALESCE(MAX(sort), 0) + 10 FROM social_templates), %s)
+        RETURNING id;""", [name, grp, channels or None, size_px or None, kind or None, open_url, thumbnail or None,
+                          json.dumps(captions or {}, ensure_ascii=False), created_by], fetch='scalar', commit=True)
+
+
+def delete_social_template(template_id):
+    """Removes a template and its uploaded thumbnail (when nothing else uses it). Returns (ok, message)."""
+    row = get_social_template(template_id)
+    if not row:
+        return False, "That template no longer exists."
+    ok = _run("DELETE FROM social_templates WHERE id = %s;", [template_id], fetch='none', commit=True)
+    if ok is False:
+        return False, "The template couldn't be deleted. Please try again."
+    delete_image_if_unused(row.get('thumbnail'))
+    return True, f"Template “{row['name']}” deleted."

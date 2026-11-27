@@ -234,6 +234,26 @@ ADMIN_SCHEMA_STEPS = [
     ALTER TABLE categories ADD COLUMN IF NOT EXISTS icon TEXT;
     ALTER TABLE modalities ADD COLUMN IF NOT EXISTS icon TEXT;
     """,
+    # ---------- Social media post templates (C-15): Admin › Social Media & Drive › Create post.
+    # open_url = the Google Slides file; thumbnail = '/assets/pictures/social/<key>.jpg' or an upload '/media/<id>';
+    # captions = {"Facebook": {"caption": ..., "schedule": ..., "link": ..., "notes": ...}, "LinkedIn": {...}} ----------
+    """
+    CREATE TABLE IF NOT EXISTS social_templates (
+        id          SERIAL PRIMARY KEY,
+        key         VARCHAR(80) UNIQUE,
+        name        VARCHAR(160) NOT NULL,
+        grp         VARCHAR(20) NOT NULL DEFAULT 'reusable',
+        channels    VARCHAR(120),
+        size_px     VARCHAR(60),
+        kind        VARCHAR(60),
+        open_url    TEXT NOT NULL,
+        thumbnail   TEXT,
+        captions    JSONB NOT NULL DEFAULT '{}'::jsonb,
+        sort        INT NOT NULL DEFAULT 1000,
+        created_at  TIMESTAMP DEFAULT NOW(),
+        created_by  TEXT
+    );
+    """,
 ]
 
 
@@ -403,6 +423,32 @@ UPDATE site_content
 
 
 ONE_TIME_UPDATES.append(("2026_11_28_brand_library", _brand_library_seed()))
+
+
+def _social_templates_seed():
+    """C-15: the 9 post templates from database/seed/social_templates.json, added once (a template deleted in the
+    admin site does not come back). Thumbnails are in assets/pictures/social/<key>.jpg."""
+    path = os.path.join(os.path.dirname(__file__), 'seed', 'social_templates.json')
+    try:
+        data = json.load(open(path, encoding='utf-8'))
+    except (OSError, ValueError):
+        return "SELECT 1;"
+
+    def q(v):            # a text value as a SQL literal
+        return "NULL" if v is None else "'" + str(v).replace("'", "''") + "'"
+    values = []
+    for n, t in enumerate(data.get('templates', [])):
+        captions = json.dumps(t.get('captions') or {}, ensure_ascii=False)
+        values.append(f"({q(t['key'])}, {q(t['name'])}, {q(t.get('group') or 'reusable')}, {q(t.get('channels'))}, "
+                      f"{q(t.get('size_px'))}, {q(t.get('type'))}, {q(t['open_url'])}, "
+                      f"{q('/assets/pictures/social/' + t['key'] + '.jpg')}, {q(captions)}::jsonb, {(n + 1) * 10}, 'system')")
+    if not values:
+        return "SELECT 1;"
+    return ("INSERT INTO social_templates (key, name, grp, channels, size_px, kind, open_url, thumbnail, captions, sort, created_by)\n"
+            "VALUES " + ",\n       ".join(values) + "\nON CONFLICT (key) DO NOTHING;")
+
+
+ONE_TIME_UPDATES.append(("2026_11_28_social_templates", _social_templates_seed()))
 
 
 def _apply_one_time_updates(db):

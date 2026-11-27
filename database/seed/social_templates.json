@@ -1,0 +1,221 @@
+{
+  "source": "Google Drive › Allura Website Files › 02 Social Media and Brand Library › Templates › 01 Social Media (exported Nov 27 2026)",
+  "behaviour": "Clicking a template opens its Google Slides file in a new tab (open_url).",
+  "caption_rules": {
+    "language": "English, warm, plain",
+    "hashtags": "max 3, always include #AlluraEnterprise",
+    "length": "Facebook: short paragraphs + bullets; LinkedIn: fuller, professional",
+    "cadence": "Launch Mon/Wed/Fri; after launch at least 2 posts a month per channel; milestones/turnovers within a week (with written consent)",
+    "pillars": [
+      "Milestones",
+      "Installations & turnovers (written consent)",
+      "Product spotlights (principal-approved)",
+      "Service know-how",
+      "People & culture (with consent)",
+      "Website & how-to"
+    ]
+  },
+  "folders": {
+    "social_media_folder": "https://drive.google.com/drive/folders/1hvo2qUI9-QZnNCIYf5WvA6Brkzh7423a",
+    "templates_folder": "https://drive.google.com/drive/folders/1Y_X8Tbo4_YnY5cEdolgbSfWqwqJ8xKRQ",
+    "captions_sheet": "https://docs.google.com/spreadsheets/d/1Y7qYqjZBbuWsJA05EziCWZDDaCvFsLsCrRlTuLB5A5g/edit",
+    "social_media_plan": "https://docs.google.com/document/d/1uQIqhudve2DQqIy_hCBVQNf6ZLlQrKb6g29P4xivJ4c/edit",
+    "profile_texts": "https://docs.google.com/spreadsheets/d/13qk2_YqKXTM2jhkumfLvKuW_sQhC1MPydKWH-4-sxnA/edit",
+    "mockups_pdf": "https://drive.google.com/file/d/1llutXPbqMj4DziHdfkVfLYkNMJGSUvQw/view"
+  },
+  "templates": [
+    {
+      "key": "fb_cover",
+      "name": "Facebook cover",
+      "group": "launch",
+      "channels": "Facebook",
+      "size_px": "1640 × 924",
+      "type": "Cover photo",
+      "drive_file_id": "1-SNr2NdId4NkJfuhvSfH0aptsxFS1ZCW1OVbYD1OM5U",
+      "open_url": "https://docs.google.com/presentation/d/1-SNr2NdId4NkJfuhvSfH0aptsxFS1ZCW1OVbYD1OM5U/edit",
+      "thumbnail": "thumbnails/fb_cover.jpg",
+      "drive_file_name": "01_Facebook_Cover_1640x924",
+      "captions": {
+        "Facebook": {
+          "post": "Cover photo",
+          "schedule": "Before Week 1",
+          "link": "alluraenterpriseph.com",
+          "caption": "Allura Enterprise: medical equipment, installation and lifecycle support for Philippine hospitals since 2014.\n\nVisit alluraenterpriseph.com",
+          "notes": "Optional description when you update the cover. Upload the cover before Post 1 goes out."
+        }
+      }
+    },
+    {
+      "key": "li_cover",
+      "name": "LinkedIn cover",
+      "group": "launch",
+      "channels": "LinkedIn",
+      "size_px": "1128 × 191",
+      "type": "Cover photo",
+      "drive_file_id": "15OmGoZWRBXWf75MmjgEl2Ei9d6eBjjwBwq8vlTZY-mY",
+      "open_url": "https://docs.google.com/presentation/d/15OmGoZWRBXWf75MmjgEl2Ei9d6eBjjwBwq8vlTZY-mY/edit",
+      "thumbnail": "thumbnails/li_cover.jpg",
+      "drive_file_name": "02_LinkedIn_Cover_1128x191",
+      "captions": {
+        "LinkedIn": {
+          "post": "Cover photo",
+          "schedule": "Before Week 1",
+          "link": "alluraenterpriseph.com",
+          "caption": "(No caption needed)",
+          "notes": "LinkedIn covers don't take a caption. After uploading, check that the page logo doesn't cover any text."
+        }
+      }
+    },
+    {
+      "key": "website_post",
+      "name": "Website launch post",
+      "group": "launch",
+      "channels": "Facebook + LinkedIn",
+      "size_px": "1080 × 1080",
+      "type": "Square post",
+      "drive_file_id": "1hrmkezX3zZmxXM7ue5amde78dUj6DVKAaNA2kVLRjUQ",
+      "open_url": "https://docs.google.com/presentation/d/1hrmkezX3zZmxXM7ue5amde78dUj6DVKAaNA2kVLRjUQ/edit",
+      "thumbnail": "thumbnails/website_post.jpg",
+      "drive_file_name": "03_Allura_Website_Post",
+      "captions": {
+        "Facebook": {
+          "post": "Website launch",
+          "schedule": "Week 1, Monday",
+          "link": "alluraenterpriseph.com",
+          "caption": "Our new website is live! Here’s what you can now do at alluraenterpriseph.com:\n\n• Browse our catalog: compare imaging systems, clinical equipment and supplies, and request a quotation from any product page\n• Request a service: get help with installation, preventive maintenance, calibration, repairs, and electrical and power works\n• Get to know us: see our story since 2014, our leaders and our credentials\n• Send us an inquiry: ask a question or get a quote, and our team will get back to you\n\nEvery inquiry gets a reference number, so you can easily follow up with our team.\n\nStart here: alluraenterpriseph.com\n\n#AlluraEnterprise #HealthcarePH",
+          "notes": "Pin this post to the top of the page."
+        },
+        "LinkedIn": {
+          "post": "Website launch",
+          "schedule": "Week 1, Monday",
+          "link": "alluraenterpriseph.com",
+          "caption": "Allura Enterprise has launched its new website, built to make working with us easier.\n\nSince 2014, we have supplied, installed and maintained medical equipment for public and private hospitals across Luzon and the Visayas. Here’s what you can now do online:\n\n• Browse our catalog: compare diagnostic imaging, clinical equipment and supplies, with a Contact Sales button on every product page\n• Request a service: get support for installation, preventive maintenance, calibration, repairs, and electrical and power works\n• Get to know us: see our story, our leadership, our PhilGEPS Platinum registration and our FDA License to Operate\n• Send us an inquiry: ask a question or request a quote, and get a reference number so you can easily follow up with our team\n\nVisit alluraenterpriseph.com\n\n#AlluraEnterprise #HealthcareTechnology #Philippines",
+          "notes": "Pin this post to the top of the page."
+        }
+      }
+    },
+    {
+      "key": "about_post",
+      "name": "About Allura post",
+      "group": "launch",
+      "channels": "Facebook + LinkedIn",
+      "size_px": "1080 × 1080",
+      "type": "Square post",
+      "drive_file_id": "1VBIlgrxrU0nqZCFL1PzYouRggNnQkEHETZLPEppRDUY",
+      "open_url": "https://docs.google.com/presentation/d/1VBIlgrxrU0nqZCFL1PzYouRggNnQkEHETZLPEppRDUY/edit",
+      "thumbnail": "thumbnails/about_post.jpg",
+      "drive_file_name": "04_Allura_AboutUs_Post",
+      "captions": {
+        "Facebook": {
+          "post": "About Allura",
+          "schedule": "Week 1, Wednesday",
+          "link": "alluraenterpriseph.com/about_us",
+          "caption": "One team, start to finish.\n\nHospitals deserve a supplier who is still there after the delivery truck leaves. That is the idea Allura Enterprise started with in 2014, and it still guides us today.\n\nWe supply, install and maintain medical equipment, and the power systems behind it, for hospitals across Luzon and the Visayas.\n\nGet to know us: alluraenterpriseph.com/about_us\n\n#AlluraEnterprise #HealthcarePH",
+          "notes": null
+        },
+        "LinkedIn": {
+          "post": "About Allura",
+          "schedule": "Week 1, Wednesday",
+          "link": "alluraenterpriseph.com/about_us",
+          "caption": "Allura Enterprise began in 2014 with a simple idea: hospitals deserve a supplier who is still there after the delivery truck leaves.\n\nWe started with power protection for CT systems and learned that advanced equipment is only as good as the room, the power and the people behind it. That lesson shaped everything that followed: imaging systems, clinical equipment, installation, maintenance and electrical works, delivered by one team from start to finish.\n\nToday we are a PhilGEPS Platinum-registered supplier with an FDA License to Operate, working with public and private hospitals across Luzon and the Visayas.\n\nRead our story: alluraenterpriseph.com/about_us\n\n#AlluraEnterprise #HealthcarePH",
+          "notes": null
+        }
+      }
+    },
+    {
+      "key": "products_post",
+      "name": "Products post",
+      "group": "launch",
+      "channels": "Facebook + LinkedIn",
+      "size_px": "1080 × 1080",
+      "type": "Square post",
+      "drive_file_id": "1MmJuSYvNHUYreu2ZVYspC_WXz-iKNW-3cwGXhhtxIms",
+      "open_url": "https://docs.google.com/presentation/d/1MmJuSYvNHUYreu2ZVYspC_WXz-iKNW-3cwGXhhtxIms/edit",
+      "thumbnail": "thumbnails/products_post.jpg",
+      "drive_file_name": "05_Allura_Products_Post",
+      "captions": {
+        "Facebook": {
+          "post": "Products",
+          "schedule": "Week 1, Friday",
+          "link": "alluraenterpriseph.com/products",
+          "caption": "Imaging systems for every department, now in one online catalog.\n\nBrowse by category: CT, MRI, ultrasound, X-ray, C-arm and cath lab systems, plus clinic equipment and supplies.\n\nFound what you need? Tap Contact Sales on the product page and our team will prepare your quotation.\n\nExplore the catalog: alluraenterpriseph.com/products\n\n#AlluraEnterprise #MedicalEquipment",
+          "notes": null
+        },
+        "LinkedIn": {
+          "post": "Products",
+          "schedule": "Week 1, Friday",
+          "link": "alluraenterpriseph.com/products",
+          "caption": "Choosing imaging equipment starts with the right fit for your department, your room and your budget.\n\nOur online catalog lists the systems we carry, grouped by clinical use so you can compare options:\n\n• Radiology: CT, MRI, ultrasound, X-ray, C-arm and cath lab\n• Clinic equipment: patient monitoring accessories and radiation protection\n• Medical supplies: imaging consumables and infection control\n\nEach product page has a Contact Sales button. Requests go straight to our sales team, who will help you choose the right configuration for your facility.\n\nBrowse the catalog: alluraenterpriseph.com/products\n\n#AlluraEnterprise #MedicalImaging #HealthcarePH",
+          "notes": null
+        }
+      }
+    },
+    {
+      "key": "services_post",
+      "name": "Services post",
+      "group": "launch",
+      "channels": "Facebook + LinkedIn",
+      "size_px": "1080 × 1080",
+      "type": "Square post",
+      "drive_file_id": "1j8gLR7YHsB0wU-qZlBhOw_3C-qUyxjItM5-8SGxcLV4",
+      "open_url": "https://docs.google.com/presentation/d/1j8gLR7YHsB0wU-qZlBhOw_3C-qUyxjItM5-8SGxcLV4/edit",
+      "thumbnail": "thumbnails/services_post.jpg",
+      "drive_file_name": "06_Allura_Services_Post",
+      "captions": {
+        "Facebook": {
+          "post": "Services",
+          "schedule": "Week 2, Monday",
+          "link": "alluraenterpriseph.com/services",
+          "caption": "Installed right. Kept running.\n\nOur engineers handle installation, preventive maintenance, calibration and repairs, plus the electrical works and medical-grade UPS your critical machines depend on.\n\nNeed help with a unit? Send a service inquiry through our website.\n\nSee our services: alluraenterpriseph.com/services\n\n#AlluraEnterprise #BiomedicalEngineering",
+          "notes": null
+        },
+        "LinkedIn": {
+          "post": "Services",
+          "schedule": "Week 2, Monday",
+          "link": "alluraenterpriseph.com/services",
+          "caption": "Advanced equipment is only as good as the room, the power and the people behind it.\n\nAllura's technical services cover the full equipment lifecycle:\n\n• Medical equipment: installation and commissioning, preventive maintenance, calibration and repairs\n• Electrical: site preparation, power distribution and room shielding support\n• Power supply: medical-grade UPS, voltage stabilization and UPS maintenance\n\nOur preventive maintenance plans are designed to reduce unplanned downtime, and service requests can now be sent through our website.\n\nLearn more: alluraenterpriseph.com/services\n\n#AlluraEnterprise #BiomedicalEngineering #HealthcarePH",
+          "notes": null
+        }
+      }
+    },
+    {
+      "key": "portrait_template",
+      "name": "Portrait post template (installation / milestone)",
+      "group": "reusable",
+      "channels": "Facebook + LinkedIn",
+      "size_px": "1080 × 1350",
+      "type": "Reusable template",
+      "drive_file_id": "1GVqdssgaeypfWisixxR8MUreuQJ7tMzFdjcgCNiGxmc",
+      "open_url": "https://docs.google.com/presentation/d/1GVqdssgaeypfWisixxR8MUreuQJ7tMzFdjcgCNiGxmc/edit",
+      "thumbnail": "thumbnails/portrait_template.jpg",
+      "drive_file_name": "Portrait post template (installation / milestone)",
+      "captions": {}
+    },
+    {
+      "key": "link_image_template",
+      "name": "Link image template (news / article)",
+      "group": "reusable",
+      "channels": "LinkedIn (also Facebook links)",
+      "size_px": "1200 × 627",
+      "type": "Reusable template",
+      "drive_file_id": "1HgOV1KHkB_X_W5sYU2Bgti9TRCghxAoT96M2kb0gORM",
+      "open_url": "https://docs.google.com/presentation/d/1HgOV1KHkB_X_W5sYU2Bgti9TRCghxAoT96M2kb0gORM/edit",
+      "thumbnail": "thumbnails/link_image_template.jpg",
+      "drive_file_name": "Link image template (news / article)",
+      "captions": {}
+    },
+    {
+      "key": "pubmats_template",
+      "name": "Pubmats: products, services, about (square)",
+      "group": "reusable",
+      "channels": "Facebook + LinkedIn",
+      "size_px": "1080 × 1080",
+      "type": "Reusable template",
+      "drive_file_id": "1sLT-ILZpqwHPNL15in8hYrdeAf6XlvHCYcLk5ZoNmas",
+      "open_url": "https://docs.google.com/presentation/d/1sLT-ILZpqwHPNL15in8hYrdeAf6XlvHCYcLk5ZoNmas/edit",
+      "thumbnail": "thumbnails/pubmats_template.jpg",
+      "drive_file_name": "Pubmats: products, services, about (square)",
+      "captions": {}
+    }
+  ]
+}
