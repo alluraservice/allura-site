@@ -63,7 +63,7 @@ from pages.admin import categories
 from pages.admin import icons_bank
 
 # Sign-in security: signed sessions, admin callback guard, default-password check (C-01)
-from utils.auth import configure as configure_auth, flag_default_password, session_matches
+from utils.auth import configure as configure_auth, current_email, flag_default_password, session_matches
 
 app.layout = html.Div(
     [
@@ -99,6 +99,40 @@ def _signed_out(pathname):
     ])
 
 
+def _active_account(email):
+    """The signed-in account, if it still exists and may sign in (not set to Inactive)."""
+    from database.db_handler import get_account_by_email
+    acc = get_account_by_email(email) if email else None
+    return acc if acc and (acc.get('status') or 'Active') != 'Inactive' else None
+
+
+def _tab_signed_in(store_email):
+    """This tab is signed in: its copy of the email matches the signed sign-in cookie, or it is a NEW tab of a
+    signed-in browser (e.g. opened by a "User guide" button). A new tab has an empty copy, because the copy lives in
+    the tab's own storage; the cookie is shared by every tab. restore_tab_session then fills the copy in."""
+    if session_matches(store_email):
+        return True
+    return not store_email and _active_account(current_email()) is not None
+
+
+@app.callback(
+    Output('session-admin-name', 'data', allow_duplicate=True),
+    Output('session-admin-email', 'data', allow_duplicate=True),
+    Input('url', 'pathname'),
+    State('session-admin-email', 'data'),
+    prevent_initial_call='initial_duplicate',
+)
+def restore_tab_session(_pathname, store_email):
+    """A new tab of a signed-in browser gets the same name and email as the tab that signed in."""
+    if store_email:
+        raise PreventUpdate
+    acc = _active_account(current_email())
+    if not acc:
+        raise PreventUpdate
+    first_name = (acc.get('name') or acc['email'].split('@')[0]).split(' ')[0]
+    return first_name, acc['email']
+
+
 @app.callback(
     [Output('page_content', 'children')],
     [Input('url', 'pathname')],
@@ -111,12 +145,12 @@ def displaypage(pathname, session_email, search):
 
     # Admin sign-in page (bookmarkable): open to everyone; already signed in → straight to the dashboard
     if pathname in SIGN_IN_PATHS:
-        if session_matches(session_email):
+        if _tab_signed_in(session_email):
             return [dcc.Location(id='signin-skip', href='/admin/dashboard', refresh=True)]
         return [sign_in.layout(search)]
 
     # Admin pages need the signed server-side session to match this tab's sign-in (utils/auth.py)
-    if pathname.startswith('/admin') and not session_matches(session_email):
+    if pathname.startswith('/admin') and not _tab_signed_in(session_email):
         return [_signed_out(pathname)]
 
     if pathname in ('/', '/home'):
