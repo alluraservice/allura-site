@@ -5,9 +5,9 @@
 | **Version** | 0.2 · Tentative draft (November 13, 2026\) |
 | **Owner** | Social Media Point Person (Allura) |
 | **Used by** | Social Media Point Person; Brand Custodian; Management (clearance) |
-| **How often** | Each post (plan in SOP-15); comments every working day |
+| **How often** | Each post (plan in [SOP-15](/admin/guides/sop-15)); comments every working day |
 | **User test** | Yes, validated in the UAT on November 17, 2026 |
-| **Related** | SOP-09 (materials), SOP-15 (calendar and captions), SOP-03 (inquiries) |
+| **Related** | [SOP-09](/admin/guides/sop-09) (materials), [SOP-15](/admin/guides/sop-15) (calendar and captions), [SOP-03](/admin/guides/sop-03) (inquiries) |
 
 ## 1\. Purpose
 
@@ -27,7 +27,7 @@ Allura's official [Facebook](https://www.facebook.com/profile.php?id=61589813960
 
 ## 4\. Before you start
 
-* Admin access to both pages, held by Allura (decision D6 closed Nov 6, 2026\) and listed in the access register (SOP-14).
+* Admin access to both pages, held by Allura (decision D6 closed Nov 6, 2026\) and listed in the access register ([SOP-14](/admin/guides/sop-14)).
 
 * 02 Social Media: the captions sheet “00\_Allura Launch Posts \+ Captions”, the cover and post files (01–06) and the mockups PDF.
 
@@ -43,7 +43,7 @@ Allura's official [Facebook](https://www.facebook.com/profile.php?id=61589813960
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | Make the post from a template (SOP-09) and write the caption in the captions sheet (SOP-15). | [10.3 Templates ↗](/admin/guides/manual-10#s-10-3) |
+| 1 | Make the post from a template ([SOP-09](/admin/guides/sop-09)) and write the caption in the captions sheet ([SOP-15](/admin/guides/sop-15)). | [10.3 Templates ↗](/admin/guides/manual-10#s-10-3) |
 | 2 | Brand Custodian checks it; Management clears it. |  |
 
 ### B. Publish
@@ -87,7 +87,7 @@ Allura's official [Facebook](https://www.facebook.com/profile.php?id=61589813960
 | :---- | :---- |
 | The PNG is blurry | Download it again with File › Download › PNG image; don't screenshot. |
 | Cover cut off on a phone | Use the official cover files (text is inside the safe area). |
-| You can't post as the page | Ask the page admin for access (SOP-14). |
+| You can't post as the page | Ask the page admin for access ([SOP-14](/admin/guides/sop-14)). |
 
 ## 8\. Records
 

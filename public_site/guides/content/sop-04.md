@@ -7,7 +7,7 @@
 | **Used by** | Admins; Management |
 | **How often** | Dashboard daily; report on the first working day of the month |
 | **User test** | Yes, validated in the UAT on November 17, 2026 |
-| **Related** | SOP-03 (inquiries) |
+| **Related** | [SOP-03](/admin/guides/sop-03) (inquiries) |
 
 ## 1\. Purpose
 
@@ -26,7 +26,7 @@ The admin Home page and Admin › Reports & Analytics, including saving the repo
 
 ## 4\. Before you start
 
-* An admin account (SOP-01).
+* An admin account ([SOP-01](/admin/guides/sop-01)).
 
 ## 5\. Procedure
 
@@ -34,14 +34,14 @@ The admin Home page and Admin › Reports & Analytics, including saving the repo
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | After signing in, read the counters, “Needs attention” and “Latest inquiries”; click a counter or “Open inbox →” to act (SOP-03). | [1.3 Dashboard ↗](/admin/guides/manual-1#s-1-3) |
+| 1 | After signing in, read the counters, “Needs attention” and “Latest inquiries”; click a counter or “Open inbox →” to act ([SOP-03](/admin/guides/sop-03)). | [1.3 Dashboard ↗](/admin/guides/manual-1#s-1-3) |
 
 ### B. Read Reports & Analytics
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
 | 1 | Open **Reports & Analytics**, choose the period, read the summary figures and Key findings, then the charts and tables. | [5.1 Reports page ↗](/admin/guides/manual-5#s-5-1) |
-| 2 | Many unassigned or old open inquiries mean triage is falling behind (SOP-03); a growing channel or category may need Management's attention. |  |
+| 2 | Many unassigned or old open inquiries mean triage is falling behind ([SOP-03](/admin/guides/sop-03)); a growing channel or category may need Management's attention. |  |
 
 ### C. Monthly: save and share the report
 
@@ -64,7 +64,7 @@ The admin Home page and Admin › Reports & Analytics, including saving the repo
 | Problem | What to do |
 | :---- | :---- |
 | “No inquiries were received in this period” | Choose a longer period; check Inquiries. |
-| Charts slow to load | The free hosting plan sleeps when idle; the first load can take a minute (SOP-11). |
+| Charts slow to load | The free hosting plan sleeps when idle; the first load can take a minute ([SOP-11](/admin/guides/sop-11)). |
 | PDF spills onto two pages | A4, scale “Fit”, background graphics on. |
 
 ## 8\. Records

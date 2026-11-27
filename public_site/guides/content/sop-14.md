@@ -7,7 +7,7 @@
 | **Used by** | Management; Render & Domain Account Holder; Brand Custodian; Social Media Point Person |
 | **How often** | When someone joins or leaves; quarterly review; once at turnover (December 18, 2026\) |
 | **User test** | Not needed |
-| **Related** | SOP-05 (admin site accounts), SOP-08, SOP-11 |
+| **Related** | [SOP-05](/admin/guides/sop-05) (admin site accounts), [SOP-08](/admin/guides/sop-08), [SOP-11](/admin/guides/sop-11) |
 
 ## 1\. Purpose
 
@@ -39,7 +39,7 @@ Admin site, Google Drive (Allura Website Files), GitHub repository, Render, doma
 
 | System | Access is managed in | Minimum holders |
 | :---- | :---- | :---- |
-| Admin site | Admin › Accounts (SOP-05, [User Manual 6 ↗](/admin/guides/manual-6)) | 2 with “Can grant access” |
+| Admin site | Admin › Accounts ([SOP-05](/admin/guides/sop-05), [User Manual 6 ↗](/admin/guides/manual-6)) | 2 with “Can grant access” |
 | Google Drive › Allura Website Files | Drive › Share (owner: Allura account) | Owner \+ 1 editor |
 | GitHub alluraservice/allura-site | GitHub › Settings › Collaborators | 2 admins |
 | Render (web service and database) | Render › Team / Account settings | 2 Allura employees |
@@ -52,7 +52,7 @@ Admin site, Google Drive (Allura Website Files), GitHub repository, Render, doma
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
 | 1 | Management approves; each system owner adds or removes access the same day (on a leaver's last working day, before they leave). |  |
-| 2 | Admin site: SOP-05. Shared passwords the leaver knew (for example a shared mailbox): change them. | [6.3 Manage account ↗](/admin/guides/manual-6#s-6-3) |
+| 2 | Admin site: [SOP-05](/admin/guides/sop-05). Shared passwords the leaver knew (for example a shared mailbox): change them. | [6.3 Manage account ↗](/admin/guides/manual-6#s-6-3) |
 | 3 | Update the register. |  |
 
 ### C. Quarterly review
@@ -65,7 +65,7 @@ Admin site, Google Drive (Allura Website Files), GitHub repository, Render, doma
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | Transfer ownership of Allura Website Files to the Allura-owned account (SOP-08). |  |
+| 1 | Transfer ownership of Allura Website Files to the Allura-owned account ([SOP-08](/admin/guides/sop-08)). |  |
 | 2 | Move or confirm the GitHub repository under an Allura-owned account (C-08) and remove the developer's admin role unless Allura keeps him on call. |  |
 | 3 | Confirm Render and domain accounts are held by Allura employees only (the developer no longer has Render access). |  |
 | 4 | Change the default admin password and any password the developer knew (C-01); remove his admin-site account or set it Inactive. |  |

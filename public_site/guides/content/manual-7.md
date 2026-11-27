@@ -72,7 +72,7 @@ Each tab is grouped into cards that follow the page from top to bottom. Single f
 
 * Section titles can't be left empty; Save changes tells you which one is missing.
 
-* Photos: use real Allura photos with consent; stock photos only as blurred green backgrounds (SOP-09).
+* Photos: use real Allura photos with consent; stock photos only as blurred green backgrounds ([SOP-09](/admin/guides/sop-09)).
 
 ## 7.4 Allura Bot wording
 
@@ -86,7 +86,7 @@ Each tab is grouped into cards that follow the page from top to bottom. Single f
 | 2 | Question: the button text the visitor clicks. |
 | 3 | Answer: Allura Bot's reply. Write {phone}, {email}, {main\_office} or {satellite\_office} to insert the details from Site settings, so answers never go out of date. |
 
-Clearing a field and saving brings back the original wording for that field. Adding a new question, or changing which questions follow each other, is a code change (SOP-12).
+Clearing a field and saving brings back the original wording for that field. Adding a new question, or changing which questions follow each other, is a code change ([SOP-12](/admin/guides/sop-12)).
 
 ## 7.5 Saving, checking, undoing and restoring
 

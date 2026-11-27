@@ -7,7 +7,7 @@
 | **Used by** | Brand Custodian; Website Administrator; Technical Maintainer for code changes |
 | **How often** | As needed; all pages reviewed every quarter |
 | **User test** | Yes (new feature), refined with the website person-in-charge |
-| **Related** | SOP-09 (photos and wording), SOP-12 (Allura Bot), SOP-15 (announce changes) |
+| **Related** | [SOP-09](/admin/guides/sop-09) (photos and wording), [SOP-12](/admin/guides/sop-12) (Allura Bot), [SOP-15](/admin/guides/sop-15) (announce changes) |
 
 ## 1\. Purpose
 
@@ -15,7 +15,7 @@ Keep company information on the website (contact details, offices, About Us, Hom
 
 ## 2\. Scope
 
-Everything editable in Admin › Website Content: Site settings, Home, About Us and Services. Products are in SOP-02, Allura Bot wording in SOP-12. Layout changes, new sections or new pages are code changes (SOP-10).
+Everything editable in Admin › Website Content: Site settings, Home, About Us and Services. Products are in [SOP-02](/admin/guides/sop-02), Allura Bot wording in [SOP-12](/admin/guides/sop-12). Layout changes, new sections or new pages are code changes ([SOP-10](/admin/guides/sop-10)).
 
 | New  Before this version, every text change on these pages needed a code change. Now the Brand Custodian (or an admin they delegate) makes it in the admin site, and one change to the phone, email or offices updates the top bar, footer, Contact Us, Allura Bot, printed letterhead, reply signatures and email footers together. |
 | :---- |
@@ -69,7 +69,7 @@ Everything editable in Admin › Website Content: Site settings, Home, About Us 
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | Layout, new sections, menu items or new pages: send the approved request to the Technical Maintainer (SOP-10). | [11.2 Where content lives ↗](/admin/guides/manual-11#s-11-2) |
+| 1 | Layout, new sections, menu items or new pages: send the approved request to the Technical Maintainer ([SOP-10](/admin/guides/sop-10)). | [11.2 Where content lives ↗](/admin/guides/manual-11#s-11-2) |
 
 ## 6\. Checks
 
@@ -79,7 +79,7 @@ Everything editable in Admin › Website Content: Site settings, Home, About Us 
 
 * Text follows the Brand Bible voice (Professional & Relational); facts are current and provable.
 
-* Photos are real and consented; stock photos only as blurred green backgrounds (SOP-09).
+* Photos are real and consented; stock photos only as blurred green backgrounds ([SOP-09](/admin/guides/sop-09)).
 
 | \[To confirm\]  The top bar and footer show “BGC, Taguig City” while Contact Us and the letterhead show Legazpi City and Bacoor. Decision D4 (official office list) settles it; then update Site settings once. |
 | :---- |

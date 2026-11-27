@@ -26,7 +26,7 @@ For the Technical Maintainer. Code: GitHub › alluraservice/allura-site (branch
 | Home, About Us, Services text and photos | Admin › Website Content (keys home, about, services) |
 | Allura Bot greeting and wording | Admin › Website Content › Allura Bot (key allubot) |
 | Products | Admin › Items |
-| Page layout, new sections, new Allura Bot questions, menu items | Code (SOP-10) |
+| Page layout, new sections, new Allura Bot questions, menu items | Code ([SOP-10](/admin/guides/sop-10)) |
 | Original content shown when nothing was saved | utils/site\_content.py › DEFAULTS |
 
 ## 11.3 Running the site on a computer

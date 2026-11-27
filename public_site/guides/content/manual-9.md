@@ -46,4 +46,4 @@ Allura's official pages are [Facebook](https://www.facebook.com/profile.php?id=6
 
 * Complaints: acknowledge once in public, continue in a private message, inform Management the same day. Don't delete critical comments; hide only spam or offensive ones.
 
-* Page roles: Facebook › page settings › Page access (or Meta Business Suite › Settings › People); LinkedIn › admin view › Settings › Manage admins. Who holds access is recorded in the access register (SOP-14).
+* Page roles: Facebook › page settings › Page access (or Meta Business Suite › Settings › People); LinkedIn › admin view › Settings › Manage admins. Who holds access is recorded in the access register ([SOP-14](/admin/guides/sop-14)).

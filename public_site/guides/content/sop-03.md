@@ -7,7 +7,7 @@
 | **Used by** | Admins who answer clients; Sales; Operations |
 | **How often** | Every working day (check the Inbox at least once) |
 | **User test** | Yes, validated in the UAT on November 17, 2026 |
-| **Related** | SOP-04 (reports), SOP-07 (inquiries from social media) |
+| **Related** | [SOP-04](/admin/guides/sop-04) (reports), [SOP-07](/admin/guides/sop-07) (inquiries from social media) |
 
 ## 1\. Purpose
 
@@ -24,11 +24,11 @@ Inquiries from the three website forms (Contact Sales on a product page, the Ser
 | Website Administrator | Checks the Inbox daily, acknowledges and assigns new inquiries, keeps statuses current. |
 | Assigned staff member | Handles the client, logs calls and visits as notes, prepares the quotation, resolves the inquiry. |
 | Operations Team | Validates the quotation format and commercial terms before website quotations are sent to clients (tracker item M4-06). |
-| Allura Management | Reviews the monthly report (SOP-04). |
+| Allura Management | Reviews the monthly report ([SOP-04](/admin/guides/sop-04)). |
 
 ## 4\. Before you start
 
-* An admin account (SOP-01).
+* An admin account ([SOP-01](/admin/guides/sop-01)).
 
 * For quotations: approved prices and terms, and the client's details.
 
@@ -105,13 +105,13 @@ Inquiries from the three website forms (Contact Sales on a product page, the Ser
 | Problem | What to do |
 | :---- | :---- |
 | “This inquiry has no email address to reply to.” | Call the client and log the call as a note. |
-| “Reply was saved to the thread but NOT emailed.” | Send from the info@ mailbox; report it (SOP-13) if the email service was already on. |
+| “Reply was saved to the thread but NOT emailed.” | Send from the info@ mailbox; report it ([SOP-13](/admin/guides/sop-13)) if the email service was already on. |
 | “Every item needs a unit price…” | Fill in every price, or 0 for items included free. |
 | The print window doesn't open | Allow pop-ups for the website in the browser. |
 
 ## 8\. Records
 
-Everything is kept in the inquiry thread (replies, notes, status changes). Monthly: CSV export and the monthly report (SOP-04).
+Everything is kept in the inquiry thread (replies, notes, status changes). Monthly: CSV export and the monthly report ([SOP-04](/admin/guides/sop-04)).
 
 ## 9\. Open points for the final version
 

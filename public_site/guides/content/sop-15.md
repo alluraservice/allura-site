@@ -7,7 +7,7 @@
 | **Used by** | Brand Custodian; Social Media Point Person; Website Administrator |
 | **How often** | Monthly plan; whenever the website changes in a way clients should know |
 | **User test** | Not needed |
-| **Related** | SOP-02, SOP-06, SOP-07, SOP-09 |
+| **Related** | [SOP-02](/admin/guides/sop-02), [SOP-06](/admin/guides/sop-06), [SOP-07](/admin/guides/sop-07), [SOP-09](/admin/guides/sop-09) |
 
 ## 1\. Purpose
 
@@ -22,8 +22,8 @@ The content calendar, caption and hashtag rules, and the triggers that link webs
 | Role | Responsibility |
 | :---- | :---- |
 | Brand Custodian | Keeps the calendar and caption rules; decides which website changes get a post. |
-| Social Media Point Person | Prepares and publishes posts (SOP-07). |
-| Website Administrator | Tells the Brand Custodian about new products and notable changes (SOP-02, SOP-06). |
+| Social Media Point Person | Prepares and publishes posts ([SOP-07](/admin/guides/sop-07)). |
+| Website Administrator | Tells the Brand Custodian about new products and notable changes ([SOP-02](/admin/guides/sop-02), [SOP-06](/admin/guides/sop-06)). |
 
 ## 4\. Before you start
 
@@ -49,10 +49,10 @@ The content calendar, caption and hashtag rules, and the triggers that link webs
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | New product or modality on the website (SOP-02) → product post linking to its page. | [3.2 Add/edit item ↗](/admin/guides/manual-3#s-3-2) |
-| 2 | New or changed service (SOP-06) → services post. | [7.3 Services text ↗](/admin/guides/manual-7#s-7-3) |
-| 3 | New office, phone or email (SOP-06) → announcement post, and update both pages' contact info and covers. | [9.4 Covers ↗](/admin/guides/manual-9#s-9-4) |
-| 4 | Completed installation with written consent → installation post (real photos, SOP-09). |  |
+| 1 | New product or modality on the website ([SOP-02](/admin/guides/sop-02)) → product post linking to its page. | [3.2 Add/edit item ↗](/admin/guides/manual-3#s-3-2) |
+| 2 | New or changed service ([SOP-06](/admin/guides/sop-06)) → services post. | [7.3 Services text ↗](/admin/guides/manual-7#s-7-3) |
+| 3 | New office, phone or email ([SOP-06](/admin/guides/sop-06)) → announcement post, and update both pages' contact info and covers. | [9.4 Covers ↗](/admin/guides/manual-9#s-9-4) |
+| 4 | Completed installation with written consent → installation post (real photos, [SOP-09](/admin/guides/sop-09)). |  |
 
 ### D. Review
 

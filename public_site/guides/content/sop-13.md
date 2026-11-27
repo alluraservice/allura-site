@@ -7,7 +7,7 @@
 | **Used by** | Any Allura staff (reporting); Technical Maintainer (fixing) |
 | **How often** | Whenever something on the website or admin site is wrong |
 | **User test** | Not needed |
-| **Related** | SOP-10, SOP-11 |
+| **Related** | [SOP-10](/admin/guides/sop-10), [SOP-11](/admin/guides/sop-11) |
 
 ## 1\. Purpose
 
@@ -15,7 +15,7 @@ Make sure every website problem is reported with enough detail to fix it, reache
 
 ## 2\. Scope
 
-Problems on the public website or admin site: a page not loading, broken images or links, forms not sending, wrong behaviour, error messages. Wrong content is fixed through SOP-06 or SOP-12; outages through SOP-11 E.
+Problems on the public website or admin site: a page not loading, broken images or links, forms not sending, wrong behaviour, error messages. Wrong content is fixed through [SOP-06](/admin/guides/sop-06) or [SOP-12](/admin/guides/sop-12); outages through [SOP-11](/admin/guides/sop-11) E.
 
 ## 3\. Roles and responsibilities
 
@@ -23,7 +23,7 @@ Problems on the public website or admin site: a page not loading, broken images 
 | :---- | :---- |
 | Anyone who notices a problem | Reports it with the details below. |
 | Technical Maintainer | Acknowledges, fixes or escalates, and records it. |
-| Render & Domain Account Holder | Helps with hosting or domain causes (SOP-11). |
+| Render & Domain Account Holder | Helps with hosting or domain causes ([SOP-11](/admin/guides/sop-11)). |
 | Allura Management | Is informed of anything affecting clients for more than 10 minutes. |
 
 ## 4\. Before you start
@@ -44,7 +44,7 @@ Problems on the public website or admin site: a page not loading, broken images 
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | **Urgent**: the website is down, forms can't be sent, or admins can't sign in. Handle now (SOP-11 E). |  |
+| 1 | **Urgent**: the website is down, forms can't be sent, or admins can't sign in. Handle now ([SOP-11](/admin/guides/sop-11) E). |  |
 | 2 | **Normal**: a page or feature is wrong but clients can still reach Allura. Fix within the week. |  |
 | 3 | **Low**: cosmetic. Group with the next planned change. |  |
 
@@ -52,7 +52,7 @@ Problems on the public website or admin site: a page not loading, broken images 
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | Reproduce the problem locally, fix it and publish (SOP-10). | [11.4 Publishing ↗](/admin/guides/manual-11#s-11-4) |
+| 1 | Reproduce the problem locally, fix it and publish ([SOP-10](/admin/guides/sop-10)). | [11.4 Publishing ↗](/admin/guides/manual-11#s-11-4) |
 | 2 | Ask the person who reported it to confirm it's fixed; record cause and fix in the issues sheet. |  |
 
 ## 6\. Checks
@@ -68,7 +68,7 @@ Problems on the public website or admin site: a page not loading, broken images 
 | Problem | What to do |
 | :---- | :---- |
 | It only happens on one computer | Try another browser, clear the cache, hard-refresh; include the browser in the report. |
-| The Technical Maintainer can't be reached | For an outage, the Render account holder follows SOP-11 E (restart, roll back). |
+| The Technical Maintainer can't be reached | For an outage, the Render account holder follows [SOP-11](/admin/guides/sop-11) E (restart, roll back). |
 
 ## 8\. Records
 

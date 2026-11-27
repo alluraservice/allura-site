@@ -11,7 +11,7 @@
 | The photo couldn't be saved. Please try a different file. | Items, Website Content | Use a JPG or PNG under 8 MB; re-save it from an image editor. |
 | “…” is 9.4 MB. The limit is 8 MB. | Photo uploads | Export a smaller copy. |
 | Choose a category first / No modalities in this category | Items | Choose the category; ask the Technical Maintainer for a new modality. |
-| The item couldn't be saved. Check the database connection and try again. | Items | Wait a minute (site waking up) and retry; if it repeats, report it (SOP-13). |
+| The item couldn't be saved. Check the database connection and try again. | Items | Wait a minute (site waking up) and retry; if it repeats, report it ([SOP-13](/admin/guides/sop-13)). |
 | This inquiry has no email address to reply to. | Inquiries | Call the client and log the call as an internal note. |
 | Reply was saved to the thread but NOT emailed. | Inquiries | Send from the info@ mailbox (4.3). |
 | Every item needs a unit price (use 0 for items included free of charge). | Quotation | Fill in every price. |
@@ -21,5 +21,5 @@
 | Account created, but the invite wasn't sent | Accounts | Give the on-screen temporary password privately (6.2). |
 | Not saved: … | Website Content | Fix what the message names, then Save changes again. |
 | There is no earlier save to go back to. | Website Content | Nothing to undo; use Restore original if needed. |
-| The changes couldn't be saved. Check the database connection and try again. | Website Content | Retry after a minute; if it repeats, report it (SOP-13). |
+| The changes couldn't be saved. Check the database connection and try again. | Website Content | Retry after a minute; if it repeats, report it ([SOP-13](/admin/guides/sop-13)). |
 | Page takes about a minute to open | Anywhere | The free hosting plan sleeps when idle. Not an error. |

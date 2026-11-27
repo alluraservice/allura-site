@@ -20,17 +20,17 @@ The screenshots were taken from a test copy of the website with sample data (sam
 
 | Chapter | What it covers | Related SOPs |
 | :---- | :---- | :---- |
-| [1\. Getting started](/admin/guides/manual-1) | The public website, signing in, the admin menu and the Home dashboard | SOP-01 |
-| [2\. My Account and passwords](/admin/guides/manual-2) | Your profile, changing your password, recovering a forgotten password | SOP-01 |
-| [3\. Items (product catalog)](/admin/guides/manual-3) | Finding, adding, editing, hiding and deleting products | SOP-02 |
-| [4\. Inquiries and quotations](/admin/guides/manual-4) | The inbox, triage, replies and notes, printing records and quotations, exporting | SOP-03 |
-| [5\. Reports & Analytics](/admin/guides/manual-5) | The dashboard counters and the one-page monthly report | SOP-04 |
-| [6\. Accounts](/admin/guides/manual-6) | Inviting admins, roles and powers, resetting passwords, removing access | SOP-05, SOP-14 |
-| [7\. Website Content](/admin/guides/manual-7) | Site settings, Home, About Us, Services and Allura Bot wording; undo and restore | SOP-06, SOP-12 |
-| [8\. Allura Bot on the website](/admin/guides/manual-8) | What visitors see and how Allura Bot uses the saved contact details | SOP-12 |
-| [9\. Facebook and LinkedIn pages](/admin/guides/manual-9) | Posting, scheduling, pinning, covers, comments and page roles | SOP-07, SOP-15 |
-| [10\. Google Drive and brand templates](/admin/guides/manual-10) | Folder map, file names, copying templates, the League Spartan font | SOP-08, SOP-09 |
-| [11\. Technical reference](/admin/guides/manual-11) | Code structure, running locally, publishing, rollback, backups, settings | SOP-10, SOP-11, SOP-13 |
+| [1\. Getting started](/admin/guides/manual-1) | The public website, signing in, the admin menu and the Home dashboard | [SOP-01](/admin/guides/sop-01) |
+| [2\. My Account and passwords](/admin/guides/manual-2) | Your profile, changing your password, recovering a forgotten password | [SOP-01](/admin/guides/sop-01) |
+| [3\. Items (product catalog)](/admin/guides/manual-3) | Finding, adding, editing, hiding and deleting products | [SOP-02](/admin/guides/sop-02) |
+| [4\. Inquiries and quotations](/admin/guides/manual-4) | The inbox, triage, replies and notes, printing records and quotations, exporting | [SOP-03](/admin/guides/sop-03) |
+| [5\. Reports & Analytics](/admin/guides/manual-5) | The dashboard counters and the one-page monthly report | [SOP-04](/admin/guides/sop-04) |
+| [6\. Accounts](/admin/guides/manual-6) | Inviting admins, roles and powers, resetting passwords, removing access | [SOP-05](/admin/guides/sop-05), [SOP-14](/admin/guides/sop-14) |
+| [7\. Website Content](/admin/guides/manual-7) | Site settings, Home, About Us, Services and Allura Bot wording; undo and restore | [SOP-06](/admin/guides/sop-06), [SOP-12](/admin/guides/sop-12) |
+| [8\. Allura Bot on the website](/admin/guides/manual-8) | What visitors see and how Allura Bot uses the saved contact details | [SOP-12](/admin/guides/sop-12) |
+| [9\. Facebook and LinkedIn pages](/admin/guides/manual-9) | Posting, scheduling, pinning, covers, comments and page roles | [SOP-07](/admin/guides/sop-07), [SOP-15](/admin/guides/sop-15) |
+| [10\. Google Drive and brand templates](/admin/guides/manual-10) | Folder map, file names, copying templates, the League Spartan font | [SOP-08](/admin/guides/sop-08), [SOP-09](/admin/guides/sop-09) |
+| [11\. Technical reference](/admin/guides/manual-11) | Code structure, running locally, publishing, rollback, backups, settings | [SOP-10](/admin/guides/sop-10), [SOP-11](/admin/guides/sop-11), [SOP-13](/admin/guides/sop-13) |
 | [12\. On-screen messages and what to do](/admin/guides/manual-12) | Every common message in one table | All |
 
 # Revision history

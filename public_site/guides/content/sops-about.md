@@ -11,7 +11,7 @@ Standard operating procedures for the website, admin site, website content, soci
 
 ## Summary
 
-These 15 SOPs say **what** Allura staff do to run the website after turnover (December 18, 2026), **who** does it and **when**. The how-to for each screen is in the User Manual; wherever a step needs it, the SOP links to the right section (marked ↗). Flowcharts show the decisions in the longer procedures. Three SOPs are new in this version (SOP-13 to 15), and SOP-06 and SOP-12 now use the new Admin › Website Content page instead of code changes for everyday text, contact details and photos.
+These 15 SOPs say **what** Allura staff do to run the website after turnover (December 18, 2026), **who** does it and **when**. The how-to for each screen is in the User Manual; wherever a step needs it, the SOP links to the right section (marked ↗). Flowcharts show the decisions in the longer procedures. Three SOPs are new in this version ([SOP-13](/admin/guides/sop-13) to 15), and [SOP-06](/admin/guides/sop-06) and [SOP-12](/admin/guides/sop-12) now use the new Admin › Website Content page instead of code changes for everyday text, contact details and photos.
 
 ## Table of contents
 
@@ -49,20 +49,20 @@ Also in this document: [About these SOPs](/admin/guides/sops-about#h-about-these
 
 ### Draft status and user testing
 
-SOPs marked “Yes” under User test cover tasks Allura staff do on the live system. They are validated in the User Acceptance Test and usability session with Allura's website person-in-charge on Tuesday, November 17, 2026 (Allura Website UAT and Usability Test Script, in this folder): the tester performs each procedure on the live system, results are recorded as pass or fail, defects are fixed and retested, and the SOPs are finalized from the findings. SOPs that do not involve staff tasks on the live system (SOP-05, 08 to 11, 13 to 15\) were completed first and are validated through review and the orientation session.
+SOPs marked “Yes” under User test cover tasks Allura staff do on the live system. They are validated in the User Acceptance Test and usability session with Allura's website person-in-charge on Tuesday, November 17, 2026 (Allura Website UAT and Usability Test Script, in this folder): the tester performs each procedure on the live system, results are recorded as pass or fail, defects are fixed and retested, and the SOPs are finalized from the findings. SOPs that do not involve staff tasks on the live system ([SOP-05](/admin/guides/sop-05), 08 to 11, 13 to 15\) were completed first and are validated through review and the orientation session.
 
 ## Roles used in these SOPs
 
-Names are assigned by Allura Management (tracker items C-09 and D7) and recorded in the access register (SOP-14). Until then, each SOP refers to roles.
+Names are assigned by Allura Management (tracker items C-09 and D7) and recorded in the access register ([SOP-14](/admin/guides/sop-14)). Until then, each SOP refers to roles.
 
 | Role | Responsibility |
 | :---- | :---- |
-| Website Administrator | The Allura employee in charge of the admin site: products, inquiries, reports and admin accounts (SOP-01 to 05). |
-| Brand Custodian | Approves content and materials; owns Website Content, the folder structure, the Brand Bible and the content plan (SOP-06, 08, 09, 12, 15). |
-| Social Media Point Person | Posts on Facebook and LinkedIn, updates covers, answers comments (SOP-07). |
-| Technical Maintainer | Changes and publishes code, runs backups, fixes problems (SOP-10 to 13). The developer until turnover on December 18, 2026; then the person Allura assigns. |
-| Render & Domain Account Holder | The Allura employee who holds the hosting and domain accounts and pays renewals (SOP-11, 14). |
-| Allura Management | Approves products, posts, content, access and plan decisions; keeps the access register (SOP-14). |
+| Website Administrator | The Allura employee in charge of the admin site: products, inquiries, reports and admin accounts ([SOP-01](/admin/guides/sop-01) to 05). |
+| Brand Custodian | Approves content and materials; owns Website Content, the folder structure, the Brand Bible and the content plan ([SOP-06](/admin/guides/sop-06), 08, 09, 12, 15). |
+| Social Media Point Person | Posts on Facebook and LinkedIn, updates covers, answers comments ([SOP-07](/admin/guides/sop-07)). |
+| Technical Maintainer | Changes and publishes code, runs backups, fixes problems ([SOP-10](/admin/guides/sop-10) to 13). The developer until turnover on December 18, 2026; then the person Allura assigns. |
+| Render & Domain Account Holder | The Allura employee who holds the hosting and domain accounts and pays renewals ([SOP-11](/admin/guides/sop-11), 14). |
+| Allura Management | Approves products, posts, content, access and plan decisions; keeps the access register ([SOP-14](/admin/guides/sop-14)). |
 
 ## Key links
 
@@ -86,8 +86,8 @@ Names are assigned by Allura Management (tracker items C-09 and D7) and recorded
 
 | Version | Date | Changes | By |
 | :---- | :---- | :---- | :---- |
-| 0.1 | Nov 13, 2026 | Tentative draft of SOP-01 to SOP-12 (SOPs and manual in one document) | Lorenz Miguel Gerolaga |
-| 0.2 | Nov 13, 2026 | SOPs and User Manual split into two documents; summary and table of contents; draw.io flowcharts; links to the User Manual; SOP-06 and SOP-12 use the new Website Content page; new SOP-13 (problems), SOP-14 (access register and turnover), SOP-15 (content planning and sync) | Lorenz Miguel Gerolaga |
+| 0.1 | Nov 13, 2026 | Tentative draft of [SOP-01](/admin/guides/sop-01) to [SOP-12](/admin/guides/sop-12) (SOPs and manual in one document) | Lorenz Miguel Gerolaga |
+| 0.2 | Nov 13, 2026 | SOPs and User Manual split into two documents; summary and table of contents; draw.io flowcharts; links to the User Manual; [SOP-06](/admin/guides/sop-06) and [SOP-12](/admin/guides/sop-12) use the new Website Content page; new [SOP-13](/admin/guides/sop-13) (problems), [SOP-14](/admin/guides/sop-14) (access register and turnover), [SOP-15](/admin/guides/sop-15) (content planning and sync) | Lorenz Miguel Gerolaga |
 | 1.0 | Nov 20, 2026 (planned) | Final version after the user test and review |  |
 
 # **Comprehensive guide: Allura Website SOPs**
@@ -96,15 +96,15 @@ Names are assigned by Allura Management (tracker items C-09 and D7) and recorded
 
 Read these first. Each link opens the exact SOP or User Manual section that applies to this file; the note beside it says what you will find there.
 
-* [**User Manual ch. 1 (Getting started)**](/admin/guides/manual-1): To see the public website, sign-in and admin menu used by SOP-01.  
-* [**User Manual ch. 3 (Items and the product catalog)**](/admin/guides/manual-3): For the screens behind SOP-02 (items).  
-* [**User Manual ch. 4 (Inquiries and quotations)**](/admin/guides/manual-4): For the screens behind SOP-03 (inquiries and quotations).  
-* [**User Manual ch. 5 (Reports & Analytics)**](/admin/guides/manual-5): For the screens behind SOP-04 (dashboard and monthly report).  
-* [**User Manual ch. 6 (Accounts)**](/admin/guides/manual-6): For the screens behind SOP-05 and SOP-14 (accounts and access).  
-* [**User Manual ch. 7 (Website Content)**](/admin/guides/manual-7): For the screens behind SOP-06 and SOP-12 (Website Content and Allura Bot wording).  
-* [**User Manual ch. 9 (Facebook and LinkedIn pages)**](/admin/guides/manual-9): For the platform steps behind SOP-07 and SOP-15 (Facebook and LinkedIn).  
-* [**User Manual ch. 10 (Google Drive and brand templates)**](/admin/guides/manual-10): For the Drive folders and templates behind SOP-08 and SOP-09.  
-* [**User Manual ch. 11 (Technical reference)**](/admin/guides/manual-11): For the commands and settings behind SOP-10, SOP-11 and SOP-13.  
+* [**User Manual ch. 1 (Getting started)**](/admin/guides/manual-1): To see the public website, sign-in and admin menu used by [SOP-01](/admin/guides/sop-01).  
+* [**User Manual ch. 3 (Items and the product catalog)**](/admin/guides/manual-3): For the screens behind [SOP-02](/admin/guides/sop-02) (items).  
+* [**User Manual ch. 4 (Inquiries and quotations)**](/admin/guides/manual-4): For the screens behind [SOP-03](/admin/guides/sop-03) (inquiries and quotations).  
+* [**User Manual ch. 5 (Reports & Analytics)**](/admin/guides/manual-5): For the screens behind [SOP-04](/admin/guides/sop-04) (dashboard and monthly report).  
+* [**User Manual ch. 6 (Accounts)**](/admin/guides/manual-6): For the screens behind [SOP-05](/admin/guides/sop-05) and [SOP-14](/admin/guides/sop-14) (accounts and access).  
+* [**User Manual ch. 7 (Website Content)**](/admin/guides/manual-7): For the screens behind [SOP-06](/admin/guides/sop-06) and [SOP-12](/admin/guides/sop-12) (Website Content and Allura Bot wording).  
+* [**User Manual ch. 9 (Facebook and LinkedIn pages)**](/admin/guides/manual-9): For the platform steps behind [SOP-07](/admin/guides/sop-07) and [SOP-15](/admin/guides/sop-15) (Facebook and LinkedIn).  
+* [**User Manual ch. 10 (Google Drive and brand templates)**](/admin/guides/manual-10): For the Drive folders and templates behind [SOP-08](/admin/guides/sop-08) and [SOP-09](/admin/guides/sop-09).  
+* [**User Manual ch. 11 (Technical reference)**](/admin/guides/manual-11): For the commands and settings behind [SOP-10](/admin/guides/sop-10), [SOP-11](/admin/guides/sop-11) and [SOP-13](/admin/guides/sop-13).  
 * [**User Manual ch. 12 (On-screen messages and what to do)**](/admin/guides/manual-12): To look up any message an SOP's troubleshooting table refers to.
 
 ## **About this file**
@@ -116,12 +116,12 @@ Each SOP follows the same nine headings (purpose, scope, roles, before you start
 ## **What it contains**
 
 * **About these SOPs**: how to use an SOP, draft status, roles, key links and how the SOPs fit together  
-* **SOP-01 to SOP-05**: admin site: sign-in, items, inquiries, dashboard and report, admin accounts  
-* **SOP-06 and SOP-12**: website content and Allura Bot wording  
-* **SOP-07 and SOP-15**: social media posting and content planning  
-* **SOP-08 and SOP-09**: Google Drive folders and the Brand Bible  
-* **SOP-10, SOP-11 and SOP-13**: code, hosting and database, problem reports  
-* **SOP-14**: access register and turnover of accounts  
+* **[SOP-01](/admin/guides/sop-01) to [SOP-05](/admin/guides/sop-05)**: admin site: sign-in, items, inquiries, dashboard and report, admin accounts  
+* **[SOP-06](/admin/guides/sop-06) and [SOP-12](/admin/guides/sop-12)**: website content and Allura Bot wording  
+* **[SOP-07](/admin/guides/sop-07) and [SOP-15](/admin/guides/sop-15)**: social media posting and content planning  
+* **[SOP-08](/admin/guides/sop-08) and [SOP-09](/admin/guides/sop-09)**: Google Drive folders and the Brand Bible  
+* **[SOP-10](/admin/guides/sop-10), [SOP-11](/admin/guides/sop-11) and [SOP-13](/admin/guides/sop-13)**: code, hosting and database, problem reports  
+* **[SOP-14](/admin/guides/sop-14)**: access register and turnover of accounts  
 * **Revision history**: versions and changes
 
 ## **How to use it**

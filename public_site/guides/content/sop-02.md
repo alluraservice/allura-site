@@ -7,7 +7,7 @@
 | **Used by** | Admins who maintain the catalog |
 | **How often** | As needed (new, changed or discontinued product); full catalog review every quarter |
 | **User test** | Yes, validated in the UAT on November 17, 2026 |
-| **Related** | SOP-09 (photos), SOP-12 (Allura Bot), SOP-15 (announce new products) |
+| **Related** | [SOP-09](/admin/guides/sop-09) (photos), [SOP-12](/admin/guides/sop-12) (Allura Bot), [SOP-15](/admin/guides/sop-15) (announce new products) |
 
 ## 1\. Purpose
 
@@ -15,7 +15,7 @@ Keep the public catalog accurate: correct names, descriptions, photos and visibi
 
 ## 2\. Scope
 
-Adding, editing, hiding, showing and deleting items and their photos on Admin › Items. New categories or modalities are a code change requested from the Technical Maintainer (SOP-10).
+Adding, editing, hiding, showing and deleting items and their photos on Admin › Items. New categories or modalities are a code change requested from the Technical Maintainer ([SOP-10](/admin/guides/sop-10)).
 
 ## 3\. Roles and responsibilities
 
@@ -53,7 +53,7 @@ Adding, editing, hiding, showing and deleting items and their photos on Admin �
 | 2 | Fill in Item name, Category, Modality and Description; add the photo; check the preview. | [3.2 Add/edit item ↗](/admin/guides/manual-3#s-3-2) |
 | 3 | Leave **Show on website** on to publish now (off = save hidden). Turn on **Featured** only if Management asked. | [3.2 Add/edit item ↗](/admin/guides/manual-3#s-3-2) |
 | 4 | **Save item**, then open “View on website ↗” and check the public page. | [3.2 Add/edit item ↗](/admin/guides/manual-3#s-3-2) |
-| 5 | For a notable new product, tell the Brand Custodian so it can be announced (SOP-15). |  |
+| 5 | For a notable new product, tell the Brand Custodian so it can be announced ([SOP-15](/admin/guides/sop-15)). |  |
 
 ### C. Edit an item or replace its photo
 
@@ -80,11 +80,11 @@ Adding, editing, hiding, showing and deleting items and their photos on Admin �
 
 * Every visible item has an approved photo, or Management accepted the standard icon (tracker item C-04).
 
-* No prices on the website; prices go only in quotations (SOP-03).
+* No prices on the website; prices go only in quotations ([SOP-03](/admin/guides/sop-03)).
 
 * Only manufacturers on the approved principal register appear (D5).
 
-* Allura Bot's product answers still match the catalog (SOP-12).
+* Allura Bot's product answers still match the catalog ([SOP-12](/admin/guides/sop-12)).
 
 ## 7\. Troubleshooting
 
@@ -92,7 +92,7 @@ Adding, editing, hiding, showing and deleting items and their photos on Admin �
 | :---- | :---- |
 | “The photo couldn't be saved…” / file too large | Use a JPG or PNG under 8 MB; re-save it from an image editor. |
 | “Choose a category first” / “No modalities in this category” | Choose the category; ask the Technical Maintainer for a new modality. |
-| “The item couldn't be saved. Check the database connection…” | Wait a minute and retry; if it repeats, report it (SOP-13). |
+| “The item couldn't be saved. Check the database connection…” | Wait a minute and retry; if it repeats, report it ([SOP-13](/admin/guides/sop-13)). |
 
 ## 8\. Records
 

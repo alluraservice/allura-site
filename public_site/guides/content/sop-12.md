@@ -7,7 +7,7 @@
 | **Used by** | Brand Custodian; Website Administrator; Technical Maintainer |
 | **How often** | Whenever products, services or contact details change; review every quarter |
 | **User test** | Not needed |
-| **Related** | SOP-06, SOP-10 |
+| **Related** | [SOP-06](/admin/guides/sop-06), [SOP-10](/admin/guides/sop-10) |
 
 ## 1\. Purpose
 
@@ -28,7 +28,7 @@ Allura Bot, the menu-based quick guide in the bottom-right corner of the website
 
 * The approved new wording.
 
-* For new questions: write access to the repository (SOP-10).
+* For new questions: write access to the repository ([SOP-10](/admin/guides/sop-10)).
 
 ## 5\. Procedure
 
@@ -51,7 +51,7 @@ Allura Bot, the menu-based quick guide in the bottom-right corner of the website
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
 | 1 | In public\_site/allubot.py, copy an entry in TREE, give it a new unique key, label and answer, and add the key to the “options” of the question(s) that lead to it. | [11.1 Code structure ↗](/admin/guides/manual-11#s-11-1) |
-| 2 | Test locally, publish (SOP-10), then check the new question on the website. |  |
+| 2 | Test locally, publish ([SOP-10](/admin/guides/sop-10)), then check the new question on the website. |  |
 
 ### D. Test after any change
 
@@ -71,13 +71,13 @@ Allura Bot, the menu-based quick guide in the bottom-right corner of the website
 
 | Problem | What to do |
 | :---- | :---- |
-| The site fails after an Allura Bot code change | A missing comma, bracket or quote: revert (SOP-10 E) and fix. |
+| The site fails after an Allura Bot code change | A missing comma, bracket or quote: revert ([SOP-10](/admin/guides/sop-10) E) and fix. |
 | A new question can't be reached | Its key wasn't added to any question's “options”. |
 | Wording change doesn't show | Wait a minute and hard-refresh; start Allura Bot over with ↺. |
 
 ## 8\. Records
 
-Website Content keeps each save with date and name; code changes are in the change log (SOP-10).
+Website Content keeps each save with date and name; code changes are in the change log ([SOP-10](/admin/guides/sop-10)).
 
 ## 9\. Open points for the final version
 

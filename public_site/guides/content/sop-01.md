@@ -7,7 +7,7 @@
 | **Used by** | Everyone with an admin account |
 | **How often** | Every sign-in; password change at least every 6 months |
 | **User test** | Yes, validated in the UAT on November 17, 2026 |
-| **Related** | SOP-05 (accounts), SOP-14 (access register) |
+| **Related** | [SOP-05](/admin/guides/sop-05) (accounts), [SOP-14](/admin/guides/sop-14) (access register) |
 
 ## 1\. Purpose
 
@@ -15,15 +15,15 @@ Make sure only authorized Allura staff can open the admin site, and that every a
 
 ## 2\. Scope
 
-The Login pop-up, My Account, password rules, password recovery and logging out. Adding or removing admins is in SOP-05.
+The Login pop-up, My Account, password rules, password recovery and logging out. Adding or removing admins is in [SOP-05](/admin/guides/sop-05).
 
 ## 3\. Roles and responsibilities
 
 | Role | Responsibility |
 | :---- | :---- |
 | Every admin user | Keeps their password private, sets their own password on first sign-in, keeps their personal (backup) email current, logs out on shared computers. |
-| Admin with “Can manage accounts” | Resets a colleague's password when email recovery isn't possible (SOP-05). |
-| Technical Maintainer | Fixes sign-in errors caused by the system (SOP-13). |
+| Admin with “Can manage accounts” | Resets a colleague's password when email recovery isn't possible ([SOP-05](/admin/guides/sop-05)). |
+| Technical Maintainer | Fixes sign-in errors caused by the system ([SOP-13](/admin/guides/sop-13)). |
 
 ## 4\. Before you start
 
@@ -64,7 +64,7 @@ The Login pop-up, My Account, password rules, password recovery and logging out.
 | :---- | :---- | :---- |
 | 1 | Login pop-up › **Forgot password?** › enter your login or personal email › **Send recovery email**. | [2.3 Forgot password ↗](/admin/guides/manual-2#s-2-3) |
 | 2 | Open the link within 60 minutes, set and confirm a new password, **Set new password**. | [2.3 Forgot password ↗](/admin/guides/manual-2#s-2-3) |
-| 3 | If the email can't be sent, ask an admin with “Can manage accounts” to reset it (SOP-05 D). | [6.3 Manage account ↗](/admin/guides/manual-6#s-6-3) |
+| 3 | If the email can't be sent, ask an admin with “Can manage accounts” to reset it ([SOP-05](/admin/guides/sop-05) D). | [6.3 Manage account ↗](/admin/guides/manual-6#s-6-3) |
 
 | \[To confirm\]  Recovery emails can't be sent from the live site until the email service is switched on (tracker item C-03). |
 | :---- |
@@ -90,7 +90,7 @@ The Login pop-up, My Account, password rules, password recovery and logging out.
 | Problem | What to do |
 | :---- | :---- |
 | “Incorrect email or password.” | Check spelling and Caps Lock; use Forgot password, or ask an admin to reset it. |
-| “This account is inactive.” | An admin with “Can manage accounts” sets your Status to Active (SOP-05). |
+| “This account is inactive.” | An admin with “Can manage accounts” sets your Status to Active ([SOP-05](/admin/guides/sop-05)). |
 | “This link has expired or was already used” | Request a new link and use it within 60 minutes. |
 | “Please sign in to continue…” | Your session ended (tab closed). Sign in again. |
 

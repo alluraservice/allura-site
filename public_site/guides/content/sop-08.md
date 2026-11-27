@@ -7,7 +7,7 @@
 | **Used by** | Everyone who saves website, brand or social media files |
 | **How often** | Every time a file is saved; folder review every quarter |
 | **User test** | Not needed |
-| **Related** | SOP-09, SOP-14 (folder ownership at turnover) |
+| **Related** | [SOP-09](/admin/guides/sop-09), [SOP-14](/admin/guides/sop-14) (folder ownership at turnover) |
 
 ## 1\. Purpose
 
@@ -49,7 +49,7 @@ The “Allura Website Files” folder in Google Drive and all its subfolders.
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
 | 1 | Share folders with Allura staff accounts only; avoid “Anyone with the link” except for a file that must be public, and remove it afterwards. |  |
-| 2 | At turnover (December 18, 2026), transfer ownership of the whole folder to an Allura-owned account (SOP-14). \[To confirm\] |  |
+| 2 | At turnover (December 18, 2026), transfer ownership of the whole folder to an Allura-owned account ([SOP-14](/admin/guides/sop-14)). \[To confirm\] |  |
 
 ## 6\. Checks
 

@@ -7,7 +7,7 @@
 | **Used by** | Account holder; Technical Maintainer |
 | **How often** | Daily alert check; weekly backup; restore test monthly at first, then quarterly; domain renewal yearly |
 | **User test** | Not needed |
-| **Related** | SOP-10, SOP-13, SOP-14 |
+| **Related** | [SOP-10](/admin/guides/sop-10), [SOP-13](/admin/guides/sop-13), [SOP-14](/admin/guides/sop-14) |
 
 ## 1\. Purpose
 
@@ -61,14 +61,14 @@ The Render web service and PostgreSQL database (live database allura\_db\_2y6q),
 
 ![Hosting, Domain and Database Upkeep: screenshot](/guides-img/sops/image9.png)
 
-*Figure 9\. SOP-11 / SOP-13 flow: when the website is down or broken*
+*Figure 9\. SOP-11 / [SOP-13](/admin/guides/sop-13) flow: when the website is down or broken*
 
 ### E. If the website is down
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
 | 1 | Check whether it is only slow (a sleeping free service wakes in about a minute). |  |
-| 2 | Check the Render dashboard: status, recent deploys, logs. Bad deploy: roll back (SOP-10 E). Crash: Restart service. | [11.4 Rollback ↗](/admin/guides/manual-11#s-11-4) |
+| 2 | Check the Render dashboard: status, recent deploys, logs. Bad deploy: roll back ([SOP-10](/admin/guides/sop-10) E). Crash: Restart service. | [11.4 Rollback ↗](/admin/guides/manual-11#s-11-4) |
 | 3 | Database unavailable or expired: create a new database, restore the latest backup, update DATABASE\_URL, redeploy. | [11.5 Backups ↗](/admin/guides/manual-11#s-11-5) |
 | 4 | If down more than 10 minutes, inform Sir JPC (or the Management contact) the same day with the cause and fix. Log the incident. |  |
 
@@ -83,7 +83,7 @@ The Render web service and PostgreSQL database (live database allura\_db\_2y6q),
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | Environment variables on Render hold the secrets; never copy them into documents, chats or code. At least two Allura employees can open the Render and domain accounts (SOP-14). | [11.6 Settings ↗](/admin/guides/manual-11#s-11-6) |
+| 1 | Environment variables on Render hold the secrets; never copy them into documents, chats or code. At least two Allura employees can open the Render and domain accounts ([SOP-14](/admin/guides/sop-14)). | [11.6 Settings ↗](/admin/guides/manual-11#s-11-6) |
 
 ## 6\. Checks
 

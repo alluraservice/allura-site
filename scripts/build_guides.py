@@ -16,6 +16,8 @@ What the build changes in the text (nothing else; the wording is kept as written
 - replaces every docs.google.com link (and the documents' own table-of-contents links) with a link
   to the matching Guides page, matched by the link text ("SOP-03", "4.3 Replies", "User Manual ch. 6");
   a link that can't be matched stops the build, so no broken link is published;
+- makes every plain "SOP-07" mention (Related SOPs and anywhere in the text) a link to that SOP's page (C-04);
+  headings, existing links, code and a page's mention of itself are left as they are;
 - points images at the protected image route;
 - writes "Allura Bot" for "AlluBot" (the chat helper's name since the Round 1 UAT).
 Re-run it whenever a new version of the documents is exported from Drive.
@@ -35,6 +37,9 @@ PAGE_ROUTE = '/admin/guides'
 GOOGLE_LINK = re.compile(r'\[([^\]]*)\]\((https://docs\.google\.com/document/[^)]*|#(?:bookmark|heading)=[^)]*)\)')
 IMAGE_USE = re.compile(r'!\[([^\]]*)\]\[(image\d+)\]')
 IMAGE_DEF = re.compile(r'^\[(image\d+)\]:\s*(\S+)\s*$', re.M)
+# Parts of a line that must not get SOP links: existing links / images, inline code, HTML tags, bare URLs
+NO_LINK_PARTS = re.compile(r'!?\[[^\]]*\]\([^)]*\)|`[^`]*`|<[^>]+>|https?://\S+')
+SOP_MENTION = re.compile(r'(?<![\w/#\[-])SOP-(\d{1,2})(?![\w-])')
 
 
 def plain(text):
@@ -180,6 +185,35 @@ class Builder:
                 return f'[{m.group(1)}]({url})'
             p['md'] = GOOGLE_LINK.sub(repl, p['md'])
 
+    def link_sop_mentions(self):
+        """C-04: "SOP-09" in the text becomes [SOP-09](/admin/guides/sop-09), when that SOP page exists."""
+        slugs = {p['slug'] for p in self.pages}
+
+        def link_text(text, own):
+            def repl(m):
+                slug = f'sop-{int(m.group(1)):02d}'
+                if slug == own or slug not in slugs:
+                    return m.group(0)
+                return f'[{m.group(0)}]({PAGE_ROUTE}/{slug})'
+            return SOP_MENTION.sub(repl, text)
+
+        for p in self.pages:
+            lines, in_code = [], False
+            for line in p['md'].split('\n'):
+                if line.lstrip().startswith('```'):
+                    in_code = not in_code
+                if in_code or line.lstrip().startswith('#'):          # code blocks and headings stay as they are
+                    lines.append(line)
+                    continue
+                out, last = [], 0
+                for m in NO_LINK_PARTS.finditer(line):
+                    out.append(link_text(line[last:m.start()], p['slug']))
+                    out.append(m.group(0))
+                    last = m.end()
+                out.append(link_text(line[last:], p['slug']))
+                lines.append(''.join(out))
+            p['md'] = '\n'.join(lines)
+
     # ---------------------------------------------------------------- images
     def images(self, source_md_paths):
         """Copy the images each page uses and point it at the protected route."""
@@ -263,6 +297,7 @@ def main():
           summary="Channels, audiences, what we post, approval workflow and roles.")
     b.anchor_headings()
     b.rewrite_links()
+    b.link_sop_mentions()
     os.makedirs(OUT, exist_ok=True)
     b.write()
     n_posts = social_posts(src)

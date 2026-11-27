@@ -7,7 +7,7 @@
 | **Used by** | Technical Maintainer |
 | **How often** | As needed; dependency and security check every quarter |
 | **User test** | Not needed |
-| **Related** | SOP-11, SOP-12, SOP-13 |
+| **Related** | [SOP-11](/admin/guides/sop-11), [SOP-12](/admin/guides/sop-12), [SOP-13](/admin/guides/sop-13) |
 
 ## 1\. Purpose
 
@@ -15,14 +15,14 @@ Let a technical person safely change, test and publish the website code, and rol
 
 ## 2\. Scope
 
-The repository alluraservice/allura-site (branch main), running the site locally, publishing to Render, rolling back, and quarterly maintenance. Everyday text, contact and photo changes are no longer code changes (SOP-06).
+The repository alluraservice/allura-site (branch main), running the site locally, publishing to Render, rolling back, and quarterly maintenance. Everyday text, contact and photo changes are no longer code changes ([SOP-06](/admin/guides/sop-06)).
 
 ## 3\. Roles and responsibilities
 
 | Role | Responsibility |
 | :---- | :---- |
 | Technical Maintainer | Makes and tests code changes, publishes them, keeps the change log. |
-| Render & Domain Account Holder | Gives access to Render logs and settings when needed (SOP-11). |
+| Render & Domain Account Holder | Gives access to Render logs and settings when needed ([SOP-11](/admin/guides/sop-11)). |
 
 ## 4\. Before you start
 

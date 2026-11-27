@@ -29,7 +29,7 @@ Posting is event-driven: Allura posts when something real happens (an installati
 ## **How to use it**
 
 1. Read sections 1 to 3 to understand what Allura posts and why.  
-2. Follow section 4 (and SOP-07) every time a post is prepared.  
+2. Follow section 4 (and [SOP-07](/admin/guides/sop-07)) every time a post is prepared.  
 3. Copy profile texts and caption templates from the companion sheet, not from memory.  
 4. Record the monthly numbers in section 7 in the captions sheet.
 
@@ -56,7 +56,7 @@ Deliverable of the schedule row Social Media Plan (June 15 to 19, 2026), Phase 1
 | **Schedule row** | Social Media Plan (Jun 15 – 19, 2026\) · Phase 1 |
 | **Version** | 1.0 · November 20, 2026 (first plan June 19, 2026\) |
 | **Official pages** | Facebook: facebook.com/profile.php?id=61589813960476 LinkedIn: linkedin.com/company/allura-enterprise |
-| **Related files** | Social Media Plan (Sheets): profile texts, branding matrices, post templates 02 Social Media: launch posts, captions and mockups SOP-07 Social media posting (01 SOPs and User Manuals) |
+| **Related files** | Social Media Plan (Sheets): profile texts, branding matrices, post templates 02 Social Media: launch posts, captions and mockups [SOP-07](/admin/guides/sop-07) Social media posting (01 SOPs and User Manuals) |
 
 ## **Contents**
 
@@ -136,7 +136,7 @@ Every post ends with the website link and, where relevant, the phone number and 
 | :---- | :---- |
 | Content & publicity (per the Org Structure tier chosen) | Prepares posts, keeps captions consistent, replies to messages by pointing to the website |
 | Approver (Management) | Clears every post before it goes out |
-| Page admins | At least two Allura staff with admin access to each page, recorded in the Access Register (SOP-14) |
+| Page admins | At least two Allura staff with admin access to each page, recorded in the Access Register ([SOP-14](/admin/guides/sop-14)) |
 
 # **7\. Measuring results**
 

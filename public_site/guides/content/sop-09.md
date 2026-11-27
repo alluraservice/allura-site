@@ -7,7 +7,7 @@
 | **Used by** | Anyone creating posts, presentations, documents, print, email or website photos |
 | **How often** | Every new material |
 | **User test** | Not needed |
-| **Related** | SOP-06, SOP-07, SOP-08 |
+| **Related** | [SOP-06](/admin/guides/sop-06), [SOP-07](/admin/guides/sop-07), [SOP-08](/admin/guides/sop-08) |
 
 ## 1\. Purpose
 
@@ -36,7 +36,7 @@ Social posts, presentations, letters and documents, datasheets, print, emails, a
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | 03 Brand Library › Templates › right folder › **File › Make a copy**; save the copy where it belongs (SOP-08). Never edit the template. | [10.3 Templates ↗](/admin/guides/manual-10#s-10-3) |
+| 1 | 03 Brand Library › Templates › right folder › **File › Make a copy**; save the copy where it belongs ([SOP-08](/admin/guides/sop-08)). Never edit the template. | [10.3 Templates ↗](/admin/guides/manual-10#s-10-3) |
 
 ### B. Apply the brand rules
 
@@ -54,7 +54,7 @@ Social posts, presentations, letters and documents, datasheets, print, emails, a
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | Run the checklist in Allura Brand Bible (Sheets) › Governance, then send the link to the Brand Custodian. Quotations also follow SOP-03 and the Operations Team's validated format. |  |
+| 1 | Run the checklist in Allura Brand Bible (Sheets) › Governance, then send the link to the Brand Custodian. Quotations also follow [SOP-03](/admin/guides/sop-03) and the Operations Team's validated format. |  |
 
 ## 6\. Checks
 
@@ -75,7 +75,7 @@ Social posts, presentations, letters and documents, datasheets, print, emails, a
 
 ## 8\. Records
 
-Approved materials are saved in the right folder (SOP-08). Brand decisions go on Brand Bible page 70 (open decisions).
+Approved materials are saved in the right folder ([SOP-08](/admin/guides/sop-08)). Brand decisions go on Brand Bible page 70 (open decisions).
 
 ## 9\. Open points for the final version
 
