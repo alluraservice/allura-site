@@ -214,6 +214,16 @@ textarea.a-input, textarea.input-box { resize: vertical; line-height: 1.5; }
 /* C-05: no coloured left bars. Brand pattern instead: a small icon on a light-green tile next to the label,
    and the status colour only on the number (always beside words that say what it means). */
 .stat-head { display: flex; align-items: center; gap: 10px; }
+/* Stat card with an icon: label across the top, then the tile beside the number and its caption */
+.stat.stat-with-icon {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "tile v" "tile s";
+    column-gap: 12px; align-items: center;
+}
+.stat.stat-with-icon .k { grid-area: k; margin-bottom: 8px; letter-spacing: .06em; }
+.stat.stat-with-icon .stat-tile { grid-area: tile; width: 44px; height: 44px; border-radius: 12px; align-self: center; }
+.stat.stat-with-icon .stat-tile .btn-i { width: 22px; height: 22px; }
+.stat.stat-with-icon .v { grid-area: v; margin-top: 0; line-height: 1.1; }
+.stat.stat-with-icon .s { grid-area: s; margin-top: 2px; }
 .stat-tile, .icon-tile {
     width: 36px; height: 36px; border-radius: 25%; flex: none; display: inline-flex; align-items: center; justify-content: center;
     background: var(--a-select); color: var(--green);

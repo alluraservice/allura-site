@@ -30,10 +30,14 @@ def _greeting():
 
 
 def _stat(href, k, v, s=None, cls='', icon=None):
-    head = html.Div([html.Span(ui.icon(icon), className="stat-tile"), html.Div(k, className="k")], className="stat-head") \
-        if icon else html.Div(k, className="k")
-    return dcc.Link(html.Div([head, html.Div(v, className="v"),
-                              html.Div(s, className="s") if s else None], className=f"stat {cls}"),
+    """Stat card: the label across the top; below it the icon tile beside the number and caption,
+    so the numbers line up across the row of cards."""
+    if icon:
+        body = [html.Div(k, className="k"), html.Span(ui.icon(icon), className="stat-tile"),
+                html.Div(v, className="v"), html.Div(s, className="s") if s else None]
+    else:
+        body = [html.Div(k, className="k"), html.Div(v, className="v"), html.Div(s, className="s") if s else None]
+    return dcc.Link(html.Div(body, className=f"stat {'stat-with-icon ' if icon else ''}{cls}"),
                     href=href, className="stat-link")
 
 

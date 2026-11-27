@@ -219,8 +219,9 @@
     background: var(--white); border: 1px solid var(--a-line);
     border-radius: var(--a-radius); box-shadow: var(--a-shadow); padding: 18px 22px;
 }
-.today-tile { width: 52px; height: 52px; }
+.today-tile { width: 56px; height: 56px; border-radius: 16px; }
 .today-tile .btn-i { width: 28px; height: 28px; }
+.today-num { margin-top: 2px; }
 .today-k { font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--a-label-ink); }
 .today-num { font-size: 3rem; font-weight: 700; line-height: 1; color: var(--dark-green); margin-top: 4px; font-variant-numeric: tabular-nums; }
 .today-card.has-new .today-num { color: var(--st-progress); }   /* status colour on the number only */
