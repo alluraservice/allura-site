@@ -10,12 +10,13 @@ Screenshots are served by /guides-img/..., only to signed-in admins (register_gu
 Print / PDF prints just the document, on A4 by default (Letter or Legal can be chosen).
 """
 import json
+from urllib.parse import parse_qs
 import os
 import re
 
 import dash
 import dash_bootstrap_components as dbc
-from dash import Input, Output, State, clientside_callback, dcc, html
+from dash import Input, Output, State, callback, clientside_callback, dcc, html
 from flask import abort, send_from_directory
 
 import admin_ui as ui
@@ -25,9 +26,12 @@ dash.register_page(__name__, path='/admin/guides')
 
 GUIDES_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'guides'))
 IMG_DIR = os.path.join(GUIDES_DIR, 'images')
-GROUPS = [('sop', "Standard operating procedures (SOPs)", "What to do, who does it and when."),
-          ('manual', "User Manual", "Screen-by-screen how-to, with annotated screenshots."),
-          ('other', "Google Drive and social media", "The Drive folder guide and the Social Media Plan.")]
+# The Guides page has two tabs (C-02). The 'other' guides (Start Here, Social Media Plan) are listed on the
+# Social Media & Drive page instead.
+GROUPS = [('sop', "SOPs", "Standard operating procedures: what to do, who does it and when."),
+          ('manual', "User Manual", "Screen-by-screen how-to, with annotated screenshots.")]
+TAB_OF = {'sop': 'sops', 'manual': 'manual'}
+SOCIAL_PAGE = ("Social Media & Drive", "/admin/social-media")
 _cache = {}
 
 
@@ -88,15 +92,19 @@ def layout(*args, **kwargs):
     if not pages:
         body = ui.alert("The guides haven't been built yet. Run scripts/build_guides.py (see its notes).", 'warn')
     else:
+        # C-02: one tab per kind of guide, in the Website Content tab style; the search filters the open tab
         body = html.Div([
             html.Div(ui.search_box('#guide-lists', "Title, SOP number, owner or any word in a guide…", 'guide-search'),
                      className="list-search"),
             html.Div([
-                *[html.Div([
-                    html.Div([html.H6(title), html.Span(sub, className="text-muted", style={'fontSize': '.8rem'})],
-                             className="a-card-head"),
-                    html.Div([_row(p) for p in pages if p['group'] == key], className="guide-list"),
-                ], className="a-card mb-3", **ui.filter_group()) for key, title, sub in GROUPS],
+                dbc.Tabs([
+                    dbc.Tab(html.Div([
+                        html.Div(sub, className="text-muted mb-2", style={'fontSize': '.84rem'}),
+                        html.Div(html.Div([_row(p) for p in pages if p['group'] == key], className="guide-list"),
+                                 className="a-card", **ui.filter_group()),
+                    ], className="pt-3"), label=title, tab_id=TAB_OF[key])
+                    for key, title, sub in GROUPS
+                ], id='guide-tabs', active_tab='sops', className="wc-tabs"),
                 ui.filter_empty(),
             ], id='guide-lists'),
         ])
@@ -135,13 +143,20 @@ def page_layout(slug):
     subtitle = " · ".join(x for x in (f"Owner: {page['owner']}" if page.get('owner') else None,
                                       page.get('often')) if x) or page.get('summary')
 
+    if page['group'] == 'other':           # Start Here, Social Media Plan: listed on Social Media & Drive
+        crumbs = [ui.ADMIN_HOME, ("Website", "/admin/website"), SOCIAL_PAGE, (page['title'], None)]
+        back = (f"Back to {SOCIAL_PAGE[0]}", SOCIAL_PAGE[1])
+    else:
+        tab_href = f"/admin/guides?tab={TAB_OF[page['group']]}"
+        crumbs = [ui.ADMIN_HOME, ("Help", "/admin/guides"), ("Guides", tab_href), (page.get('number') or page['title'], None)]
+        back = ("Back to guides", tab_href)
     actions = [
         ui.labeled("Paper size", dbc.Select(id='guide-paper', value='A4', className="a-input guide-paper",
                    options=[{'label': 'A4', 'value': 'A4'}, {'label': 'Letter', 'value': 'letter'},
                             {'label': 'Legal', 'value': 'legal'}]), for_id='guide-paper', on_green=True),
         html.Button(ui.ic("Print / PDF", "print"), id='guide-print', n_clicks=0, className="a-btn a-btn-light",
                     title="Print this guide, or choose “Save as PDF” in the print window"),
-        dcc.Link(ui.ic("Back to guides", "arrow_left"), href='/admin/guides', className="a-btn a-btn-light"),
+        dcc.Link(ui.ic(back[0], "arrow_left"), href=back[1], className="a-btn a-btn-light"),
     ]
     toc = html.Nav([
         html.Div("On this page", className="a-section-title"),
@@ -157,8 +172,7 @@ def page_layout(slug):
         dcc.Store(id='guide-print-done'),
         dcc.Store(id='guide-scroll-done'),
         dcc.Store(id='guide-anchors', data=page.get('anchors', [])),
-        ui.page_header(_label(page), subtitle, crumbs=[ui.ADMIN_HOME, ("Help", "/admin/guides"), ("Guides", "/admin/guides"), (page.get('number') or page['title'], None)],
-                       actions=actions),
+        ui.page_header(_label(page), subtitle, crumbs=crumbs, actions=actions),
         html.Div([
             html.Div([
                 toc,
@@ -228,3 +242,12 @@ clientside_callback(
     Output('guide-scroll-done', 'data'),
     Input('guide-anchors', 'data'),
 )
+
+
+# /admin/guides?tab=manual opens the User Manual tab (breadcrumbs and Back on a manual chapter link there)
+@callback(Output('guide-tabs', 'active_tab'), Input('url', 'search'))
+def tab_from_link(search):
+    tab = (parse_qs((search or '').lstrip('?')).get('tab') or [''])[0]
+    if tab not in TAB_OF.values():
+        raise dash.exceptions.PreventUpdate
+    return tab

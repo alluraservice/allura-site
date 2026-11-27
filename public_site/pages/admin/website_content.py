@@ -75,14 +75,14 @@ SCHEMA = {
         ('text', 'linkedin_url', "LinkedIn page link", None),
         ('area', 'footer_text', "Footer description", "The short paragraph under the logo in the footer."),
         ('head', "Google Drive links (admin site only)",
-         "Used by the Social Media Files and Guides pages in the admin sidebar; never shown on the public website. "
+         "Used by the Social Media & Drive and Guides pages in the admin sidebar; never shown on the public website. "
          "In Google Drive, open the folder, then copy the address from the browser's address bar."),
         ('text', 'drive_social_url', "02 Social Media folder", "Launch posts and captions."),
         ('text', 'drive_brand_url', "03 Brand Library folder", "Logos, letterhead and templates (editable master files)."),
         ('text', 'drive_sops_url', "01 SOPs and User Manuals folder", "Shown on the Guides page until the SOPs move into the admin site."),
         ('text', 'drive_files_url', "Allura Website Files (main folder)", None),
         ('list', 'social_files', "Social media files",
-         "Buttons on Admin › Social Media Files. Start a post's name with its number and a word from its file name "
+         "Buttons on Admin › Social Media & Drive. Start a post's name with its number and a word from its file name "
          "(e.g. “03 Website post” for 03_Allura_Website_Post) so its captions show next to it. Staff need view access "
          "in Google Drive; the link alone doesn't give it.",
          [('text', 'label', 'Name', None), ('text', 'url', 'Google Drive link', None)],

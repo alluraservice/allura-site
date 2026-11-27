@@ -1,6 +1,9 @@
 """
-Social Media Files (admin sidebar › Website). UAT D-19 / D-10: the files stay in Google Drive, but staff open
-them straight from here, with each launch post's captions ready to copy.
+Social Media & Drive (admin sidebar › Website). UAT D-19 / D-10, split into tabs by C-02:
+- Posts: launch posts with captions to copy, the Social Media Plan and the posting SOPs, and the pages to post on;
+- Brand Library: logos, letterhead and templates (editable master files in Drive);
+- Drive files: the Drive folder, the other files, and the Start Here guide to the Drive folders.
+The files stay in Google Drive, but staff open them straight from here. The search filters the open tab.
 
 - Links: Website Content › Site settings › Google Drive links ("Social media files" list, the folder links).
 - Captions and schedule: public_site/guides/social_posts.json, built from the Drive export by
@@ -12,6 +15,7 @@ import os
 import re
 
 import dash
+import dash_bootstrap_components as dbc
 from dash import dcc, html
 
 import admin_ui as ui
@@ -114,37 +118,52 @@ def layout(*args, **kwargs):
     pages = [html.A(ui.ic(label, "external_link"), href=s[key], target='_blank', rel='noopener', className="a-btn a-btn-outline a-btn-sm")
              for label, key in (("Open Facebook", 'facebook_url'), ("Open LinkedIn", 'linkedin_url')) if s.get(key)]
 
+    def tab(children, label, key):
+        return dbc.Tab(html.Div(children, className="pt-3"), label=label, tab_id=key)
+
+    posts_tab = [
+        _card("Launch posts and captions", blocks or html.Div("No launch posts found.", className="text-muted"),
+              extra=html.Span("Copy the caption as is; SOP-07 says who clears a post first.",
+                              className="text-muted", style={'fontSize': '.78rem'})),
+        _card("Plan and guides", _link_list([
+            html.Li(dcc.Link("Social Media Plan", href='/admin/guides/social-media-plan'), **ui.ITEM),
+            html.Li(dcc.Link("SOP-07 Social media posting and page care", href='/admin/guides/sop-07'), **ui.ITEM),
+            html.Li(dcc.Link("SOP-15 Content planning", href='/admin/guides/sop-15'), **ui.ITEM),
+            html.Li(dcc.Link("User Manual chapter 9: Facebook and LinkedIn pages", href='/admin/guides/manual-9'), **ui.ITEM),
+        ])),
+        _card("Post on", html.Div(pages, className="d-flex gap-2 flex-wrap") if pages else
+              html.Div("No social media pages are set in Website Content › Site settings.", className="text-muted"),
+              search="Facebook LinkedIn pages"),
+    ]
+    brand_tab = [
+        _card("Brand Library", [
+            html.P("Logos, letterhead and templates. These are the editable master files: make a copy before you "
+                   "change one.", className="mb-3"),
+            ui.drive_button(s.get('drive_brand_url')),
+        ], search="logos letterhead templates brand bible"),
+    ]
+    drive_tab = [
+        _card("Google Drive", [
+            ui.drive_button(s.get('drive_social_url'), "Open Drive folder"),
+            html.Div("Other files", className="a-section-title mt-3") if other_files else None,
+            _link_list([_file_link(f) for f in other_files]) if other_files else None,
+            html.Div(drive_tip, className="a-help mt-3"),
+        ]),
+        _card("Start here", _link_list([
+            html.Li(dcc.Link("Start Here: Allura Website Files in Google Drive", href='/admin/guides/start-here'), **ui.ITEM),
+        ]), search="folders guide"),
+    ]
+
     return html.Div([
-        ui.page_header("Social Media Files",
-                       "Launch posts, captions and brand files stay in Google Drive. Open them from here.",
-                       crumbs=[ui.ADMIN_HOME, ("Website", "/admin/website"), ("Social Media Files", None)], guide='manual-9'),
+        ui.page_header("Social Media & Drive",
+                       "Launch posts, captions, brand files and the Google Drive folders. Open them from here.",
+                       crumbs=[ui.ADMIN_HOME, ("Website", "/admin/website"), ("Social Media & Drive", None)], guide='manual-9'),
         html.Div([
             html.Div(ui.search_box('#sm-sections', "Post, caption, file or guide…", 'sm-search'), className="list-search"),
             html.Div([
-            _card("Google Drive", [
-                ui.drive_button(s.get('drive_social_url'), "Open Drive folder"),
-                html.Div("Other files", className="a-section-title mt-3") if other_files else None,
-                _link_list([_file_link(f) for f in other_files]) if other_files else None,
-                html.Div(drive_tip, className="a-help mt-3"),
-            ]),
-            _card("Launch posts and captions", blocks or html.Div("No launch posts found.", className="text-muted"),
-                  extra=html.Span("Copy the caption as is; SOP-07 says who clears a post first.",
-                                  className="text-muted", style={'fontSize': '.78rem'})),
-            _card("Guides", _link_list([
-                html.Li(dcc.Link("Social Media Plan", href='/admin/guides/social-media-plan'), **ui.ITEM),
-                html.Li(dcc.Link("SOP-07 Social media posting and page care", href='/admin/guides/sop-07'), **ui.ITEM),
-                html.Li(dcc.Link("SOP-15 Content planning", href='/admin/guides/sop-15'), **ui.ITEM),
-                html.Li(dcc.Link("User Manual chapter 9: Facebook and LinkedIn pages", href='/admin/guides/manual-9'), **ui.ITEM),
-            ])),
-            _card("Brand Library", [
-                html.P("Logos, letterhead and templates. These are the editable master files: make a copy before you "
-                       "change one.", className="mb-3"),
-                ui.drive_button(s.get('drive_brand_url')),
-            ], search="logos letterhead templates brand bible"),
-            _card("Post on", html.Div(pages, className="d-flex gap-2 flex-wrap") if pages else
-                  html.Div("No social media pages are set in Website Content › Site settings.", className="text-muted"),
-                  search="Facebook LinkedIn pages"),
-            ui.filter_empty(),
+                dbc.Tabs([tab(posts_tab, "Posts", 'posts'), tab(brand_tab, "Brand Library", 'brand'),
+                          tab(drive_tab, "Drive files", 'drive')], id='sm-tabs', active_tab='posts', className="wc-tabs"),
+                ui.filter_empty(),
             ], id='sm-sections'),
         ], className="admin-container", style={'maxWidth': '1000px'}),
     ], className="admin-shell")
