@@ -1,5 +1,6 @@
 """Public navbar (with the Login / Forgot password pop-up) and the site footer."""
 from datetime import datetime
+from urllib.parse import quote
 
 import dash
 import dash_bootstrap_components as dbc
@@ -10,7 +11,7 @@ from database.db_handler import authenticate, create_password_reset, find_accoun
 from utils.mailer import send_password_reset_link, site_url
 from utils.security import new_reset_token
 from utils.site_content import settings as site_settings
-from utils.auth import start_session
+from utils.auth import safe_admin_next, start_session
 
 RESET_MINUTES = 60
 NAV_LINKS = [('Home', '/home'), ('About Us', '/about_us'), ('Products', '/products'),
@@ -191,12 +192,13 @@ def attempt_sign_in(email, password, next_path=None):
     start_session(account)   # signed server-side session (utils/auth.py)
     first_name = (account.get('name') or email.split('@')[0]).split(' ')[0]
     # Store BOTH name and login email: every admin page (My Account, Inquiries, Accounts…) reads the email
+    nxt = safe_admin_next(next_path)
     if account.get('must_change_password'):
-        target = '/admin/my-account'
-    elif next_path and next_path.startswith('/admin/') and next_path != '/admin/login':
-        target = next_path                       # back to the admin page they bookmarked or opened
+        # Temporary password: set a new one first. My Account then continues to the page they asked for,
+        # or the Dashboard (UAT D-14).
+        target = '/admin/my-account' + (f"?next={quote(nxt, safe='')}" if nxt else '')
     else:
-        target = '/admin/dashboard'
+        target = nxt or '/admin/dashboard'       # back to the admin page they bookmarked or opened
     return True, {'target': target, 'first_name': first_name, 'email': account['email']}
 
 

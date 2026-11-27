@@ -87,6 +87,16 @@ def _collect_admin_outputs(app):
             _admin_outputs.add(output)
 
 
+# ------------------------------------------------------------------ after sign-in
+def safe_admin_next(path, exclude=()):
+    """The admin page to open after sign-in (from ?next=), or None. Only this site's own /admin/ pages,
+    never the sign-in page itself (or any page listed in exclude)."""
+    path = (path or '').strip()
+    if not path.startswith('/admin/') or path.split('?')[0] in ('/admin/login',) + tuple(exclude):
+        return None
+    return path
+
+
 # ------------------------------------------------------------------ session
 def start_session(account):
     session.clear()

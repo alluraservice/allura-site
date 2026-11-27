@@ -4,15 +4,19 @@ My Account — the signed-in user's own profile and password.
 Profile: name, personal email and contact number are editable; login email, role and status are
 managed by an administrator on the Accounts page.
 Password: change it by confirming the current one (standard practice), with a live strength meter
-and rule checklist. People signing in with a temporary password are sent here first.
+and rule checklist. People signing in with a temporary password are sent here first: a banner at the
+top says why, and once the new password is saved they continue to the Dashboard, or to the admin page
+they originally opened (?next=...). UAT D-14.
 """
 import re
+from urllib.parse import parse_qs
 
 import dash
 import dash_bootstrap_components as dbc
 from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 
 import admin_ui as ui
+from utils.auth import safe_admin_next
 from database.db_handler import get_account_by_email, set_account_password, update_account_profile
 from utils.mailer import send_password_changed_notice
 from utils.security import check_password, hash_password, password_rules, password_strength
@@ -52,7 +56,6 @@ def layout():
         html.Div([html.H6("Password"), html.Span(id='me-pw-last', className="text-muted", style={'fontSize': '.8rem'})],
                  className="a-card-head"),
         html.Div([
-            html.Div(id='me-pw-banner'),
             # Hidden username field so browsers/password managers save the new password against the right login
             dcc.Input(id='me-pw-username', type='email', autoComplete='username', style={'display': 'none'}),
             html.Div([
@@ -77,8 +80,10 @@ def layout():
 
     return html.Div([
         dcc.Store(id='me-refresh', data=0),
+        dcc.Location(id='me-redirect', refresh=True),
         ui.page_header("My Account", "Your profile and sign-in security.", crumbs="Admin  /  My Account"),
         html.Div([
+            html.Div(id='me-pw-banner'),           # temporary-password notice, above everything else
             html.Div([
                 html.H5("You're not signed in"),
                 html.P("Sign in from the Login icon on the website to manage your account.", className="text-muted mb-3"),
@@ -109,8 +114,9 @@ def layout():
     Output('me-pw-username', 'value'),
     Input('session-admin-email', 'data'),
     Input('me-refresh', 'data'),
+    State('url', 'search'),
 )
-def load_account(session_email, _):
+def load_account(session_email, _, search):
     a = get_account_by_email(session_email) if session_email else None
     if not a:
         return ({}, {'display': 'none'}) + (no_update,) * 9
@@ -129,10 +135,14 @@ def load_account(session_email, _):
     ]
     banner = None
     if a.get('must_change_password'):
-        banner = html.Div([html.B("You're signed in with a temporary password. "),
-                           "Choose a new password below to finish setting up your account. "
-                           "The current password is the one from your welcome email."],
-                          className="a-alert a-alert-warn mb-3")
+        then = "the page you opened" if _next_page(search) else "the Dashboard"
+        banner = html.Div([
+            html.B("Why am I on My Account? "),
+            "You signed in with a temporary password, so for security you need to choose your own password "
+            "once. Under Password, enter the temporary password you were given as the current password, then "
+            f"your new password twice and press Update password. You'll then go straight to {then}, and from "
+            "now on signing in opens the Dashboard.",
+        ], className="a-alert a-alert-warn mb-3")
     last = (f"Last changed {ui.time_ago(a['password_changed_at'])}" if a.get('password_changed_at') else "")
     if ctx.triggered_id == 'me-refresh':
         # A save elsewhere on the page: refresh the card/banner but don't overwrite unsaved form edits
@@ -140,6 +150,12 @@ def load_account(session_email, _):
                 banner, last, no_update)
     return ({'display': 'none'}, {}, profile, a['name'], a['email'], a.get('personal_email') or '',
             a.get('contact_number') or '', a.get('role') or '', banner, last, a['email'])
+
+
+def _next_page(search):
+    """Where to continue after the temporary password is replaced (never back to My Account itself)."""
+    return safe_admin_next((parse_qs((search or '').lstrip('?')).get('next') or [''])[0],
+                           exclude=('/admin/my-account', '/admin/my_account'))
 
 
 # ---------------------------------------------------------------------
@@ -213,23 +229,26 @@ def toggle_show(show):
     Output('me-pw-new', 'value'),
     Output('me-pw-confirm', 'value'),
     Output('me-refresh', 'data', allow_duplicate=True),
+    Output('me-redirect', 'href'),
     Input('me-pw-save', 'n_clicks'),
     State('me-pw-current', 'value'),
     State('me-pw-new', 'value'),
     State('me-pw-confirm', 'value'),
     State('session-admin-email', 'data'),
     State('me-refresh', 'data'),
+    State('url', 'search'),
+    running=[(Output('me-pw-save', 'children'), "Updating…", "Update password")],
     prevent_initial_call=True,
 )
-def change_password(n, current, new, confirm, session_email, refresh):
+def change_password(n, current, new, confirm, session_email, refresh, search):
     if not n:
         raise dash.exceptions.PreventUpdate
-    keep = (no_update,) * 4
+    keep = (no_update,) * 5
     a = get_account_by_email(session_email)
     if not a:
         return (ui.alert("You're not signed in.", 'err'),) + keep
     if not check_password(current, a.get('password_hash')):
-        return (ui.alert("Your current password is incorrect.", 'err'), '', no_update, no_update, no_update)
+        return (ui.alert("Your current password is incorrect.", 'err'), '', no_update, no_update, no_update, no_update)
     if not all(ok for _, ok in password_rules(new)):
         return (ui.alert("The new password doesn't meet all the requirements.", 'warn'),) + keep
     if new != confirm:
@@ -237,9 +256,12 @@ def change_password(n, current, new, confirm, session_email, refresh):
     if new == current:
         return (ui.alert("Choose a password different from your current one.", 'warn'),) + keep
 
+    was_temporary = bool(a.get('must_change_password'))
     set_account_password(a['id'], hash_password(new), must_change=False)
     note = ""
     if a.get('personal_email'):
         sent, _ = send_password_changed_notice(a['personal_email'], a['name'])
         note = f" A confirmation was sent to {a['personal_email']}." if sent else ""
-    return ui.alert("Password updated." + note, 'ok'), '', '', '', (refresh or 0) + 1
+    # First password after a temporary one: continue to where they were going (UAT D-14)
+    go_to = (_next_page(search) or '/admin/dashboard') if was_temporary else no_update
+    return ui.alert("Password updated." + note, 'ok'), '', '', '', (refresh or 0) + 1, go_to
