@@ -25,7 +25,8 @@ ADMIN_NAV = [
                   ("Reports & Analytics", '/admin/analytics', 'analytics.svg', False)]),
     ("Work", [("Inquiries", '/admin/inquiries', 'inquiries.svg', False)]),
     ("Catalog", [("Items", '/admin/items', 'items.svg', False),
-                 ("Categories & Modalities", '/admin/categories', 'product_icon.svg', False)]),         # D-20
+                 ("Categories & Modalities", '/admin/categories', 'product_icon.svg', False),           # D-20
+                 ("Icons bank", '/admin/icons', 'icons_bank.svg', False)]),                             # C-13
     ("Website", [("Website Content", '/admin/website', 'website_globe.svg', False),
                  ("Social Media Files", '/admin/social-media', 'facebook.svg', False)]),               # D-19
     ("Help", [("Guides", '/admin/guides', 'quote.svg', False)]),                   # D-19

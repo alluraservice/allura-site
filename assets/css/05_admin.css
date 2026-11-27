@@ -505,3 +505,20 @@ body:has(.signin-page) .allubot-panel { display: none; }
    (instead of squeezing the name to one word per line). Rebuilt in C-17. */
 .reader-head > .d-flex { flex-wrap: wrap; }
 #inq-reader-head { flex: 1 1 240px; }
+
+/* Icons bank (C-13) - also the icon picker for categories and modalities (C-09) */
+.bank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
+.bank-card {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+    padding: 16px 10px 12px; background: var(--a-surface); border: 1px solid var(--a-line); border-radius: var(--a-radius);
+    font-family: var(--font-brand); color: var(--a-ink);
+}
+.bank-tile { width: 56px; height: 56px; }
+.bank-tile .btn-i { width: 30px; height: 30px; }
+.bank-name { font-size: .82rem; font-weight: 600; line-height: 1.25; word-break: break-word; }
+.bank-group { font-size: .68rem; color: var(--a-muted); text-transform: uppercase; letter-spacing: .06em; }
+.bank-del { position: absolute; top: 6px; right: 6px; }
+.bank-pick { cursor: pointer; transition: border-color .15s, background .15s; }
+.bank-pick:hover { border-color: var(--green); background: var(--a-hover); }
+.bank-card.selected { border-color: var(--green); background: var(--a-select); box-shadow: inset 0 0 0 1px var(--green); }
+.bank-file { font-size: .82rem; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

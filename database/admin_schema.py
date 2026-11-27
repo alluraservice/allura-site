@@ -189,6 +189,16 @@ ADMIN_SCHEMA_STEPS = [
         created_at  TIMESTAMP DEFAULT NOW()
     );
     """,
+    # ---------- Icons bank uploads (C-13): cleaned SVG text, served at /icons/<id>.svg ----------
+    """
+    CREATE TABLE IF NOT EXISTS uploaded_icons (
+        id          SERIAL PRIMARY KEY,
+        name        VARCHAR(80) NOT NULL,
+        svg         TEXT NOT NULL,
+        created_at  TIMESTAMP DEFAULT NOW(),
+        created_by  VARCHAR(255)
+    );
+    """,
 
     # ---------- Login lockout (C-01): counts wrong passwords in a row, locks for 15 minutes after 5
     """

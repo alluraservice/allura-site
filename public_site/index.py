@@ -26,6 +26,10 @@ register_media_routes(server)
 from pages.admin.guides import register_guides_routes
 register_guides_routes(server)
 
+# Icons uploaded in Admin › Icons bank at /icons/<id>.svg (public: the catalog shows them, see pages/admin/icons_bank.py)
+from pages.admin.icons_bank import register_icon_routes
+register_icon_routes(server)
+
 # Importing commonmodules and pages
 import commonmodules as cm
 import admin_commonmodules as admin_cm
@@ -53,6 +57,7 @@ from pages.admin import website_content
 from pages.admin import social_media
 from pages.admin import guides
 from pages.admin import categories
+from pages.admin import icons_bank
 
 # Sign-in security: signed sessions, admin callback guard, default-password check (C-01)
 from utils.auth import configure as configure_auth, flag_default_password, session_matches
@@ -157,6 +162,8 @@ def displaypage(pathname, session_email, search):
         returnlayout = _render(item_details)
     elif pathname == '/admin/categories':
         returnlayout = _render(categories)
+    elif pathname in ('/admin/icons', '/admin/icons-bank'):
+        returnlayout = _render(icons_bank)
     elif pathname == '/admin/social-media':
         returnlayout = _render(social_media)
     elif pathname in ('/admin/guides', '/admin/guides/'):

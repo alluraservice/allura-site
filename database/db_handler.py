@@ -1130,3 +1130,45 @@ def delete_modality(modality_id):
                        "Move them to another modality (Items › Edit item) or delete them first.")
     ok = _run("DELETE FROM modalities WHERE id = %s;", [modality_id], fetch='none', commit=True)
     return (True, f"Modality “{mod['name']}” deleted.") if ok else (False, "The modality couldn't be deleted. Please try again.")
+
+
+
+# =====================================================================
+#  Icons bank uploads (Admin › Icons bank, C-13). The SVG is cleaned by utils/icons.clean_svg before saving.
+# =====================================================================
+def list_uploaded_icons():
+    return _run("SELECT id, name, created_at, created_by FROM uploaded_icons ORDER BY name;")
+
+
+def get_uploaded_icon_svg(icon_id):
+    return _run("SELECT svg FROM uploaded_icons WHERE id = %s;", [icon_id], fetch='scalar')
+
+
+def save_uploaded_icon(name, svg, created_by=None):
+    """Returns the new id, or None."""
+    return _run("INSERT INTO uploaded_icons (name, svg, created_by) VALUES (%s, %s, %s) RETURNING id;",
+                [name, svg, created_by], fetch='scalar', commit=True)
+
+
+def icon_usage(key):
+    """Names of the categories and modalities that use an icon key (once they have an icon column, C-09)."""
+    used = []
+    for table in ('categories', 'modalities'):
+        has_col = _run("""SELECT 1 FROM information_schema.columns
+                          WHERE table_name = %s AND column_name = 'icon';""", [table], fetch='scalar')
+        if has_col:
+            used += [r['name'] for r in _run(f"SELECT name FROM {table} WHERE icon = %s ORDER BY name;", [key])]
+    return used
+
+
+def delete_uploaded_icon(icon_id):
+    """(ok, message). Refused while a category or modality uses the icon."""
+    row = _run("SELECT name FROM uploaded_icons WHERE id = %s;", [icon_id], fetch='one')
+    if not row:
+        return False, "That icon no longer exists."
+    used = icon_usage(f"upload:{icon_id}")
+    if used:
+        return False, (f"“{row['name']}” is used by {', '.join(used)}. Choose another icon for "
+                       f"{'it' if len(used) == 1 else 'them'} first (Categories & Modalities › Edit).")
+    ok = _run("DELETE FROM uploaded_icons WHERE id = %s;", [icon_id], fetch='none', commit=True)
+    return (True, f"Icon “{row['name']}” deleted.") if ok else (False, "The icon couldn't be deleted. Please try again.")
