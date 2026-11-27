@@ -66,6 +66,9 @@ Comments and docstrings are written for non-developer maintainers and often cite
 
 ## Working rules
 
+- Follow docs/BRAND_RULES.md for all design and UI work, especially buttons.
+- The brand font is **Public Sans** (Brand Bible v2.3; League Spartan is retired). Arial only in emails.
+- Every button gets a left icon from the Allura icon set (`assets/icons`; 18 px, 8 px gap). Icon-only buttons need an accessible name.
 - One defect per change. Keep changes small and test locally before committing.
 - Never commit secrets, passwords or database URLs; settings come from environment variables on Render.
 - Commit message format: `Fix D-12: <short description>`.
