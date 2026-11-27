@@ -244,30 +244,36 @@ def render_accounts(_, search, role, status, me):
         st = a.get('status') or 'Active'
         chips = [html.Span(st, className=f"chip chip-{st.lower()}")]
         if a.get('must_change_password'):
-            chips.append(html.Span("Temp password", className="chip chip-pending ms-1", title="Hasn't set their own password yet"))
+            chips.append(html.Span("Temp password", className="chip chip-pending", title="Hasn't set their own password yet"))
         powers = []
         if a.get('can_manage_accounts'):
             powers.append(html.Span("Manages accounts", className="chip plain chip-power"))
         if a.get('can_grant_access'):
-            powers.append(html.Span("Grants access", className="chip plain chip-power ms-1"))
+            powers.append(html.Span("Grants access", className="chip plain chip-power"))
         is_me = a['id'] == me.get('id')
+        last = f"Last login {ui.time_ago(a.get('last_login'))}" if a.get('last_login') else "Never signed in"
+        # C-18: no Contact column (shown under the name when there is one), Last login under the name,
+        # Account powers as pills under the role, so the table fits without scrolling sideways.
         body.append(html.Tr([
             html.Td(html.Div([ui.avatar(a.get('name')),
                               html.Div([html.B([a.get('name'), html.Span("  (you)", className="you text-muted") if is_me else None]),
-                                        html.Span(a.get('email'))], className="who")], className="person")),
-            html.Td(a.get('contact_number') or '—', className="muted nowrap"),
-            html.Td(a.get('role') or '—', className="nowrap"),
-            html.Td(chips, className="nowrap"),
-            html.Td(powers or html.Span("View only", className="text-muted"), className="nowrap"),
-            html.Td(ui.time_ago(a.get('last_login')) if a.get('last_login') else 'Never', className="muted nowrap"),
+                                        html.Span(a.get('email')),
+                                        html.Span(a['contact_number'], className="acc-meta") if a.get('contact_number') else None,
+                                        html.Span(last, className="acc-meta")], className="who")], className="person"),
+                    **{'data-label': "Name"}),
+            html.Td([html.Div(a.get('role') or '—'),
+                     html.Div(powers or html.Span("View only", className="acc-meta"), className="acc-pills")],
+                    **{'data-label': "Role"}),
+            html.Td(html.Div(chips, className="acc-pills"), **{'data-label': "Status"}),
             html.Td(html.Button(ui.ic("Manage", "settings"), id={'type': 'acc-manage-open', 'index': a['id']}, n_clicks=0,
-                                className="a-btn a-btn-outline a-btn-sm") if can_open else None, className="num"),
+                                className="a-btn a-btn-outline a-btn-sm",
+                                title=f"Manage {a.get('name')}") if can_open else None, className="num acc-action"),
         ]))
     table = html.Table([
-        html.Thead(html.Tr([html.Th("Name"), html.Th("Contact"), html.Th("Role"), html.Th("Status"),
-                            html.Th("Account powers"), html.Th("Last login"), html.Th("", className="num")])),
+        html.Thead(html.Tr([html.Th("Name"), html.Th("Role and account powers"), html.Th("Status"),
+                            html.Th(html.Span("Actions", className="visually-hidden"), className="num")])),
         html.Tbody(body),
-    ], className="a-table")
+    ], className="a-table acc-table")
     return table, stats
 
 

@@ -605,3 +605,26 @@ body:has(.signin-page) .allubot-panel { display: none; }
 /* "Assigned to": the name box keeps a readable width; "Assign to me" moves under it when the pane is narrow */
 .ip-card .handle-assign { flex-wrap: wrap; }
 .ip-card .handle-assign select { flex: 1 1 150px; }
+
+/* Accounts table (C-18): fits without sideways scrolling; stacked cards below 768 px */
+.acc-table td { vertical-align: top; }
+.acc-table .who { min-width: 0; }
+.acc-table .who > span { overflow-wrap: anywhere; }
+.acc-table .acc-meta { display: block; font-size: .76rem; color: var(--a-muted); }
+.acc-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.acc-table td[data-label="Status"] .acc-pills { margin-top: 0; }
+.acc-table .acc-action { width: 1%; white-space: nowrap; }
+.a-card .a-table.acc-table { min-width: 0; }   /* beats the 520 px minimum in 09_mobile.css */
+.a-table-wrap:has(.acc-table) { overflow-x: visible; }
+@media (max-width: 767.98px) {
+    .acc-table thead { display: none; }
+    .acc-table, .acc-table tbody, .acc-table tr, .acc-table td { display: block; width: 100%; }
+    .acc-table tr { padding: 14px 16px; border-bottom: 1px solid var(--a-line); }
+    .acc-table tbody tr:last-child { border-bottom: 0; }
+    .acc-table tbody td { padding: 4px 0; border-bottom: 0; }
+    .acc-table tbody tr:hover td { background: transparent; }
+    .acc-table td[data-label="Role"]::before, .acc-table td[data-label="Status"]::before {
+        content: attr(data-label); display: block; font-size: .66rem; font-weight: 600; text-transform: uppercase;
+        letter-spacing: .08em; color: var(--a-label-ink); margin-top: 6px; }
+    .acc-table .acc-action { width: 100%; text-align: left; padding-top: 10px; }
+}
