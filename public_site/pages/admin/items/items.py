@@ -122,8 +122,9 @@ def _tile(item):
         ], href=f"/admin/item-details?id={item['id']}", className="item-card"),
         html.Div(badges, className="tile-badges"),
         html.Div([
-            dcc.Link(ui.icon("edit"), href=f"/admin/items/add?id={item['id']}", className="tile-btn tile-icon",
-                     **ui.named(f"Edit {item['name']}")),
+            # dcc.Link takes no aria-label: the name is in hidden text for screen readers, plus the tooltip
+            dcc.Link([ui.icon("edit"), html.Span(f"Edit {item['name']}", className="visually-hidden")],
+                     href=f"/admin/items/add?id={item['id']}", className="tile-btn tile-icon", title=f"Edit {item['name']}"),
             html.Button(ui.icon("eye"), id={'type': 'adm-items-toggle', 'index': item['id']}, n_clicks=0, className="tile-btn tile-icon",
                         **ui.named(f"{'Show' if hidden else 'Hide'} {item['name']} {'on' if hidden else 'from'} the website")),
             html.Button(ui.icon("trash"), id={'type': 'adm-items-delete', 'index': item['id']}, n_clicks=0,
