@@ -10,7 +10,7 @@ import dash
 from dash import Input, Output, State, callback, dcc, html
 
 import admin_ui as ui
-from app import app
+from admin_commonmodules import ADMIN_NAV
 from database.db_handler import (get_account_by_email, get_all_accounts, get_inquiry_folder_counts,
                                  get_item_counts, search_inquiries)
 
@@ -63,12 +63,21 @@ def _today_card(n, latest):
     ], className="today-card mb-3" + (" has-new" if n else ""))
 
 
-def _quick(href, icon, title, sub, bg):
-    return dcc.Link(html.Div([
-        html.Img(src=app.get_asset_url(icon), className='admin-card-icon'),
-        html.H5(title, className='admin-card-title'),
-        html.Div(sub, className="sub"),
-    ], className='admin-card-body'), href=href, className=f'admin-card {bg} text-decoration-none')
+def _quick_cards(captions):
+    """C-12: one Quick access card per sidebar page (except the Dashboard itself), in the sidebar's order and with
+    its icon. Built from ADMIN_NAV (admin_commonmodules.py), so a page added to the sidebar appears here too."""
+    cards = []
+    for _group, links in ADMIN_NAV:
+        for label, href, icon_file, _soon in links:
+            if href == '/admin/dashboard':
+                continue
+            cards.append(dcc.Link([
+                html.Span(ui.icon(icon_file.rsplit('.', 1)[0]), className="qa-ico"),
+                html.Div([html.Div(label, className="qa-title"),
+                          html.Div(captions.get(href, ""), className="qa-sub") if captions.get(href) else None],
+                         style={'minWidth': 0}),
+            ], href=href, className="qa-card"))
+    return html.Div(cards, className="qa-grid")
 
 
 @callback(
@@ -119,13 +128,17 @@ def protect_and_render_dashboard(first_name, session_email):
 
     quick = html.Div([
         html.Div(html.H6("Quick access"), className="a-card-head"),
-        html.Div(html.Div([
-            _quick('/admin/inquiries', 'icons/inquiries.svg', "Inquiries", f"{counts.get('unread', 0)} unread", 'inquiries-bg'),
-            _quick('/admin/items', 'icons/items.svg', "Items", f"{int(items.get('total') or 0)} products", 'items-bg'),
-            _quick('/admin/website', 'icons/website_globe.svg', "Website Content", "Text, contacts & photos", 'website-bg'),
-            _quick('/admin/accounts', 'icons/accounts.svg', "Accounts", f"{active_accounts} active", 'accounts-bg'),
-            _quick('/admin/analytics', 'icons/analytics.svg', "Reports & Analytics", "Print a one-page report", 'reports-bg'),
-        ], className="quick-grid"), className="a-card-body"),
+        html.Div(_quick_cards({
+            '/admin/analytics': "Print a one-page report",
+            '/admin/inquiries': f"{counts.get('unread', 0)} unread",
+            '/admin/items': f"{int(items.get('total') or 0)} products",
+            '/admin/categories': "How the catalog is organised",
+            '/admin/icons': "Icons for the catalog and buttons",
+            '/admin/website': "Text, contacts & photos",
+            '/admin/social-media': "Posts, captions & brand files",
+            '/admin/guides': "SOPs and the User Manual",
+            '/admin/accounts': f"{active_accounts} active",
+        }), className="a-card-body"),
     ], className="a-card mb-3")
 
     attention = []
