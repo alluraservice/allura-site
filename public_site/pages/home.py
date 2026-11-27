@@ -158,7 +158,7 @@ def layout(*args, **kwargs):
         _section_card(
             c['contact_title'],
             c['contact_text'],
-            html.A("Contact our team", href="/contact_us", className="btn-white"),
+            html.A(ui.ic("Contact our team", "headset"), href="/contact_us", className="btn-white"),
             "/assets/pictures/home/home_contact_card.jpg",   # cropped from home_photo_1.jpeg (no logos)
             "center top",
         ),
