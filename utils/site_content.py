@@ -57,6 +57,10 @@ DEFAULTS = {
         # Shown on Admin › Social Media & Drive; a label starting with a post number ("03 …") is matched to that
         # post's caption. Filled once by database/admin_schema.py (2026_11_27_guides_drive_links).
         'social_files': [],
+        # Brand Library links (C-14): [{'section': "Logos", 'label': "Logos folder", 'url': "https://..."}, ...]
+        # Shown on Admin › Social Media & Drive › Brand Library, grouped by section in this order. Filled once from
+        # database/seed/brand_library.json by database/admin_schema.py (2026_11_28_brand_library).
+        'brand_library': [],
         'footer_text': ("Allura Enterprise is a premier Philippine medical equipment distributor and service provider, "
                         "delivering reliable radiology, imaging, and hospital infrastructure solutions nationwide."),
     },

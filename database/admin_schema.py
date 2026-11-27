@@ -6,6 +6,9 @@ After the schema steps, ONE_TIME_UPDATES (data changes) are applied once per dat
 Each step runs and commits on its own: if one fails (e.g. an older PostgreSQL), the rest still apply
 and the error is printed.
 """
+import json
+import os
+
 from database.dbconnect import getdblocation
 
 ADMIN_SCHEMA_STEPS = [
@@ -369,6 +372,37 @@ UPDATE site_content
  WHERE key = 'settings';
 """),
 ]
+
+
+def _brand_library_seed():
+    """C-14: the Brand Library links from database/seed/brand_library.json, added to Site settings once (only when
+    the list is still empty, so links edited in Website Content are never overwritten). The folder link fills
+    the "03 Brand Library folder" setting when that is empty."""
+    path = os.path.join(os.path.dirname(__file__), 'seed', 'brand_library.json')
+    try:
+        data = json.load(open(path, encoding='utf-8'))
+    except (OSError, ValueError):
+        return "SELECT 1;"
+    rows = [{'section': sec['title'], 'label': it['name'], 'url': it['url']}
+            for sec in data.get('sections', []) for it in sec.get('items', [])]
+
+    def lit(obj):        # a JSON value as a SQL literal
+        return "'" + json.dumps(obj, ensure_ascii=False).replace("'", "''") + "'::jsonb"
+    return f"""
+INSERT INTO site_content (key, value, updated_at, updated_by) VALUES ('settings', '{{}}'::jsonb, NOW(), 'system')
+ON CONFLICT (key) DO NOTHING;
+UPDATE site_content
+   SET value = value
+       || CASE WHEN COALESCE(value->>'drive_brand_url', '') = ''
+               THEN {lit({'drive_brand_url': data.get('brand_library_folder', '')})} ELSE '{{}}'::jsonb END
+       || CASE WHEN jsonb_typeof(value->'brand_library') = 'array' AND jsonb_array_length(value->'brand_library') > 0
+               THEN '{{}}'::jsonb ELSE {lit({'brand_library': rows})} END,
+       updated_at = NOW()
+ WHERE key = 'settings';
+"""
+
+
+ONE_TIME_UPDATES.append(("2026_11_28_brand_library", _brand_library_seed()))
 
 
 def _apply_one_time_updates(db):

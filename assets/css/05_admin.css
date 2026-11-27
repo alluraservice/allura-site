@@ -531,3 +531,20 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .cm-icon-preview { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px 4px 10px;
                    border: 1px solid var(--a-line); border-radius: 999px; background: var(--a-surface); }
 .cm-icon-label { font-size: .86rem; font-weight: 600; color: var(--a-ink); }
+
+/* Social Media & Drive (C-14): tab intros, card grids */
+.sm-intro { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.sm-intro h5 { color: var(--dark-green); }
+.sm-intro-ico { flex: none; display: inline-flex; color: var(--green); }
+.sm-intro-ico .btn-i { width: 36px; height: 36px; }
+.sm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.sm-card { display: flex; flex-direction: column; gap: 10px; background: var(--white); border: 1px solid var(--a-line);
+           border-radius: var(--a-radius); box-shadow: var(--a-shadow); padding: 16px 18px; min-width: 0; }
+.sm-card-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sm-card-head h6 { color: var(--dark-green); }
+.sm-card-ico { flex: none; display: inline-flex; color: var(--green); }
+.sm-card-ico .btn-i { width: 26px; height: 26px; }
+.sm-card .sm-links { margin-top: 0; }
+.sm-post-no { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+              border-radius: 50%; background: var(--a-select); color: var(--dark-green); font-weight: 700; font-size: .9rem; }
+.sm-post-f { color: var(--a-muted); font-size: .78rem; overflow-wrap: anywhere; }

@@ -1,9 +1,12 @@
 """
-Social Media & Drive (admin sidebar › Website). UAT D-19 / D-10, split into tabs by C-02:
-- Posts: launch posts with captions to copy, the Social Media Plan and the posting SOPs, and the pages to post on;
-- Brand Library: logos, letterhead and templates (editable master files in Drive);
-- Drive files: the Drive folder, the other files, and the Start Here guide to the Drive folders.
-The files stay in Google Drive, but staff open them straight from here. The search filters the open tab.
+Social Media & Drive (admin sidebar › Website). UAT D-19 / D-10; tabs from C-02, visuals and Brand Library from C-14.
+Each tab opens with an icon, a title and a one-line help:
+- Posts and templates (megaphone): the launch posts as cards with their Drive file, the plan and posting SOPs,
+  and the pages to post on;
+- Captions (caption): every post's ready captions with "Copy caption";
+- Brand Library (palette): the Brand Library links from Website Content › Site settings, grouped by section;
+- Drive folders (folder): the Drive folders and other files, and the Start Here guide.
+The files stay in Google Drive, but staff open them straight from here.
 
 - Links: Website Content › Site settings › Google Drive links ("Social media files" list, the folder links).
 - Captions and schedule: public_site/guides/social_posts.json, built from the Drive export by
@@ -16,9 +19,12 @@ import re
 
 import dash
 import dash_bootstrap_components as dbc
-from dash import dcc, html
+from urllib.parse import parse_qs
+
+from dash import Input, Output, callback, dcc, html
 
 import admin_ui as ui
+from site_ui import icon
 from utils.site_content import settings as site_settings
 
 dash.register_page(__name__, path='/admin/social-media')
@@ -78,36 +84,76 @@ def _caption(p):
     ], className="sm-cap")
 
 
+# Icons for the Brand Library sections (Website Content › Site settings › Brand Library links); others get "folder"
+BRAND_ICONS = {'brand bible': 'book', 'logos': 'image', 'icons and fonts': 'icons_bank', 'document templates': 'file_text',
+               'presentations and print': 'print', 'email': 'send', 'how to use the templates': 'info'}
+
+
+def _intro(icon_name, title, text):
+    """The top of a tab: a large green icon, the title and one line of help."""
+    return html.Div([
+        html.Span(icon(icon_name), className="sm-intro-ico"),
+        html.Div([html.H5(title, className="mb-1"), html.Div(text, className="text-muted")]),
+    ], className="sm-intro")
+
+
+def _channel_chips(group):
+    return html.Div([html.Span([html.B(p['platform']), f" · {p['schedule']}"], className="chip plain") for p in group],
+                    className="d-flex gap-2 flex-wrap")
+
+
+def _brand_library(rows):
+    sections, order = {}, []
+    for r in rows:
+        if not (r.get('url') or '').startswith('https://'):
+            continue
+        name = (r.get('section') or 'Other').strip() or 'Other'
+        if name not in sections:
+            sections[name] = []
+            order.append(name)
+        sections[name].append({'label': r.get('label') or r['url'], 'url': r['url']})
+    return [html.Div([
+        html.Div([html.Span(icon(BRAND_ICONS.get(name.lower(), 'folder')), className="sm-card-ico"), html.H6(name, className="mb-0")],
+                 className="sm-card-head"),
+        _link_list([_file_link(f) for f in sections[name]]),
+    ], className="sm-card", **ui.filter_group(name)) for name in order]
+
+
 def layout(*args, **kwargs):
     s = site_settings()
     files = [f for f in (s.get('social_files') or []) if (f.get('url') or '').startswith('https://')]
     files = [f for f in files if f['url'] != s.get('drive_social_url')]      # the folder has its own button
     posts = _posts()
 
-    # Launch posts: one block per graphic (same file on Facebook and LinkedIn), in posting order
+    # Launch posts: one card per graphic (same file on Facebook and LinkedIn), in posting order
     by_file, order = {}, []
     for p in posts:
-        key = p['file']
-        if key not in by_file:
-            by_file[key] = []
-            order.append(key)
-        by_file[key].append(p)
+        if p['file'] not in by_file:
+            by_file[p['file']] = []
+            order.append(p['file'])
+        by_file[p['file']].append(p)
     order.sort(key=lambda k: (_num(k) or '99', k))
-    used = set()
-    blocks = []
+    used, post_cards, caption_blocks = set(), [], []
     for key in order:
         group = by_file[key]
         f = next((f for f in files if _matches(f['label'], key)), None)
         if f:
             used.add(f['url'])
-        blocks.append(html.Div([
-            html.Div([
-                html.Div([html.Div(group[0]['post'], className="sm-post-t"),
-                          html.Div(group[0]['file'].replace('_', ' '), className="text-muted", style={'fontSize': '.78rem'})]),
-                html.A(ui.ic("Open post file", "external_link"), href=f['url'], target='_blank', rel='noopener',
-                       className="a-btn a-btn-primary a-btn-sm", title=f['label']) if f else
-                html.Span("File link not set", className="chip plain", title="Add it in Website Content › Site settings"),
-            ], className="sm-post-head"),
+        title = group[0]['post']
+        file_name = group[0]['file'].replace('_', ' ')
+        post_cards.append(html.Div([
+            html.Div([html.Span(_num(key) or '•', className="sm-post-no"),
+                      html.Div([html.Div(title, className="sm-post-t"), html.Div(file_name, className="sm-post-f")],
+                               style={'minWidth': 0})], className="sm-card-head"),
+            _channel_chips(group),
+            html.Div(html.A(ui.ic("Open post file", "external_link"), href=f['url'], target='_blank', rel='noopener',
+                            className="a-btn a-btn-primary a-btn-sm", title=f['label']) if f else
+                     html.Span("File link not set", className="chip plain", title="Add it in Website Content › Site settings"),
+                     className="mt-auto pt-2"),
+        ], className="sm-card", **ui.ITEM))
+        caption_blocks.append(html.Div([
+            html.Div([html.Div(title, className="sm-post-t"), html.Div(file_name, className="sm-post-f")],
+                     className="sm-post-head"),
             *[_caption(p) for p in group],
         ], className="sm-post", **ui.ITEM))
 
@@ -117,14 +163,19 @@ def layout(*args, **kwargs):
                  "Brand Custodian if a link says you don't have access."]
     pages = [html.A(ui.ic(label, "external_link"), href=s[key], target='_blank', rel='noopener', className="a-btn a-btn-outline a-btn-sm")
              for label, key in (("Open Facebook", 'facebook_url'), ("Open LinkedIn", 'linkedin_url')) if s.get(key)]
+    folders = [(label, note, s.get(key)) for label, note, key in (
+        ("02 Social Media", "Launch posts, covers and caption sheets.", 'drive_social_url'),
+        ("03 Brand Library", "Logos, letterhead and templates (editable master files).", 'drive_brand_url'),
+        ("01 SOPs and User Manuals", "The master copies of the Guides.", 'drive_sops_url'),
+        ("Allura Website Files", "The main folder with all of the above.", 'drive_files_url'))]
 
     def tab(children, label, key):
         return dbc.Tab(html.Div(children, className="pt-3"), label=label, tab_id=key)
 
     posts_tab = [
-        _card("Launch posts and captions", blocks or html.Div("No launch posts found.", className="text-muted"),
-              extra=html.Span("Copy the caption as is; SOP-07 says who clears a post first.",
-                              className="text-muted", style={'fontSize': '.78rem'})),
+        _intro("megaphone", "Posts and templates",
+               "Each launch post and the Google Slides file it is made in. Open the file to download or edit the picture."),
+        html.Div(post_cards or html.Div("No launch posts found.", className="text-muted"), className="sm-grid mb-3"),
         _card("Plan and guides", _link_list([
             html.Li(dcc.Link("Social Media Plan", href='/admin/guides/social-media-plan'), **ui.ITEM),
             html.Li(dcc.Link("SOP-07 Social media posting and page care", href='/admin/guides/sop-07'), **ui.ITEM),
@@ -135,20 +186,33 @@ def layout(*args, **kwargs):
               html.Div("No social media pages are set in Website Content › Site settings.", className="text-muted"),
               search="Facebook LinkedIn pages"),
     ]
+    captions_tab = [
+        _intro("caption", "Captions",
+               "Ready captions for every post. Copy the caption as is; SOP-07 says who clears a post first."),
+        html.Div(caption_blocks or html.Div("No captions found.", className="text-muted"), className="a-card a-card-body"),
+    ]
+    brand = _brand_library(s.get('brand_library') or [])
     brand_tab = [
-        _card("Brand Library", [
-            html.P("Logos, letterhead and templates. These are the editable master files: make a copy before you "
-                   "change one.", className="mb-3"),
-            ui.drive_button(s.get('drive_brand_url')),
-        ], search="logos letterhead templates brand bible"),
+        _intro("palette", "Brand Library",
+               "Logos, templates and the Brand Bible. These are the editable master files: make a copy before you change one."),
+        html.Div(ui.drive_button(s.get('drive_brand_url'), "Open Brand Library folder"), className="mb-3"),
+        html.Div(brand, className="sm-grid") if brand else
+        html.Div(["No Brand Library links yet. Add them in ", dcc.Link("Website Content › Site settings", href='/admin/website'),
+                  " › Brand Library links."], className="a-card a-card-body text-muted"),
     ]
     drive_tab = [
-        _card("Google Drive", [
-            ui.drive_button(s.get('drive_social_url'), "Open Drive folder"),
-            html.Div("Other files", className="a-section-title mt-3") if other_files else None,
-            _link_list([_file_link(f) for f in other_files]) if other_files else None,
+        _intro("folder", "Drive folders", "Where each kind of file lives in Google Drive. Drive keeps the master copies."),
+        html.Div([html.Div([
+            html.Div([html.Span(icon("folder"), className="sm-card-ico"),
+                      html.Div([html.H6(label, className="mb-0"), html.Div(note, className="sm-post-f")])],
+                     className="sm-card-head"),
+            html.Div(ui.drive_button(url, "Open folder"), className="mt-auto pt-2"),
+        ], className="sm-card", **ui.filter_group(f"{label} {note}")) for label, note, url in folders], className="sm-grid mb-3"),
+        _card("Other files", [
+            _link_list([_file_link(f) for f in other_files]) if other_files else
+            html.Div("No other files.", className="text-muted"),
             html.Div(drive_tip, className="a-help mt-3"),
-        ]),
+        ], search="download"),
         _card("Start here", _link_list([
             html.Li(dcc.Link("Start Here: Allura Website Files in Google Drive", href='/admin/guides/start-here'), **ui.ITEM),
         ]), search="folders guide"),
@@ -157,13 +221,27 @@ def layout(*args, **kwargs):
     return html.Div([
         ui.page_header("Social Media & Drive",
                        "Launch posts, captions, brand files and the Google Drive folders. Open them from here.",
-                       crumbs=[ui.ADMIN_HOME, ("Website", "/admin/website"), ("Social Media & Drive", None)], guide='manual-9'),
+                       crumbs=[ui.ADMIN_HOME, ("Website", "/admin/website"), ("Social Media & Drive", None)],
+                       actions=[html.A(ui.ic("SOP-07 Posting", "file_text"), href='/admin/guides/sop-07', target='_blank',
+                                       rel='noopener', className="a-btn a-btn-light",
+                                       title="Open SOP-07 Social media posting and page care")],
+                       guide='manual-9'),
         html.Div([
-            html.Div(ui.search_box('#sm-sections', "Post, caption, file or guide…", 'sm-search'), className="list-search"),
+            html.Div(ui.search_box('#sm-sections', "Post, caption, file or brand item…", 'sm-search'), className="list-search"),
             html.Div([
-                dbc.Tabs([tab(posts_tab, "Posts", 'posts'), tab(brand_tab, "Brand Library", 'brand'),
-                          tab(drive_tab, "Drive files", 'drive')], id='sm-tabs', active_tab='posts', className="wc-tabs"),
+                dbc.Tabs([tab(posts_tab, "Posts and templates", 'posts'), tab(captions_tab, "Captions", 'captions'),
+                          tab(brand_tab, "Brand Library", 'brand'), tab(drive_tab, "Drive folders", 'drive')],
+                         id='sm-tabs', active_tab='posts', className="wc-tabs"),
                 ui.filter_empty(),
             ], id='sm-sections'),
-        ], className="admin-container", style={'maxWidth': '1000px'}),
+        ], className="admin-container", style={'maxWidth': '1100px'}),
     ], className="admin-shell")
+
+
+# /admin/social-media?tab=brand opens that tab (posts, captions, brand, drive)
+@callback(Output('sm-tabs', 'active_tab'), Input('url', 'search'))
+def tab_from_link(search):
+    tab = (parse_qs((search or '').lstrip('?')).get('tab') or [''])[0]
+    if tab not in ('posts', 'captions', 'brand', 'drive'):
+        raise dash.exceptions.PreventUpdate
+    return tab

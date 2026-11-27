@@ -1,0 +1,131 @@
+{
+  "brand_library_folder": "https://drive.google.com/drive/folders/16UJsRL16ZbooEjnELm2oEl6b7HPlx3cA",
+  "sections": [
+    {
+      "title": "Brand Bible",
+      "icon": "book",
+      "items": [
+        {
+          "name": "Brand Bible v2.2 (Slides)",
+          "url": "https://docs.google.com/presentation/d/1u90McQxceSRxCsdMJ3-FX5q9oLJQIdSOwCHE1vtmBLc/edit"
+        },
+        {
+          "name": "Brand Bible quick reference (Sheets)",
+          "url": "https://docs.google.com/spreadsheets/d/1WTAzIzAFJ7yVgDZZG_GnyuqTVVheZynLmwl05m6nxX8/edit"
+        }
+      ]
+    },
+    {
+      "title": "Logos",
+      "icon": "image",
+      "items": [
+        {
+          "name": "Logos folder",
+          "url": "https://drive.google.com/drive/folders/1Gv1QXfhtvRGHEsxucmtC-w3OkX1Qie28"
+        },
+        {
+          "name": "Logo, colour (PNG)",
+          "url": "https://drive.google.com/file/d/16HT7Dzy0nveKoU4U5bHlVS92xqwzQFMV/view"
+        },
+        {
+          "name": "Logo, colour on white (JPG)",
+          "url": "https://drive.google.com/file/d/1ZE3f4O3JPR280Ua1Aj0LtE7Prwh8t6KT/view"
+        },
+        {
+          "name": "Logo, grayscale (PNG)",
+          "url": "https://drive.google.com/file/d/1curHFRDh8o9iCTPbgmdKmmyuKt4GKkj7/view"
+        },
+        {
+          "name": "Logo, email size 320 px (PNG)",
+          "url": "https://drive.google.com/file/d/1ROqFiYIEXpoDFadJZGgPvexEGzffN-6L/view"
+        }
+      ]
+    },
+    {
+      "title": "Icons and fonts",
+      "icon": "icons_bank",
+      "items": [
+        {
+          "name": "Allura Icon Set (Slides)",
+          "url": "https://docs.google.com/presentation/d/1dBCxH4tias6HHg4ejLeyndLfaijYgLH0g4pD-LZgo7M/edit"
+        },
+        {
+          "name": "Brand Assets folder (logos, font, icons)",
+          "url": "https://drive.google.com/drive/folders/1i5O0UBZaus5wcIUfsILUrxdq7l6DNxMQ"
+        },
+        {
+          "name": "Fonts folder",
+          "url": "https://drive.google.com/drive/folders/1nzV4t1QUJRdjjeQSyTCZDNSK7ggYC-oe"
+        }
+      ]
+    },
+    {
+      "title": "Document templates",
+      "icon": "file_text",
+      "items": [
+        {
+          "name": "Letterhead (Word)",
+          "url": "https://drive.google.com/file/d/1AF8iKb0IqH0DTPvZdziKS_tIvlMB3gry/view"
+        },
+        {
+          "name": "Proposal / quotation template (Word)",
+          "url": "https://drive.google.com/file/d/1u3BI3-FXUtogHkXWHZsy_EeEAxi5TUHl/view"
+        },
+        {
+          "name": "Product datasheet template (Word)",
+          "url": "https://drive.google.com/file/d/1kLSDcnsDI4qhlpkML4jPZq3K2_oOcfv6/view"
+        },
+        {
+          "name": "Service report template (Word)",
+          "url": "https://drive.google.com/file/d/1lVKR128I4_NxMlSBMTc75e9Oxwsfjwf6/view"
+        }
+      ]
+    },
+    {
+      "title": "Presentations and print",
+      "icon": "print",
+      "items": [
+        {
+          "name": "Presentation template 16:9 (PowerPoint)",
+          "url": "https://drive.google.com/file/d/1AlM9UAc6HvGZo-1DVQNzC8l3h9CWH9SR/view"
+        },
+        {
+          "name": "Business card 90 \u00d7 54 mm (PowerPoint)",
+          "url": "https://drive.google.com/file/d/17Jn28YjdLTo9nj2EjJJ3qovLbR0qGyXA/view"
+        },
+        {
+          "name": "Roll-up banner 85 \u00d7 200 cm (PowerPoint)",
+          "url": "https://drive.google.com/file/d/1i5dGWztihaOypzw4NWn8AEYsLwBJhOTN/view"
+        }
+      ]
+    },
+    {
+      "title": "Email",
+      "icon": "send",
+      "items": [
+        {
+          "name": "Email reply templates (Word)",
+          "url": "https://drive.google.com/file/d/1y-ae1xdegLfILaI1ePO4t_j7R6ROZIur/view"
+        },
+        {
+          "name": "Email signature (HTML)",
+          "url": "https://drive.google.com/file/d/1dmgaB5z8nJzeFjDD7u1usjFr8a2MPQKC/view"
+        }
+      ]
+    },
+    {
+      "title": "How to use the templates",
+      "icon": "info",
+      "items": [
+        {
+          "name": "README - How to use (text)",
+          "url": "https://drive.google.com/file/d/1bGkBWa15roc9bAnYOiTQk5aOilr1-U4I/view"
+        },
+        {
+          "name": "Templates folder",
+          "url": "https://drive.google.com/drive/folders/10ech4wTsfAeau9upnRLTwk62ChhH0knP"
+        }
+      ]
+    }
+  ]
+}

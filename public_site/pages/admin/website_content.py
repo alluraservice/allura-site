@@ -87,6 +87,12 @@ SCHEMA = {
          "in Google Drive; the link alone doesn't give it.",
          [('text', 'label', 'Name', None), ('text', 'url', 'Google Drive link', None)],
          {'item': 'File', 'max': 30, 'min': 0}),
+        ('list', 'brand_library', "Brand Library links",
+         "Shown on Admin › Social Media & Drive › Brand Library, grouped by section in this order. Use one of these "
+         "section names to keep its icon: Brand Bible, Logos, Icons and fonts, Document templates, Presentations and "
+         "print, Email, How to use the templates (any other name gets a folder icon).",
+         [('text', 'section', 'Section', None), ('text', 'label', 'Name', None), ('text', 'url', 'Google Drive link', None)],
+         {'item': 'Link', 'max': 60, 'min': 0}),
     ],
     'home': [
         ('head', "Top banner and introduction", None),
