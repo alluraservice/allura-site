@@ -2,7 +2,7 @@
 from datetime import datetime, date
 
 import dash_bootstrap_components as dbc
-from dash import Output, dcc, html
+from dash import Input, Output, clientside_callback, dcc, html
 
 AVATAR_COLORS = ['#006400', '#084008', '#2f7d32', '#1d5f8f', '#7a5c00', '#5b3f8c', '#8a3b12']
 
@@ -158,3 +158,36 @@ def drive_button(url, label="Open in Google Drive ↗"):
 def coming_soon(text):
     return html.Div([html.Span("Coming soon", className="chip chip-pending plain"), html.P(text, className="mt-2 mb-0")],
                     className="a-alert a-alert-info mb-3")
+
+
+# ---------------------------------------------------------------- message window (UAT D-12)
+# The same pop-up the public inquiry forms use (styles: .inquiry-done in 04_site.css): a round "!" and a
+# list of what to fix, or a short message. Component ids: <prefix>-msg-modal / -body / -ok.
+def message_window(prefix):
+    return dbc.Modal(dbc.ModalBody([
+        html.Div(id=f'{prefix}-msg-body'),
+        html.Div(html.Button("OK", id=f'{prefix}-msg-ok', n_clicks=0, className="a-btn a-btn-primary a-btn-lg"),
+                 className="modal-actions justify-content-center"),
+    ]), id=f'{prefix}-msg-modal', is_open=False, centered=True, className="a-modal inquiry-done-modal")
+
+
+def problem_body(title, problems=None, intro=None, extra=None):
+    """problems: [(field, reason), ...] shown as a list; extra: anything under it (e.g. a link)."""
+    return html.Div([
+        html.Div("!", className="done-tick done-tick-warn"),
+        html.H4(title, className="fw-bold mb-2"),
+        html.P(intro, className="mb-3") if intro else None,
+        html.Ul([html.Li([html.B(field + ": "), reason]) for field, reason in problems],
+                className="problem-list text-start") if problems else None,
+        html.Div(extra, className="mt-3") if extra else None,
+    ], className="inquiry-done text-center")
+
+
+def register_message_close(prefix):
+    """OK closes the window (in the browser)."""
+    clientside_callback(
+        "function(n) { if (!n) { return window.dash_clientside.no_update; } return false; }",
+        Output(f'{prefix}-msg-modal', 'is_open', allow_duplicate=True),
+        Input(f'{prefix}-msg-ok', 'n_clicks'),
+        prevent_initial_call=True,
+    )

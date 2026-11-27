@@ -129,7 +129,6 @@ def layout():
             html.Div([
                 html.Div([
                     details, photo, visibility, danger,
-                    html.Div(id='item-f-feedback'),
                     html.Div([
                         dcc.Link("Cancel", id='item-f-cancel', href='/admin/items', className="a-btn a-btn-outline"),
                         html.Button("Save item", id='item-f-save', n_clicks=0, className="a-btn a-btn-primary"),
@@ -139,6 +138,7 @@ def layout():
             ], className="item-editor"),
         ], className="admin-container"),
         ui.delete_modal('item-f'),
+        ui.message_window('item-f'),          # problems with the form, duplicates, photo errors (UAT D-12)
     ], className="admin-shell")
 
 
@@ -223,6 +223,8 @@ def desc_count(text):
     Output('item-photo-new', 'data'),
     Output('item-photo-error', 'children'),
     Output('item-f-upload', 'contents'),
+    Output('item-f-msg-modal', 'is_open', allow_duplicate=True),
+    Output('item-f-msg-body', 'children', allow_duplicate=True),
     Input('item-f-upload', 'contents'),
     State('item-f-upload', 'filename'),
     prevent_initial_call=True,
@@ -232,9 +234,11 @@ def receive_upload(contents, filename):
         raise dash.exceptions.PreventUpdate
     err = validate_upload(contents, filename or 'This file')
     if err:
-        return no_update, ui.alert(err, 'err'), None
+        return no_update, None, None, True, ui.problem_body(
+            "This photo can't be used", [("Photo", err)],
+            "Nothing was changed. Choose another photo: JPG, PNG, WEBP or GIF, up to 8 MB.")
     # Clear the Upload's own copy so picking the same file again still triggers
-    return {'contents': contents, 'filename': filename}, None, None
+    return {'contents': contents, 'filename': filename}, None, None, no_update, no_update
 
 
 @callback(
@@ -315,7 +319,8 @@ def render_preview(name, desc, category, modality, new_photo, current, cat_opts,
 # Save
 # ---------------------------------------------------------------------
 @callback(
-    Output('item-f-feedback', 'children'),
+    Output('item-f-msg-modal', 'is_open'),
+    Output('item-f-msg-body', 'children'),
     Output('item-f-redirect', 'href'),
     Input('item-f-save', 'n_clicks'),
     State('item-f-id', 'data'),
@@ -336,21 +341,24 @@ def save_item(n, item_id, name, modality, desc, new_photo, current, active, feat
     name = (name or '').strip()
     problems = []
     if not name:
-        problems.append("enter the item name")
+        problems.append(("Item name", "is required."))
     if not modality or modality == NONE:
-        problems.append("choose a category and modality")
+        problems.append(("Category and modality", "choose a category, then a modality."))
     if problems:
-        return ui.alert("Please " + " and ".join(problems) + ".", 'warn'), no_update
+        return True, ui.problem_body("Please check the item", problems,
+                                     "The item has not been saved yet. Fix the following, then press Save item again:"), no_update
 
-    # One product per name in a modality. Pressing Save twice while the first save is still running
-    # opens the item that was just created instead of adding it again (UAT D-02).
+    # One product per name in a modality (UAT D-12: always say so; Save is disabled while saving,
+    # so a double click can't add it twice).
     same = find_item_by_name(name, int(modality), exclude_id=item_id)
     if same:
-        if not item_id and (same.get('description') or '').strip() == (desc or '').strip():
-            return None, f"/admin/item-details?id={same['id']}&saved=1"
-        return ui.alert([f"An item named “{same['name']}” is already in this modality. ",
-                         dcc.Link("Open it", href=f"/admin/item-details?id={same['id']}"),
-                         " or use a different name."], 'warn'), no_update
+        return True, ui.problem_body(
+            "This item already exists",
+            intro=[html.Span(["An item named ", html.B(f"“{same['name']}”"),
+                              " is already in this modality, so nothing was saved. Use a different name, "
+                              "or open the existing item."])],
+            extra=dcc.Link("Open the existing item →", href=f"/admin/item-details?id={same['id']}",
+                           className="a-btn a-btn-outline")), no_update
 
     image_url = current or DEFAULT_ITEM_IMAGE
     if new_photo:
@@ -361,7 +369,8 @@ def save_item(n, item_id, name, modality, desc, new_photo, current, active, feat
             print(f"[add_item] photo processing failed: {e}")
             img_id = None
         if not img_id:
-            return ui.alert("The photo couldn't be saved. Please try a different file.", 'err'), no_update
+            return True, ui.problem_body("The photo couldn't be saved", [("Photo", "it could not be processed.")],
+                                         "Nothing was saved. Please try a different photo."), no_update
         image_url = f"/media/{img_id}"
 
     desc = (desc or '').strip()
@@ -371,8 +380,9 @@ def save_item(n, item_id, name, modality, desc, new_photo, current, active, feat
     else:
         target = create_item(name, int(modality), desc, image_url, bool(active), bool(featured))
     if not target:
-        return ui.alert("The item couldn't be saved. Check the database connection and try again.", 'err'), no_update
-    return None, f"/admin/item-details?id={target}&saved=1"
+        return True, ui.problem_body("The item couldn't be saved",
+                                     intro="Check the internet or database connection and press Save item again."), no_update
+    return no_update, no_update, f"/admin/item-details?id={target}&saved=1"
 
 
 # ---------------------------------------------------------------------
@@ -400,7 +410,8 @@ def ask_delete_from_editor(_open, _cancel, item_id):
 @callback(
     Output('item-f-delete-modal', 'is_open', allow_duplicate=True),
     Output('item-f-redirect', 'href', allow_duplicate=True),
-    Output('item-f-feedback', 'children', allow_duplicate=True),
+    Output('item-f-msg-modal', 'is_open', allow_duplicate=True),
+    Output('item-f-msg-body', 'children', allow_duplicate=True),
     Input('item-f-delete-confirm', 'n_clicks'),
     State('item-f-id', 'data'),
     running=ui.deleting_state('item-f'),
@@ -411,5 +422,8 @@ def delete_from_editor(n, item_id):
         raise dash.exceptions.PreventUpdate
     ok, message = delete_item(item_id)
     if ok:
-        return False, "/admin/items?deleted=1", no_update
-    return False, no_update, ui.alert(message, 'err')
+        return False, "/admin/items?deleted=1", no_update, no_update
+    return False, no_update, True, ui.problem_body("The item couldn't be deleted", intro=message)
+
+
+ui.register_message_close('item-f')
