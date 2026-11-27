@@ -303,28 +303,45 @@ def layout():
                 ], className="d-flex justify-content-between gap-3"),
             ], className="reader-head"),
 
-            # Everything below the header scrolls together: controls, thread, then the reply box (Gmail-style)
+            # Everything below the header scrolls together: handling panel, thread, then the reply box
             html.Div([
+                # UAT D-16: everything staff do to handle an inquiry (assign, status, internal note) in one
+                # labelled panel, instead of status at the top and the note hidden behind a tab at the bottom.
                 html.Div([
-                    html.Div([html.Label("Status", className="a-label"),
-                              _select('inq-ctl-status', INQUIRY_STATUSES, None, value='New', cls="a-input")]),
-                    html.Div([html.Label("Priority", className="a-label"),
-                              _select('inq-ctl-priority', INQUIRY_PRIORITIES, None, value='Normal', cls="a-input")]),
-                    html.Div([html.Label("Assigned to", className="a-label"),
-                              _select('inq-ctl-assignee', [{'label': a['name'], 'value': str(a['id'])} for a in accounts],
-                                      'Unassigned', cls="a-input")]),
-                    html.Div([html.Label("Labels", className="a-label"),
-                              dcc.Dropdown(id='inq-ctl-labels', options=INQUIRY_LABELS, multi=True, value=[],
-                                           placeholder="Add labels", clearable=True, searchable=True)]),
-                ], className="reader-controls"),
+                    html.Div([html.H6("Handle this inquiry"),
+                              html.Span("Changes save automatically.", className="handle-hint")], className="handle-head"),
+                    html.Div([
+                        html.Div([html.Label("Assigned to", className="a-label", htmlFor='inq-ctl-assignee'),
+                                  html.Div([
+                                      _select('inq-ctl-assignee', [{'label': a['name'], 'value': str(a['id'])} for a in accounts],
+                                              'Unassigned', cls="a-input"),
+                                      html.Button("Assign to me", id='inq-assign-me', n_clicks=0,
+                                                  className="a-btn a-btn-outline a-btn-sm", title="Assign this inquiry to yourself"),
+                                  ], className="handle-assign")]),
+                        html.Div([html.Label("Status", className="a-label", htmlFor='inq-ctl-status'),
+                                  _select('inq-ctl-status', INQUIRY_STATUSES, None, value='New', cls="a-input")]),
+                        html.Div([html.Label("Priority", className="a-label", htmlFor='inq-ctl-priority'),
+                                  _select('inq-ctl-priority', INQUIRY_PRIORITIES, None, value='Normal', cls="a-input")]),
+                        html.Div([html.Label("Labels", className="a-label"),
+                                  dcc.Dropdown(id='inq-ctl-labels', options=INQUIRY_LABELS, multi=True, value=[],
+                                               placeholder="Add labels", clearable=True, searchable=True)]),
+                    ], className="reader-controls"),
+                    html.Div([
+                        html.Label(["Internal note ", html.Span("(team only, never sent to the client)", className="handle-hint")],
+                                   className="a-label", htmlFor='inq-note-body'),
+                        dbc.Textarea(id='inq-note-body', className="a-input", style={'height': '70px'},
+                                     placeholder="e.g. Called the client, waiting for their PO."),
+                        html.Div([html.Div(id='inq-note-status', className="composer-status mt-0"),
+                                  html.Button("Add note", id='inq-add-note', n_clicks=0, className="a-btn a-btn-primary a-btn-sm ms-auto")],
+                                 className="composer-row mt-2"),
+                    ], className="handle-note"),
+                ], className="handle-panel"),
 
                 html.Div(id='inq-reader-body', className="reader-body"),
 
                 html.Div([
-                    html.Div([
-                        html.Button("Reply by email", id='inq-mode-reply', n_clicks=0, className="nav-link active"),
-                        html.Button("Internal note", id='inq-mode-note', n_clicks=0, className="nav-link"),
-                    ], className="nav nav-tabs"),
+                    html.Div([html.H6("Reply to the client by email"),
+                              html.Span("Saved to the conversation above.", className="handle-hint")], className="handle-head mb-2"),
                     html.Div([
                         html.Div([
                             dbc.Input(id='inq-reply-subject', className="a-input", placeholder="Subject", style={'flex': '1 1 260px'}),
@@ -342,12 +359,6 @@ def layout():
                             html.Button("Send reply", id='inq-send', n_clicks=0, className="a-btn a-btn-primary ms-auto"),
                         ], className="composer-row mt-2"),
                     ], id='inq-compose-reply'),
-                    html.Div([
-                        dbc.Textarea(id='inq-note-body', className="a-input", style={'height': '90px'},
-                                     placeholder="Notes are visible only to the Allura team (e.g. called the client, waiting for PO)."),
-                        html.Div(html.Button("Add note", id='inq-add-note', n_clicks=0, className="a-btn a-btn-primary ms-auto"),
-                                 className="composer-row mt-2"),
-                    ], id='inq-compose-note', style={'display': 'none'}),
                     html.Div(id='inq-compose-status', className="composer-status"),
                 ], className="composer"),
             ], id='inq-reader-scroll', className="reader-scroll"),
@@ -830,18 +841,17 @@ def bulk_actions(_r, _u, _s, _a, status, assign, checks, ids, folder, refresh, s
 # Composer: mode toggle, templates, send reply, add note
 # ---------------------------------------------------------------------
 @callback(
-    Output('inq-compose-reply', 'style'),
-    Output('inq-compose-note', 'style'),
-    Output('inq-mode-reply', 'className'),
-    Output('inq-mode-note', 'className'),
-    Input('inq-mode-reply', 'n_clicks'),
-    Input('inq-mode-note', 'n_clicks'),
+    Output('inq-ctl-assignee', 'value', allow_duplicate=True),
+    Input('inq-assign-me', 'n_clicks'),
+    State('session-admin-email', 'data'),
     prevent_initial_call=True,
 )
-def compose_mode(_r, _n):
-    note = ctx.triggered_id == 'inq-mode-note'
-    return ({'display': 'none'} if note else {}), ({} if note else {'display': 'none'}), \
-        "nav-link" + ("" if note else " active"), "nav-link" + (" active" if note else "")
+def assign_to_me(_, s_email):
+    """One click to take an inquiry (saved by autosave_controls like any assignee change)."""
+    me = _me(s_email)
+    if not _clicked() or not me:
+        raise dash.exceptions.PreventUpdate
+    return str(me['id'])
 
 
 @callback(
@@ -917,7 +927,7 @@ def send_reply(_, body, subject, then_status, active_id, refresh, s_name, s_emai
 
 
 @callback(
-    Output('inq-compose-status', 'children', allow_duplicate=True),
+    Output('inq-note-status', 'children'),
     Output('inq-note-body', 'value'),
     Output('inq-refresh', 'data', allow_duplicate=True),
     Input('inq-add-note', 'n_clicks'),
@@ -935,16 +945,17 @@ def add_note(_, body, active_id, refresh, s_name, s_email):
         return ui.alert("Write a note first.", 'warn'), no_update, no_update
     me = _me(s_email) or {}
     add_inquiry_message(active_id, 'note', body.strip(), author=me.get('name') or s_name or 'Admin', author_email=s_email)
-    return ui.alert("Note added.", 'ok'), '', (refresh or 0) + 1
+    return ui.alert("Note added to the conversation below.", 'ok'), '', (refresh or 0) + 1
 
 
 @callback(
     Output('inq-compose-status', 'children', allow_duplicate=True),
+    Output('inq-note-status', 'children', allow_duplicate=True),
     Input('inq-active', 'data'),
     prevent_initial_call=True,
 )
 def clear_compose_status(_):
-    return None
+    return None, None
 
 
 # ---------------------------------------------------------------------
