@@ -43,11 +43,12 @@ def layout(*args, **kwargs):
                 className="sidebar-row sidebar-modality-link btn bg-transparent text-start w-100"))
 
     toolbar = html.Div([
-        dbc.Input(type='text', placeholder='Search product', id='adm-items-search', className='search-box', debounce=False),
-        html.Div(dbc.Select(id='adm-items-visibility', value='all', className="a-input",
+        ui.labeled("Search", dbc.Input(type='text', placeholder='Product name', id='adm-items-search', className='search-box',
+                                       debounce=False), for_id='adm-items-search', cls="grow"),
+        ui.labeled("Show", dbc.Select(id='adm-items-visibility', value='all', className="a-input",
                             options=[{'label': 'All items', 'value': 'all'},
                                      {'label': 'On website', 'value': 'visible'},
-                                     {'label': 'Hidden', 'value': 'hidden'}]), style={'width': '160px'}),
+                                     {'label': 'Hidden', 'value': 'hidden'}]), for_id='adm-items-visibility', cls="fit-160"),
         html.Span(id='adm-items-count', className="count"),
     ], className="item-toolbar")
 

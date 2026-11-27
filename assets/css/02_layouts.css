@@ -63,7 +63,7 @@
 .page-hero .crumbs a:hover { text-decoration: underline; }
 .page-hero h1 { color: #fff; font-size: 1.75rem; letter-spacing: -0.01em; margin: 0; line-height: 1.2; }
 .page-hero p { margin: 8px 0 0; opacity: .85; font-size: .93rem; max-width: 680px; }
-.page-hero .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.page-hero .header-actions { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
 
 /* Dashboard: neutral grey version */
 .page-hero.hero-grey {

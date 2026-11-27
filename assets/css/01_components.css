@@ -250,7 +250,19 @@ textarea.a-input, textarea.input-box { resize: vertical; line-height: 1.5; }
 .person .who .you { display: inline; font-weight: 400; font-size: .8rem; }
 .person .who span:not(.you) { display: block; color: var(--a-muted); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.a-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.a-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }   /* labelled controls line up at the bottom */
+
+/* Label above every dropdown / filter (C-16): what the choices are for */
+.labeled { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.a-filter-label {
+    font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--a-label-ink); margin: 0; line-height: 1.2;
+}
+.a-filter-label.on-green { color: var(--white); opacity: .9; }
+.labeled.grow { flex: 1 1 240px; }
+.labeled.fit { flex: 0 0 auto; }
+.labeled.fit-160 { flex: 0 0 160px; }
+.labeled.fit-200 { flex: 0 0 200px; }
 .a-toolbar .grow { flex: 1 1 240px; }
 .a-toolbar .fit { flex: 0 0 auto; }
 

@@ -199,3 +199,13 @@ def register_message_close(prefix):
         Input(f'{prefix}-msg-ok', 'n_clicks'),
         prevent_initial_call=True,
     )
+
+
+# ---------------------------------------------------------------- labelled filters (C-16)
+def labeled(label, component, for_id=None, cls=None, on_green=False):
+    """A dropdown, filter or search box with a small label above it saying what it is for.
+    on_green=True for controls in the green page header (white label)."""
+    return html.Div([
+        html.Label(label, htmlFor=for_id, className="a-filter-label" + (" on-green" if on_green else "")),
+        component,
+    ], className="labeled" + (f" {cls}" if cls else ""))

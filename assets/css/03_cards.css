@@ -142,7 +142,7 @@
 .sidebar-row .side-ico { width: 18px; height: 18px; margin-right: 9px; vertical-align: -4px; filter: brightness(0) saturate(100%) invert(18%) sepia(91%) saturate(2250%) hue-rotate(95deg) brightness(95%) contrast(104%); opacity: .85; }
 .sidebar-modality-link .side-ico { width: 16px; height: 16px; opacity: .7; }
 .detail-facts .fact-ico { width: 18px; height: 18px; margin-right: 6px; vertical-align: -4px; filter: brightness(0) saturate(100%) invert(18%) sepia(91%) saturate(2250%) hue-rotate(95deg) brightness(95%) contrast(104%); }
-.catalog .item-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+.catalog .item-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 18px; }
 .catalog .item-toolbar .count { color: var(--a-muted); font-size: .84rem; margin-left: auto; }
 .catalog-empty { text-align: center; color: var(--a-muted); padding: 48px 20px; }
 .catalog-mobile-filter { display: none; margin-bottom: 14px; }

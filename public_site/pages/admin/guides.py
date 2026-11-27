@@ -122,9 +122,9 @@ def page_layout(slug):
                                       page.get('often')) if x) or page.get('summary')
 
     actions = [
-        dbc.Select(id='guide-paper', value='A4', className="a-input guide-paper",
-                   options=[{'label': 'A4 paper', 'value': 'A4'}, {'label': 'Letter', 'value': 'letter'},
-                            {'label': 'Legal', 'value': 'legal'}]),
+        ui.labeled("Paper size", dbc.Select(id='guide-paper', value='A4', className="a-input guide-paper",
+                   options=[{'label': 'A4', 'value': 'A4'}, {'label': 'Letter', 'value': 'letter'},
+                            {'label': 'Legal', 'value': 'legal'}]), for_id='guide-paper', on_green=True),
         html.Button(ui.ic("Print / PDF", "print"), id='guide-print', n_clicks=0, className="a-btn a-btn-light",
                     title="Print this guide, or choose “Save as PDF” in the print window"),
         dcc.Link(ui.ic("Back to guides", "arrow_left"), href='/admin/guides', className="a-btn a-btn-light"),
