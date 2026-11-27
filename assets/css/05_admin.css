@@ -575,3 +575,33 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .sm-rules dt { font-weight: 600; color: var(--a-ink); }
 .sm-rules dd { margin: 0; color: var(--a-muted); }
 @media (max-width: 560px) { .sm-rules { grid-template-columns: 1fr; } .sm-rules dd { margin-bottom: 6px; } }
+
+/* Inquiry reading pane as stacked cards (C-17): same padding, gap, radius and header on every card */
+.reader-scroll { background: var(--a-bg); }
+.reader-stack { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+.reader-cards { display: flex; flex-direction: column; gap: 16px; }
+.reader-cards:empty { display: none; }
+.ip-card { background: var(--white); border: 1px solid var(--a-line); border-radius: var(--a-radius); padding: 20px 22px; min-width: 0; }
+.ip-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--a-line-soft); }
+.ip-head h6 { margin: 0; font-size: .95rem; color: var(--dark-green); }
+.ip-head .handle-hint { margin-left: auto; text-align: right; }
+.ip-ico { flex: none; display: inline-flex; color: var(--green); }
+.ip-ico .btn-i { width: 20px; height: 20px; }
+.ip-body { min-width: 0; }
+.ip-body h3 { font-size: 1.2rem; margin: 0; line-height: 1.3; color: var(--dark-green); }
+.ip-body .sub { color: var(--a-muted); font-size: .84rem; margin-top: 3px; overflow-wrap: anywhere; }
+.ip-body .sub a { color: var(--green); text-decoration: none; }
+.ip-body .sub a:hover { text-decoration: underline; }
+/* Pills: one line, same height; long text is cut with "…" (full text in the tooltip) */
+.ip-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.ip-pill { display: inline-flex; max-width: min(260px, 100%); min-width: 0; }
+.ip-pill .chip { display: block; height: 26px; line-height: 24px; padding-top: 0; padding-bottom: 0; max-width: 100%;
+                 overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ip-card .reader-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--a-line-soft); }
+.ip-card .reader-actions .a-btn { margin-right: 0; }
+.ip-card .detail-grid { margin-bottom: 0; }
+.ip-card .message-card:last-child { margin-bottom: 0; }
+.ip-card .handle-note { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--a-line-soft); }
+/* "Assigned to": the name box keeps a readable width; "Assign to me" moves under it when the pane is narrow */
+.ip-card .handle-assign { flex-wrap: wrap; }
+.ip-card .handle-assign select { flex: 1 1 150px; }

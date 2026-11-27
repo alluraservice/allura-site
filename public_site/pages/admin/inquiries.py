@@ -291,9 +291,12 @@ def layout():
             html.Div("Replies, notes and status changes all live here.", style={'fontSize': '.85rem'}),
         ], id='inq-reader-empty', className="reader-empty"),
 
+        # C-17: the reading pane is a stack of cards with the same padding, gap and header (icon + title):
+        # Summary, Handle this inquiry, Details, Message and conversation, Reply.
         html.Div([
+          html.Div([
             html.Div([
-                html.Div([
+                _pane_card("inquiries", "Summary", [
                     html.Div(id='inq-reader-head', style={'minWidth': 0}),
                     html.Div([
                         html.Button(ui.ic("Print / PDF", "print"), id='inq-act-print', n_clicks=0,
@@ -303,16 +306,10 @@ def layout():
                         html.Button(ui.ic("Mark unread", "bell"), id='inq-act-unread', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
                         html.Button(ui.ic("Archive", "archive"), id='inq-act-archive', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
                     ], className="reader-actions"),
-                ], className="d-flex justify-content-between gap-3"),
-            ], className="reader-head"),
+                ]),
 
-            # Everything below the header scrolls together: handling panel, thread, then the reply box
-            html.Div([
-                # UAT D-16: everything staff do to handle an inquiry (assign, status, internal note) in one
-                # labelled panel, instead of status at the top and the note hidden behind a tab at the bottom.
-                html.Div([
-                    html.Div([html.H6("Handle this inquiry"),
-                              html.Span("Changes save automatically.", className="handle-hint")], className="handle-head"),
+                # UAT D-16: everything staff do to handle an inquiry (assign, status, internal note) in one card
+                _pane_card("settings", "Handle this inquiry", [
                     html.Div([
                         html.Div([html.Label("Assigned to", className="a-label", htmlFor='inq-ctl-assignee'),
                                   html.Div([
@@ -338,13 +335,12 @@ def layout():
                                   html.Button(ui.ic("Add note", "note"), id='inq-add-note', n_clicks=0, className="a-btn a-btn-primary a-btn-sm ms-auto")],
                                  className="composer-row mt-2"),
                     ], className="handle-note"),
-                ], className="handle-panel"),
+                ], extra=html.Span("Changes save automatically.", className="handle-hint")),
 
-                html.Div(id='inq-reader-body', className="reader-body"),
+                # Details and Message and conversation (drawn by render_reader)
+                html.Div(id='inq-reader-body', className="reader-cards"),
 
-                html.Div([
-                    html.Div([html.H6("Reply to the client by email"),
-                              html.Span("Saved to the conversation above.", className="handle-hint")], className="handle-head mb-2"),
+                _pane_card("reply", "Reply to the client by email", [
                     html.Div([
                         html.Div([
                             ui.labeled("Subject", dbc.Input(id='inq-reply-subject', className="a-input", placeholder="Subject"),
@@ -363,8 +359,9 @@ def layout():
                         ], className="composer-row mt-2"),
                     ], id='inq-compose-reply'),
                     html.Div(id='inq-compose-status', className="composer-status"),
-                ], className="composer"),
-            ], id='inq-reader-scroll', className="reader-scroll"),
+                ], extra=html.Span("Saved to the conversation above.", className="handle-hint")),
+            ], className="reader-stack"),
+          ], id='inq-reader-scroll', className="reader-scroll"),
         ], id='inq-reader-main', className="d-flex flex-column", style={'display': 'none', 'height': '100%', 'minHeight': 0}),
     ], className="a-card reader")
 
@@ -451,6 +448,19 @@ def _row(iq, active_id):
             html.Div(tags, className="inq-row-tags"),
         ], id={'type': 'inq-open', 'index': iq['id']}, n_clicks=0, className="inq-row-main"),
     ], className=cls)
+
+
+def _pane_card(icon_name, title, body, extra=None):
+    """C-17: one card of the reading pane, with a small header (icon + title, optional note on the right)."""
+    return html.Div([
+        html.Div([html.Span(ui.icon(icon_name), className="ip-ico"), html.H6(title), extra], className="ip-head"),
+        html.Div(body, className="ip-body"),
+    ], className="ip-card")
+
+
+def _pill(chip, title):
+    """A status / source / priority pill on one line; long text is cut with "…" and shown in full as a tooltip."""
+    return html.Span(chip, className="ip-pill", title=title) if chip is not None else None
 
 
 def _detail_item(label, value):
@@ -643,21 +653,23 @@ def render_reader(active_id, _refresh):
         contact_bits += [html.A(iq['email'], href=f"mailto:{iq['email']}")]
     if iq.get('phone'):
         contact_bits += ["  ·  ", html.A(iq['phone'], href=f"tel:{iq['phone']}")]
+    source = iq.get('source_v') or 'Contact Us'
+    source_label = f"{source}: {iq['source_detail']}" if iq.get('source_detail') else source
     head = [
         html.H3(iq.get('customer_name') or '(no name)'),
         html.Div(contact_bits, className="sub"),
-        html.Div([ui.ref_chip(iq.get('reference_no')),
-                  ui.status_chip(iq.get('status')),
-                  ui.source_chip(iq.get('source_v'), iq.get('source_detail')),
-                  html.Span(f"{iq.get('priority_v')} priority", className="chip plain"),
-                  html.Span(f"Received {ui.fmt_date(iq.get('created_at'), True)}", className="chip plain")],
-                 className="d-flex flex-wrap gap-1 mt-2"),
+        html.Div([_pill(ui.ref_chip(iq.get('reference_no')), f"Reference number {iq.get('reference_no')}"),
+                  _pill(ui.status_chip(iq.get('status')), f"Status: {iq.get('status') or 'New'}"),
+                  _pill(ui.source_chip(iq.get('source_v'), iq.get('source_detail')), f"Came from the {source_label}"),
+                  _pill(html.Span(f"{iq.get('priority_v')} priority", className="chip plain"), f"{iq.get('priority_v')} priority")],
+                 className="ip-pills"),
     ]
 
     details = html.Div([
         _detail_item("Reference no.", iq.get('reference_no')),
-        _detail_item("Came from", SOURCE_DESCRIPTIONS.get(iq.get('source_v'), iq.get('source_v'))
-                     + (f" ({iq['source_detail']})" if iq.get('source_detail') else "")),
+        _detail_item("Came from", SOURCE_DESCRIPTIONS.get(iq.get('source_v'), iq.get('source_v'))),
+        _detail_item("Product / service", iq.get('source_detail')),
+        _detail_item("Received (PH time)", ui.fmt_date(iq.get('created_at'), True)),
         _detail_item("Contact person", iq.get('contact_person')),
         _detail_item("Department & title", iq.get('department')),
         _detail_item("Office address", iq.get('address')),
@@ -665,8 +677,8 @@ def render_reader(active_id, _refresh):
         _detail_item("First response", ui.fmt_date(iq.get('first_response_at'), True) if iq.get('first_response_at') else 'Not yet replied'),
         _detail_item("Resolved", ui.fmt_date(iq.get('resolved_at'), True) if iq.get('resolved_at') else '—'),
     ], className="detail-grid")
-    body = [details, html.Div("Conversation", className="a-section-title mt-2"),
-            *_thread(iq, get_inquiry_messages(iq['id']))]
+    body = [_pane_card("info", "Details", details),
+            _pane_card("inquiries", "Message and conversation", _thread(iq, get_inquiry_messages(iq['id'])))]
 
     starred = bool(iq.get('is_starred'))
     labels = [lb for lb in (iq.get('labels') or '').split(',') if lb]
