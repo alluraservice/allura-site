@@ -57,14 +57,17 @@ def layout(*args, **kwargs):
         dcc.Store(id='cat-ed-target'),        # {'kind': 'category'|'modality', 'id': int|None}
         dcc.Store(id='cat-del-target'),
         ui.page_header("Categories & Modalities", "How the product catalog is organised on the website.",
-                       crumbs=[ui.ADMIN_HOME, ("Catalog", "/admin/items"), ("Categories & Modalities", None)], guide='manual-3',
-                       actions=[html.Button(ui.ic("Add category", "plus"), id='cat-add', n_clicks=0, className="a-btn a-btn-light")]),
+                       crumbs=[ui.ADMIN_HOME, ("Catalog", "/admin/items"), ("Categories & Modalities", None)], guide='manual-3'),
         html.Div([
             html.P(["Each ", html.B("category"), " (e.g. Imaging & Radiology) holds ", html.B("modalities"),
                     " (e.g. Ultrasound), and every item belongs to one modality. Changes show on the website straight away."],
                    className="text-muted mb-3"),
             dbc.Alert(id='cat-toast', is_open=False, duration=5000, dismissable=True, className="a-alert a-alert-ok mb-3"),
-            html.Div(ui.search_box('#cat-list', "Category or modality name…", 'cat-search'), className="list-search"),
+            # C-11: toolbar under the header - search on the left, "Add category" (primary) on the right
+            html.Div([
+                ui.search_box('#cat-list', "Category or modality name…", 'cat-search'),
+                html.Button(ui.ic("Add category", "plus"), id='cat-add', n_clicks=0, className="a-btn a-btn-primary"),
+            ], className="list-search"),
             html.Div([html.Div(id='cat-tree'), ui.filter_empty()], id='cat-list'),
         ], className="admin-container", style={'maxWidth': '1000px'}),
         _editor(),
