@@ -37,7 +37,7 @@ Everything editable in Admin › Website Content: Site settings, Home, About Us 
 
 ## 5\. Procedure
 
-![Website Content Updates (Site Settings, Home, About Us, Services): screenshot](/guides-img/sops/image6.png)
+![Website Content Updates (Site Settings, Home, About Us, Services): flowchart](/guides-img/sops/sop-06-website-content.svg)
 
 *Figure 6\. SOP-06 flow: from a change request to a checked page*
 

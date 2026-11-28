@@ -78,7 +78,7 @@ Names are assigned by Allura Management (tracker items C-09 and D7) and recorded
 
 ## How the SOPs fit together
 
-![About these SOPs: screenshot](/guides-img/sops/image1.png)
+![About these SOPs: flowchart](/guides-img/sops/00-sop-overview.svg)
 
 *Figure 1\. Who owns which SOPs, and the systems each role works in*
 

@@ -32,7 +32,7 @@ The repository alluraservice/allura-site (branch main), running the site locally
 
 ## 5\. Procedure
 
-![Website Code: Maintenance and Publishing Updates: screenshot](/guides-img/sops/image8.png)
+![Website Code: Maintenance and Publishing Updates: flowchart](/guides-img/sops/sop-10-code-publishing.svg)
 
 *Figure 8\. SOP-10 flow: change, test, publish, check or roll back*
 

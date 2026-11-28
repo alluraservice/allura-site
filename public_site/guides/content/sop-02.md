@@ -35,7 +35,7 @@ Adding, editing, hiding, showing and deleting items and their photos on Admin â€
 
 ## 5\. Procedure
 
-![Admin Site: Managing Products (Items): screenshot](/guides-img/sops/image3.png)
+![Admin Site: Managing Products (Items): flowchart](/guides-img/sops/sop-02-products.svg)
 
 *Figure 3\. SOP-02 flow: from a product change to the catalog log*
 

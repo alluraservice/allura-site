@@ -33,7 +33,7 @@ Admin › Accounts: inviting admins, roles, status, powers, password resets, dea
 
 ## 5\. Procedure
 
-![Admin Site: Managing Admin Accounts: screenshot](/guides-img/sops/image5.png)
+![Admin Site: Managing Admin Accounts: flowchart](/guides-img/sops/sop-05-accounts.svg)
 
 *Figure 5\. SOP-05 flow: joiners, movers and leavers*
 

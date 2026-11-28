@@ -33,7 +33,7 @@ The Login pop-up, My Account, password rules, password recovery and logging out.
 
 ## 5\. Procedure
 
-![Admin Site: Signing In and Account Security: screenshot](/guides-img/sops/image2.png)
+![Admin Site: Signing In and Account Security: flowchart](/guides-img/sops/sop-01-sign-in.svg)
 
 *Figure 2\. SOP-01 flow: signing in and recovering a password*
 

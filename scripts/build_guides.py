@@ -19,6 +19,14 @@ What the build changes in the text (nothing else; the wording is kept as written
 - makes every plain "SOP-07" mention (Related SOPs and anywhere in the text) a link to that SOP's page (C-04);
   headings, existing links, code and a page's mention of itself are left as they are;
 - points images at the protected image route;
+- draws the SOP flowcharts (sops_and_manual/flowcharts/*.drawio) as sharp SVG pictures and uses them instead of the
+  small, blurry PNG copies in the Google Docs export (scripts/flowchart_svg.py); "00_..." is the overview on the
+  "About these SOPs" page, "SOP-07_..." goes on SOP-07;
+- uses the screenshots in scripts/guides_overrides/images/<folder>/ instead of the export's copies with the same
+  file name (the User Manual's 23 pictures were retaken from the current site at double resolution, Nov 28, 2026);
+- applies scripts/guides_overrides/corrections.json: text fixes so the manual matches the current site (each
+  figure's caption and numbered table, and a few sentences). A fix already in the export is skipped; a fix whose
+  original text is gone stops the build, so nothing is silently lost;
 - writes "Allura Bot" for "AlluBot" (the chat helper's name since the Round 1 UAT).
 Re-run it whenever a new version of the documents is exported from Drive.
 """
@@ -29,9 +37,13 @@ import re
 import shutil
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from flowchart_svg import drawio_to_svg      # noqa: E402  (scripts/flowchart_svg.py)
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 OUT = os.path.join(ROOT, 'public_site', 'guides')
 IMG_ROUTE = '/guides-img'
+OVERRIDES = os.path.join(ROOT, 'scripts', 'guides_overrides')
 PAGE_ROUTE = '/admin/guides'
 
 GOOGLE_LINK = re.compile(r'\[([^\]]*)\]\((https://docs\.google\.com/document/[^)]*|#(?:bookmark|heading)=[^)]*)\)')
@@ -214,6 +226,45 @@ class Builder:
                 lines.append(''.join(out))
             p['md'] = '\n'.join(lines)
 
+    # ---------------------------------------------------------------- corrections
+    def apply_corrections(self):
+        """Text fixes from scripts/guides_overrides/corrections.json (see the notes at the top of this file)."""
+        path = os.path.join(OVERRIDES, 'corrections.json')
+        if not os.path.isfile(path):
+            return 0
+        done = 0
+        for c in json.load(open(path, encoding='utf-8')).get('corrections', []):
+            page = next((p for p in self.pages if p['slug'] == c['page']), None)
+            if page and c['old'] in page['md']:
+                page['md'] = page['md'].replace(c['old'], c['new'], 1)
+                done += 1
+            elif not (page and c['new'] in page['md']):          # neither the old text nor the fix: say so
+                self.missing.append(f"correction for {c['page']} no longer fits: {c.get('why') or c['old'][:60]}")
+        return done
+
+    # ---------------------------------------------------------------- flowcharts
+    def use_flowcharts(self, folder):
+        """Each SOP page's first picture is its flowchart: replace it with the SVG drawn from the .drawio file."""
+        self.svgs = {}
+        if not os.path.isdir(folder):
+            return 0
+        for f in sorted(os.listdir(folder)):
+            if not f.endswith('.drawio'):
+                continue
+            stem = f[:-len('.drawio')]
+            m = re.match(r'SOP-(\d+)', stem)
+            slug = f'sop-{int(m.group(1)):02d}' if m else ('sops-about' if stem.startswith('00') else None)
+            page = next((p for p in self.pages if p['slug'] == slug), None)
+            use = IMAGE_USE.search(page['md']) if page else None
+            if not use:
+                self.missing.append(f"flowchart {f}: no SOP page with a picture to replace")
+                continue
+            name = slugify(stem) + '.svg'
+            alt = use.group(1) or f"{page['title']}: flowchart"
+            page['md'] = page['md'][:use.start()] + f'![{alt}]({IMG_ROUTE}/sops/{name})' + page['md'][use.end():]
+            self.svgs[name] = drawio_to_svg(open(os.path.join(folder, f), encoding='utf-8').read())
+        return len(self.svgs)
+
     # ---------------------------------------------------------------- images
     def images(self, source_md_paths):
         """Copy the images each page uses and point it at the protected route."""
@@ -236,7 +287,8 @@ class Builder:
                     return ''
                 dest_dir = os.path.join(OUT, 'images', key)
                 os.makedirs(dest_dir, exist_ok=True)
-                shutil.copyfile(full, os.path.join(dest_dir, os.path.basename(full)))
+                sharp = os.path.join(OVERRIDES, 'images', key, os.path.basename(full))   # retaken screenshot, if any
+                shutil.copyfile(sharp if os.path.isfile(sharp) else full, os.path.join(dest_dir, os.path.basename(full)))
                 alt = m.group(1) or f"{p['title']}: screenshot"
                 return f'![{alt}]({IMG_ROUTE}/{key}/{os.path.basename(full)})'
             p['md'] = IMAGE_USE.sub(repl, p['md'])
@@ -254,6 +306,10 @@ class Builder:
             if os.path.isdir(d):
                 shutil.rmtree(d)
         os.makedirs(content)
+        os.makedirs(os.path.join(OUT, 'images', 'sops'), exist_ok=True)
+        for name, svg in getattr(self, 'svgs', {}).items():
+            with open(os.path.join(OUT, 'images', 'sops', name), 'w', encoding='utf-8') as f:
+                f.write(svg)
         self.images({'sops': os.path.join(self.src, 'sops_and_manual', 'Allura_Website_SOPs_v0.2.md'),
                      'manual': os.path.join(self.src, 'sops_and_manual', 'Allura_Website_User_Manual_v0.2.md'),
                      'start': os.path.join(self.src, '00_Start_Here.md'),
@@ -298,6 +354,8 @@ def main():
     b.anchor_headings()
     b.rewrite_links()
     b.link_sop_mentions()
+    n_charts = b.use_flowcharts(os.path.join(src, 'sops_and_manual', 'flowcharts'))
+    n_fixes = b.apply_corrections()
     os.makedirs(OUT, exist_ok=True)
     b.write()
     n_posts = social_posts(src)
@@ -306,7 +364,8 @@ def main():
     if b.missing or left:
         print("NOT FINISHED. These links or images could not be matched:\n  " + "\n  ".join(b.missing + left))
         sys.exit(1)
-    print(f"Built {len(b.pages)} guide pages and {n_posts} social media posts into {os.path.relpath(OUT, ROOT)}/")
+    print(f"Built {len(b.pages)} guide pages ({n_charts} flowcharts as SVG, {n_fixes} text corrections) and {n_posts} social media posts "
+          f"into {os.path.relpath(OUT, ROOT)}/")
 
 
 if __name__ == '__main__':

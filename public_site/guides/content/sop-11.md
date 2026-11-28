@@ -59,7 +59,7 @@ The Render web service and PostgreSQL database (live database allura\_db\_2y6q),
 | :---- | :---- | :---- |
 | 1 | Restore into an empty local database, run the site against it, check items, inquiries, accounts and Website Content. Record the result. | [11.5 Backups ↗](/admin/guides/manual-11#s-11-5) |
 
-![Hosting, Domain and Database Upkeep: screenshot](/guides-img/sops/image9.png)
+![Hosting, Domain and Database Upkeep: flowchart](/guides-img/sops/sop-11-13-site-down.svg)
 
 *Figure 9\. SOP-11 / [SOP-13](/admin/guides/sop-13) flow: when the website is down or broken*
 

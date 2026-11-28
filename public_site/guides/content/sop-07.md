@@ -35,7 +35,7 @@ Allura's official [Facebook](https://www.facebook.com/profile.php?id=61589813960
 
 ## 5\. Procedure
 
-![Social Media Posting and Page Care (Facebook and LinkedIn): screenshot](/guides-img/sops/image7.png)
+![Social Media Posting and Page Care (Facebook and LinkedIn): flowchart](/guides-img/sops/sop-07-social-media.svg)
 
 *Figure 7\. SOP-07 flow: from a planned post to comment care*
 

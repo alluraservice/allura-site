@@ -34,7 +34,7 @@ Inquiries from the three website forms (Contact Sales on a product page, the Ser
 
 ## 5\. Procedure
 
-![Admin Site: Handling Inquiries and Quotations: screenshot](/guides-img/sops/image4.png)
+![Admin Site: Handling Inquiries and Quotations: flowchart](/guides-img/sops/sop-03-inquiries.svg)
 
 *Figure 4\. SOP-03 flow: from the client's form to an archived inquiry*
 
