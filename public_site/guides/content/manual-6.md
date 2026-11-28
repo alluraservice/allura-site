@@ -10,10 +10,10 @@ Admin › Accounts lists everyone who can sign in to the admin site. Two account
 
 | No. | What it is and what to do |
 | :---- | :---- |
-| 1 | **\+ Invite admin** (section 6.2). |
+| 1 | **Invite admin** (section 6.2). |
 | 2 | Search by name or email; filter by role and status. |
-| 3 | Totals: accounts, active, awaiting first login, and who can manage accounts. |
-| 4 | Account list with role, status and last sign-in. **Manage** opens the account (section 6.3). |
+| 3 | Totals: accounts, active, inactive, awaiting first login, and who can manage accounts. |
+| 4 | Account list: name, email and last sign-in; role and account powers; status. **Manage** opens the account (section 6.3). |
 
 ## 6.2 Inviting a new admin
 
@@ -44,7 +44,7 @@ Admin › Accounts lists everyone who can sign in to the admin site. Two account
 | 1 | The account being managed. |
 | 2 | Role. |
 | 3 | Status: **Inactive** stops the person signing in (use this on their last working day). |
-| 4 | **Reset & email a temporary password**: their current password stops working. If the email can't be sent, the temporary password is shown on screen; give it privately. |
+| 4 | **Reset password**: emails a new temporary password, and their current password stops working. If the email can't be sent, the temporary password is shown on screen; give it privately. |
 | 5 | **Delete account**: permanent; their inquiries become unassigned. |
 | 6 | **Save changes**. The page confirms what was saved. |
 

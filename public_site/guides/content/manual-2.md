@@ -12,7 +12,7 @@
 | 6 | **Save changes** saves the profile. You should see “Profile saved.” |
 | 2 | Current password (on first sign-in, the temporary password from your invite). |
 | 3 | New password, then type it again in “Confirm new password”. Tick “Show passwords” to check what you typed. |
-| 4 | Password rules checklist: at least 8 characters, an uppercase and a lowercase letter, a number and a symbol. The strength meter should read “Good” or “Strong”. |
+| 4 | Password rules checklist: at least 8 characters, an uppercase and a lowercase letter, a number and a symbol. Each rule is ticked as you type, and the bar above it fills up. |
 | 5 | **Update password**. You should see “Password updated.” and the “Last changed” time updates. |
 
 ## 2.2 Setting your own password on first sign-in
@@ -34,7 +34,7 @@
 | :---- | :---- |
 | 1 | Type your login email or your personal email. |
 | 2 | **Send recovery email**. The email has a link that works once and expires after 60 minutes; requesting a new link cancels the old one. |
-| 3 | “← Back to login” returns to the Login view. |
+| 3 | “Back to sign-in” returns to the Login view. |
 
 Open the link, enter and confirm a new password on the “Reset your password” page, then click **Set new password**.
 

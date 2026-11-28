@@ -1,6 +1,6 @@
 # 5\. Reports & Analytics
 
-The admin Home dashboard gives the daily picture (section 1.3). Reports & Analytics gives the monthly one-page report for Management.
+The Dashboard gives the daily picture (section 1.3). Reports & Analytics gives the monthly one-page report for Management.
 
 ## 5.1 The Reports & Analytics page
 

@@ -362,7 +362,7 @@ def layout():
                 ], extra=html.Span("Saved to the conversation above.", className="handle-hint")),
             ], className="reader-stack"),
           ], id='inq-reader-scroll', className="reader-scroll"),
-        ], id='inq-reader-main', className="d-flex flex-column", style={'display': 'none', 'height': '100%', 'minHeight': 0}),
+        ], id='inq-reader-main', className="flex-column", style={'display': 'none', 'height': '100%', 'minHeight': 0}),   # no d-flex: it would override display:none
     ], className="a-card reader")
 
     return html.Div([
