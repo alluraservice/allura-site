@@ -25,7 +25,7 @@ def _category_cards():
                         html.P(cat.get("description") or "Explore advanced diagnostic solutions and clinical essentials.",
                                className="category-desc"),
                     ], className="category-text-group"),
-                    html.Span("view products ›", className="category-link-btn")
+                    html.Span(ui.ic_after("view products"), className="category-link-btn")
                 ], className="category-content")
             ], href=ui.catalog_href('category', cat['id']), className="category-card", style={"width": "100%"})
         ], className="col-lg-4 col-md-6 mb-4 category-col")

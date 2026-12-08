@@ -454,7 +454,7 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .guide-doc pre { background: #f3f5f1; padding: 12px 14px; border-radius: 10px; overflow-x: auto; }
 .guide-doc blockquote { border-left: 4px solid var(--a-line); margin: 0 0 12px; padding: 4px 14px; color: var(--a-muted); }
 .guide-pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--a-line); }
-.guide-pg { font-weight: 600; color: var(--green); text-decoration: none; max-width: 48%; }
+.guide-pg { font-weight: 600; color: var(--green); text-decoration: none; max-width: 48%; display: inline-flex; align-items: center; gap: 8px; }
 .guide-pg.next { text-align: right; margin-left: auto; }
 
 /* Print / PDF: only the document, on the paper size chosen next to the button */

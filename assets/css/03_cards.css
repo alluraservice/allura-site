@@ -52,13 +52,16 @@
 /* ---------- Category cards (products): white card with the category icon ---------- */
 .category-card {
     position: relative; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid var(--a-line);
-    height: 320px; display: flex; flex-direction: column; padding: 32px 28px; text-decoration: none;
+    height: 100%; min-height: 320px; display: flex; flex-direction: column; padding: 32px 28px; text-decoration: none;
     box-shadow: var(--a-shadow); transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
 }
 .category-card:hover { transform: translateY(-5px); border-color: var(--green); box-shadow: 0 14px 28px rgba(8, 64, 8, .12); }
+/* Dec 8 item 03: the cards in a row share one height (the tallest text sets it) and the
+   "view products" button sits at the bottom (margin-top: auto), however long the description is */
+.category-col { display: flex; }
 .category-content {
-    position: relative; height: 100%; display: flex; flex-direction: column;
-    align-items: center; justify-content: space-between; text-align: center; gap: 14px;
+    position: relative; flex: 1; display: flex; flex-direction: column;
+    align-items: center; text-align: center; gap: 14px;
 }
 .category-icon, .modality-icon {
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -67,12 +70,13 @@
 .category-icon img, .modality-icon img { width: 50px; height: 50px; filter: brightness(0) saturate(100%) invert(18%) sepia(91%) saturate(2250%) hue-rotate(95deg) brightness(95%) contrast(104%); transition: filter .3s ease; }
 .category-card:hover .category-icon { background: var(--green); }
 .category-card:hover .category-icon img { filter: brightness(0) invert(1); }
-.category-text-group { margin: auto 0; width: 100%; }
+.category-text-group { width: 100%; }
 .category-title { font-size: 1.45rem; font-weight: 700; margin-bottom: 8px; color: var(--dark-green); }
 .category-desc { font-size: .9rem; line-height: 1.45; color: var(--a-muted); margin-bottom: 0; }
 .category-link-btn {
     background-color: var(--green); color: var(--white); padding: 8px 24px; border-radius: 999px; font-weight: 600; font-size: .9rem;
     text-transform: lowercase; box-shadow: 0 4px 10px rgba(0, 100, 0, .18); transition: background-color .2s ease;
+    margin-top: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
 }
 .category-card:hover .category-link-btn { background-color: var(--dark-green); }
 
@@ -89,7 +93,9 @@
 .modality-card:hover .modality-icon { background: rgba(255, 255, 255, .16); }
 .modality-card:hover .modality-icon img { filter: brightness(0) invert(1); }
 .modality-title { color: var(--dark-green) !important; font-size: 1.25rem; font-weight: 700; margin: 0; transition: color .3s ease; }
-.modality-link { color: var(--a-muted); font-size: .85rem; text-transform: lowercase; text-decoration: none; transition: color .3s ease; }
+.modality-link { color: var(--a-muted); font-size: .85rem; text-transform: lowercase; text-decoration: none; transition: color .3s ease;
+                 display: inline-flex; align-items: center; gap: 4px; }
+.modality-link .btn-i-after { width: 14px; height: 14px; }
 .modality-card:hover .modality-title { color: #fff !important; }
 .modality-card:hover .modality-link { color: rgba(255, 255, 255, .85); }
 
@@ -100,6 +106,7 @@
     transition: background-color .2s ease, opacity .3s ease;
 }
 .carousel-btn:hover { background-color: var(--a-select); color: var(--dark-green); }
+.carousel-btn .btn-i { width: 22px; height: 22px; }
 .carousel-btn.hidden { opacity: 0; pointer-events: none; }   /* toggled by assets/carousel.js */
 .carousel-btn-left { left: 8px; }
 .carousel-btn-right { right: 8px; }

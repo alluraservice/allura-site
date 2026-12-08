@@ -151,7 +151,7 @@ def update_product_detail_page(search):
                             className="a-btn a-btn-primary a-btn-lg"),
                 html.Div([
                     "Need installation, maintenance or power protection for this equipment? ",
-                    dcc.Link("See our services ›", href="/services", style={"whiteSpace": "nowrap"}),  # keep the link on one line
+                    dcc.Link(ui.ic_after("See our services"), href="/services", style={"whiteSpace": "nowrap"}),  # keep the link on one line
                 ], className="service-note"),
             ], className="col-lg-7 col-md-6 ps-lg-5"),
         ], className="row align-items-center"),

@@ -46,7 +46,7 @@ def _modality_cards():
         html.A([
             html.Span(ui.icon_img(ui.entity_icon(mod.get("icon"), mod["name"], 'radiology.svg')), className="modality-icon"),
             html.H4(mod["name"], className="modality-title"),
-            html.Span("view products  ›", className="modality-link")
+            html.Span(ui.ic_after("view products"), className="modality-link")
         ], href=ui.catalog_href('modality', mod['id']), className="modality-card")
         for mod in modalities
     ]
@@ -83,7 +83,7 @@ def layout(*args, **kwargs):
                     html.H4(r["title"]),
                     html.P(r["text"]),
                     html.Ul([html.Li(p) for p in lines(r["points"])], className="tick-list"),
-                    html.A(r["link"][0] + "  ›", href=r["link"][1], className="home-card-link"),
+                    html.A(ui.ic_after(r["link"][0]), href=r["link"][1], className="home-card-link"),
                 ], className="body"),
             ], className="a-card feature-card")
             for r in cards
@@ -142,9 +142,9 @@ def layout(*args, **kwargs):
             ui.section_head(
                 "Featured", c['featured_title'], c['featured_text'], center=True),
             html.Div([
-                html.Button("‹", className="carousel-btn carousel-btn-left hidden", **{"aria-label": "Previous"}),
+                html.Button(ui.icon("chevron_right", rotate=180), className="carousel-btn carousel-btn-left hidden", **ui.named("Previous")),
                 html.Div(_modality_cards(), className="cards-scroll-container d-flex gap-3 overflow-hidden"),
-                html.Button("›", className="carousel-btn carousel-btn-right", **{"aria-label": "Next"}),
+                html.Button(ui.icon("chevron_right"), className="carousel-btn carousel-btn-right", **ui.named("Next")),
             ], className="carousel-wrapper position-relative align-items-center d-flex justify-content-center container")
         ], className="home-section"),
 

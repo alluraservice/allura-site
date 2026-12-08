@@ -164,8 +164,8 @@ def page_layout(slug):
     ], className="guide-toc") if page.get('sections') else None
 
     pager = html.Div([
-        dcc.Link(["← ", _label(prev_p)], href=f"/admin/guides/{prev_p['slug']}", className="guide-pg prev") if prev_p else html.Span(),
-        dcc.Link([_label(next_p), " →"], href=f"/admin/guides/{next_p['slug']}", className="guide-pg next") if next_p else html.Span(),
+        dcc.Link(ui.ic(_label(prev_p), "arrow_left"), href=f"/admin/guides/{prev_p['slug']}", className="guide-pg prev") if prev_p else html.Span(),
+        dcc.Link(ui.ic_after(_label(next_p), "arrow_right"), href=f"/admin/guides/{next_p['slug']}", className="guide-pg next") if next_p else html.Span(),
     ], className="guide-pager")
 
     return html.Div([

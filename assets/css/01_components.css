@@ -80,6 +80,10 @@
     -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
 }
 .a-btn-sm .btn-i, .tile-btn .btn-i { width: 16px; height: 16px; }
+/* Direction icon AFTER a label ("view products >", "See our services >"): site_ui.ic_after(), Dec 8 item 03.
+   Replaces the typed "›" / "→" characters; a little smaller than a leading icon and nudged on hover. */
+.btn-i.btn-i-after { width: 16px; height: 16px; transition: transform .2s ease; }
+a:hover > .btn-i-after, .category-card:hover .btn-i-after, .modality-card:hover .btn-i-after { transform: translateX(2px); }
 .a-btn, .btn-green, .btn-white, .a-link, .a-link-light, .tile-btn { gap: 8px; }
 /* Icon-only buttons (repeated row actions: edit, delete, move): square, named with site_ui.named() */
 .a-btn-icon { padding: 0; width: 44px; }

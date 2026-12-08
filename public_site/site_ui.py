@@ -133,6 +133,12 @@ def ic(label, name, label_id=None, rotate=None):
     return [icon(name, rotate=rotate), text]
 
 
+def ic_after(label, name="chevron_right"):
+    """Link content with a direction icon AFTER the label ("View products >", "Next guide ->"), Dec 8 item 03.
+    Replaces the old typed "›" / "→" characters with the Allura chevron_right.svg, drawn in the text colour."""
+    return [html.Span(label, className="btn-t"), icon(name, cls="btn-i btn-i-after")]
+
+
 def named(label):
     """Keyword args for an icon-only button: the tooltip and the accessible name, e.g.
     html.Button(icon("trash"), className="a-btn a-btn-danger a-btn-sm a-btn-icon", **named("Delete category X"))."""
