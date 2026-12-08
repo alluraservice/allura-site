@@ -254,7 +254,75 @@ ADMIN_SCHEMA_STEPS = [
         created_by  TEXT
     );
     """,
+    # ---------- Dec 8 item 09: editable SOPs, User Manual and admin links ----------
+    # can_edit_admin_content: may edit the Guides (SOPs, User Manual, Start Here, Social Media Plan) and the
+    # Google Drive / Brand Library links. Given and removed on the Accounts page by someone who can grant access.
+    # admin_docs: one row per guide (utils/admin_docs.py). Filled from public_site/guides/ (next step); after that
+    # the database is the master copy and edits are made in Admin › Guides › Edit.
+    # admin_docs_history: a copy of every saved version, so an edit can be undone or an older version restored.
+    """
+    ALTER TABLE accounts ADD COLUMN IF NOT EXISTS can_edit_admin_content BOOLEAN DEFAULT FALSE;
+    CREATE TABLE IF NOT EXISTS admin_docs (
+        slug        VARCHAR(80) PRIMARY KEY,
+        grp         VARCHAR(20) NOT NULL,                 -- 'sop', 'manual' or 'other'
+        title       TEXT NOT NULL,
+        number      TEXT,                                 -- 'SOP-03', 'Chapter 4'
+        owner       TEXT,
+        often       TEXT,
+        summary     TEXT,
+        body        TEXT NOT NULL DEFAULT '',             -- the guide text (Markdown)
+        position    INT NOT NULL DEFAULT 1000,
+        hidden      BOOLEAN NOT NULL DEFAULT FALSE,
+        created_at  TIMESTAMP DEFAULT NOW(),
+        updated_at  TIMESTAMP,
+        updated_by  TEXT
+    );
+    CREATE TABLE IF NOT EXISTS admin_docs_history (
+        id          SERIAL PRIMARY KEY,
+        slug        VARCHAR(80) NOT NULL,
+        action      VARCHAR(20) NOT NULL DEFAULT 'edit',  -- edit, create, hide, show, restore
+        title       TEXT,
+        number      TEXT,
+        owner       TEXT,
+        often       TEXT,
+        summary     TEXT,
+        body        TEXT,
+        hidden      BOOLEAN,
+        saved_by    TEXT,
+        saved_at    TIMESTAMP DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_admin_docs_history_slug ON admin_docs_history(slug);
+    """,
 ]
+
+
+def _admin_docs_seed():
+    """Item 09: adds every guide in public_site/guides/ that the admin_docs table doesn't have yet (ON CONFLICT DO
+    NOTHING), so guides edited or hidden in the admin site are never overwritten and a new guide added by
+    scripts/build_guides.py still appears. Runs on every start; it is cheap once the rows exist."""
+    root = os.path.join(os.path.dirname(__file__), '..', 'public_site', 'guides')
+    try:
+        pages = json.load(open(os.path.join(root, 'pages.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return "SELECT 1;"
+
+    def q(v):
+        return "NULL" if v in (None, '') else "'" + str(v).replace("'", "''") + "'"
+    values = []
+    for n, p in enumerate(pages):
+        try:
+            body = open(os.path.join(root, 'content', f"{p['slug']}.md"), encoding='utf-8').read()
+        except OSError:
+            continue
+        values.append(f"({q(p['slug'])}, {q(p['group'])}, {q(p['title'])}, {q(p.get('number'))}, {q(p.get('owner'))}, "
+                      f"{q(p.get('often'))}, {q(p.get('summary'))}, {q(body)}, {(n + 1) * 10}, 'system')")
+    if not values:
+        return "SELECT 1;"
+    return ("INSERT INTO admin_docs (slug, grp, title, number, owner, often, summary, body, position, updated_by)\n"
+            "VALUES " + ",\n       ".join(values) + "\nON CONFLICT (slug) DO NOTHING;")
+
+
+ADMIN_SCHEMA_STEPS.append(_admin_docs_seed())
 
 
 # ---------------------------------------------------------------------
@@ -449,6 +517,30 @@ def _social_templates_seed():
 
 
 ONE_TIME_UPDATES.append(("2026_11_28_social_templates", _social_templates_seed()))
+
+# Item 09: someone has the new "Can edit SOPs, manuals and links" power from day one: everyone who can grant access.
+ONE_TIME_UPDATES.append(("2026_12_08_admin_content_permission", """
+UPDATE accounts SET can_edit_admin_content = TRUE WHERE COALESCE(can_grant_access, FALSE);
+"""))
+
+# Item 09: the Google Drive folder links, Social media files and Brand Library links move from Site settings to
+# their own Website Content section, 'admin_links', which only accounts with can_edit_admin_content can save.
+# utils/site_content.settings() still returns them, so the pages that show them don't change.
+ONE_TIME_UPDATES.append(("2026_12_08_admin_links_section", """
+INSERT INTO site_content (key, value, updated_at, updated_by)
+SELECT 'admin_links',
+       jsonb_strip_nulls(jsonb_build_object(
+           'drive_files_url', value->'drive_files_url', 'drive_sops_url', value->'drive_sops_url',
+           'drive_social_url', value->'drive_social_url', 'drive_brand_url', value->'drive_brand_url',
+           'social_files', value->'social_files', 'brand_library', value->'brand_library')),
+       NOW(), 'system'
+  FROM site_content WHERE key = 'settings'
+ON CONFLICT (key) DO NOTHING;
+UPDATE site_content
+   SET value = value - 'drive_files_url' - 'drive_sops_url' - 'drive_social_url' - 'drive_brand_url'
+                     - 'social_files' - 'brand_library'
+ WHERE key = 'settings';
+"""))
 
 
 def _apply_one_time_updates(db):

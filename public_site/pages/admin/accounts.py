@@ -6,7 +6,9 @@ and the invite contains a temporary password. They must choose their own passwor
 
 Account powers (stored per account):
     can_manage_accounts  - may add, edit, reset passwords for and delete accounts
-    can_grant_access     - may give or remove these two powers for any account
+    can_grant_access     - may give or remove these powers for any account
+    can_edit_admin_content - may edit the SOPs, User Manual and admin links (Guides › Edit, Website Content ›
+                           Admin links). Dec 8 item 09. Given or removed only by someone who can grant access.
 Everyone else can only view the list. The checks are enforced in the callbacks, not just hidden in
 the page. There must always be at least one active account that can grant access, and nobody can
 delete or deactivate their own account.
@@ -52,8 +54,11 @@ def _perm_switches(prefix):
                             html.Span("Add, edit, reset passwords for and delete admin accounts.")], className="t"),
                   dbc.Switch(id=f'{prefix}-manage', value=False)], className="switch-row"),
         html.Div([html.Div([html.B("Can grant access"),
-                            html.Span("Give or remove these two powers for other accounts.")], className="t"),
+                            html.Span("Give or remove these powers for other accounts.")], className="t"),
                   dbc.Switch(id=f'{prefix}-grant', value=False)], className="switch-row"),
+        html.Div([html.Div([html.B("Can edit SOPs, manuals and links"),
+                            html.Span("Edit SOPs, manuals and document links on the admin site.")], className="t"),
+                  dbc.Switch(id=f'{prefix}-content', value=False)], className="switch-row"),
     ], className="perm-box")
 
 
@@ -250,6 +255,8 @@ def render_accounts(_, search, role, status, me):
             powers.append(html.Span("Manages accounts", className="chip plain chip-power"))
         if a.get('can_grant_access'):
             powers.append(html.Span("Grants access", className="chip plain chip-power"))
+        if a.get('can_edit_admin_content'):
+            powers.append(html.Span("Edits guides and links", className="chip plain chip-power"))
         is_me = a['id'] == me.get('id')
         last = f"Last login {ui.time_ago(a.get('last_login'))}" if a.get('last_login') else "Never signed in"
         # C-18: no Contact column (shown under the name when there is one), Last login under the name,
@@ -290,6 +297,7 @@ def render_accounts(_, search, role, status, me):
     Output('acc-contact', 'value'),
     Output('acc-add-manage', 'value'),
     Output('acc-add-grant', 'value'),
+    Output('acc-add-content', 'value'),
     Input('acc-add-open', 'n_clicks'),
     Input('acc-add-cancel', 'n_clicks'),
     Input('acc-add-x', 'n_clicks'),
@@ -299,7 +307,7 @@ def render_accounts(_, search, role, status, me):
 )
 def toggle_add_modal(_o, _c, _x, _d, me):
     opening = ctx.triggered_id == 'acc-add-open' and (me or {}).get('manage')
-    return bool(opening), {}, HIDE, None, '', '', '', False, False
+    return bool(opening), {}, HIDE, None, '', '', '', False, False, False
 
 
 @callback(
@@ -316,11 +324,12 @@ def toggle_add_modal(_o, _c, _x, _d, me):
     State('acc-status', 'value'),
     State('acc-add-manage', 'value'),
     State('acc-add-grant', 'value'),
+    State('acc-add-content', 'value'),
     State('acc-refresh', 'data'),
     State('session-admin-email', 'data'),
     prevent_initial_call=True,
 )
-def create_new_account(n, name, email, contact, role, status, can_manage, can_grant, refresh, session_email):
+def create_new_account(n, name, email, contact, role, status, can_manage, can_grant, can_content, refresh, session_email):
     if not n:
         raise dash.exceptions.PreventUpdate
     nope = (no_update,) * 4
@@ -342,10 +351,11 @@ def create_new_account(n, name, email, contact, role, status, can_manage, can_gr
     # Only someone who can grant access may hand out account powers
     give_manage = bool(can_manage) and bool(me.get('can_grant_access'))
     give_grant = bool(can_grant) and bool(me.get('can_grant_access'))
+    give_content = bool(can_content) and bool(me.get('can_grant_access'))
 
     temp_pw = generate_temp_password()
     new_id = create_account(name, email, email, (contact or '').strip() or None, role, status or 'Active',
-                            hash_password(temp_pw), give_manage, give_grant)
+                            hash_password(temp_pw), give_manage, give_grant, give_content)
     if not new_id:
         return (ui.alert("The account couldn't be saved. Check the database connection and try again.", 'err'),) + nope
 
@@ -384,6 +394,7 @@ def create_new_account(n, name, email, contact, role, status, can_manage, can_gr
     Output('acc-m-contact', 'value'),
     Output('acc-m-manage', 'value'),
     Output('acc-m-grant', 'value'),
+    Output('acc-m-content', 'value'),
     Output('acc-m-pw-info', 'children'),
     Output('acc-manage-feedback', 'children'),
     # what this admin is allowed to change
@@ -393,6 +404,7 @@ def create_new_account(n, name, email, contact, role, status, can_manage, can_gr
     Output('acc-m-contact', 'disabled'),
     Output('acc-m-manage', 'disabled'),
     Output('acc-m-grant', 'disabled'),
+    Output('acc-m-content', 'disabled'),
     Output('acc-m-manage-tools', 'style'),
     Output('acc-m-perm-note', 'children'),
     Input({'type': 'acc-manage-open', 'index': ALL}, 'n_clicks'),
@@ -431,10 +443,11 @@ def open_manage(_o, _x, _c, me):
         roles = ACCOUNT_ROLES + ([role] if role not in ACCOUNT_ROLES else [])
         return (True, a['id'], head, role, [{'label': r, 'value': r} for r in roles], a.get('status') or 'Active',
                 a.get('personal_email') or '', a.get('contact_number') or '',
-                bool(a.get('can_manage_accounts')), bool(a.get('can_grant_access')), pw, None,
-                no_manage, no_manage, no_manage, no_manage, no_grant, no_grant,
+                bool(a.get('can_manage_accounts')), bool(a.get('can_grant_access')),
+                bool(a.get('can_edit_admin_content')), pw, None,
+                no_manage, no_manage, no_manage, no_manage, no_grant, no_grant, no_grant,
                 HIDE if no_manage else {}, note)
-    return (False,) + (no_update,) * 10 + (None,) + (no_update,) * 8
+    return (False,) + (no_update,) * 11 + (None,) + (no_update,) * 9
 
 
 @callback(
@@ -451,11 +464,13 @@ def open_manage(_o, _x, _c, me):
     State('acc-m-contact', 'value'),
     State('acc-m-manage', 'value'),
     State('acc-m-grant', 'value'),
+    State('acc-m-content', 'value'),
     State('acc-refresh', 'data'),
     State('session-admin-email', 'data'),
     prevent_initial_call=True,
 )
-def save_manage(n, account_id, role, status, personal_email, contact, can_manage, can_grant, refresh, session_email):
+def save_manage(n, account_id, role, status, personal_email, contact, can_manage, can_grant, can_content, refresh,
+                session_email):
     if not n or not account_id:
         raise dash.exceptions.PreventUpdate
 
@@ -484,12 +499,13 @@ def save_manage(n, account_id, role, status, personal_email, contact, can_manage
         changes.append("details")
 
     if may_grant:
-        new_manage, new_grant = bool(can_manage), bool(can_grant)
-        if (new_manage, new_grant) != (bool(a.get('can_manage_accounts')), bool(a.get('can_grant_access'))):
+        new_manage, new_grant, new_content = bool(can_manage), bool(can_grant), bool(can_content)
+        if (new_manage, new_grant, new_content) != (bool(a.get('can_manage_accounts')), bool(a.get('can_grant_access')),
+                                                    bool(a.get('can_edit_admin_content'))):
             if a.get('can_grant_access') and not new_grant and count_access_granters(exclude_id=a['id']) == 0:
                 return stop("At least one active account must be able to grant access. Give this power to someone "
                             "else first, then remove it here.")
-            set_account_permissions(account_id, new_manage, new_grant)
+            set_account_permissions(account_id, new_manage, new_grant, new_content)
             changes.append("account powers")
 
     if not changes:

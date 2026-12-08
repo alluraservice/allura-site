@@ -5,7 +5,7 @@ Each tab opens with an icon, a title and a one-line help:
 - Posts and templates (megaphone): "Create post" and "Add template"; the post templates as cards;
   the plan and posting SOPs; the pages to post on;
 - Captions (caption): the caption rules and every template's ready captions with "Copy caption";
-- Brand Library (palette): the Brand Library links from Website Content › Site settings, grouped by section;
+- Brand Library (palette): the Brand Library links from Website Content › Admin links, grouped by section;
 - Drive folders (folder): the Drive folders and other files, and the Start Here guide.
 
 Templates (C-15) are rows in the social_templates table (database/admin_schema.py), seeded once from
@@ -26,6 +26,7 @@ import dash_bootstrap_components as dbc
 from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 
 import admin_ui as ui
+from utils import admin_docs
 from database.db_handler import (create_social_template, delete_social_template, find_social_template_by_name,
                                  list_social_templates)
 from site_ui import icon
@@ -39,7 +40,7 @@ GROUPS = [('reusable', "Reusable templates"), ('launch', "Launch posts")]   # sh
 CHANNELS = ('Facebook', 'LinkedIn')
 DRIVE_LINK_START = ('https://docs.google.com/', 'https://drive.google.com/')
 
-# Icons for the Brand Library sections (Website Content › Site settings › Brand Library links); others get "folder"
+# Icons for the Brand Library sections (Website Content › Admin links › Brand Library links); others get "folder"
 BRAND_ICONS = {'brand bible': 'book', 'logos': 'image', 'icons and fonts': 'icons_bank', 'document templates': 'file_text',
                'presentations and print': 'print', 'email': 'send', 'how to use the templates': 'info'}
 
@@ -165,6 +166,21 @@ def _grouped(templates, render):
     return out
 
 
+LINKS_PAGE = '/admin/website?tab=admin_links'
+
+
+def _links_note(can_edit):
+    """Item 09 on-page note under the Brand Library and Drive folders tabs: the links are edited in Website Content ›
+    Admin links, by accounts with "Can edit SOPs, manuals and links" only."""
+    if can_edit:
+        return html.Div([icon("edit", cls="btn-i note-i"),
+                         html.Div([html.B("You can edit these links "), "in Website Content › Admin links."], className="grow"),
+                         dcc.Link(ui.ic("Edit links", "edit"), href=LINKS_PAGE, className="a-btn a-btn-primary a-btn-sm")],
+                        className="edit-note is-editor mt-3")
+    return html.Div([icon("info", cls="btn-i note-i"), html.Div(admin_docs.ask_text("these links"), className="grow")],
+                    className="edit-note mt-3")
+
+
 def _rules_card():
     r = _caption_rules()
     rows = [(k, r.get(k)) for k in ('language', 'hashtags', 'length', 'cadence') if r.get(k)]
@@ -280,8 +296,10 @@ def layout(*args, **kwargs):
     folders = [(label, note, s.get(key)) for label, note, key in (
         ("02 Social Media", "Launch posts, covers, templates and caption sheets.", 'drive_social_url'),
         ("03 Brand Library", "Logos, letterhead and templates (editable master files).", 'drive_brand_url'),
-        ("01 SOPs and User Manuals", "The master copies of the Guides.", 'drive_sops_url'),
+        ("01 SOPs and User Manuals", "Copies of the Guides. The current version is always in Admin › Guides.", 'drive_sops_url'),
         ("Allura Website Files", "The main folder with all of the above.", 'drive_files_url'))]
+
+    links_note = _links_note(admin_docs.may_edit())
 
     def tab(children, label, key):
         return dbc.Tab(html.Div(children, className="pt-3"), label=label, tab_id=key)
@@ -314,11 +332,12 @@ def layout(*args, **kwargs):
                "Logos, templates and the Brand Bible. These are the editable master files: make a copy before you change one."),
         html.Div(ui.drive_button(s.get('drive_brand_url'), "Open Brand Library folder"), className="mb-3"),
         html.Div(brand, className="sm-grid") if brand else
-        html.Div(["No Brand Library links yet. Add them in ", dcc.Link("Website Content › Site settings", href='/admin/website'),
+        html.Div(["No Brand Library links yet. Add them in ", dcc.Link("Website Content › Admin links", href=LINKS_PAGE),
                   " › Brand Library links."], className="a-card a-card-body text-muted"),
+        links_note,
     ]
     drive_tab = [
-        _intro("folder", "Drive folders", "Where each kind of file lives in Google Drive. Drive keeps the master copies."),
+        _intro("folder", "Drive folders", "Where each kind of file lives in Google Drive."),
         html.Div([html.Div([
             html.Div([html.Span(icon("folder"), className="sm-card-ico"),
                       html.Div([html.H6(label, className="mb-0"), html.Div(note, className="sm-post-f")])],
@@ -333,6 +352,7 @@ def layout(*args, **kwargs):
         _card("Start here", _link_list([
             html.Li(dcc.Link("Start Here: Allura Website Files in Google Drive", href='/admin/guides/start-here'), **ui.ITEM),
         ]), search="folders guide"),
+        links_note,
     ]
 
     return html.Div([

@@ -177,8 +177,8 @@ def drive_button(url, label="Open in Google Drive"):
                       className="a-btn a-btn-primary")
     return html.Div([
         html.Button(ic("Link not set yet", "link"), disabled=True, className="a-btn a-btn-outline"),
-        html.Div(["Add it in ", dcc.Link("Website Content › Site settings", href='/admin/website'),
-                  " › Google Drive links."], className="a-help mt-1"),
+        html.Div(["Add it in ", dcc.Link("Website Content › Admin links", href='/admin/website?tab=admin_links'),
+                  "."], className="a-help mt-1"),
     ])
 
 

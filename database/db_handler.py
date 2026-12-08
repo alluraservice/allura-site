@@ -528,7 +528,8 @@ ACCOUNT_ROLES = ['System Administrator', 'Operations Director', 'Systems Consult
 _ACCOUNT_COLS = """id, name, email, personal_email, contact_number, role, status, created_at,
                    last_login, must_change_password, password_changed_at,
                    COALESCE(can_manage_accounts, FALSE) AS can_manage_accounts,
-                   COALESCE(can_grant_access, FALSE) AS can_grant_access"""
+                   COALESCE(can_grant_access, FALSE) AS can_grant_access,
+                   COALESCE(can_edit_admin_content, FALSE) AS can_edit_admin_content"""
 
 
 def get_all_accounts():
@@ -570,14 +571,15 @@ def suggest_allura_email(full_name, domain='alluraenterpriseph.com'):
 
 
 def create_account(name, email, personal_email, contact_number, role, status, password_hash,
-                   can_manage_accounts=False, can_grant_access=False):
+                   can_manage_accounts=False, can_grant_access=False, can_edit_admin_content=False):
     """Creates a login-enabled account flagged to change its temporary password. Returns the new id or None."""
     return _run("""
         INSERT INTO accounts (name, email, personal_email, contact_number, role, status, password_hash,
-                              must_change_password, password_changed_at, can_manage_accounts, can_grant_access)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, TRUE, NOW(), %s, %s) RETURNING id;
+                              must_change_password, password_changed_at, can_manage_accounts, can_grant_access,
+                              can_edit_admin_content)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, TRUE, NOW(), %s, %s, %s) RETURNING id;
     """, [name, email.strip().lower(), personal_email, contact_number, role, status, password_hash,
-          bool(can_manage_accounts), bool(can_grant_access)], fetch='scalar', commit=True)
+          bool(can_manage_accounts), bool(can_grant_access), bool(can_edit_admin_content)], fetch='scalar', commit=True)
 
 
 def update_account_admin_fields(account_id, role, status, personal_email=None, contact_number=None):
@@ -588,9 +590,21 @@ def update_account_admin_fields(account_id, role, status, personal_email=None, c
     """, [role, status, personal_email, contact_number, account_id], fetch='none', commit=True)
 
 
-def set_account_permissions(account_id, can_manage_accounts, can_grant_access):
-    return _run("UPDATE accounts SET can_manage_accounts = %s, can_grant_access = %s WHERE id = %s;",
-                [bool(can_manage_accounts), bool(can_grant_access), account_id], fetch='none', commit=True)
+def set_account_permissions(account_id, can_manage_accounts, can_grant_access, can_edit_admin_content=None):
+    """can_edit_admin_content=None leaves that power as it is."""
+    return _run("""UPDATE accounts SET can_manage_accounts = %s, can_grant_access = %s,
+                           can_edit_admin_content = COALESCE(%s, can_edit_admin_content) WHERE id = %s;""",
+                [bool(can_manage_accounts), bool(can_grant_access),
+                 None if can_edit_admin_content is None else bool(can_edit_admin_content), account_id],
+                fetch='none', commit=True)
+
+
+def get_content_editors():
+    """Names of the active accounts that can edit SOPs, manuals and admin links (Dec 8 item 09), for the
+    "ask … to change this" note shown to everyone else."""
+    rows = _run("""SELECT name, email FROM accounts WHERE COALESCE(can_edit_admin_content, FALSE)
+                     AND COALESCE(status, 'Active') = 'Active' ORDER BY name;""") or []
+    return [r.get('name') or r.get('email') for r in rows]
 
 
 def count_access_granters(exclude_id=None):
@@ -687,7 +701,8 @@ def authenticate(email, password):
              fetch='none', commit=True)
     # If nobody can manage accounts yet (e.g. a database that predates the Accounts page),
     # the first admin who signs in becomes the one who can.
-    _run("""UPDATE accounts SET can_manage_accounts = TRUE, can_grant_access = TRUE, role = COALESCE(role, 'System Administrator')
+    _run("""UPDATE accounts SET can_manage_accounts = TRUE, can_grant_access = TRUE, can_edit_admin_content = TRUE,
+                   role = COALESCE(role, 'System Administrator')
             WHERE LOWER(email) = LOWER(%s)
               AND NOT EXISTS (SELECT 1 FROM accounts WHERE COALESCE(can_grant_access, FALSE)
                                                        AND COALESCE(status, 'Active') = 'Active');""",

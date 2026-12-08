@@ -8,6 +8,9 @@ Lets Allura staff change the website's words and photos without editing code:
     Home           - hero, section titles, "What we do" cards, stats, "Why Allura", steps, bottom cards
     About Us       - banner, stats, "Who we are", capabilities, timeline, leaders (with photos)
     Services       - banner, the three service areas (with photos), steps, closing band
+    Admin links    - Google Drive folders, Social media files and Brand Library links (admin site only).
+                     Dec 8 item 09: only accounts with "Can edit SOPs, manuals and links" can save this tab;
+                     everyone else sees it read-only, with a note saying whom to ask. Checked again in editor().
     Allura Bot        - greeting and the wording of every question and answer
 
 How the editor works
@@ -27,15 +30,19 @@ from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 import admin_ui as ui
 from database.db_handler import get_account_by_email, save_uploaded_image
 from utils.media import process_upload, validate_upload
+from utils import admin_docs
 from utils.site_content import (DEFAULTS, get_content, last_saved, restore_defaults, save_content,
                                 undo_last_save)
 
 dash.register_page(__name__, path='/admin/website')
 
-TABS = [('settings', 'Site settings'), ('home', 'Home'), ('about', 'About Us'), ('services', 'Services'),
-        ('allubot', 'Allura Bot')]
+TABS = [('settings', 'Site settings'), ('admin_links', 'Admin links'), ('home', 'Home'), ('about', 'About Us'),
+        ('services', 'Services'), ('allubot', 'Allura Bot')]
+# Item 09: tabs only accounts with "Can edit SOPs, manuals and links" can save (everyone else sees them read-only)
+RESTRICTED = {'admin_links'}
 TAB_NAMES = dict(TABS)
-VIEW_LINKS = {'settings': '/contact_us', 'home': '/home', 'about': '/about_us', 'services': '/services', 'allubot': '/home'}
+VIEW_LINKS = {'settings': '/contact_us', 'admin_links': '/admin/social-media', 'home': '/home', 'about': '/about_us',
+              'services': '/services', 'allubot': '/home'}
 
 # ---------------------------------------------------------------------------------------------
 # What each tab shows. Entries:
@@ -74,13 +81,17 @@ SCHEMA = {
         ('text', 'facebook_url', "Facebook page link", None),
         ('text', 'linkedin_url', "LinkedIn page link", None),
         ('area', 'footer_text', "Footer description", "The short paragraph under the logo in the footer."),
-        ('head', "Google Drive links (admin site only)",
+    ],
+    # Dec 8 item 09: only accounts with "Can edit SOPs, manuals and links" can save this tab (checked in editor())
+    'admin_links': [
+        ('head', "Google Drive folders",
          "Used by the Social Media & Drive and Guides pages in the admin sidebar; never shown on the public website. "
          "In Google Drive, open the folder, then copy the address from the browser's address bar."),
         ('text', 'drive_social_url', "02 Social Media folder", "Launch posts and captions."),
         ('text', 'drive_brand_url', "03 Brand Library folder", "Logos, letterhead and templates (editable master files)."),
-        ('text', 'drive_sops_url', "01 SOPs and User Manuals folder", "Shown on the Guides page until the SOPs move into the admin site."),
+        ('text', 'drive_sops_url', "01 SOPs and User Manuals folder", "The “Open Drive folder” button on the Guides page."),
         ('text', 'drive_files_url', "Allura Website Files (main folder)", None),
+        ('head', "Social media files and Brand Library", None),
         ('list', 'social_files', "Social media files",
          "Buttons on Admin › Social Media & Drive. Start a post's name with its number and a word from its file name "
          "(e.g. “03 Website post” for 03_Allura_Website_Post) so its captions show next to it. Staff need view access "
@@ -417,6 +428,16 @@ def layout(*args, **kwargs):
 # =====================================================================
 # Callbacks
 # =====================================================================
+# /admin/website?tab=admin_links opens that tab (links from Social Media & Drive and the Drive buttons)
+@callback(Output('wc-tabs', 'active_tab'), Input('url', 'search'))
+def tab_from_link(search):
+    from urllib.parse import parse_qs
+    tab = (parse_qs((search or '').lstrip('?')).get('tab') or [''])[0]
+    if tab not in TAB_NAMES:
+        raise dash.exceptions.PreventUpdate
+    return tab
+
+
 @callback(
     Output('wc-restore-modal', 'is_open'),
     Output('wc-restore-text', 'children'),
@@ -441,6 +462,9 @@ def toggle_restore(_o, _c, _y, tab):
     Output('wc-status', 'children'),
     Output('wc-feedback', 'children'),
     Output('wc-view', 'href'),
+    Output('wc-save', 'disabled'),
+    Output('wc-undo', 'disabled'),
+    Output('wc-restore-open', 'disabled'),
     Input('wc-tabs', 'active_tab'),
     Input('wc-save', 'n_clicks'),
     Input('wc-undo', 'n_clicks'),
@@ -482,7 +506,12 @@ def editor(tab, _save, _undo, _restore, _add, _del, _up, uploads, _pdel, filenam
         me = get_account_by_email(email) or {}
         who = me.get('name') or who
 
-    if trig == 'wc-save' and _save:
+    locked = tab in RESTRICTED and not admin_docs.may_edit()       # item 09, checked on the server
+    if locked and trig in ('wc-save', 'wc-undo', 'wc-restore-yes'):
+        feedback = ui.alert(["Not saved. ", admin_docs.ask_text("these links")], 'warn')
+    elif tab in RESTRICTED and trig == 'wc-restore-yes':
+        feedback = ui.alert("These links have no original version to go back to. Use “Undo last save” instead.", 'warn')
+    elif trig == 'wc-save' and _save:
         problems = _validate(tab, data)
         if problems:
             feedback = ui.alert(["Not saved: ", ", ".join(problems), "."], 'warn')
@@ -541,7 +570,29 @@ def editor(tab, _save, _undo, _restore, _add, _del, _up, uploads, _pdel, filenam
     drafts[tab] = data
     if trig == 'wc-tabs':
         feedback = None
-    return _render_form(tab, data), drafts, tab, _status(tab), feedback, VIEW_LINKS[tab]
+    form = _render_form(tab, data)
+    if tab in RESTRICTED:
+        note = _restricted_note(locked)
+        # Read-only for everyone else: a disabled fieldset greys out every field and button inside it
+        form = [note, html.Fieldset(form, disabled=True, className="wc-locked") if locked else html.Div(form)]
+    return (form, drafts, tab, _status(tab), feedback, VIEW_LINKS[tab], locked, locked,
+            locked or tab in RESTRICTED)
+
+
+def _restricted_note(locked):
+    """Item 09 on-page note for the Admin links tab."""
+    if locked:
+        return html.Div([ui.icon("info", cls="btn-i note-i"),
+                         html.Div(["You can see these links but not change them. ", admin_docs.ask_text("these links")],
+                                  className="grow")], className="edit-note")
+    return html.Div([ui.icon("edit", cls="btn-i note-i"),
+                     html.Div([html.B("You can edit these links. "), "Change them below, then choose Save changes. "
+                               "Only accounts with “Can edit SOPs, manuals and links” can save this tab."],
+                              className="grow")], className="edit-note is-editor")
+
+
+def _label_of(section, key):
+    return next((e[2] for e in SCHEMA[section] if len(e) > 2 and e[1] == key), key)
 
 
 def _validate(section, data):
@@ -559,6 +610,16 @@ def _validate(section, data):
             v = str(data.get(key) or '').strip()
             if v and not v.startswith('https://'):
                 problems.append(f"the {label} link must start with https://")
+    if section == 'admin_links':
+        for key in ('drive_social_url', 'drive_brand_url', 'drive_sops_url', 'drive_files_url'):
+            v = str(data.get(key) or '').strip()
+            if v and not v.startswith('https://'):
+                problems.append(f"the {_label_of(section, key)} link must start with https://")
+        for key, what in (('social_files', 'social media file'), ('brand_library', 'Brand Library link')):
+            for n, row in enumerate(data.get(key) or [], start=1):
+                v = str(row.get('url') or '').strip()
+                if v and not v.startswith('https://'):
+                    problems.append(f"{what} {n}: the link must start with https://")
     if section == 'about':
         if not any(str(r.get('name') or '').strip() for r in data.get('leaders') or []):
             problems.append("add at least one leader")

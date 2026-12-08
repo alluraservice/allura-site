@@ -28,7 +28,13 @@ What the build changes in the text (nothing else; the wording is kept as written
   figure's caption and numbered table, and a few sentences). A fix already in the export is skipped; a fix whose
   original text is gone stops the build, so nothing is silently lost;
 - writes "Allura Bot" for "AlluBot" (the chat helper's name since the Round 1 UAT).
-Re-run it whenever a new version of the documents is exported from Drive.
+
+Since Dec 8 (item 09) the guides are edited in the admin site (Admin › Guides › Edit) and stored in the database
+(admin_docs, utils/admin_docs.py); the database is the master copy. The files written here only fill the database
+with guides it doesn't have yet (on app start, database/admin_schema.py), so re-running this never overwrites a guide
+that was edited or hidden in the admin site. Use it only to bring in a brand-new document from Drive.
+The PNG copy next to each SOP flowchart (images/sops/*.png, used by "Download as Word", since Word can't show SVG)
+is kept when this runs; if a flowchart changes, save a new PNG of it next to the SVG (twice the SVG's size).
 """
 import csv
 import json
@@ -302,6 +308,10 @@ class Builder:
             for slug, anc in re.findall(r'\]\(/admin/guides/([a-z0-9-]+)(?:#([a-z0-9-]+))?\)', p['md']):
                 if slug not in anchors_ok or (anc and anc not in anchors_ok[slug]):
                     self.missing.append(f"{p['slug']}: link to {slug}#{anc} has no target")
+        # The PNG copies of the flowcharts (for "Download as Word") are not made by this build: keep them
+        sops_dir = os.path.join(OUT, 'images', 'sops')
+        keep_png = {n: open(os.path.join(sops_dir, n), 'rb').read() for n in os.listdir(sops_dir)
+                    if n.endswith('.png')} if os.path.isdir(sops_dir) else {}
         for d in (content, os.path.join(OUT, 'images')):
             if os.path.isdir(d):
                 shutil.rmtree(d)
@@ -310,6 +320,9 @@ class Builder:
         for name, svg in getattr(self, 'svgs', {}).items():
             with open(os.path.join(OUT, 'images', 'sops', name), 'w', encoding='utf-8') as f:
                 f.write(svg)
+        for name, data in keep_png.items():
+            with open(os.path.join(OUT, 'images', 'sops', name), 'wb') as f:
+                f.write(data)
         self.images({'sops': os.path.join(self.src, 'sops_and_manual', 'Allura_Website_SOPs_v0.2.md'),
                      'manual': os.path.join(self.src, 'sops_and_manual', 'Allura_Website_User_Manual_v0.2.md'),
                      'start': os.path.join(self.src, '00_Start_Here.md'),
@@ -366,6 +379,7 @@ def main():
         sys.exit(1)
     print(f"Built {len(b.pages)} guide pages ({n_charts} flowcharts as SVG, {n_fixes} text corrections) and {n_posts} social media posts "
           f"into {os.path.relpath(OUT, ROOT)}/")
+    print("Guides already in the database (Admin › Guides) are not changed; only new ones are added on the next app start.")
 
 
 if __name__ == '__main__':

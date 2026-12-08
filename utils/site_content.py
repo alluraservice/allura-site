@@ -4,11 +4,13 @@ Editable website content (Admin › Website Content).
 Text, lists and photos that used to be written into the page files are now stored in the
 `site_content` table, one row per section:
 
-    settings  - company contact details, offices, map links, social links, footer text
-    home      - Home page text
-    about     - About Us text, timeline and leaders
-    services  - Services page text
-    allubot   - Allura Bot greeting and the wording of its questions and answers
+    settings     - company contact details, offices, map links, social links, footer text
+    admin_links  - Google Drive folder links, Social media files and Brand Library links (admin site only;
+                   saved only by accounts with can_edit_admin_content, Dec 8 item 09)
+    home         - Home page text
+    about        - About Us text, timeline and leaders
+    services     - Services page text
+    allubot      - Allura Bot greeting and the wording of its questions and answers
 
 DEFAULTS below holds the content the website had before the editor existed. A section that was
 never saved in the admin site simply shows its default, so the website looks the same after this
@@ -24,7 +26,7 @@ import time
 from database.db_handler import _run
 
 CACHE_SECONDS = 20
-SECTIONS = ['settings', 'home', 'about', 'services', 'allubot']
+SECTIONS = ['settings', 'admin_links', 'home', 'about', 'services', 'allubot']
 
 DEFAULTS = {
     # ------------------------------------------------------------------ Site settings
@@ -48,6 +50,14 @@ DEFAULTS = {
         'satellite_map_url': "",
         'facebook_url': "https://www.facebook.com/profile.php?id=61589813960476",
         'linkedin_url': "https://www.linkedin.com/company/allura-enterprise/",
+        'footer_text': ("Allura Enterprise is a premier Philippine medical equipment distributor and service provider, "
+                        "delivering reliable radiology, imaging, and hospital infrastructure solutions nationwide."),
+    },
+
+    # ------------------------------------------------------------------ Admin links (Dec 8 item 09)
+    # Never shown on the public website. Only accounts with can_edit_admin_content can save this section
+    # (Website Content › Admin links); settings() still returns these keys, so pages read them as before.
+    'admin_links': {
         # Google Drive folder links for the admin site (Social Media & Drive and Guides pages). Never shown publicly.
         'drive_files_url': "",
         'drive_sops_url': "",
@@ -61,8 +71,6 @@ DEFAULTS = {
         # Shown on Admin › Social Media & Drive › Brand Library, grouped by section in this order. Filled once from
         # database/seed/brand_library.json by database/admin_schema.py (2026_11_28_brand_library).
         'brand_library': [],
-        'footer_text': ("Allura Enterprise is a premier Philippine medical equipment distributor and service provider, "
-                        "delivering reliable radiology, imaging, and hospital infrastructure solutions nationwide."),
     },
 
     # ------------------------------------------------------------------ Home
@@ -252,7 +260,11 @@ def get_content(section):
 
 
 def settings():
-    return get_content('settings')
+    """Site settings plus the admin links (Drive folders, Social media files, Brand Library), which have been a
+    section of their own since Dec 8 item 09 but are still read from here."""
+    s = get_content('settings')
+    s.update(get_content('admin_links'))
+    return s
 
 
 def save_content(section, value, saved_by=None):
