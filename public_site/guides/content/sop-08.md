@@ -2,12 +2,11 @@
 
 | SOP no. | SOP-08 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Brand Custodian (Allura) |
 | **Used by** | Everyone who saves website, brand or social media files |
 | **How often** | Every time a file is saved; folder review every quarter |
-| **User test** | Not needed |
-| **Related** | [SOP-09](/admin/guides/sop-09), [SOP-14](/admin/guides/sop-14) (folder ownership at turnover) |
+| **Related** | [SOP-09](/admin/guides/sop-09), [SOP-14](/admin/guides/sop-14) (folder ownership) |
 
 ## 1\. Purpose
 
@@ -49,7 +48,7 @@ The “Allura Website Files” folder in Google Drive and all its subfolders.
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
 | 1 | Share folders with Allura staff accounts only; avoid “Anyone with the link” except for a file that must be public, and remove it afterwards. |  |
-| 2 | At turnover (December 18, 2026), transfer ownership of the whole folder to an Allura-owned account ([SOP-14](/admin/guides/sop-14)). \[To confirm\] |  |
+| 2 | Keep the whole folder owned by an Allura-owned account, never by a personal account of someone outside Allura ([SOP-14](/admin/guides/sop-14)). |  |
 
 ## 6\. Checks
 
@@ -69,9 +68,3 @@ The “Allura Website Files” folder in Google Drive and all its subfolders.
 ## 8\. Records
 
 Quarterly folder review (date and changes) by the Brand Custodian.
-
-## 9\. Open points for the final version
-
-* Which Allura Google account owns the folder after turnover.
-
-* \_Archive subfolders or deletion of redundant files.

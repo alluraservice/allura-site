@@ -45,7 +45,7 @@ Every quote or service request sent from the website lands in Admin › Inquirie
 | 4 | After sending: can also move the status to In Progress or Resolved. |
 | 5 | **Send reply**. You should see “Reply sent to … and saved to the thread.” While website email is off, you see “Reply was saved to the thread but NOT emailed.” instead: send the same text from your own email. |
 
-| \[To confirm\]  Until the email service is switched on (C-03), you see “Reply was saved to the thread but NOT emailed”. Send the same text from the info@alluraenterpriseph.com mailbox, keeping the reference number in the subject. |
+| Note  If the reply can't be emailed, you see “Reply was saved to the thread but NOT emailed”. Send the same text from the info@alluraenterpriseph.com mailbox, keeping the reference number in the subject. |
 | :---- |
 
 ## 4.4 Printing an inquiry record or a quotation
@@ -63,7 +63,7 @@ Every quote or service request sent from the website lands in Admin › Inquirie
 | 5 | VAT inclusive, exclusive or exempt, then Validity (default 30 days), Delivery, Warranty, Payment terms and Notes. |
 | 6 | **Print / Save as PDF** opens the browser's print window: choose “Save as PDF” for a file or a printer to print. |
 
-| Important  Quotations printed from the website are for internal review until the Operations Team validates the format and terms (tracker item M4-06). Until then, send clients Allura's current approved quotation format. |
+| Important  The Operations Team checks the figures and terms of every quotation printed from the website before it is sent to a client. |
 | :---- |
 
 ## 4.5 Working on several inquiries, archiving and exporting

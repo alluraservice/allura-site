@@ -115,8 +115,8 @@ def layout(*args, **kwargs):
                        actions=[html.A(ui.ic("Open Drive folder", "external_link"), href=drive, target='_blank', rel='noopener',
                                        className="a-btn a-btn-light")] if drive else None),
         html.Div([
-            html.P("Draft v0.2 of the SOPs and User Manual. Google Drive keeps the master copy; these pages are "
-                   "updated from it.", className="text-muted mb-3"),
+            html.P("The standard operating procedures and the screen-by-screen User Manual for running the Allura "
+                   "website. Open a guide to read it, or print it as a PDF.", className="text-muted mb-3"),
             body,
         ], className="admin-container", style={'maxWidth': '1000px'}),
     ], className="admin-shell")
@@ -178,7 +178,7 @@ def page_layout(slug):
                 toc,
                 html.Article([
                     # Shown only on paper: the guide's name at the top of the first page
-                    html.Div([html.Div("Allura Enterprise · Website guides · v0.2 draft", className="gp-k"),
+                    html.Div([html.Div("Allura Enterprise · Website guides", className="gp-k"),
                               html.H1(_label(page)), html.Div(subtitle, className="gp-s") if subtitle else None],
                              className="guide-print-head"),
                     dcc.Markdown(md, className="guide-doc"),

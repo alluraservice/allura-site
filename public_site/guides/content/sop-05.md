@@ -2,11 +2,10 @@
 
 | SOP no. | SOP-05 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Admin(s) with “Can manage accounts” |
 | **Used by** | Admins with “Can manage accounts” or “Can grant access” |
 | **How often** | When someone joins, changes role or leaves; access review every quarter |
-| **User test** | Not needed |
 | **Related** | [SOP-01](/admin/guides/sop-01) (sign-in), [SOP-14](/admin/guides/sop-14) (access register for all systems) |
 
 ## 1\. Purpose
@@ -57,7 +56,7 @@ Admin › Accounts: inviting admins, roles, status, powers, password resets, dea
 | :---- | :---- | :---- |
 | 1 | On their last working day: **Manage** › Status **Inactive** › Save. | [6.3 Manage account ↗](/admin/guides/manual-6#s-6-3) |
 | 2 | Reassign their open inquiries ([SOP-03](/admin/guides/sop-03)), and remove their access to other systems ([SOP-14](/admin/guides/sop-14)). | [4.2 Triage ↗](/admin/guides/manual-4#s-4-2) |
-| 3 | After 30 days \[To confirm\], delete the account if not needed: **Manage** › **Delete account**. | [6.3 Manage account ↗](/admin/guides/manual-6#s-6-3) |
+| 3 | After 30 days, delete the account if not needed: **Manage** › **Delete account**. | [6.3 Manage account ↗](/admin/guides/manual-6#s-6-3) |
 
 ### D. Reset someone's password
 
@@ -93,9 +92,3 @@ Admin › Accounts: inviting admins, roles, status, powers, password resets, dea
 ## 8\. Records
 
 Accounts shows created date, last sign-in and password status. Each change is recorded in the access register ([SOP-14](/admin/guides/sop-14)).
-
-## 9\. Open points for the final version
-
-* Who holds “Can manage accounts” and “Can grant access” after turnover (C-09).
-
-* How long an inactive account is kept before deletion.

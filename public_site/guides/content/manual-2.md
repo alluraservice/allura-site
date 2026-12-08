@@ -38,5 +38,5 @@
 
 Open the link, enter and confirm a new password on the “Reset your password” page, then click **Set new password**.
 
-| \[To confirm\]  Until the website's email service is switched on (tracker item C-03), recovery emails can't be sent from the live site and you see “We couldn't send the recovery email right now.” Ask an admin with “Can manage accounts” to reset your password instead (section 6.3). |
+| Note  If the recovery email can't be sent, you see “We couldn't send the recovery email right now.” Ask an admin with “Can manage accounts” to reset your password instead (section 6.3). |
 | :---- |

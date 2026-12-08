@@ -2,11 +2,10 @@
 
 | SOP no. | SOP-02 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Website Administrator (Allura) |
 | **Used by** | Admins who maintain the catalog |
 | **How often** | As needed (new, changed or discontinued product); full catalog review every quarter |
-| **User test** | Yes, validated in the UAT on November 17, 2026 |
 | **Related** | [SOP-09](/admin/guides/sop-09) (photos), [SOP-12](/admin/guides/sop-12) (Allura Bot), [SOP-15](/admin/guides/sop-15) (announce new products) |
 
 ## 1\. Purpose
@@ -78,7 +77,7 @@ Adding, editing, hiding, showing and deleting items and their photos on Admin �
 
 * Names match the manufacturer's spelling exactly.
 
-* Every visible item has an approved photo, or Management accepted the standard icon (tracker item C-04).
+* Every visible item has an approved photo, or Management accepted the standard icon.
 
 * No prices on the website; prices go only in quotations ([SOP-03](/admin/guides/sop-03)).
 
@@ -96,10 +95,4 @@ Adding, editing, hiding, showing and deleting items and their photos on Admin �
 
 ## 8\. Records
 
-Catalog change log (date, item, change, approved by). \[To confirm\] Proposed: 04 Website Photos and Product Data › Master Database, new “Catalog Changes” tab.
-
-## 9\. Open points for the final version
-
-* Who approves new products before they go live.
-
-* Where manufacturer photos are stored before upload (proposed: 04 Website Photos and Product Data › Products).
+Catalog change log (date, item, change, approved by) in 04 Website Photos and Product Data › Master Database, “Catalog Changes” tab.

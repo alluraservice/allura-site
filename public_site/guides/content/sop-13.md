@@ -2,11 +2,10 @@
 
 | SOP no. | SOP-13 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Technical Maintainer |
 | **Used by** | Any Allura staff (reporting); Technical Maintainer (fixing) |
 | **How often** | Whenever something on the website or admin site is wrong |
-| **User test** | Not needed |
 | **Related** | [SOP-10](/admin/guides/sop-10), [SOP-11](/admin/guides/sop-11) |
 
 ## 1\. Purpose
@@ -38,7 +37,7 @@ Problems on the public website or admin site: a page not loading, broken images 
 | :---- | :---- | :---- |
 | 1 | Write down: the page address, what you did, what you expected, what happened, the exact message, date and time, device and browser. |  |
 | 2 | Take a screenshot. Never include passwords in the report. |  |
-| 3 | Send it to the Technical Maintainer. \[To confirm\] Proposed: a “Website issues” sheet in 06 Codes, plus a message to the Technical Maintainer. |  |
+| 3 | Log it in the “Website issues” sheet in 06 Codes and send a message to the Technical Maintainer. |  |
 
 ### B. Judge how urgent it is
 
@@ -73,7 +72,3 @@ Problems on the public website or admin site: a page not loading, broken images 
 ## 8\. Records
 
 Website issues sheet: date, reporter, page, problem, urgency, cause, fix, closed date.
-
-## 9\. Open points for the final version
-
-* Where issues are logged and how the Technical Maintainer is contacted after turnover.

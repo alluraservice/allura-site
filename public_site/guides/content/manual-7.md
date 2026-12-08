@@ -1,6 +1,6 @@
 # 7\. Website Content
 
-**New in this version.** Admin › Website Content lets Allura staff change the words, contact details and photos on the public website without editing code. Products stay in Items (chapter 3).
+Admin › Website Content lets Allura staff change the words, contact details and photos on the public website without editing code. Products stay in Items (chapter 3).
 
 | Tab | What it changes | Where it shows |
 | :---- | :---- | :---- |

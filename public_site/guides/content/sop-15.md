@@ -2,11 +2,10 @@
 
 | SOP no. | SOP-15 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Brand Custodian (Allura) |
 | **Used by** | Brand Custodian; Social Media Point Person; Website Administrator |
 | **How often** | Monthly plan; whenever the website changes in a way clients should know |
-| **User test** | Not needed |
 | **Related** | [SOP-02](/admin/guides/sop-02), [SOP-06](/admin/guides/sop-06), [SOP-07](/admin/guides/sop-07), [SOP-09](/admin/guides/sop-09) |
 
 ## 1\. Purpose
@@ -27,7 +26,7 @@ The content calendar, caption and hashtag rules, and the triggers that link webs
 
 ## 4\. Before you start
 
-* The captions sheet in 02 Social Media (add a “Calendar” tab). \[To confirm\]
+* The captions sheet in 02 Social Media (“Calendar” tab).
 
 ## 5\. Procedure
 
@@ -77,9 +76,3 @@ The content calendar, caption and hashtag rules, and the triggers that link webs
 ## 8\. Records
 
 The calendar tab and the captions sheet (what was posted, when, with the link).
-
-## 9\. Open points for the final version
-
-* Posting frequency Allura can sustain.
-
-* Who decides which website changes get a post.

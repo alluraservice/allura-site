@@ -2,11 +2,10 @@
 
 | SOP no. | SOP-09 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Brand Custodian (Allura) |
 | **Used by** | Anyone creating posts, presentations, documents, print, email or website photos |
 | **How often** | Every new material |
-| **User test** | Not needed |
 | **Related** | [SOP-06](/admin/guides/sop-06), [SOP-07](/admin/guides/sop-07), [SOP-08](/admin/guides/sop-08) |
 
 ## 1\. Purpose
@@ -76,7 +75,3 @@ Social posts, presentations, letters and documents, datasheets, print, emails, a
 ## 8\. Records
 
 Approved materials are saved in the right folder ([SOP-08](/admin/guides/sop-08)). Brand decisions go on Brand Bible page 70 (open decisions).
-
-## 9\. Open points for the final version
-
-* Who the Brand Custodian is (decision D7).

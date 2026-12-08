@@ -2,11 +2,10 @@
 
 | SOP no. | SOP-01 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Website Administrator (Allura) |
 | **Used by** | Everyone with an admin account |
 | **How often** | Every sign-in; password change at least every 6 months |
-| **User test** | Yes, validated in the UAT on November 17, 2026 |
 | **Related** | [SOP-05](/admin/guides/sop-05) (accounts), [SOP-14](/admin/guides/sop-14) (access register) |
 
 ## 1\. Purpose
@@ -66,7 +65,7 @@ The Login pop-up, My Account, password rules, password recovery and logging out.
 | 2 | Open the link within 60 minutes, set and confirm a new password, **Set new password**. | [2.3 Forgot password ↗](/admin/guides/manual-2#s-2-3) |
 | 3 | If the email can't be sent, ask an admin with “Can manage accounts” to reset it ([SOP-05](/admin/guides/sop-05) D). | [6.3 Manage account ↗](/admin/guides/manual-6#s-6-3) |
 
-| \[To confirm\]  Recovery emails can't be sent from the live site until the email service is switched on (tracker item C-03). |
+| Note  If the recovery email can't be sent, you see “We couldn't send the recovery email right now.” Ask an admin with “Can manage accounts” to reset your password ([SOP-05](/admin/guides/sop-05)). |
 | :---- |
 
 ### E. Sign out
@@ -83,7 +82,7 @@ The Login pop-up, My Account, password rules, password recovery and logging out.
 
 * Each admin's personal email on My Account is current.
 
-* The default admin password from the Milestone 3 report has been changed (tracker item C-01).
+* The default admin password has been changed.
 
 ## 7\. Troubleshooting
 
@@ -97,9 +96,3 @@ The Login pop-up, My Account, password rules, password recovery and logging out.
 ## 8\. Records
 
 The system records each admin's last sign-in and when the password was last changed (Accounts page).
-
-## 9\. Open points for the final version
-
-* Which devices the website person-in-charge uses for the admin site.
-
-* Whether a 6-month password change suits Allura.

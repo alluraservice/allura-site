@@ -2,7 +2,7 @@
 
 Allura's official pages are [Facebook](https://www.facebook.com/profile.php?id=61589813960476) and [LinkedIn](https://www.linkedin.com/company/allura-enterprise/). The post images are made in Google Slides (02 Social Media) and the captions are in the captions sheet “00\_Allura Launch Posts \+ Captions”.
 
-| \[To confirm\]  Facebook and LinkedIn change their menus often, and the screens depend on the account's page role. Screenshots for this chapter are added after the user test with the Social Media Point Person, using Allura's own page access. |
+| Note  Facebook and LinkedIn change their menus from time to time, and the options you see depend on your page role, so the steps below name each option instead of showing screenshots. |
 | :---- |
 
 ## 9.1 Downloading a post image
@@ -19,7 +19,7 @@ Allura's official pages are [Facebook](https://www.facebook.com/profile.php?id=6
 | 1 | Open the Allura Facebook page while acting as the page (or in Meta Business Suite). |
 | 2 | Create a post, add the PNG and paste the caption exactly as written in the captions sheet (column “Caption (copy as is)”). Check the link in the caption. |
 | 3 | Publish now, or choose the scheduling option and pick the date in the captions sheet. |
-| 4 | For the website launch post (Post 01), open the post's “…” menu and pin it to the top of the page. \[To confirm the exact menu wording.\] |
+| 4 | For the website launch post (Post 01), open the post's “…” menu and pin it to the top of the page. |
 
 ## 9.3 Posting or scheduling on LinkedIn
 
@@ -27,7 +27,7 @@ Allura's official pages are [Facebook](https://www.facebook.com/profile.php?id=6
 | :---- | :---- |
 | 1 | Open the Allura LinkedIn page in admin view and start a post as the page. |
 | 2 | Add the same PNG and paste the caption. |
-| 3 | Post now, or use the clock icon to schedule it. Feature or pin Post 01 at the top of the page if the option is available. \[To confirm.\] |
+| 3 | Post now, or use the clock icon to schedule it. Feature or pin Post 01 at the top of the page if the option is available. |
 
 ## 9.4 Updating the page covers
 
@@ -42,7 +42,7 @@ Allura's official pages are [Facebook](https://www.facebook.com/profile.php?id=6
 
 * Check comments and messages on both pages every working day.
 
-* Product, price or service questions: don't answer prices or specifications in public. Reply: “Thank you for your interest\! Please send us your request through our website at alluraenterpriseph.com/contact\_us so our team can assist you, or call \+63 917 770 1820.” \[To confirm wording.\]
+* Product, price or service questions: don't answer prices or specifications in public. Reply: “Thank you for your interest\! Please send us your request through our website at alluraenterpriseph.com/contact\_us so our team can assist you, or call \+63 917 770 1820.”
 
 * Complaints: acknowledge once in public, continue in a private message, inform Management the same day. Don't delete critical comments; hide only spam or offensive ones.
 

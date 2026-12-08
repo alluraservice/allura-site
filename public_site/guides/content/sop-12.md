@@ -2,11 +2,10 @@
 
 | SOP no. | SOP-12 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Brand Custodian (wording); Technical Maintainer (new questions) |
 | **Used by** | Brand Custodian; Website Administrator; Technical Maintainer |
 | **How often** | Whenever products, services or contact details change; review every quarter |
-| **User test** | Not needed |
 | **Related** | [SOP-06](/admin/guides/sop-06), [SOP-10](/admin/guides/sop-10) |
 
 ## 1\. Purpose
@@ -78,7 +77,3 @@ Allura Bot, the menu-based quick guide in the bottom-right corner of the website
 ## 8\. Records
 
 Website Content keeps each save with date and name; code changes are in the change log ([SOP-10](/admin/guides/sop-10)).
-
-## 9\. Open points for the final version
-
-* Frequently asked questions from Allura staff that Allura Bot should answer.

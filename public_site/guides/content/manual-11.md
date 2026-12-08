@@ -10,15 +10,15 @@ For the Technical Maintainer. Code: GitHub › alluraservice/allura-site (branch
 | public\_site/app.py | The Dash app (gunicorn runs app:app, see Procfile) |
 | public\_site/commonmodules.py | Public navbar (top green bar), Login pop-up, footer |
 | public\_site/admin\_commonmodules.py | Admin menu and Logout |
-| public\_site/pages/ | One file per page; pages/admin/ for the admin site, including website\_content.py (new) |
+| public\_site/pages/ | One file per page; pages/admin/ for the admin site, including website\_content.py |
 | public\_site/allubot.py | Allura Bot question tree (TREE) and logic |
 | public\_site/print\_docs.py | Printed inquiry records and quotations |
-| utils/site\_content.py (new) | Website Content storage, the original content (DEFAULTS), undo and restore |
+| utils/site\_content.py | Website Content storage, the original content (DEFAULTS), undo and restore |
 | utils/mailer.py, media.py, security.py | Outgoing email; photo uploads; password rules and hashing |
 | database/ | dbconnect.py (connection), db\_handler.py (queries), admin\_schema.py (tables added at start-up) |
 | assets/ | css/ (00 to 09, loaded in name order), icons/, pictures/, fonts/, js/ |
 
-## 11.2 Where website content lives now
+## 11.2 Where website content lives
 
 | Content | Changed in |
 | :---- | :---- |
@@ -45,7 +45,7 @@ For the Technical Maintainer. Code: GitHub › alluraservice/allura-site (branch
 | :---- | :---- |
 | 1 | git pull, make one change, test it at computer and phone width (about 390 px in the browser's developer tools). |
 | 2 | git add &lt;files&gt;, git commit \-m "clear message", git push (branch main). |
-| 3 | Render deploys main automatically if Auto-Deploy is on \[To confirm\]; otherwise Manual Deploy › Deploy latest commit (Render account holder). |
+| 3 | Render deploys main automatically if Auto-Deploy is on; otherwise Manual Deploy › Deploy latest commit (Render account holder). |
 | 4 | When the deploy is live, check the changed pages (hard-refresh with Ctrl+F5). |
 | 5 | If it broke: git revert &lt;commit id&gt;, git push. Or redeploy the previous successful deploy in Render. |
 

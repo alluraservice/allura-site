@@ -4,8 +4,7 @@
 
 | Folder (Allura Website Files ›) | What goes there |
 | :---- | :---- |
-| 99 Project Files › Planning | Plans, proposals and the social media plan |
-| 01 Progress Reports | Milestone reports and the monthly inquiry reports (section 5.2) |
+| 01 Progress Reports | The monthly inquiry reports (section 5.2) |
 | 02 Formality Files | Contracts, agreements and other formal documents |
 | 03 Deliverables | Final deliverables handed over to Allura |
 | 04 Website Photos and Product Data | Master Database, product and service files and photos |

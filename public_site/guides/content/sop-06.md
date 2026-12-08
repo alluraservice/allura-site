@@ -2,11 +2,10 @@
 
 | SOP no. | SOP-06 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Brand Custodian (Allura) |
 | **Used by** | Brand Custodian; Website Administrator; Technical Maintainer for code changes |
 | **How often** | As needed; all pages reviewed every quarter |
-| **User test** | Yes (new feature), refined with the website person-in-charge |
 | **Related** | [SOP-09](/admin/guides/sop-09) (photos and wording), [SOP-12](/admin/guides/sop-12) (Allura Bot), [SOP-15](/admin/guides/sop-15) (announce changes) |
 
 ## 1\. Purpose
@@ -17,7 +16,7 @@ Keep company information on the website (contact details, offices, About Us, Hom
 
 Everything editable in Admin › Website Content: Site settings, Home, About Us and Services. Products are in [SOP-02](/admin/guides/sop-02), Allura Bot wording in [SOP-12](/admin/guides/sop-12). Layout changes, new sections or new pages are code changes ([SOP-10](/admin/guides/sop-10)).
 
-| New  Before this version, every text change on these pages needed a code change. Now the Brand Custodian (or an admin they delegate) makes it in the admin site, and one change to the phone, email or offices updates the top bar, footer, Contact Us, Allura Bot, printed letterhead, reply signatures and email footers together. |
+| Good to know  Text changes on these pages are made in the admin site, with no code changes, by the Brand Custodian (or an admin they delegate). One change to the phone, email or offices updates the top bar, footer, Contact Us, Allura Bot, printed letterhead, reply signatures and email footers together. |
 | :---- |
 
 ## 3\. Roles and responsibilities
@@ -45,7 +44,7 @@ Everything editable in Admin › Website Content: Site settings, Home, About Us 
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | Write the request: page, what to change, exact new text or photo, reason. \[To confirm\] Proposed: a “Website change requests” sheet in 01 SOPs and User Manuals. |  |
+| 1 | Write the request in the “Website change requests” sheet in 01 SOPs and User Manuals: page, what to change, exact new text or photo, reason. |  |
 | 2 | The Brand Custodian approves or returns it within 2 working days; Management approves company facts. |  |
 
 ### B. Make the change in Website Content
@@ -75,14 +74,11 @@ Everything editable in Admin › Website Content: Site settings, Home, About Us 
 
 * The same phone, email and office addresses appear everywhere (top bar, footer, Contact Us, letterhead, emails, Allura Bot).
 
-* No reply-time promises and no privacy-policy references until Allura publishes one.
+* No reply-time promises and no privacy-policy references unless Allura has published a privacy policy.
 
 * Text follows the Brand Bible voice (Professional & Relational); facts are current and provable.
 
 * Photos are real and consented; stock photos only as blurred green backgrounds ([SOP-09](/admin/guides/sop-09)).
-
-| \[To confirm\]  The top bar and footer show “BGC, Taguig City” while Contact Us and the letterhead show Legazpi City and Bacoor. Decision D4 (official office list) settles it; then update Site settings once. |
-| :---- |
 
 ## 7\. Troubleshooting
 
@@ -96,11 +92,3 @@ Everything editable in Admin › Website Content: Site settings, Home, About Us 
 ## 8\. Records
 
 The admin site keeps every save with date and name (status line, and the site\_content\_history table). Keep the approved request with the change.
-
-## 9\. Open points for the final version
-
-* Who besides the Brand Custodian may save in Website Content.
-
-* Who approves company facts.
-
-* Where change requests are logged.

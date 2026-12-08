@@ -2,11 +2,10 @@
 
 | SOP no. | SOP-04 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Website Administrator (Allura) |
 | **Used by** | Admins; Management |
 | **How often** | Dashboard daily; report on the first working day of the month |
-| **User test** | Yes, validated in the UAT on November 17, 2026 |
 | **Related** | [SOP-03](/admin/guides/sop-03) (inquiries) |
 
 ## 1\. Purpose
@@ -50,7 +49,7 @@ The admin Home page and Admin › Reports & Analytics, including saving the repo
 | 1 | On the first working day, choose the period, **Print report**, save as PDF named YYYY-MM\_Allura\_Inquiry\_Report.pdf. | [5.2 Monthly PDF ↗](/admin/guides/manual-5#s-5-2) |
 | 2 | Save it in 01 Progress Reports › Monthly Inquiry Reports and send the link to Management with two or three lines on what changed. |  |
 
-| \[To confirm\]  There is no “Last month” period yet: use “This month” on the last working day, or “Last 30 days” on the first working day. |
+| Tip  For a full calendar month, use “This month” on the last working day, or “Last 30 days” on the first working day. |
 | :---- |
 
 ## 6\. Checks
@@ -69,8 +68,4 @@ The admin Home page and Admin › Reports & Analytics, including saving the repo
 
 ## 8\. Records
 
-\[To confirm\] 01 Progress Reports › Monthly Inquiry Reports.
-
-## 9\. Open points for the final version
-
-* Who in Management receives the report, and in what form (link, PDF, printed).
+The monthly PDF reports, kept in 01 Progress Reports › Monthly Inquiry Reports.

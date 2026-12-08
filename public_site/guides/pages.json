@@ -46,8 +46,8 @@
     "title": "Who keeps it current"
    },
    {
-    "id": "h-where-it-fits-in-the-project",
-    "title": "Where it fits in the project"
+    "id": "h-where-it-is-kept",
+    "title": "Where it is kept"
    }
   ],
   "anchors": [
@@ -56,7 +56,6 @@
    "h-table-of-contents",
    "h-about-these-sops",
    "h-how-to-use-an-sop",
-   "h-draft-status-and-user-testing",
    "h-roles-used-in-these-sops",
    "h-key-links",
    "h-how-the-sops-fit-together",
@@ -67,7 +66,7 @@
    "h-what-it-contains",
    "h-how-to-use-it",
    "h-who-keeps-it-current",
-   "h-where-it-fits-in-the-project"
+   "h-where-it-is-kept"
   ]
  },
  {
@@ -109,10 +108,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -129,8 +124,7 @@
    "h-e-sign-out",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -172,10 +166,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -192,8 +182,7 @@
    "h-e-delete-an-item-permanent",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -235,10 +224,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -256,8 +241,7 @@
    "h-f-close-archive-and-export",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -299,10 +283,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -317,8 +297,7 @@
    "h-c-monthly-save-and-share-the-report",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -360,10 +339,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -380,8 +355,7 @@
    "h-e-quarterly-access-review-january-april-july-october",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -423,10 +397,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -442,8 +412,7 @@
    "h-d-changes-that-need-code",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -485,10 +454,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -504,8 +469,7 @@
    "h-d-comments-and-messages-every-working-day",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -547,10 +511,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -565,8 +525,7 @@
    "h-c-sharing-and-ownership",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -608,10 +567,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -626,8 +581,7 @@
    "h-c-check-and-approve",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -669,10 +623,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -690,8 +640,7 @@
    "h-f-quarterly-maintenance",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -733,10 +682,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -746,7 +691,7 @@
    "s-3",
    "s-4",
    "s-5",
-   "h-a-know-the-plan-limits-to-confirm-the-plans-in-use",
+   "h-a-know-the-hosting-setup",
    "h-b-monitor-the-site",
    "h-c-back-up-the-database-weekly",
    "h-d-test-a-restore",
@@ -755,8 +700,7 @@
    "h-g-keep-settings-safe",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -798,10 +742,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -817,8 +757,7 @@
    "h-d-test-after-any-change",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -860,10 +799,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -878,17 +813,16 @@
    "h-c-fix-check-and-close",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
   "slug": "sop-14",
   "group": "sop",
-  "title": "Access Register and Turnover of Accounts",
+  "title": "Access Register and Account Handover",
   "number": "SOP-14",
   "owner": "Allura Management",
-  "often": "When people change; quarterly; at turnover",
+  "often": "When people change; quarterly",
   "sections": [
    {
     "id": "s-1",
@@ -921,14 +855,10 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
-   "h-sop-14-access-register-and-turnover-of-accounts",
+   "h-sop-14-access-register-and-account-handover",
    "s-1",
    "s-2",
    "s-3",
@@ -937,11 +867,10 @@
    "h-a-keep-the-register",
    "h-b-someone-joins-changes-role-or-leaves",
    "h-c-quarterly-review",
-   "h-d-turnover-from-the-developer-december-18-2026",
+   "h-d-handover-when-a-developer-or-account-holder-leaves",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -983,10 +912,6 @@
    {
     "id": "s-8",
     "title": "8. Records"
-   },
-   {
-    "id": "s-9",
-    "title": "9. Open points for the final version"
    }
   ],
   "anchors": [
@@ -1002,8 +927,7 @@
    "h-d-review",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  },
  {
@@ -1041,8 +965,8 @@
     "title": "Who keeps it current"
    },
    {
-    "id": "h-where-it-fits-in-the-project",
-    "title": "Where it fits in the project"
+    "id": "h-where-it-is-kept",
+    "title": "Where it is kept"
    }
   ],
   "anchors": [
@@ -1056,7 +980,7 @@
    "h-what-it-contains",
    "h-how-to-use-it",
    "h-who-keeps-it-current",
-   "h-where-it-fits-in-the-project"
+   "h-where-it-is-kept"
   ]
  },
  {
@@ -1350,7 +1274,7 @@
    },
    {
     "id": "s-11-2",
-    "title": "11.2 Where website content lives now"
+    "title": "11.2 Where website content lives"
    },
    {
     "id": "s-11-3",
@@ -1427,8 +1351,8 @@
     "title": "Who keeps it current"
    },
    {
-    "id": "h-where-it-fits-in-the-project",
-    "title": "Where it fits in the project"
+    "id": "h-where-it-is-kept",
+    "title": "Where it is kept"
    },
    {
     "id": "h-contents",
@@ -1442,7 +1366,7 @@
    "h-what-it-contains",
    "h-how-to-use-it",
    "h-who-keeps-it-current",
-   "h-where-it-fits-in-the-project",
+   "h-where-it-is-kept",
    "h-contents",
    "s-1",
    "s-2",
@@ -1451,8 +1375,7 @@
    "s-5",
    "s-6",
    "s-7",
-   "s-8",
-   "s-9"
+   "s-8"
   ]
  }
 ]

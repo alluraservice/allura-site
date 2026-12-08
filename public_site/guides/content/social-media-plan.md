@@ -6,7 +6,7 @@ Read these first. Each link opens the exact SOP or User Manual section that appl
 
 * [**SOP-07 Social Media Posting and Page Care**](/admin/guides/sop-07): To know the step-by-step procedure for clearing, publishing and looking after posts on Facebook and LinkedIn.  
 * [**SOP-15 Content Planning and Website–Social Media Sync**](/admin/guides/sop-15): To find how the monthly content plan is made and which website changes should trigger a post.  
-* [**SOP-14 Access Register and Turnover of Accounts**](/admin/guides/sop-14): For reference on recording who holds admin access to each page (section 6 of this plan).  
+* [**SOP-14 Access Register and Account Handover**](/admin/guides/sop-14): For reference on recording who holds admin access to each page (section 6 of this plan).  
 * [**SOP-09 Making New Materials with the Brand Bible**](/admin/guides/sop-09): To know how post graphics are made from the brand templates.  
 * [**User Manual ch. 9 (Facebook and LinkedIn pages)**](/admin/guides/manual-9): To see how to download post images, post or schedule on each platform, update covers and handle comments.
 
@@ -39,22 +39,21 @@ Posting is event-driven: Allura posts when something real happens (an installati
 * **Approver**: Allura Management clears every post  
 * **Update when**: a channel is added, the approval flow changes, or profile details change
 
-## **Where it fits in the project**
+## **Where it is kept**
 
-Deliverable of the schedule row Social Media Plan (June 15 to 19, 2026), Phase 1\. Companion sheet: Profile Texts and Templates. Saved in 99 Project Files › Planning.
+Saved in 02 Social Media. Companion sheet: Profile Texts and Templates.
 
 ![Social Media Plan (v1.0): screenshot](/guides-img/plan/image1.png)
 
-| Allura Social Media Plan Facebook, LinkedIn and Google Search · Phase 1 deliverable · Version 1.0 |
+| Allura Social Media Plan Facebook, LinkedIn and Google Search · Version 1.0 |
 | :---- |
 
 **What this document is for:** *Explains why Allura is on social media, which channels it uses and for whom, what gets posted and when, how a post is approved, and who looks after the pages. The ready-to-use profile texts and post templates are in the companion sheet, Social Media Plan (Sheets).*
 
-| Project | Allura Enterprise Website and Social Media |
+| Covers | Allura Enterprise website and social media |
 | :---- | :---- |
 | **Prepared by** | Lorenz Miguel Gerolaga, Lead Systems Developer & Project Consultant |
-| **Schedule row** | Social Media Plan (Jun 15 – 19, 2026\) · Phase 1 |
-| **Version** | 1.0 · November 20, 2026 (first plan June 19, 2026\) |
+| **Version** | 1.0 · December 2026 |
 | **Official pages** | Facebook: facebook.com/profile.php?id=61589813960476 LinkedIn: linkedin.com/company/allura-enterprise |
 | **Related files** | Social Media Plan (Sheets): profile texts, branding matrices, post templates 02 Social Media: launch posts, captions and mockups [SOP-07](/admin/guides/sop-07) Social media posting (01 SOPs and User Manuals) |
 
@@ -75,8 +74,6 @@ Deliverable of the schedule row Social Media Plan (June 15 to 19, 2026), Phase 1
 **7\.**  Measuring results
 
 **8\.**  Paid features
-
-**9\.**  Status
 
 # **1\. Why Allura needs social media**
 
@@ -155,13 +152,4 @@ These numbers show whether the pages are building visibility, and are reviewed w
 | :---- | :---- |
 | Meta Verified for Business | Not needed now. Consider only if someone impersonates the page or Allura starts paid local ads. |
 | LinkedIn Premium Company Page | Not needed now. Consider when Allura needs visitor analytics or runs a large recruitment drive. |
-| Paid ads (boosting) | Not part of this plan. All growth is organic for the launch phase. |
-
-# **9\. Status (November 20, 2026\)**
-
-| Item | Status |
-| :---- | :---- |
-| Facebook and LinkedIn pages | Created October 12; linked from the website (Home and Contact Us) |
-| Launch set | 2 cover photos, 4 launch posts, captions and mockups ready since November 6 (02 Social Media) |
-| Management clearance | Waiting for clearance and a posting date (tracker M4-01) |
-| User testing | Finding files and adding a caption tested on November 17; Drive steps and wording to be added to the User Manual v1.0 |
+| Paid ads (boosting) | Not part of this plan. All growth is organic. |

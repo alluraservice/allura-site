@@ -2,11 +2,10 @@
 
 | SOP no. | SOP-03 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Website Administrator (Allura) |
 | **Used by** | Admins who answer clients; Sales; Operations |
 | **How often** | Every working day (check the Inbox at least once) |
-| **User test** | Yes, validated in the UAT on November 17, 2026 |
 | **Related** | [SOP-04](/admin/guides/sop-04) (reports), [SOP-07](/admin/guides/sop-07) (inquiries from social media) |
 
 ## 1\. Purpose
@@ -23,7 +22,7 @@ Inquiries from the three website forms (Contact Sales on a product page, the Ser
 | :---- | :---- |
 | Website Administrator | Checks the Inbox daily, acknowledges and assigns new inquiries, keeps statuses current. |
 | Assigned staff member | Handles the client, logs calls and visits as notes, prepares the quotation, resolves the inquiry. |
-| Operations Team | Validates the quotation format and commercial terms before website quotations are sent to clients (tracker item M4-06). |
+| Operations Team | Validates the quotation format and commercial terms before website quotations are sent to clients. |
 | Allura Management | Reviews the monthly report ([SOP-04](/admin/guides/sop-04)). |
 
 ## 4\. Before you start
@@ -60,7 +59,7 @@ Inquiries from the three website forms (Contact Sales on a product page, the Ser
 | 1 | **Reply by email**, pick a template if useful, edit it to fit the client. Never promise a reply time or a price in an email reply. | [4.3 Replies ↗](/admin/guides/manual-4#s-4-3) |
 | 2 | Check the subject (with the reference number) and **Send reply**. | [4.3 Replies ↗](/admin/guides/manual-4#s-4-3) |
 
-| \[To confirm\]  Until the email service is on (C-03), replies are saved but not emailed. Send the same reply from info@alluraenterpriseph.com with the reference number in the subject. |
+| Note  If a reply can't be emailed, you see “Reply was saved to the thread but NOT emailed”. Send the same reply from info@alluraenterpriseph.com with the reference number in the subject. |
 | :---- |
 
 ### D. Log calls, visits and decisions
@@ -77,7 +76,7 @@ Inquiries from the three website forms (Contact Sales on a product page, the Ser
 | 2 | For a quotation, check the addressee and wording, add each line with quantity and unit price, choose VAT, fill in validity, delivery, warranty and payment terms. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
 | 3 | **Print / Save as PDF** › Save as PDF. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
 
-| Important  Quotations printed from the website are for internal review until the Operations Team validates the format and terms (M4-06). Until then, send clients Allura's current approved quotation format. |
+| Important  The Operations Team checks the figures and terms of every quotation printed from the website before it is sent to a client. |
 | :---- |
 
 ### F. Close, archive and export
@@ -96,7 +95,7 @@ Inquiries from the three website forms (Contact Sales on a product page, the Ser
 
 * Every call or visit is logged as an internal note.
 
-* External quotations follow the validated format (M4-06).
+* Quotations sent to clients follow the format and terms approved by the Operations Team.
 
 * Client data is used only to answer the inquiry, never added to marketing lists without consent.
 
@@ -112,11 +111,3 @@ Inquiries from the three website forms (Contact Sales on a product page, the Ser
 ## 8\. Records
 
 Everything is kept in the inquiry thread (replies, notes, status changes). Monthly: CSV export and the monthly report ([SOP-04](/admin/guides/sop-04)).
-
-## 9\. Open points for the final version
-
-* Who receives and assigns new inquiries day to day.
-
-* Whether service requests go straight to the field engineers.
-
-* The Operations Team contact for quotation validation (M4-06).

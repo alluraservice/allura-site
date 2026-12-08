@@ -30,7 +30,7 @@ Admin › Accounts lists everyone who can sign in to the admin site. Two account
 | 5 | Account powers (only shown if you can grant access): leave both off unless Management approved them. |
 | 6 | **Send invite**. “Invite sent” means the person receives their login and temporary password by email. |
 
-| \[To confirm\]  Until the email service is switched on (C-03) you see “Account created, but the invite wasn't sent” and the temporary password is shown once on screen. Give it to the person privately (in person or by phone), never in a group chat. |
+| Note  If the invite email can't be sent, you see “Account created, but the invite wasn't sent” and the temporary password is shown once on screen. Give it to the person privately (in person or by phone), never in a group chat. |
 | :---- |
 
 ## 6.3 Changing, resetting, deactivating or deleting an account

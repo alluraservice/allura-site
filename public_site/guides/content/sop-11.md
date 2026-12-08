@@ -2,11 +2,10 @@
 
 | SOP no. | SOP-11 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Render & Domain Account Holder (Allura employee) |
 | **Used by** | Account holder; Technical Maintainer |
 | **How often** | Daily alert check; weekly backup; restore test monthly at first, then quarterly; domain renewal yearly |
-| **User test** | Not needed |
 | **Related** | [SOP-10](/admin/guides/sop-10), [SOP-13](/admin/guides/sop-13), [SOP-14](/admin/guides/sop-14) |
 
 ## 1\. Purpose
@@ -23,7 +22,7 @@ The Render web service and PostgreSQL database (live database allura\_db\_2y6q),
 | :---- | :---- |
 | Render & Domain Account Holder | Holds the Render and domain accounts, pays renewals, gives access to logs and settings. |
 | Technical Maintainer | Runs backups and restore tests, investigates outages. |
-| Allura Management | Decides on paid plans. |
+| Allura Management | Approves hosting plans. |
 
 ## 4\. Before you start
 
@@ -33,18 +32,18 @@ The Render web service and PostgreSQL database (live database allura\_db\_2y6q),
 
 ## 5\. Procedure
 
-### A. Know the plan limits \[To confirm the plans in use\]
+### A. Know the hosting setup
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | Free plan: the web service sleeps after 15 minutes without visitors (next visit takes about a minute); free databases expire 30 days after creation and have no backups; outgoing email is blocked. |  |
-| 2 | Recommendation for Management: paid plans for the web service and database before turnover (C-02, C-03). |  |
+| 1 | The website runs on Render: one web service for the site and one PostgreSQL database. The plan for each is shown in the Render dashboard. |  |
+| 2 | Allura Management approves any change of plan; the Render & Domain Account Holder makes it. |  |
 
 ### B. Monitor the site
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | An uptime monitor checks the site every 5 minutes and emails the Technical Maintainer and account holder when it's down \[To confirm: to be set up, C-02\]. On an alert, follow E. |  |
+| 1 | An uptime check (GitHub Actions) opens the website every 10 minutes; if the site doesn't answer, GitHub emails the repository owner. On an alert, follow E. |  |
 
 ### C. Back up the database (weekly)
 
@@ -76,7 +75,7 @@ The Render web service and PostgreSQL database (live database allura\_db\_2y6q),
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | Renew alluraenterpriseph.com at the start of Milestone 6 (November 23, 2026), then every year before expiry. \[To confirm registrar and expiry date\] |  |
+| 1 | Renew alluraenterpriseph.com every year before it expires. The Render & Domain Account Holder keeps the registrar and expiry date in the access register. |  |
 | 2 | Turn on auto-renew, keep a valid payment method, set a reminder 30 days before expiry. Don't change DNS records unless the Technical Maintainer asks. |  |
 
 ### G. Keep settings safe
@@ -91,24 +90,13 @@ The Render web service and PostgreSQL database (live database allura\_db\_2y6q),
 
 * Domain auto-renew on, expiry date recorded.
 
-* Paid-plan decision recorded before turnover.
-
 ## 7\. Troubleshooting
 
 | Problem | What to do |
 | :---- | :---- |
-| Slow to open in the morning | Normal on the free plan. |
 | pg\_dump connection refused or SSL error | Use the External (not Internal) Database URL; check the computer is online. |
 | Database “expired” notice | Restore the latest backup into a new database (E); upgrade the plan. |
 
 ## 8\. Records
 
-Upkeep log (Sheets): backups, restore tests, incidents, renewals. \[To confirm\] 06 Codes › Upkeep Log.
-
-## 9\. Open points for the final version
-
-* Render plans in use; who holds the Render and domain accounts.
-
-* Registrar and exact expiry date.
-
-* Paid-plan approval.
+Upkeep log in 06 Codes › Upkeep Log (Sheets): backups, restore tests, incidents, renewals.

@@ -4,7 +4,7 @@
 | :---- | :---- | :---- |
 | Incorrect email or password. | Login | Check spelling and Caps Lock; use Forgot password (2.3) or ask an admin to reset it (6.3). |
 | This account is inactive. Please contact an administrator. | Login | An admin with “Can manage accounts” sets your Status to Active (6.3). |
-| We couldn't send the recovery email right now. | Forgot password | Email service not on yet (C-03). Ask an admin to reset your password (6.3). |
+| We couldn't send the recovery email right now. | Forgot password | The email couldn't be sent. Ask an admin to reset your password (6.3). |
 | This link has expired or was already used | Reset password | Request a new link and use it within 60 minutes. |
 | Please sign in to continue… | Admin pages | Your session ended (tab closed). Sign in again. |
 | Choose a password different from your current one. | My Account | Pick a new password. |

@@ -2,11 +2,10 @@
 
 | SOP no. | SOP-07 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Social Media Point Person (Allura) |
 | **Used by** | Social Media Point Person; Brand Custodian; Management (clearance) |
 | **How often** | Each post (plan in [SOP-15](/admin/guides/sop-15)); comments every working day |
-| **User test** | Yes, validated in the UAT on November 17, 2026 |
 | **Related** | [SOP-09](/admin/guides/sop-09) (materials), [SOP-15](/admin/guides/sop-15) (calendar and captions), [SOP-03](/admin/guides/sop-03) (inquiries) |
 
 ## 1\. Purpose
@@ -92,11 +91,3 @@ Allura's official [Facebook](https://www.facebook.com/profile.php?id=61589813960
 ## 8\. Records
 
 The captions sheet records what was posted and when, with the link.
-
-## 9\. Open points for the final version
-
-* Who posts and replies, and how many people hold page admin access.
-
-* Exact Facebook and LinkedIn menu wording on Allura's pages (pin, schedule, cover).
-
-* The standard reply for inquiries in comments.

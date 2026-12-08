@@ -1,12 +1,11 @@
-# SOP-14  Access Register and Turnover of Accounts
+# SOP-14  Access Register and Account Handover
 
 | SOP no. | SOP-14 |
 | :---- | :---- |
-| **Version** | 0.2 · Tentative draft (November 13, 2026\) |
+| **Version** | 1.0 (December 2026) |
 | **Owner** | Allura Management |
 | **Used by** | Management; Render & Domain Account Holder; Brand Custodian; Social Media Point Person |
-| **How often** | When someone joins or leaves; quarterly review; once at turnover (December 18, 2026\) |
-| **User test** | Not needed |
+| **How often** | When someone joins or leaves; quarterly review |
 | **Related** | [SOP-05](/admin/guides/sop-05) (admin site accounts), [SOP-08](/admin/guides/sop-08), [SOP-11](/admin/guides/sop-11) |
 
 ## 1\. Purpose
@@ -26,7 +25,7 @@ Admin site, Google Drive (Allura Website Files), GitHub repository, Render, doma
 
 ## 4\. Before you start
 
-* The access register. \[To confirm\] Proposed: 08 Org Structure › Access Register (Sheets), restricted to Management.
+* The access register: 08 Org Structure › Access Register (Sheets), restricted to Management.
 
 ## 5\. Procedure
 
@@ -61,15 +60,15 @@ Admin site, Google Drive (Allura Website Files), GitHub repository, Render, doma
 | :---- | :---- | :---- |
 | 1 | Check every row against current staff; remove unneeded access; record the review date. |  |
 
-### D. Turnover from the developer (December 18, 2026\)
+### D. Handover when a developer or account holder leaves
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | Transfer ownership of Allura Website Files to the Allura-owned account ([SOP-08](/admin/guides/sop-08)). |  |
-| 2 | Move or confirm the GitHub repository under an Allura-owned account (C-08) and remove the developer's admin role unless Allura keeps him on call. |  |
-| 3 | Confirm Render and domain accounts are held by Allura employees only (the developer no longer has Render access). |  |
-| 4 | Change the default admin password and any password the developer knew (C-01); remove his admin-site account or set it Inactive. |  |
-| 5 | Hand over this SOP set and the User Manual; record the turnover in the register. |  |
+| 1 | Transfer ownership of any files they own in Allura Website Files to the Allura-owned account ([SOP-08](/admin/guides/sop-08)). |  |
+| 2 | Keep the GitHub repository under an Allura-owned account and remove their admin role, unless Allura keeps them on call. |  |
+| 3 | Confirm the Render and domain accounts are held by Allura employees only, and remove their access. |  |
+| 4 | Change any password they knew; remove their admin-site account or set it Inactive. |  |
+| 5 | Hand over the SOPs and the User Manual to the person taking over; record the handover in the register. |  |
 
 ## 6\. Checks
 
@@ -88,9 +87,3 @@ Admin site, Google Drive (Allura Website Files), GitHub repository, Render, doma
 ## 8\. Records
 
 The access register, with a dated row for every change and review.
-
-## 9\. Open points for the final version
-
-* Where the register lives and who in Management keeps it.
-
-* Whether the developer stays on call after turnover, and with what access.

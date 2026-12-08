@@ -1,14 +1,13 @@
 
 # Allura Website User Manual
 
-How to use the Allura admin site, website content, social media pages and project files
+How to use the Allura admin site, website content, social media pages and Google Drive files
 
-| Version | 0.2 · Tentative draft for the Milestone 5 review |
+| Version | 1.0 |
 | :---- | :---- |
-| **Date** | November 13, 2026 (final version due November 20, 2026\) |
+| **Date** | December 2026 |
 | **Prepared by** | Lorenz Miguel Gerolaga, Lead Systems Developer & Project Consultant |
-| **Companion document** | [Allura Website SOPs (v0.2)](/admin/guides/sops-about). The SOPs say what to do, who does it and when; this manual shows how, screen by screen. |
-| **Status** | Draft. Items marked \[To confirm\] are checked in the user test or with Management. |
+| **Companion document** | [Allura Website SOPs](/admin/guides/sops-about). The SOPs say what to do, who does it and when; this manual shows how, screen by screen. |
 
 ## Summary
 
@@ -37,9 +36,7 @@ The screenshots were taken from a test copy of the website with sample data (sam
 
 | Version | Date | Changes | By |
 | :---- | :---- | :---- | :---- |
-| 0.1 | Nov 13, 2026 | SOPs and manual in one draft document | Lorenz Miguel Gerolaga |
-| 0.2 | Nov 13, 2026 | User Manual split from the SOPs; annotated screenshots; chapter 7 (Website Content) and chapters 9 to 12 added | Lorenz Miguel Gerolaga |
-| 1.0 | Nov 20, 2026 (planned) | Final version after the user test and review |  |
+| 1.0 | December 2026 | First edition: chapters 1 to 12 | Lorenz Miguel Gerolaga |
 
 # **Comprehensive guide: Allura Website User Manual**
 
@@ -60,7 +57,7 @@ Read these first. Each link opens the exact SOP or User Manual section that appl
 * [**SOP-11 Hosting, Domain and Database Upkeep**](/admin/guides/sop-11): Chapter 11 has the backup, restore and settings steps used in this SOP.  
 * [**SOP-12 Allura Bot: Keeping Answers Correct**](/admin/guides/sop-12): Chapters 7.4 and 8 cover the Allura Bot wording and what visitors see.  
 * [**SOP-13 Reporting and Fixing Website Problems**](/admin/guides/sop-13): Chapter 12 lists the messages that usually start a problem report.  
-* [**SOP-14 Access Register and Turnover of Accounts**](/admin/guides/sop-14): Chapter 6 and section 9.5 show where account and page access is managed.  
+* [**SOP-14 Access Register and Account Handover**](/admin/guides/sop-14): Chapter 6 and section 9.5 show where account and page access is managed.  
 * [**SOP-15 Content Planning and Website–Social Media Sync**](/admin/guides/sop-15): Chapter 9 shows how planned posts are published.
 
 ## **About this file**
@@ -92,6 +89,6 @@ Each chapter starts with what the screen is for, then an annotated screenshot wh
 * **Update when**: a screen, button or message changes  
 * **Companion**: Allura Website SOPs
 
-## **Where it fits in the project**
+## **Where it is kept**
 
-Deliverable of SOPs Development & Staff Training (Phase 5\) and Code Integration & Turnover (Phase 6, chapter 11). Saved in 01 SOPs and User Manuals.
+Saved in 01 SOPs and User Manuals.
