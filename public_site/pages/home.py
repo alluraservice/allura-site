@@ -104,7 +104,7 @@ def layout(*args, **kwargs):
             ], className="know-item")
             for i, w in enumerate(c['why'], start=1)
         ], className="a-card know-grid"),
-        html.Div(html.A(ui.ic("Read our story", "book"), href="/about_us", className="a-btn a-btn-outline"), className="text-center mt-3"),
+        html.Div(html.A(ui.ic("Read our story", "book"), href="/about_us", className="a-btn a-btn-primary a-btn-lg"), className="text-center mt-3"),
     ], className="home-section")
 
     next_steps = html.Div([
