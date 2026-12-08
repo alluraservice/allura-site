@@ -3,6 +3,7 @@ from datetime import datetime, date
 
 from utils.ph_time import now_ph, to_ph
 from site_ui import ic, icon, named   # shared button icons (C-19)
+from site_ui import photo_slot   # square product photo slot (Dec 8 items 01-02)
 
 import dash_bootstrap_components as dbc
 from dash import Input, Output, clientside_callback, dcc, html

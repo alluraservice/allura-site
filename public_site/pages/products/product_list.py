@@ -134,8 +134,7 @@ def _tile(item):
     badges = [html.Span("Featured", className="chip chip-pending plain")] if item.get('is_featured') else []
     return html.Div(html.Div([
         dcc.Link([
-            html.Div(html.Img(src=ui.item_image_src(item.get('image_url')), alt=item["name"], className="item-card-img"),
-                     className="item-card-img-container"),
+            ui.photo_slot(ui.item_image_src(item.get('image_url')), alt=item["name"]),
             html.P(item["name"], className="item-card-title"),
         ], href=f"/product-details?id={item['id']}", className="item-card"),
         html.Div(badges, className="tile-badges"),

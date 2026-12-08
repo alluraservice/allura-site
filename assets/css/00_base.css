@@ -121,7 +121,8 @@ h1, h2, .page-hero h1, .hero-title { letter-spacing: -0.01em; }
 .site-container.narrow { max-width: 1040px; }
 .admin-container { max-width: 1680px; margin: 0 auto; padding: 22px 28px 40px; }
 
-/* The white "no photo" icon, tinted green so it shows on white cards */
+/* The white "no photo" icon, tinted green so it shows on white cards.
+   (Product photo slots style their own icon: .photo-slot-icon in 03_cards.css, skipped here by [class*="ico"].) */
 .site-shell img[src$="product_icon.svg"]:not([class*="ico"]),
 .admin-shell img[src$="product_icon.svg"]:not([class*="ico"]),
 .a-modal img[src$="product_icon.svg"]:not([class*="ico"]) {

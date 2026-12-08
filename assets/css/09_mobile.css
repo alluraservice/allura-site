@@ -46,7 +46,7 @@
     .catalog .item-col { flex: 0 0 50%; max-width: 50%; padding-left: 6px; padding-right: 6px; margin-bottom: 12px !important; }
     .catalog #items-grid-container, .catalog #adm-items-grid { margin-left: -6px; margin-right: -6px; }
     .item-card { padding: 12px; border-radius: 12px; }
-    .item-card-img-container { height: 110px; margin-bottom: 10px; }
+    .item-card .photo-slot { margin-bottom: 10px; padding: 6%; }
     .item-card-title { font-size: .84rem; }
     .item-tile .tile-badges { top: 8px; left: 8px; }
 

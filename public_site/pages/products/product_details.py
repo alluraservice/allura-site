@@ -114,8 +114,6 @@ def update_product_detail_page(search):
     category_name = item.get("category_name") or "Products"
     modality_name = item.get("modality_name") or "General"
     image_path = ui.item_image_src(item.get("image_url") or item.get("image"))
-    is_fallback = "product_icon" in image_path
-    img_class = "img-fluid rounded-4 shadow-sm product-icon" if is_fallback else "img-fluid rounded-4 shadow-sm"
 
     cat_href = ui.catalog_href('category', item.get('category_id'))
     mod_href = ui.catalog_href('modality', item.get('modality_id'))
@@ -134,8 +132,7 @@ def update_product_detail_page(search):
     details_body = html.Div([
         html.Div([
             html.Div([
-                html.Div([html.Img(src=image_path, alt=item_name, className=img_class)],
-                         className="p-3 bg-white rounded-4 border text-center")
+                ui.photo_slot(image_path, alt=item_name, cls="photo-slot-lg")
             ], className="col-lg-5 col-md-6 mb-4 mb-md-0"),
             html.Div([
                 html.H2(item_name, className="fw-bold mb-3"),

@@ -42,6 +42,20 @@ def item_image_src(raw):
     return f"/{raw.lstrip('/')}" if raw else FALLBACK_IMG
 
 
+def photo_slot(src, alt="", cls=""):
+    """Square product photo slot (Dec 8 items 01-02), used on the catalog cards, product details, admin item list,
+    admin item details and the item editor. Styles: .photo-slot in assets/css/03_cards.css.
+    - With a photo: white square, the photo scaled to fit with some padding (nothing cropped), so photos with a
+      white background and cut-outs with a transparent background both blend in, with no off-white box.
+    - Without a photo (no src, or the stored product_icon.svg placeholder): the Products icon, smaller and centred,
+      on the light brand-green tile."""
+    src = str(src or "").strip()
+    empty = not src or src.endswith(FALLBACK_IMG.rsplit('/', 1)[-1])
+    img = html.Img(src=FALLBACK_IMG if empty else src, alt=alt,
+                   className="photo-slot-icon" if empty else "photo-slot-img")
+    return html.Div(img, className=" ".join(filter(None, ["photo-slot", "is-empty" if empty else None, cls])))
+
+
 def is_visible(item):
     """Items an admin has hidden never appear on the public site."""
     return item.get('is_active') is not False

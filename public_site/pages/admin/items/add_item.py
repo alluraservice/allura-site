@@ -280,7 +280,7 @@ def render_preview(name, desc, category, modality, new_photo, current, cat_opts,
 
     if src:
         drop = html.Div([
-            html.Div(html.Img(src=src, alt=''), className="thumb"),
+            ui.photo_slot(src, cls="thumb"),
             html.Div([html.B(label), html.Span(sub), html.Div("Click or drop another photo to replace", className="a-help")],
                      className="meta"),
         ], className="photo-current")
@@ -296,7 +296,7 @@ def render_preview(name, desc, category, modality, new_photo, current, cat_opts,
     title = (name or '').strip() or "Item name"
     img = src or DEFAULT_ITEM_IMAGE
     card = html.Div([
-        html.Div(html.Img(src=img, alt=title, className="item-card-img"), className="item-card-img-container"),
+        ui.photo_slot(img, alt=title),
         html.P(title, className="item-card-title"),
     ], className="item-card")
 
@@ -304,7 +304,7 @@ def render_preview(name, desc, category, modality, new_photo, current, cat_opts,
         return next((o['label'] for o in (opts or []) if o['value'] == v and v != NONE), '—')
     text = (desc or '').strip() or "No description yet."
     detail = html.Div([
-        html.Div(html.Img(src=img, alt=''), className="img"),
+        ui.photo_slot(img, cls="img"),
         html.Div([
             html.H5(title),
             html.P(text if len(text) <= 180 else text[:180].rsplit(' ', 1)[0] + '…'),

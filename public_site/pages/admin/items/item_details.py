@@ -60,7 +60,6 @@ def update_admin_item_detail_page(search, _refresh):
     modality_name = item.get("modality_name", "General")
     image_path = ui.item_image_src(item.get("image_url"))
     is_fallback = "product_icon" in image_path
-    img_class = "img-fluid rounded-4 shadow-sm product-icon" if is_fallback else "img-fluid rounded-4 shadow-sm"
     active = item.get('is_active', True) is not False
 
     cat_href = f"/admin/items?type=category&id={item['category_id']}" if item.get('category_id') else "/admin/items"
@@ -93,8 +92,7 @@ def update_admin_item_detail_page(search, _refresh):
     details_body = html.Div([
         html.Div([
             html.Div([
-                html.Div([html.Img(src=image_path, alt=item_name, className=img_class)],
-                         className="p-3 bg-white rounded-4 border text-center")
+                ui.photo_slot(image_path, alt=item_name, cls="photo-slot-lg")
             ], className="col-lg-5 col-md-6 mb-4 mb-md-0"),
             html.Div([
                 html.H2(item_name, className="fw-bold mb-3 text-dark"),
