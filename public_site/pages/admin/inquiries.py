@@ -517,15 +517,18 @@ def _thread(iq, messages):
 @callback(
     Output('inq-folder', 'data'),
     Output({'type': 'inq-folder', 'folder': ALL}, 'className'),
+    Output('inq-active', 'data', allow_duplicate=True),
     Input({'type': 'inq-folder', 'folder': ALL}, 'n_clicks'),
     State({'type': 'inq-folder', 'folder': ALL}, 'id'),
     prevent_initial_call=True,
 )
 def choose_folder(_, ids):
+    """A folder (mailbox, channel, status, archived or label) shows its list. If an inquiry is open, it closes,
+    as with "Back to list", so the list of the chosen folder appears right away (Dec 8 feedback)."""
     if not _clicked():
         raise dash.exceptions.PreventUpdate
     chosen = ctx.triggered_id['folder']
-    return chosen, ["folder" + (" active" if i['folder'] == chosen else "") for i in ids]
+    return chosen, ["folder" + (" active" if i['folder'] == chosen else "") for i in ids], None
 
 
 # ---------------------------------------------------------------------
