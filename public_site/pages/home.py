@@ -82,7 +82,7 @@ def layout(*args, **kwargs):
                     html.Span(r["tag"], className="home-tag"),
                     html.H4(r["title"]),
                     html.P(r["text"]),
-                    html.Ul([html.Li(p) for p in lines(r["points"])], className="tick-list"),
+                    html.Ul([html.Li(p) for p in lines(r["points"])], className="point-list"),
                     html.A(ui.ic_after(r["link"][0]), href=r["link"][1], className="home-card-link"),
                 ], className="body"),
             ], className="a-card feature-card")

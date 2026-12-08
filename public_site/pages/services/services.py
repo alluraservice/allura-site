@@ -61,7 +61,7 @@ def layout(*args, **kwargs):
                     html.Span(ui.icon_img(f"/assets/icons/{a['icon']}"), className="feature-icon"),
                     html.H4(a["title"]),
                     html.P(a["text"]),
-                    html.Ul([html.Li(p) for p in lines(a.get("points"))], className="tick-list"),
+                    html.Ul([html.Li(p) for p in lines(a.get("points"))], className="point-list"),
                 ], className="body"),
             ], className="a-card feature-card")
             for a in areas_data
