@@ -12,7 +12,8 @@
 .report-head .meta { text-align: right; font-size: .78rem; color: var(--a-muted); line-height: 1.5; }
 .report-head .meta b { color: var(--a-ink); }
 .report-grid { display: grid; gap: 16px; margin-top: 16px; }
-.report-grid.kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.report-grid.kpis { grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 12px; }   /* --n = tiles chosen (item 10) */
+.report-grid.one { grid-template-columns: minmax(0, 1fr); }
 .report-grid.two { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 .report-grid.two-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .report-panel { border: 1px solid var(--a-line); border-radius: 14px; padding: 12px 14px; break-inside: avoid; min-width: 0; overflow: hidden; }
@@ -27,7 +28,7 @@
 .report-foot { display: flex; justify-content: space-between; margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--a-line-soft); font-size: .7rem; color: var(--a-faint); }
 .bar-inline { height: 6px; border-radius: 999px; background: var(--a-line-soft); overflow: hidden; min-width: 60px; }
 .bar-inline > div { height: 100%; background: var(--green); border-radius: 999px; }
-@media (max-width: 1200px) { .report-grid.kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1200px) { .report-grid.kpis { grid-template-columns: repeat(min(3, var(--n, 6)), minmax(0, 1fr)); } }
 @media (max-width: 900px) { .report-grid.two, .report-grid.two-even { grid-template-columns: 1fr; } }
 
 /* ---------- Print layout (body.printing-report is set by admin_print.js) ---------- */
@@ -36,7 +37,7 @@ body.printing-report .report-sheet {
     transform-origin: top left;
 }
 /* Always the desktop grid when printing, whatever the paper width */
-body.printing-report .report-grid.kpis { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+body.printing-report .report-grid.kpis { grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)) !important; }
 body.printing-report .report-grid.two { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) !important; }
 body.printing-report .report-grid.two-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
 /* A chart can never push the page wider than the paper */
@@ -61,3 +62,8 @@ body.printing-report .stat .v { font-size: 1.25rem; }
     body:has(.report-sheet) .admin-container { padding: 0 !important; margin: 0 !important; max-width: none !important; }
     .report-sheet, .report-panel { break-inside: avoid; page-break-inside: avoid; }
 }
+/* Customize report (Dec 8 item 10, pages/admin/analytics.py) */
+.an-custom-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; }
+.an-custom h6 { font-size: .9rem; color: var(--dark-green); }
+.an-custom .form-check { margin-bottom: 4px; font-size: .88rem; }
+@media (max-width: 700px) { .an-custom-grid { grid-template-columns: 1fr; } }

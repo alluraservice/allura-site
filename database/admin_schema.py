@@ -293,6 +293,11 @@ ADMIN_SCHEMA_STEPS = [
     );
     CREATE INDEX IF NOT EXISTS idx_admin_docs_history_slug ON admin_docs_history(slug);
     """,
+    # ---------- Dec 8 item 10: each account's last "Customize report" choice on Reports & Analytics
+    # ({"sections": [...], "figures": [...]}; NULL = the default report) ----------
+    """
+    ALTER TABLE accounts ADD COLUMN IF NOT EXISTS report_prefs JSONB;
+    """,
 ]
 
 
@@ -540,6 +545,18 @@ UPDATE site_content
    SET value = value - 'drive_files_url' - 'drive_sops_url' - 'drive_social_url' - 'drive_brand_url'
                      - 'social_files' - 'brand_library'
  WHERE key = 'settings';
+"""))
+
+# Dec 8 feedback: the Brand Bible link is called just "Brand Bible" (it was "Brand Bible v2.2 (Slides)").
+# Only renames that exact label, so a name changed in the admin site is left alone.
+ONE_TIME_UPDATES.append(("2026_12_08_brand_bible_label", """
+UPDATE site_content
+   SET value = jsonb_set(value, '{brand_library}', (
+           SELECT jsonb_agg(CASE WHEN e->>'label' = 'Brand Bible v2.2 (Slides)'
+                                 THEN jsonb_set(e, '{label}', '"Brand Bible"') ELSE e END ORDER BY n)
+             FROM jsonb_array_elements(value->'brand_library') WITH ORDINALITY AS t(e, n))),
+       updated_at = NOW()
+ WHERE key = 'admin_links' AND value->'brand_library' @> '[{"label": "Brand Bible v2.2 (Slides)"}]'::jsonb;
 """))
 
 

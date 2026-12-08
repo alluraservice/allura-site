@@ -599,6 +599,26 @@ def set_account_permissions(account_id, can_manage_accounts, can_grant_access, c
                 fetch='none', commit=True)
 
 
+def get_report_prefs(email):
+    """The account's last "Customize report" choice on Reports & Analytics (Dec 8 item 10), or None."""
+    if not email:
+        return None
+    v = _run("SELECT report_prefs FROM accounts WHERE LOWER(email) = LOWER(%s) ORDER BY id LIMIT 1;", [email], fetch='scalar')
+    if isinstance(v, str):
+        try:
+            v = json.loads(v)
+        except ValueError:
+            v = None
+    return v if isinstance(v, dict) else None
+
+
+def set_report_prefs(email, prefs):
+    if not email:
+        return False
+    return _run("UPDATE accounts SET report_prefs = %s::jsonb WHERE LOWER(email) = LOWER(%s);",
+                [json.dumps(prefs), email], fetch='none', commit=True)
+
+
 def get_content_editors():
     """Names of the active accounts that can edit SOPs, manuals and admin links (Dec 8 item 09), for the
     "ask … to change this" note shown to everyone else."""

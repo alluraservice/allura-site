@@ -48,6 +48,7 @@ ptyprocess==0.7.0
 pure_eval==0.2.3
 Pygments==2.20.0
 python-docx==1.2.0
+python-pptx==1.0.2
 python-dateutil==2.9.0.post0
 pytz==2026.3.post1
 pyzmq==27.1.0
@@ -67,6 +68,7 @@ urllib3==2.6.3
 wcwidth==0.8.2
 webencodings==0.5.1
 Werkzeug==3.1.8
+XlsxWriter==3.3.5
 yarg==0.1.9
 zipp==3.23.1
 gunicorn==23.0.0
