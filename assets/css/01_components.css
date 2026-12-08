@@ -195,6 +195,11 @@ body .dash-dropdown-clear { color: var(--a-muted); }
 body .dash-dropdown.a-select-sm { min-height: 34px; font-size: .8rem; }
 body .dash-dropdown.a-select-sm .dash-dropdown-trigger { min-height: 31px; padding: 0 10px; }
 @media (pointer: coarse) { body .dash-dropdown, body .dash-dropdown.a-select-sm { min-height: 44px; } }
+/* A single-choice list opens inside its own page, not at the end of it. The page-header text has an opening
+   animation (10_motion.css), which puts the header on its own layer, so the report or list below it would paint
+   over an open list (Reports › Period). While a list is open, its header (or animated card) is lifted above the page. */
+.page-hero:has(.dash-dropdown[data-state="open"]) { z-index: 50; }
+.reveal:has(.dash-dropdown[data-state="open"]) { position: relative; z-index: 50; }
 
 /* The open list */
 body .dash-dropdown-content {
