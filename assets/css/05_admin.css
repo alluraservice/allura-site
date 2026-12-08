@@ -17,20 +17,21 @@
 .inbox-main > .a-card { flex: 1 1 auto; min-height: 0; }
 
 .folders { padding: 10px 8px; overflow-y: auto; }
-.folders .a-section-title { padding: 10px 10px 4px; }
+.folders .a-section-title { padding: 10px 10px 4px; font-size: .64rem; }
 .folder {
     width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: transparent; text-align: left;
-    cursor: pointer; padding: 8px 12px; border-radius: 999px; color: var(--a-ink); font-family: var(--glacial); font-size: .88rem;
+    cursor: pointer; padding: 6px 10px; border-radius: 999px; color: var(--a-ink); font-family: var(--glacial); font-size: .8rem;
     transition: background .12s;
 }
 .folder:hover { background: var(--a-hover); }
 .folder.active { background: var(--a-select); color: var(--dark-green); font-weight: 600; }
-.folder .ico { width: 18px; text-align: center; color: var(--a-muted); font-size: .9rem; }
+.folder .ico { width: 16px; flex: none; text-align: center; color: var(--a-muted); font-size: .8rem; }
+.folder > span:nth-child(2) { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line per folder */
 .folder.active .ico { color: var(--green); }
-.folder .count { margin-left: auto; font-size: .74rem; font-weight: 700; color: var(--a-muted); font-variant-numeric: tabular-nums; }
+.folder .count { margin-left: auto; font-size: .7rem; font-weight: 700; color: var(--a-muted); font-variant-numeric: tabular-nums; }
 .folder.active .count { color: var(--dark-green); }
 .folder-divider { height: 1px; background: var(--a-line-soft); margin: 8px 10px; }
-.folder .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.folder .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .dot-product { background: #1d5f8f; } .dot-service { background: #c99700; } .dot-contact { background: var(--green); }
 
 .inq-list-card { display: flex; flex-direction: column; overflow: hidden; }
@@ -59,12 +60,12 @@
 .inq-c-who, .inq-c-text { min-width: 0; }
 .inq-c-when { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
 .inq-row-top { display: flex; align-items: center; gap: 6px; }
-.inq-row-top .name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--a-ink); }
+.inq-row-top .name { font-size: .86rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--a-ink); }
 .inq-row.unread .name { font-weight: 700; }
-.inq-row .when { font-size: .78rem; color: var(--a-muted); white-space: nowrap; }
+.inq-row .when { font-size: .74rem; color: var(--a-muted); white-space: nowrap; }
 .inq-row.unread .when { color: var(--dark-green); font-weight: 700; }
 .inq-row .refline { font-size: .7rem; color: var(--a-faint); font-family: Consolas, Menlo, monospace; letter-spacing: .03em; margin-top: 1px; }
-.inq-row .subject { font-size: .86rem; color: var(--a-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inq-row .subject { font-size: .82rem; color: var(--a-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .inq-row.unread .subject { color: var(--a-ink); }
 .inq-row-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; align-items: center; }
 .inq-row-tags .chip { font-size: .66rem; padding: 2px 7px; }
@@ -98,13 +99,13 @@
 .reader-controls .a-label, .handle-note .a-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; }
 .reader-body { padding: 16px 20px; }
 .detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 18px; margin-bottom: 16px; }
-.detail-grid .k { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--a-label-ink); font-weight: 600; }
-.detail-grid .v { font-size: .88rem; color: var(--a-ink); word-break: break-word; }
+.detail-grid .k { font-size: .64rem; text-transform: uppercase; letter-spacing: .08em; color: var(--a-label-ink); font-weight: 600; }
+.detail-grid .v { font-size: .82rem; color: var(--a-ink); word-break: break-word; }
 .detail-grid .v a { color: var(--green); }
 .message-card { border: 1px solid var(--a-line); border-radius: 12px; padding: 14px 16px; background: #fff; margin-bottom: 10px; }
 .message-card .mc-head { display: flex; justify-content: space-between; gap: 8px; font-size: .78rem; color: var(--a-muted); margin-bottom: 8px; }
 .message-card .mc-head b { color: var(--a-ink); }
-.message-card .mc-body { white-space: pre-wrap; line-height: 1.55; font-size: .9rem; }
+.message-card .mc-body { white-space: pre-wrap; line-height: 1.55; font-size: .84rem; }
 /* C-05: no coloured left bars; each card's header says who wrote it (client, reply, internal note) */
 .message-card.from-client { background: var(--white); }
 .message-card.reply { background: var(--a-hover); }
@@ -597,15 +598,15 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .reader-stack { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
 .reader-cards { display: flex; flex-direction: column; gap: 16px; }
 .reader-cards:empty { display: none; }
-.ip-card { background: var(--white); border: 1px solid var(--a-line); border-radius: var(--a-radius); padding: 20px 22px; min-width: 0; }
+.ip-card { background: var(--white); border: 1px solid var(--a-line); border-radius: var(--a-radius); padding: 18px 20px; min-width: 0; }
 .ip-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--a-line-soft); }
-.ip-head h6 { margin: 0; font-size: .95rem; color: var(--dark-green); }
+.ip-head h6 { margin: 0; font-size: .88rem; color: var(--dark-green); }
 .ip-head .handle-hint { margin-left: auto; text-align: right; }
 .ip-ico { flex: none; display: inline-flex; color: var(--green); }
 .ip-ico .btn-i { width: 20px; height: 20px; }
 .ip-body { min-width: 0; }
-.ip-body h3 { font-size: 1.2rem; margin: 0; line-height: 1.3; color: var(--dark-green); }
-.ip-body .sub { color: var(--a-muted); font-size: .84rem; margin-top: 3px; overflow-wrap: anywhere; }
+.ip-body h3 { font-size: 1.1rem; margin: 0; line-height: 1.3; color: var(--dark-green); }
+.ip-body .sub { color: var(--a-muted); font-size: .8rem; margin-top: 3px; overflow-wrap: anywhere; }
 .ip-body .sub a { color: var(--green); text-decoration: none; }
 .ip-body .sub a:hover { text-decoration: underline; }
 /* Pills: one line, same height; long text is cut with "…" (full text in the tooltip) */
@@ -662,4 +663,21 @@ body:has(.signin-page) .allubot-panel { display: none; }
     .inq-c-text { grid-column: 1 / -1; grid-row: 2; }
     .inq-c-when { grid-column: 2; grid-row: 1; }
     .reader-nav { padding: 8px 12px; }
+}
+
+/* Opening an inquiry, Previous / Next and Back to list (Dec 8): short slide-and-fade so the switch feels smooth.
+   inquiries.py hides the old inquiry (.inq-pending) and adds one of these classes when the new one arrives. */
+.inq-pending { opacity: 0; animation: inq-reveal 0s 1.2s forwards; }   /* shown anyway if the answer is slow */
+.inq-anim-open { animation: inq-in-up .24s cubic-bezier(.2, .7, .2, 1) both; }
+.inq-anim-next { animation: inq-in-right .24s cubic-bezier(.2, .7, .2, 1) both; }
+.inq-anim-prev { animation: inq-in-left .24s cubic-bezier(.2, .7, .2, 1) both; }
+.inq-anim-back { animation: inq-fade .2s ease-out both; }
+@keyframes inq-in-up    { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes inq-in-right { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes inq-in-left  { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes inq-fade     { from { opacity: 0; } to { opacity: 1; } }
+@keyframes inq-reveal   { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .inq-pending { opacity: 1; animation: none; }
+    .inq-anim-open, .inq-anim-next, .inq-anim-prev, .inq-anim-back { animation: none; }
 }

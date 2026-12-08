@@ -382,13 +382,17 @@ def layout():
         dcc.Store(id='inq-active', data=None),
         dcc.Store(id='inq-refresh', data=0),
         dcc.Store(id='inq-visible-ids', data=[]),
-        dcc.Store(id='inq-nav-ids', data=None),   # the list's order when an inquiry was opened (Previous / Next)
+        dcc.Store(id='inq-nav-ids', data=None),
+        dcc.Store(id='inq-anim-done'),   # the list's order when an inquiry was opened (Previous / Next)
         dcc.Store(id='inq-print-doc', data=None),
         dcc.Download(id='inq-download'),
         # Hidden frame the printable document is loaded into (see the clientside callback at the bottom)
-        html.Iframe(id='inq-print-frame', title="Print preview", className="no-print",
-                    style={'position': 'absolute', 'left': '-10000px', 'top': 0, 'width': '210mm', 'height': '297mm',
-                           'border': 0}),
+        # The A4-sized frame sits in a zero-size box that hides its overflow, so it never makes the page longer
+        # (it used to leave a blank band under the inbox). Its own A4 layout for printing is unchanged.
+        html.Div(html.Iframe(id='inq-print-frame', title="Print preview",
+                             style={'position': 'absolute', 'left': '-10000px', 'top': 0, 'width': '210mm', 'height': '297mm',
+                                    'border': 0}),
+                 className="no-print", style={'position': 'absolute', 'width': 0, 'height': 0, 'overflow': 'hidden'}),
         html.Div(id='inq-print-dummy', style={'display': 'none'}),
         _print_modal(),
 
@@ -761,20 +765,29 @@ def reader_navigate(_b, _p, _n, active_id, visible, snapshot, refresh):
 # is remembered when an inquiry opens and put back on "Back to list" (the list itself is never rebuilt for this).
 clientside_callback(
     """
-    function(activeId) {
+    function(activeId, navIds, visibleIds) {
         var list = document.querySelector('#inq-list-card .inq-list');
+        var prev = window.__inqShown || null;
+        window.__inqShown = activeId || null;
         if (activeId) {
             if (list && list.offsetParent !== null) { window.__inqListScroll = list.scrollTop; }
+            // Smoother switch (Dec 8): hide the old inquiry at once; the new one slides in when it arrives
+            // (inq_animate_in below). Up when opened from the list, from the right for Next, from the left for Previous.
+            var ids = navIds || visibleIds || [];
+            window.__inqAnim = !prev ? 'open' : (ids.indexOf(activeId) < ids.indexOf(prev) ? 'prev' : 'next');
+            var scroller = document.getElementById('inq-reader-scroll');
+            if (scroller && prev !== activeId) { scroller.classList.add('inq-pending'); }
             setTimeout(function () {
-                var r = document.getElementById('inq-reader-scroll'); if (r) { r.scrollTop = 0; }
                 var c = document.getElementById('inq-reader-card');
                 if (c && c.getBoundingClientRect().top < 0) { c.scrollIntoView({block: 'start'}); }
             }, 0);
             return [{'display': 'none'}, {}];
         }
         setTimeout(function () {
+            var card = document.getElementById('inq-list-card');
             var l = document.querySelector('#inq-list-card .inq-list');
             if (l) { l.scrollTop = window.__inqListScroll || 0; }
+            if (card && prev && window.inqAnimate) { window.inqAnimate(card, 'inq-anim-back'); }
         }, 0);
         return [{}, {'display': 'none'}];
     }
@@ -782,6 +795,37 @@ clientside_callback(
     Output('inq-list-card', 'style'),
     Output('inq-reader-card', 'style'),
     Input('inq-active', 'data'),
+    State('inq-nav-ids', 'data'),
+    State('inq-visible-ids', 'data'),
+)
+
+# When the opened inquiry's content arrives: show it with the animation chosen above (only after an open,
+# Previous or Next; autosave refreshes redraw the same inquiry without animating)
+clientside_callback(
+    """
+    function(_head) {
+        if (!window.inqAnimate) {
+            window.inqAnimate = function (el, cls) {
+                el.classList.remove('inq-anim-open', 'inq-anim-next', 'inq-anim-prev', 'inq-anim-back');
+                void el.offsetWidth;                           // restart the animation
+                el.classList.add(cls);
+                el.addEventListener('animationend', function done() {
+                    el.classList.remove(cls); el.removeEventListener('animationend', done);
+                });
+            };
+        }
+        var kind = window.__inqAnim;
+        var scroller = document.getElementById('inq-reader-scroll');
+        if (!kind || !scroller) { return window.dash_clientside.no_update; }
+        window.__inqAnim = null;
+        scroller.scrollTop = 0;
+        scroller.classList.remove('inq-pending');
+        window.inqAnimate(scroller, 'inq-anim-' + kind);
+        return kind;
+    }
+    """,
+    Output('inq-anim-done', 'data'),
+    Input('inq-reader-head', 'children'),
 )
 
 
