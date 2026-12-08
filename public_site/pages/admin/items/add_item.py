@@ -48,11 +48,11 @@ def layout():
             _field("Item name", dbc.Input(id='item-f-name', className="a-input", placeholder="e.g. Affiniti 70",
                                           maxLength=150), required=True),
             html.Div([
-                _field("Category", dbc.Select(id='item-f-category', className="a-input", value=NONE,
+                _field("Category", ui.select(id='item-f-category', className="a-input", value=NONE,
                                               options=[{'label': 'Choose a category', 'value': NONE}] +
                                                       [{'label': c['name'], 'value': str(c['id'])} for c in cats]),
                        required=True),
-                _field("Modality", dbc.Select(id='item-f-modality', className="a-input", value=NONE,
+                _field("Modality", ui.select(id='item-f-modality', className="a-input", value=NONE,
                                               options=[{'label': 'Choose a category first', 'value': NONE}]),
                        "The product list groups items by modality.", required=True),
             ], className="form-grid mt-3"),

@@ -56,7 +56,7 @@ def layout(*args, **kwargs):
                 [ui.icon_img(ui.entity_icon(t.get("icon"), t["name"], cat_fallback), class_name="side-ico"), t["name"]],
                 id={'type': 'filter-btn', 'filter_type': 'modality', 'target_id': str(t['id'])},
                 className="sidebar-row sidebar-modality-link btn bg-transparent text-start w-100"))
-            mobile_options.append({'label': f"   {t['name']}", 'value': f"modality|{t['id']}"})
+            mobile_options.append({'label': f"\u00a0\u00a0\u00a0\u00a0{t['name']}", 'value': f"modality|{t['id']}"})
 
     toolbar = html.Div([
         dbc.Input(type='text', placeholder='Search product', id='product_search_input', className='search-box', debounce=False),
@@ -65,7 +65,7 @@ def layout(*args, **kwargs):
 
     # Small screens hide the sidebar, so offer the same filters as a dropdown
     mobile_filter = html.Div(
-        dbc.Select(id='product-list-mobile-filter', options=mobile_options, value='all|none', className="a-input"),
+        ui.select(id='product-list-mobile-filter', options=mobile_options, value='all|none', className="a-input"),
         className="catalog-mobile-filter")
 
     return html.Div([

@@ -46,7 +46,7 @@ def layout(*args, **kwargs):
     toolbar = html.Div([
         ui.labeled("Search", dbc.Input(type='text', placeholder='Product name', id='adm-items-search', className='search-box',
                                        debounce=False), for_id='adm-items-search', cls="grow"),
-        ui.labeled("Show", dbc.Select(id='adm-items-visibility', value='all', className="a-input",
+        ui.labeled("Show", ui.select(id='adm-items-visibility', value='all', className="a-input",
                             options=[{'label': 'All items', 'value': 'all'},
                                      {'label': 'On website', 'value': 'visible'},
                                      {'label': 'Hidden', 'value': 'hidden'}]), for_id='adm-items-visibility', cls="fit-160"),

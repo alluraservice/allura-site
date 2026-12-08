@@ -33,7 +33,7 @@ def layout():
             "Inquiry demand, response performance and team workload.",
             crumbs=[ui.ADMIN_HOME, ("Reports & Analytics", None)], guide='manual-5',
             actions=[
-                ui.labeled("Period", dbc.Select(id='an-period', value='30d', className="a-input", style={'width': '170px'},
+                ui.labeled("Period", ui.select(id='an-period', value='30d', className="a-input", style={'width': '170px'},
                            options=[{'label': v, 'value': k} for k, v in PERIOD_LABELS.items()]), for_id='an-period', on_green=True),
                 html.Button(ui.ic("Print report", "print"), id='an-print', n_clicks=0, className="a-btn a-btn-light"),
             ],

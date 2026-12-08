@@ -139,6 +139,20 @@ def ic_after(label, name="chevron_right"):
     return [html.Span(label, className="btn-t"), icon(name, cls="btn-i btn-i-after")]
 
 
+def select(id, options=None, value=None, className="", style=None, placeholder=None, disabled=False, **kwargs):
+    """Allura-styled dropdown (Dec 8 item 07), used instead of dbc.Select everywhere.
+    dbc.Select is the browser's own <select>: its open list is drawn by the operating system (grey menu, system ticks)
+    and can't be styled. This is a dcc.Dropdown, which draws its own list, styled in 01_components.css (Allura font,
+    colours, radius, chevron, hover / focus / disabled). Takes the same arguments the pages gave dbc.Select:
+    - className: the old "a-input" is dropped; "form-select-sm" becomes the compact size "a-select-sm".
+    - style: applies to the dropdown's outer box, so a width set here sizes the whole control.
+    Values come back exactly as given in options (they are all strings in this site, as dbc.Select returned)."""
+    cls = ["a-select"] + [{"form-select-sm": "a-select-sm"}.get(c, c) for c in str(className or "").split() if c != "a-input"]
+    return dcc.Dropdown(id=id, options=options or [], value=value, placeholder=placeholder, disabled=disabled,
+                        clearable=False, searchable=False, className=" ".join(cls), style=style,
+                        maxHeight=kwargs.pop('maxHeight', 300), **kwargs)
+
+
 def named(label):
     """Keyword args for an icon-only button: the tooltip and the accessible name, e.g.
     html.Button(icon("trash"), className="a-btn a-btn-danger a-btn-sm a-btn-icon", **named("Delete category X"))."""

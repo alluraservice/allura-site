@@ -151,7 +151,7 @@ def page_layout(slug):
         crumbs = [ui.ADMIN_HOME, ("Help", "/admin/guides"), ("Guides", tab_href), (page.get('number') or page['title'], None)]
         back = ("Back to guides", tab_href)
     actions = [
-        ui.labeled("Paper size", dbc.Select(id='guide-paper', value='A4', className="a-input guide-paper",
+        ui.labeled("Paper size", ui.select(id='guide-paper', value='A4', style={'width': '130px'},
                    options=[{'label': 'A4', 'value': 'A4'}, {'label': 'Letter', 'value': 'letter'},
                             {'label': 'Legal', 'value': 'legal'}]), for_id='guide-paper', on_green=True),
         html.Button(ui.ic("Print / PDF", "print"), id='guide-print', n_clicks=0, className="a-btn a-btn-light",

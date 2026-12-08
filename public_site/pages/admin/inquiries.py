@@ -104,7 +104,7 @@ def _select(id_, options, placeholder=None, value=None, cls="a-input"):
            [o if isinstance(o, dict) else {'label': o, 'value': o} for o in options]
     if value is None:
         value = ANY if placeholder is not None else opts[0]['value']
-    return dbc.Select(id=id_, options=opts, value=value, className=cls)
+    return ui.select(id=id_, options=opts, value=value, className=cls)
 
 
 def _v(x):
@@ -169,7 +169,7 @@ def _print_modal():
         html.Div(id='inq-pr-total', className="pr-total"),
 
         html.Div([
-            _field("VAT", dbc.Select(id='inq-pr-vat', value='incl', className="a-input",
+            _field("VAT", ui.select(id='inq-pr-vat', value='incl', className="a-input",
                                      options=[{'label': "Prices are VAT inclusive", 'value': 'incl'},
                                               {'label': "Prices are VAT exclusive (add 12%)", 'value': 'excl'},
                                               {'label': "VAT exempt", 'value': 'exempt'}])),

@@ -241,7 +241,7 @@ def _add_window():
                                      placeholder="e.g. Event announcement (square)"), 'sm-add-name', full=True),
             _field("Google Slides link", dbc.Input(id='sm-add-url', className="a-input", placeholder="https://docs.google.com/presentation/…"),
                    'sm-add-url', "Open the file in Drive and copy the address from the browser's address bar.", full=True),
-            _field("Kind", dbc.Select(id='sm-add-grp', className="a-input", value='reusable',
+            _field("Kind", ui.select(id='sm-add-grp', className="a-input", value='reusable',
                                       options=[{'label': 'Reusable template', 'value': 'reusable'},
                                                {'label': 'Launch post', 'value': 'launch'}]), 'sm-add-grp'),
             _field("Size", dbc.Input(id='sm-add-size', className="a-input", maxLength=60, placeholder="1080 × 1080"), 'sm-add-size'),

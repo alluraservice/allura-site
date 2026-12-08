@@ -134,7 +134,6 @@ a:hover > .btn-i-after, .category-card:hover .btn-i-after, .modality-card:hover 
 .input-box { border-radius: 12px; padding: 10px 14px; font-size: .95rem; }
 .search-box { border-radius: 50px; padding: 10px 20px; max-width: 420px; }
 .a-input { border-radius: var(--a-radius-sm); padding: 8px 12px; font-size: .88rem; }
-.admin-shell .form-select.a-input, .form-select.a-input { padding-right: 32px; }
 .input-box:focus, .search-box:focus, .a-input:focus {
     outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,100,0,.12);
 }
@@ -150,6 +149,80 @@ textarea.a-input, textarea.input-box { resize: vertical; line-height: 1.5; }
     background: url('/assets/icons/search.svg') center / contain no-repeat; opacity: .45; pointer-events: none;
     filter: brightness(0); z-index: 1;   /* above the input, whatever input component is used */
 }
+/* ---------- Dropdowns (Dec 8 item 07) ----------
+   Every dropdown on both sites is a dcc.Dropdown (site_ui.select), so the open list is drawn by the page, not
+   the operating system, and follows the brand: Public Sans, the input border and radius, the Allura chevron,
+   light-green hover and selected rows, the same focus ring as text inputs and Neutral styling when disabled.
+   Dash adds its own dropdown CSS from JavaScript after this file loads, so these rules start with "body" to win,
+   and Dash's colour variables are pointed at the Allura tokens. The open list is moved to the end of the page,
+   so it is styled through .dash-dropdown-content, not through a parent class. */
+body {
+    --Dash-Fill-Interactive-Strong: var(--green);
+    --Dash-Fill-Interactive-Weak: var(--a-select);
+    --Dash-Fill-Inverse-Strong: var(--white);
+    --Dash-Fill-Disabled: var(--a-line-soft);
+    --Dash-Stroke-Strong: var(--a-line);
+    --Dash-Text-Strong: var(--a-ink);
+    --Dash-Text-Weak: var(--a-muted);
+    --Dash-Text-Disabled: var(--placeholder);
+    --Dash-Shading-Strong: rgba(8, 64, 8, .22);
+    --Dash-Shading-Weak: rgba(8, 64, 8, .10);
+}
+body .dash-dropdown {
+    font-family: var(--font-brand); font-size: .88rem; color: var(--a-ink); background: var(--white);
+    border: 1.5px solid var(--a-line); border-radius: var(--a-radius-sm); min-height: 40px;
+    transition: border-color .15s, box-shadow .15s;
+}
+body .dash-dropdown:hover:not(:disabled) { border-color: var(--placeholder); }
+body .dash-dropdown:focus, body .dash-dropdown:focus-visible, body .dash-dropdown[data-state="open"] {
+    border-color: var(--green); outline: none; box-shadow: 0 0 0 3px rgba(0, 100, 0, .12);
+}
+body .dash-dropdown:disabled {
+    opacity: 1; background: var(--st-neutral-bg); color: var(--st-neutral); border-color: var(--st-neutral-bg); cursor: not-allowed;
+}
+body .dash-dropdown-trigger { padding: 0 12px; min-height: 37px; gap: 8px; }
+body .dash-dropdown-value { font-weight: 400; }
+body .dash-dropdown-placeholder { color: var(--placeholder); }
+/* The Allura chevron instead of Dash's: chevron_down.svg drawn in Allura Green, turned up while the list is open */
+body .dash-dropdown-trigger-icon {
+    width: 18px; height: 18px; color: var(--green); background: currentColor;
+    -webkit-mask: url('/assets/icons/chevron_down.svg') center / contain no-repeat; mask: url('/assets/icons/chevron_down.svg') center / contain no-repeat;
+}
+body .dash-dropdown-trigger-icon path { display: none; }
+body .dash-dropdown:disabled .dash-dropdown-trigger-icon { color: var(--st-neutral); }
+body .dash-dropdown-clear { color: var(--a-muted); }
+/* Compact size (bulk actions bar) */
+body .dash-dropdown.a-select-sm { min-height: 34px; font-size: .8rem; }
+body .dash-dropdown.a-select-sm .dash-dropdown-trigger { min-height: 31px; padding: 0 10px; }
+@media (pointer: coarse) { body .dash-dropdown, body .dash-dropdown.a-select-sm { min-height: 44px; } }
+
+/* The open list */
+body .dash-dropdown-content {
+    font-family: var(--font-brand); font-size: .88rem; color: var(--a-ink); background: var(--white);
+    border: 1px solid var(--a-line); border-radius: 12px; padding: 4px; margin: 4px 0;
+    box-shadow: 0 16px 36px rgba(8, 64, 8, .16), 0 2px 6px rgba(8, 64, 8, .06);
+}
+body .dash-dropdown-option {
+    box-shadow: none; border-radius: 8px; padding: 9px 12px; gap: 8px; align-items: center; color: var(--a-ink);
+    transition: background .12s, color .12s;
+}
+body .dash-dropdown-option:hover, body .dash-dropdown-option:focus-within, body .dash-dropdown-option[data-highlighted] {
+    background: var(--a-hover); color: var(--dark-green);
+}
+body .dash-dropdown-option.selected { background: var(--a-select); color: var(--dark-green); font-weight: 600; }
+/* single choice: a small Allura check after the chosen row (the hidden radio stays for keyboard and screen readers) */
+body .dash-dropdown-option.selected:has(input[type="radio"])::after {
+    content: ""; margin-left: auto; flex: none; width: 16px; height: 16px; background: var(--green);
+    -webkit-mask: url('/assets/icons/check.svg') center / contain no-repeat; mask: url('/assets/icons/check.svg') center / contain no-repeat;
+}
+body .dash-dropdown-option:has(input[disabled]) { color: var(--placeholder); background: none; cursor: not-allowed; }
+body .dash-options-list-option-checkbox { accent-color: var(--green); width: 16px; height: 16px; }
+/* Search box and Select all / Deselect all in the multi-choice Labels list */
+body .dash-dropdown-search-container { border: 1.5px solid var(--a-line); border-radius: 8px; margin: 4px; }
+body .dash-dropdown-search-container:focus-within { border-color: var(--green); outline: none; box-shadow: 0 0 0 3px rgba(0, 100, 0, .12); }
+body .dash-dropdown-actions { border-color: var(--a-line-soft); padding: 6px 12px; }
+body .dash-dropdown-action-button { color: var(--green); font-family: var(--font-brand); }
+
 .form-grid, .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
 .form-grid .full, .form-row .full { grid-column: 1 / -1; }
 .form-check-input:checked { background-color: var(--green); border-color: var(--green); }

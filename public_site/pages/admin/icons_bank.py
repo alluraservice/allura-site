@@ -95,7 +95,7 @@ def layout(*args, **kwargs):
             upload,
             html.Div([
                 ui.search_box('#icon-grid-wrap', "Icon name, e.g. ultrasound or save…", 'icons-search'),
-                ui.labeled("Group", dbc.Select(id='icons-group', value='all', className="a-input",
+                ui.labeled("Group", ui.select(id='icons-group', value='all', className="a-input",
                                                options=[{'label': 'All icons', 'value': 'all'}] +
                                                        [{'label': n, 'value': k} for k, n in GROUPS]),
                            for_id='icons-group', cls="fit-160"),

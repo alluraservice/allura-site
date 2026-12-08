@@ -37,12 +37,12 @@ def _field(label, component, help_text=None, full=False):
 
 
 def _role_select(id_, value=None):
-    return dbc.Select(id=id_, options=[{'label': r, 'value': r} for r in ACCOUNT_ROLES],
+    return ui.select(id=id_, options=[{'label': r, 'value': r} for r in ACCOUNT_ROLES],
                       value=value or ACCOUNT_ROLES[1], className="a-input")
 
 
 def _status_select(id_, value='Active'):
-    return dbc.Select(id=id_, options=[{'label': s, 'value': s} for s in ('Active', 'Inactive')],
+    return ui.select(id=id_, options=[{'label': s, 'value': s} for s in ('Active', 'Inactive')],
                       value=value, className="a-input")
 
 
@@ -152,10 +152,10 @@ def layout():
                 html.Div([
                     ui.labeled("Search", html.Div(dbc.Input(id='acc-search', type='search', className="a-input", debounce=True,
                                        placeholder="Name or email…"), className="a-search"), for_id='acc-search', cls="grow"),
-                    ui.labeled("Role", dbc.Select(id='acc-f-role', className="a-input", value='all',
+                    ui.labeled("Role", ui.select(id='acc-f-role', className="a-input", value='all',
                                         options=[{'label': 'All roles', 'value': 'all'}] + [{'label': r, 'value': r} for r in ACCOUNT_ROLES]),
                              for_id='acc-f-role', cls="fit"),
-                    ui.labeled("Status", dbc.Select(id='acc-f-status', className="a-input", value='all',
+                    ui.labeled("Status", ui.select(id='acc-f-status', className="a-input", value='all',
                                         options=[{'label': 'Any status', 'value': 'all'}, {'label': 'Active', 'value': 'Active'},
                                                  {'label': 'Inactive', 'value': 'Inactive'},
                                                  {'label': 'Awaiting first login', 'value': 'pending'},
@@ -378,6 +378,7 @@ def create_new_account(n, name, email, contact, role, status, can_manage, can_gr
     Output('acc-manage-id', 'data'),
     Output('acc-manage-head', 'children'),
     Output('acc-m-role', 'value'),
+    Output('acc-m-role', 'options'),
     Output('acc-m-status', 'value'),
     Output('acc-m-personal-email', 'value'),
     Output('acc-m-contact', 'value'),
@@ -424,12 +425,16 @@ def open_manage(_o, _x, _c, me):
         no_grant = not me.get('grant')
         note = ("Only an admin who can grant access can change these." if no_grant
                 else "There must always be at least one active account that can grant access.")
-        return (True, a['id'], head, a.get('role') or ACCOUNT_ROLES[0], a.get('status') or 'Active',
+        # An older role that isn't in ACCOUNT_ROLES (e.g. "System Administrator / Developer") is added to the list,
+        # so the dropdown shows it and keeps it unless someone picks another role (Dec 8 item 07)
+        role = a.get('role') or ACCOUNT_ROLES[0]
+        roles = ACCOUNT_ROLES + ([role] if role not in ACCOUNT_ROLES else [])
+        return (True, a['id'], head, role, [{'label': r, 'value': r} for r in roles], a.get('status') or 'Active',
                 a.get('personal_email') or '', a.get('contact_number') or '',
                 bool(a.get('can_manage_accounts')), bool(a.get('can_grant_access')), pw, None,
                 no_manage, no_manage, no_manage, no_manage, no_grant, no_grant,
                 HIDE if no_manage else {}, note)
-    return (False,) + (no_update,) * 9 + (None,) + (no_update,) * 8
+    return (False,) + (no_update,) * 10 + (None,) + (no_update,) * 8
 
 
 @callback(

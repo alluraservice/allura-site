@@ -60,7 +60,7 @@ def _editor():
         ], className="mb-3"),
         html.Div([
             html.Label("Category", className="a-label", htmlFor='cat-ed-category'),
-            dbc.Select(id='cat-ed-category', className="a-input"),
+            ui.select(id='cat-ed-category', className="a-input"),
             html.Div("Choose another category to move this modality (its items move with it).", className="a-help"),
         ], id='cat-ed-category-wrap', className="mb-3"),
         html.Div([
