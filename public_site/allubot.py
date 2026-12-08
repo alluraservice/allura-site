@@ -343,8 +343,8 @@ def widget():
                 html.B("Allura Bot"),
                 html.Span([html.I(className="allubot-dot"), "Allura's help guide"]),
             ], className="allubot-head-text"),
-            html.Button("↺", id="allubot-reset", n_clicks=0, className="allubot-icon-btn", title="Start over", **{"aria-label": "Start over"}),
-            html.Button("×", id="allubot-close", className="allubot-icon-btn", title="Close", **{"aria-label": "Close chat"}),
+            html.Button(ui.icon("undo"), id="allubot-reset", n_clicks=0, className="allubot-icon-btn", title="Start over", **{"aria-label": "Start over"}),
+            html.Button(ui.icon("close"), id="allubot-close", className="allubot-icon-btn", title="Close", **{"aria-label": "Close chat"}),
         ], className="allubot-head"),
         html.Div(id="allubot-messages", className="allubot-messages", **{"aria-live": "polite"}),
         html.Div([
@@ -360,7 +360,7 @@ def widget():
 def _bubble(msg):
     if msg["role"] == "user":
         return html.Div(html.Div(msg["text"], className="allubot-bubble user"), className="allubot-row user")
-    links = [dcc.Link(label, href=href, className="allubot-link") for label, href in msg.get("links") or []]
+    links = [dcc.Link(ui.ic_after(label, "arrow_right"), href=href, className="allubot-link") for label, href in msg.get("links") or []]
     return html.Div([
         html.Span(html.Img(src=AVATAR, alt=""), className="allubot-avatar"),
         html.Div([
@@ -384,7 +384,7 @@ def render(store):
     current = store["path"][-1] if store["path"][-1] in TREE or store["path"][-1] == "main" else "main"
 
     options = [
-        html.Button([html.Span(_text(k)[0]), html.Span("›", className="arrow")],
+        html.Button([html.Span(_text(k)[0]), ui.icon("chevron_right", cls="btn-i arrow")],
                     id={"type": "allubot-opt", "key": k}, n_clicks=0, className="allubot-option")
         for k in _options_for(current)
     ]
