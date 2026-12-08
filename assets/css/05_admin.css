@@ -125,11 +125,16 @@
     .inbox { grid-template-columns: 180px minmax(0, 1fr); }
     .reader-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* The folders stay on the left down to tablet width (the list / open inquiry column has room since item 08);
+   only phones get them as one compact, scrollable row above the list. */
 @media (max-width: 1024px) {
+    .inbox { grid-template-columns: 180px minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
     .inbox { grid-template-columns: 1fr; height: auto; }
-    .folders { display: flex; overflow-x: auto; gap: 4px; padding: 8px; }
+    .folders { display: flex; align-items: center; overflow-x: auto; gap: 4px; padding: 8px; height: auto; }
     .folders .a-section-title, .folder-divider { display: none; }
-    .folder { width: auto; white-space: nowrap; }
+    .folder { width: auto; flex: none; white-space: nowrap; }
     .inq-list { max-height: 70vh; }
     .reader { min-height: 520px; }
 }
@@ -370,12 +375,7 @@ body:has(.signin-page) .allubot-panel { display: none; }
     .admin-layout .reader-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 992px) and (max-width: 1276px) {
-    .admin-layout .inbox { grid-template-columns: 1fr; height: auto; }
-    .admin-layout .folders { display: flex; overflow-x: auto; gap: 4px; padding: 8px; }
-    .admin-layout .folders .a-section-title, .admin-layout .folder-divider { display: none; }
-    .admin-layout .folder { width: auto; white-space: nowrap; }
-    .admin-layout .inq-list { max-height: 70vh; }
-    .admin-layout .reader { min-height: 520px; }
+    .admin-layout .inbox { grid-template-columns: 180px minmax(0, 1fr); }     /* folders stay on the left */
 }
 @media (min-width: 992px) and (max-width: 1352px) {
     .admin-layout .item-editor { grid-template-columns: 1fr; }
@@ -725,3 +725,38 @@ body:has(.signin-page) .allubot-panel { display: none; }
     .gd-details { grid-template-columns: 1fr; }
     .gd-details .form-field.wide { grid-column: auto; }
 }
+
+/* Website Content: read-only until "Edit" (Dec 8 feedback). The fields show what the website shows now, as plain
+   text boxes; the list and photo buttons appear only while editing. While editing, the other tabs are locked. */
+.wc-locked { border: 0; margin: 0; padding: 0; min-width: 0; }
+.wc-locked .a-input:disabled, .wc-locked textarea:disabled, .wc-locked input:disabled {
+    background: var(--a-bg); color: var(--a-ink); opacity: 1; cursor: default; -webkit-text-fill-color: var(--a-ink);
+}
+.wc-locked button, .wc-locked .wc-photo-tools > div:first-child, .wc-locked .wc-photo-tools .a-help { display: none !important; }
+.wc-tabs.is-editing .nav-link:not(.active) { opacity: .45; pointer-events: none; }
+
+/* Guide editor, word-processor mode (Dec 8 feedback): labelled buttons in groups, the guide shown as on its page */
+.gd-sticky { padding-bottom: 8px; }
+.gd-cmdbar { display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 8px 10px; background: var(--a-surface);
+             border: 1px solid var(--a-line); border-radius: var(--a-radius-sm); }
+.gd-cmd-group { display: flex; flex-wrap: wrap; gap: 4px; padding-right: 10px; border-right: 1px solid var(--a-line-soft); }
+.gd-cmd-group:last-child { border-right: 0; padding-right: 0; }
+.gd-cmd.is-on { background: var(--a-select); }
+.gd-tip { display: none; margin-top: 6px; font-size: .82rem; color: var(--dark-green); background: var(--a-hover);
+          border-radius: var(--a-radius-sm); padding: 6px 12px; }
+.gd-tip.show { display: block; }
+.gd-howto { margin-bottom: 12px; }
+.gd-details-card summary { cursor: pointer; font-weight: 600; color: var(--dark-green); font-size: .9rem; }
+.gd-details-card:not([open]) { padding-top: 12px; padding-bottom: 12px; }
+.gd-visual-card { max-width: 1000px; margin: 0 auto; }
+.gd-visual { min-height: 60vh; outline: none; caret-color: var(--green); }
+.gd-visual:focus { box-shadow: none; }
+.gd-visual-card:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px var(--a-select); }
+.gd-visual table td, .gd-visual table th { min-width: 60px; }
+.gd-visual img { cursor: default; }
+.gd-mode { display: flex; justify-content: flex-end; max-width: 1000px; margin: 0 auto; font-size: .84rem; color: var(--a-muted); }
+@media (max-width: 760px) {
+    .gd-cmd .btn-t { display: none; }                 /* icons only on phones; each keeps its tooltip */
+    .gd-cmd-group { padding-right: 6px; }
+}
+.gd-unsaved { display: none; } .gd-unsaved.show { display: inline-block; }

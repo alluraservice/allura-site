@@ -40,6 +40,7 @@ TABS = [('settings', 'Site settings'), ('admin_links', 'Admin links'), ('home', 
         ('services', 'Services'), ('allubot', 'Allura Bot')]
 # Item 09: tabs only accounts with "Can edit SOPs, manuals and links" can save (everyone else sees them read-only)
 RESTRICTED = {'admin_links'}
+HIDE = {'display': 'none'}
 TAB_NAMES = dict(TABS)
 VIEW_LINKS = {'settings': '/contact_us', 'admin_links': '/admin/social-media', 'home': '/home', 'about': '/about_us',
               'services': '/services', 'allubot': '/home'}
@@ -395,11 +396,16 @@ def layout(*args, **kwargs):
                            active_tab='settings', className="wc-tabs")]),
         html.Div([
             html.Div(id='wc-status', className="text-muted small"),
+            # Dec 8 feedback: fields are read-only until "Edit"; while editing, the other tabs are locked and the
+            # toolbar shows Undo / Restore / Cancel / Save instead (editor() switches them)
             html.Div([
                 html.A(ui.ic("View page", "external_link"), id='wc-view', href='/contact_us', target='_blank', className="a-btn a-btn-outline a-btn-sm"),
-                html.Button(ui.ic("Undo last save", "undo"), id='wc-undo', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
-                html.Button(ui.ic("Restore original", "restore"), id='wc-restore-open', n_clicks=0, className="a-btn a-btn-danger a-btn-sm"),
-                html.Button(ui.ic("Save changes", "save"), id='wc-save', n_clicks=0, className="a-btn a-btn-primary"),
+                html.Button(ui.ic("Undo last save", "undo"), id='wc-undo', n_clicks=0, className="a-btn a-btn-outline a-btn-sm", style=HIDE),
+                html.Button(ui.ic("Restore original", "restore"), id='wc-restore-open', n_clicks=0, className="a-btn a-btn-danger a-btn-sm", style=HIDE),
+                html.Button(ui.ic("Cancel", "close"), id='wc-cancel', n_clicks=0, className="a-btn a-btn-outline", style=HIDE,
+                            title="Discard the changes on this tab"),
+                html.Button(ui.ic("Save changes", "save"), id='wc-save', n_clicks=0, className="a-btn a-btn-primary", style=HIDE),
+                html.Button(ui.ic("Edit", "edit"), id='wc-edit', n_clicks=0, className="a-btn a-btn-primary"),
             ], className="d-flex flex-wrap gap-2 align-items-center"),
         ], className="wc-toolbar"),
         html.Div(id='wc-feedback'),
@@ -419,6 +425,7 @@ def layout(*args, **kwargs):
     return html.Div([
         dcc.Store(id='wc-drafts', data={}),
         dcc.Store(id='wc-current', data=None),
+        dcc.Store(id='wc-editing', data=False),
         header,
         html.Div([toolbar, html.Div(id='wc-form')], className="admin-container wc-shell"),
         restore_modal,
@@ -462,9 +469,14 @@ def toggle_restore(_o, _c, _y, tab):
     Output('wc-status', 'children'),
     Output('wc-feedback', 'children'),
     Output('wc-view', 'href'),
-    Output('wc-save', 'disabled'),
-    Output('wc-undo', 'disabled'),
-    Output('wc-restore-open', 'disabled'),
+    Output('wc-editing', 'data'),
+    Output('wc-edit', 'style'),
+    Output('wc-edit', 'disabled'),
+    Output('wc-cancel', 'style'),
+    Output('wc-save', 'style'),
+    Output('wc-undo', 'style'),
+    Output('wc-restore-open', 'style'),
+    Output('wc-tabs', 'className'),
     Input('wc-tabs', 'active_tab'),
     Input('wc-save', 'n_clicks'),
     Input('wc-undo', 'n_clicks'),
@@ -481,9 +493,12 @@ def toggle_restore(_o, _c, _y, tab):
     State('wc-current', 'data'),
     State('session-admin-email', 'data'),
     State('session-admin-name', 'data'),
+    Input('wc-edit', 'n_clicks'),          # (after the others, so ctx.inputs_list[7] is still the uploads)
+    Input('wc-cancel', 'n_clicks'),
+    State('wc-editing', 'data'),
 )
 def editor(tab, _save, _undo, _restore, _add, _del, _up, uploads, _pdel, filenames, values, ids,
-           drafts, current, email, name):
+           drafts, current, email, name, _edit, _cancel, editing):
     tab = tab or 'settings'
     drafts = drafts or {}
     trig = ctx.triggered_id
@@ -507,8 +522,22 @@ def editor(tab, _save, _undo, _restore, _add, _del, _up, uploads, _pdel, filenam
         who = me.get('name') or who
 
     locked = tab in RESTRICTED and not admin_docs.may_edit()       # item 09, checked on the server
-    if locked and trig in ('wc-save', 'wc-undo', 'wc-restore-yes'):
-        feedback = ui.alert(["Not saved. ", admin_docs.ask_text("these links")], 'warn')
+    editing = bool(editing) and trig != 'wc-tabs'
+    if trig in ('wc-edit', 'wc-cancel') and not ctx.triggered[0].get('value'):
+        raise dash.exceptions.PreventUpdate
+    if isinstance(trig, dict) and not editing:                      # list buttons and uploads only while editing
+        raise dash.exceptions.PreventUpdate
+    if locked and trig in ('wc-save', 'wc-undo', 'wc-restore-yes', 'wc-edit'):
+        feedback = ui.alert(["Not saved. " if trig != 'wc-edit' else "", admin_docs.ask_text("these links")], 'warn')
+        editing = False
+    elif trig == 'wc-edit':
+        editing = True
+        drafts[tab] = data = _load(tab)
+        feedback = None
+    elif trig == 'wc-cancel':
+        editing = False
+        drafts[tab] = data = _load(tab)
+        feedback = ui.alert("Changes discarded. Nothing was changed on the website.", 'ok')
     elif tab in RESTRICTED and trig == 'wc-restore-yes':
         feedback = ui.alert("These links have no original version to go back to. Use “Undo last save” instead.", 'warn')
     elif trig == 'wc-save' and _save:
@@ -518,20 +547,23 @@ def editor(tab, _save, _undo, _restore, _add, _del, _up, uploads, _pdel, filenam
         elif save_content(tab, _to_store(tab, data), saved_by=who):
             feedback = ui.alert([html.B("Saved. "), "The website shows the change within a minute. ",
                                  html.A("View page", href=VIEW_LINKS[tab], target='_blank')], 'ok')
-            drafts[tab] = _load(tab)
+            drafts[tab] = data = _load(tab)
+            editing = False
         else:
             feedback = ui.alert("The changes couldn't be saved. Check the database connection and try again.", 'err')
 
     elif trig == 'wc-undo' and _undo:
         if undo_last_save(tab, saved_by=who):
-            drafts[tab] = _load(tab)
+            drafts[tab] = data = _load(tab)
+            editing = False
             feedback = ui.alert("The last save was undone. The website shows the previous version.", 'ok')
         else:
             feedback = ui.alert("There is no earlier save to go back to.", 'warn')
 
     elif trig == 'wc-restore-yes' and _restore:
         restore_defaults(tab, saved_by=who)
-        drafts[tab] = _load(tab)
+        drafts[tab] = data = _load(tab)
+        editing = False
         feedback = ui.alert("The original content is back on the website for this section.", 'ok')
 
     elif isinstance(trig, dict):
@@ -567,28 +599,44 @@ def editor(tab, _save, _undo, _restore, _add, _del, _up, uploads, _pdel, filenam
                 else:
                     feedback = ui.alert("The photo couldn't be saved. Please try a different file.", 'err')
 
+    if not editing:                       # leaving edit mode: the fields go back to what is saved
+        data = _load(tab)
     drafts[tab] = data
     if trig == 'wc-tabs':
         feedback = None
     form = _render_form(tab, data)
-    if tab in RESTRICTED:
-        note = _restricted_note(locked)
-        # Read-only for everyone else: a disabled fieldset greys out every field and button inside it
-        form = [note, html.Fieldset(form, disabled=True, className="wc-locked") if locked else html.Div(form)]
-    return (form, drafts, tab, _status(tab), feedback, VIEW_LINKS[tab], locked, locked,
-            locked or tab in RESTRICTED)
+    note = _restricted_note(locked) if tab in RESTRICTED and (locked or not editing) else _mode_note(tab, editing)
+    # Read-only until "Edit": a disabled fieldset greys out every field and button inside it
+    form = [note, html.Div(form) if editing else html.Fieldset(form, disabled=True, className="wc-locked")]
+    show = lambda on: {} if on else HIDE
+    return (form, drafts, tab, _status(tab), feedback, VIEW_LINKS[tab], editing,
+            show(not editing), locked, show(editing), show(editing), show(editing),
+            show(editing and tab not in RESTRICTED), "wc-tabs is-editing" if editing else "wc-tabs")
+
+
+def _mode_note(tab, editing):
+    """Says whether the fields can be changed right now (Dec 8 feedback: Edit first, to avoid accidental changes)."""
+    if editing:
+        return html.Div([ui.icon("edit", cls="btn-i note-i"),
+                         html.Div([html.B(f"You're editing {TAB_NAMES[tab]}. "), "Save changes puts them on the website; "
+                                   "Cancel discards them. The other tabs open again when you're done."], className="grow")],
+                        className="edit-note is-editor")
+    return html.Div([ui.icon("info", cls="btn-i note-i"),
+                     html.Div(["This is what the website shows now. Choose ", html.B("Edit"),
+                               " to change it; nothing changes until you save."], className="grow")],
+                    className="edit-note")
 
 
 def _restricted_note(locked):
-    """Item 09 on-page note for the Admin links tab."""
+    """Item 09 on-page note for the Admin links tab (when not editing)."""
     if locked:
         return html.Div([ui.icon("info", cls="btn-i note-i"),
                          html.Div(["You can see these links but not change them. ", admin_docs.ask_text("these links")],
                                   className="grow")], className="edit-note")
     return html.Div([ui.icon("edit", cls="btn-i note-i"),
-                     html.Div([html.B("You can edit these links. "), "Change them below, then choose Save changes. "
-                               "Only accounts with “Can edit SOPs, manuals and links” can save this tab."],
-                              className="grow")], className="edit-note is-editor")
+                     html.Div([html.B("You can edit these links. "), "Choose Edit to change them. Only accounts with "
+                               "“Can edit SOPs, manuals and links” can do this."], className="grow")],
+                    className="edit-note is-editor")
 
 
 def _label_of(section, key):

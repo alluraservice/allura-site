@@ -11,8 +11,11 @@ admin site is the master copy: staff with the edit power change them here, and e
 (Edit › History shows, and can restore, any earlier version). Everyone else reads them, with a note saying whom to
 ask. The edit power is checked again on the server in every save callback, not only by hiding the buttons.
 
-The text is Markdown. The editor has buttons for headings, bold, italic, lists, links, tables and pictures, and a
-live preview, so nobody needs to know Markdown. A plain "SOP-03" in the text is shown as a link to that SOP.
+The text is stored as Markdown, but nobody needs to know it: the editor is a word processor (Dec 8 feedback) that
+shows the guide as it will look, with labelled buttons (Heading, Bold, Bullets, Table, Picture, Undo…). Pasting from
+Word or Google Docs keeps headings, lists and tables. utils/guide_html.py converts between the two on load and save;
+a guide that wasn't touched is saved exactly as it was. "Edit as plain text" (advanced) shows the Markdown with a
+preview. A plain "SOP-03" in the text is shown as a link to that SOP.
 Pictures added in the editor go into uploaded_images (/media/<id>); the original screenshots stay in
 public_site/guides/images and are served by /guides-img/... to signed-in admins only.
 Print / PDF prints just the document, on A4 by default (Letter or Legal can be chosen).
@@ -28,6 +31,7 @@ from flask import Response, abort, request, send_from_directory
 
 import admin_ui as ui
 from utils import admin_docs as docs
+from utils.guide_html import html_to_md, md_to_html
 from utils.site_content import settings as site_settings
 
 dash.register_page(__name__, path='/admin/guides')
@@ -333,12 +337,27 @@ clientside_callback(
 # ---------------------------------------------------------------------
 # Editor (item 09)
 # ---------------------------------------------------------------------
-TOOLS = [  # (icon, accessible name, what the button inserts; see assets/js/guide_editor.js)
+TOOLS = [  # plain-text (advanced) mode: (icon, accessible name, what the button inserts; assets/js/guide_editor.js)
     ('heading_2', "Section heading", 'h2'), ('heading_3', "Sub-heading", 'h3'), ('bold', "Bold", 'bold'),
     ('italic', "Italic", 'italic'), ('list', "Bullet list", 'ul'), ('list_numbered', "Numbered list", 'ol'),
     ('link', "Link", 'link'), ('table', "Table", 'table'),
 ]
+# Word-processor mode (Dec 8 feedback): labelled buttons in groups, (command, label, icon, tooltip)
+COMMANDS = [
+    [('h2', "Heading", 'heading_2', "Make the line a section heading (shown in “On this page”)"),
+     ('h3', "Sub-heading", 'heading_3', "Make the line a smaller heading"),
+     ('p', "Normal text", 'note', "Make the line normal text again")],
+    [('bold', "Bold", 'bold', "Bold (Ctrl+B)"), ('italic', "Italic", 'italic', "Italic (Ctrl+I)")],
+    [('ul', "Bullets", 'list', "Bullet list"), ('ol', "Numbering", 'list_numbered', "Numbered list")],
+    [('link', "Link", 'link', "Link the selected words to a web page or another guide"),
+     ('table', "Table", 'table', "Add a small table where the cursor is"),
+     ('row-add', "Add row", 'plus', "Add a row under the row the cursor is in"),
+     ('row-del', "Remove row", 'close', "Remove the row the cursor is in")],
+    [('undo', "Undo", 'undo', "Undo (Ctrl+Z)"), ('redo', "Redo", 'redo', "Redo")],
+]
 GROUP_CHOICES = [{'label': "SOP", 'value': 'sop'}, {'label': "User Manual chapter", 'value': 'manual'}]
+SHOW, HIDE = {}, {'display': 'none'}
+PICTURE_TYPES = 'image/png,image/jpeg,image/webp,image/gif'
 
 
 def _field(label, component, for_id, help_text=None, cls=""):
@@ -356,8 +375,23 @@ def _new_body(grp, number, title):
     return f"# {n}. {title}\n\nWhat this chapter covers.\n\n## {n}.1 First section\n\nText.\n"
 
 
+def _command_bar():
+    groups = []
+    for group in COMMANDS:
+        groups.append(html.Div([html.Button(ui.ic(label, icon_name), className="a-btn a-btn-outline a-btn-sm gd-cmd",
+                                            n_clicks=0, title=tip, **{'data-cmd': cmd})
+                                for cmd, label, icon_name, tip in group], className="gd-cmd-group"))
+    groups.insert(4, html.Div(dcc.Upload(html.Button(ui.ic("Picture", "image"), className="a-btn a-btn-outline a-btn-sm gd-cmd",
+                                                     title="Add a picture where the cursor is (PNG, JPG, WEBP or GIF)"),
+                                         id='gd-pic', accept=PICTURE_TYPES, multiple=False, className="gd-upload"),
+                              className="gd-cmd-group"))
+    return html.Div(groups, className="gd-cmdbar", role="toolbar", **{'aria-label': "Formatting"})
+
+
 def editor_layout(slug, new_group='sop'):
-    """The edit page. slug=None: a new guide of kind new_group ('sop' or 'manual'), with a starting outline."""
+    """The edit page. slug=None: a new guide of kind new_group ('sop' or 'manual'), with a starting outline.
+    Normal mode is a word processor (#gd-visual, assets/js/guide_editor.js): the guide looks as it will on its page
+    and staff type into it. "Edit as plain text" switches to the Markdown text box with a preview, for advanced use."""
     if not docs.may_edit():
         return html.Div([
             ui.page_header("Edit guide", crumbs=CRUMBS + [("Guides", "/admin/guides"), ("Edit", None)]),
@@ -375,34 +409,36 @@ def editor_layout(slug, new_group='sop'):
         grp = new_group if new_group in ('sop', 'manual') else 'sop'
         number = docs.next_number(grp)
         doc_start = {'grp': grp, 'number': number, 'title': '', 'body': _new_body(grp, number, "New guide title")}
+    src = doc or doc_start
     title = "New guide" if is_new else f"Edit {docs.label(doc)}"
     back = ('/admin/guides' if is_new else f"/admin/guides/{slug}")
 
-    tools = [html.Button(ui.icon(name), className="a-btn a-btn-outline a-btn-sm a-btn-icon gd-tool", n_clicks=0,
-                         **{'data-md': md}, **ui.named(label)) for name, label, md in TOOLS]
-    tools.append(dcc.Upload(html.Button(ui.icon("image"), className="a-btn a-btn-outline a-btn-sm a-btn-icon",
-                                        **ui.named("Insert picture")),
-                            id='gd-pic', accept='image/png,image/jpeg,image/webp,image/gif', multiple=False,
-                            className="gd-upload"))
+    md_tools = [html.Button(ui.icon(name), className="a-btn a-btn-outline a-btn-sm a-btn-icon gd-tool", n_clicks=0,
+                            **{'data-md': md}, **ui.named(label)) for name, label, md in TOOLS]
+    md_tools.append(dcc.Upload(html.Button(ui.icon("image"), className="a-btn a-btn-outline a-btn-sm a-btn-icon",
+                                           **ui.named("Insert picture")),
+                               id='gd-pic2', accept=PICTURE_TYPES, multiple=False, className="gd-upload"))
 
     details = html.Div([
         # Only a new guide chooses its kind; the field stays in the page (hidden) so its callbacks always have it
-        html.Div(_field("Kind of guide", ui.select(id='gd-group', value=(doc or doc_start)['grp'], options=GROUP_CHOICES),
+        html.Div(_field("Kind of guide", ui.select(id='gd-group', value=src['grp'], options=GROUP_CHOICES),
                         'gd-group', "SOPs and User Manual chapters each have their own tab on the Guides page."),
-                 style=None if is_new else {'display': 'none'}),
-        _field("Title", dbc.Input(id='gd-title', value=(doc or {}).get('title', ''), className="a-input", maxLength=160),
+                 style=None if is_new else HIDE),
+        _field("Title", dbc.Input(id='gd-title', value=src.get('title', ''), className="a-input", maxLength=160),
                'gd-title', cls="wide"),
-        _field("Number", dbc.Input(id='gd-number', value=(doc or doc_start).get('number') or '', className="a-input", maxLength=30),
+        _field("Number", dbc.Input(id='gd-number', value=src.get('number') or '', className="a-input", maxLength=30),
                'gd-number', "e.g. SOP-16 or Chapter 13. Leave empty for an introduction page."),
-        _field("Owner", dbc.Input(id='gd-owner', value=(doc or {}).get('owner') or '', className="a-input", maxLength=120),
+        _field("Owner", dbc.Input(id='gd-owner', value=src.get('owner') or '', className="a-input", maxLength=120),
                'gd-owner', "Shown under the title, e.g. Website Administrator."),
-        _field("How often", dbc.Input(id='gd-often', value=(doc or {}).get('often') or '', className="a-input", maxLength=120),
+        _field("How often", dbc.Input(id='gd-often', value=src.get('often') or '', className="a-input", maxLength=120),
                'gd-often', "Shown under the title, e.g. Every working day."),
-        _field("Summary", dbc.Input(id='gd-summary', value=(doc or {}).get('summary') or '', className="a-input", maxLength=240),
+        _field("Summary", dbc.Input(id='gd-summary', value=src.get('summary') or '', className="a-input", maxLength=240),
                'gd-summary', "Shown in the list when there is no owner or how-often.", cls="wide"),
     ], className="gd-details")
 
-    status = html.Div(_saved_text(doc) if doc else "Not saved yet.", id='gd-status', className="text-muted small")
+    status = html.Div([html.Span(_saved_text(doc) if doc else "Not saved yet.", id='gd-status'),
+                       html.Span("Unsaved changes", id='gd-unsaved', className="chip chip-pending plain ms-2 gd-unsaved")],
+                      className="text-muted small")
     hide_btn = None if is_new else html.Button(
         ui.ic("Show guide" if doc.get('hidden') else "Hide guide", "eye", label_id='gd-hide-label'),
         id='gd-hide', n_clicks=0, className="a-btn a-btn-outline a-btn-sm",
@@ -410,7 +446,8 @@ def editor_layout(slug, new_group='sop'):
     toolbar = html.Div([
         status,
         html.Div([
-            dcc.Link(ui.ic("Cancel", "close"), href=back, className="a-btn a-btn-outline a-btn-sm"),
+            dcc.Link(ui.ic("Cancel", "close"), href=back, className="a-btn a-btn-outline a-btn-sm",
+                     title="Leave without saving"),
             hide_btn,
             None if is_new else html.Button(ui.ic("History", "restore"), id='gd-history-open', n_clicks=0,
                                             className="a-btn a-btn-outline a-btn-sm"),
@@ -429,64 +466,131 @@ def editor_layout(slug, new_group='sop'):
         ]),
     ], id='gd-history-modal', is_open=False, size='lg', scrollable=True, centered=True, className="a-modal")
 
+    how_to = html.Div([
+        ui.icon("info", cls="btn-i note-i"),
+        html.Div([
+            html.B("How to edit: "), "click in the guide below and type, as in Word or Google Docs. To format words, "
+            "select them and choose a button above. Text copied from Word or Google Docs keeps its headings, lists "
+            "and tables. Nothing changes for anyone else until you choose ",
+            html.B("Save changes" if not is_new else "Create guide"),
+            ", and every save can be undone from History.",
+        ], className="grow"),
+    ], className="edit-note is-editor gd-howto")
+
+    visual = html.Div([
+        how_to,
+        html.Article(html.Div(id='gd-visual', contentEditable='true', className="guide-doc gd-visual", spellCheck=True,
+                              role="textbox", **{'aria-multiline': 'true', 'aria-label': "Guide text"}),
+                     className="a-card guide-article gd-visual-card"),
+    ], id='gd-visual-wrap')
+
+    advanced = html.Div([
+        html.Div([
+            html.Div([
+                html.Div([html.Label("Guide text (with formatting codes)", htmlFor='gd-body', className="a-label mb-0"),
+                          html.Div(md_tools, className="gd-tools", role="toolbar", **{'aria-label': "Formatting codes"})],
+                         className="gd-pane-head"),
+                dcc.Textarea(id='gd-body', value=src.get('body', ''), className="a-input gd-text", spellCheck=True),
+                html.Div("The codes: ## heading, ### sub-heading, **bold**, *italic*, - bullet, 1. numbered item, "
+                         "[words](link), | table | cells |. A plain SOP number (e.g. SOP-03) becomes a link by itself.",
+                         className="a-help"),
+            ], className="gd-pane"),
+            html.Div([
+                html.Div(html.Span("Preview", className="a-label mb-0"), className="gd-pane-head"),
+                html.Div(dcc.Markdown(id='gd-preview', className="guide-doc"), className="gd-preview"),
+            ], className="gd-pane"),
+        ], className="gd-split"),
+    ], id='gd-adv-wrap', style=HIDE)
+
     return html.Div([
         dcc.Store(id='gd-slug', data=slug),
         dcc.Store(id='gd-insert'),
         dcc.Store(id='gd-insert-done'),
         dcc.Store(id='gd-history-refresh', data=0),
+        dcc.Store(id='gd-html'),                                    # what the word-processor holds (None = untouched)
+        dcc.Store(id='gd-html-init', data={'html': md_to_html(src.get('body', '')), 'n': 1}),
+        dcc.Store(id='gd-init-done'),
         dcc.Location(id='gd-go', refresh='callback-nav'),      # moves to the new guide's page
-        ui.page_header(title, "Change the text, then check it in the preview, which shows how the guide will look.",
+        ui.page_header(title, "Type straight into the guide; it looks the way it will on its page.",
                        crumbs=CRUMBS + [("Guides", "/admin/guides"),
                                         (docs.label(doc) if doc else "New guide", back if doc else None)]
                               + ([("Edit", None)] if doc else [])),
         html.Div([
-            html.Div([toolbar, html.Div(id='gd-feedback')], className="wc-sticky"),
-            html.Div(details, className="a-card a-card-body mb-3"),
-            html.Div([
-                html.Div([
-                    html.Div([html.Label("Guide text", htmlFor='gd-body', className="a-label mb-0"),
-                              html.Div(tools, className="gd-tools", role="toolbar", **{'aria-label': "Formatting"})],
-                             className="gd-pane-head"),
-                    dcc.Textarea(id='gd-body', value=(doc or doc_start).get('body', ''), className="a-input gd-text",
-                                 spellCheck=True),
-                    html.Div(["Select text, then use the buttons above: section heading, sub-heading, bold, italic, "
-                              "lists, link, table or picture. A plain SOP number (e.g. SOP-03) becomes a link "
-                              "to that SOP by itself."], className="a-help"),
-                ], className="gd-pane"),
-                html.Div([
-                    html.Div(html.Span("Preview", className="a-label mb-0"), className="gd-pane-head"),
-                    html.Div(dcc.Markdown(id='gd-preview', className="guide-doc"), className="gd-preview"),
-                ], className="gd-pane"),
-            ], className="gd-split"),
+            html.Div([toolbar, html.Div(_command_bar(), id='gd-cmdbar-wrap'), html.Div(id='gd-feedback'),
+                      html.Div(id='gd-tip', className="gd-tip", role="status")], className="wc-sticky gd-sticky"),
+            html.Details([html.Summary("Guide details: title, number, owner, how often"),
+                          html.Div(details, className="pt-3")], className="a-card a-card-body mb-3 gd-details-card",
+                         open=is_new),
+            visual,
+            advanced,
+            html.Div(dbc.Switch(id='gd-advanced', value=False, label="Edit as plain text with formatting codes (advanced)"),
+                     className="gd-mode mt-3"),
         ], className="admin-container gd-shell"),
         history_modal,
         ui.message_window('gd'),
     ], className="admin-shell")
 
 
+# Load the guide into the word-processor area (on opening, and after switching back from plain text or restoring)
+clientside_callback(
+    """
+    function(init) {
+        var el = document.getElementById('gd-visual');
+        if (!init || !el) { return window.dash_clientside.no_update; }
+        el.innerHTML = init.html || '<p><br></p>';
+        if (window.gdResetHistory) { window.gdResetHistory(); }
+        if (window.gdMarkSaved && init.n > 1) { window.gdMarkSaved(); }
+        return init.n;
+    }
+    """,
+    Output('gd-init-done', 'data'),
+    Input('gd-html-init', 'data'),
+)
+
+
 @callback(
-    Output('gd-number', 'value', allow_duplicate=True), Output('gd-body', 'value', allow_duplicate=True),
-    Input('gd-group', 'value'), State('gd-slug', 'data'), State('gd-body', 'value'), State('gd-title', 'value'),
+    Output('gd-visual-wrap', 'style'), Output('gd-adv-wrap', 'style'), Output('gd-cmdbar-wrap', 'style'),
+    Output('gd-body', 'value', allow_duplicate=True), Output('gd-html-init', 'data', allow_duplicate=True),
+    Output('gd-html', 'data', allow_duplicate=True),
+    Input('gd-advanced', 'value'), State('gd-html', 'data'), State('gd-body', 'value'), State('gd-html-init', 'data'),
     prevent_initial_call=True,
 )
-def new_guide_kind(grp, slug, body, title):
+def switch_mode(advanced, edited_html, body, init):
+    """Plain text <-> word processor, carrying over what was typed."""
+    if advanced:
+        return HIDE, SHOW, HIDE, (html_to_md(edited_html) if edited_html is not None else body), no_update, None
+    return SHOW, HIDE, SHOW, no_update, {'html': md_to_html(body), 'n': ((init or {}).get('n') or 0) + 1}, None
+
+
+@callback(
+    Output('gd-number', 'value', allow_duplicate=True), Output('gd-body', 'value', allow_duplicate=True),
+    Output('gd-html-init', 'data', allow_duplicate=True),
+    Input('gd-group', 'value'), State('gd-slug', 'data'), State('gd-body', 'value'), State('gd-title', 'value'),
+    State('gd-html', 'data'), State('gd-html-init', 'data'),
+    prevent_initial_call=True,
+)
+def new_guide_kind(grp, slug, body, title, edited_html, init):
     """Changing the kind of a new guide gives the matching number and outline (only while the text is untouched)."""
     if slug or not ctx.triggered_id:
         raise dash.exceptions.PreventUpdate
-    untouched = any(body == _new_body(g, docs.next_number(g), "New guide title") for g in ('sop', 'manual'))
     number = docs.next_number(grp)
-    return number, (_new_body(grp, number, (title or '').strip() or "New guide title") if untouched else no_update)
+    untouched = edited_html is None and any(body == _new_body(g, docs.next_number(g), "New guide title")
+                                            for g in ('sop', 'manual'))
+    if not untouched:
+        return number, no_update, no_update
+    new_body = _new_body(grp, number, (title or '').strip() or "New guide title")
+    return number, new_body, {'html': md_to_html(new_body), 'n': ((init or {}).get('n') or 0) + 1}
 
 
-# Live preview (in the browser, so typing stays quick)
+# Live preview of the plain-text mode (in the browser, so typing stays quick)
 clientside_callback("function(v) { return v || ''; }", Output('gd-preview', 'children'), Input('gd-body', 'value'))
 
-# A picture uploaded on the server comes back as Markdown, inserted where the cursor is
+# A picture uploaded on the server comes back as Markdown and HTML, inserted where the cursor was
 clientside_callback(
     """
     function(data) {
-        if (!data || !data.text || !window.gdInsert) { return window.dash_clientside.no_update; }
-        window.gdInsert(data.text);
+        if (!data || !data.md || !window.gdInsert) { return window.dash_clientside.no_update; }
+        window.gdInsert(data);
         return data.n;
     }
     """,
@@ -513,11 +617,14 @@ def _denied():
     Output('gd-msg-modal', 'is_open', allow_duplicate=True),
     Output('gd-msg-body', 'children', allow_duplicate=True),
     Input('gd-pic', 'contents'),
+    Input('gd-pic2', 'contents'),
     State('gd-pic', 'filename'),
+    State('gd-pic2', 'filename'),
     State('gd-insert', 'data'),
     prevent_initial_call=True,
 )
-def insert_picture(contents, filename, last):
+def insert_picture(contents1, contents2, filename1, filename2, last):
+    contents, filename = (contents2, filename2) if ctx.triggered_id == 'gd-pic2' else (contents1, filename1)
     if not contents:
         raise dash.exceptions.PreventUpdate
     if not docs.may_edit():
@@ -531,8 +638,9 @@ def insert_picture(contents, filename, last):
     image_id = save_uploaded_image(filename or 'guide picture', mime, blob, w, h)
     if not image_id:
         return no_update, True, ui.problem_body("Picture not added", intro="It couldn't be saved. Please try another file.")
-    alt = re.sub(r'[\[\]()]+', '', (filename or 'Picture').rsplit('.', 1)[0]).replace('_', ' ').strip() or 'Picture'
-    return {'text': f"\n![{alt}](/media/{image_id})\n", 'n': ((last or {}).get('n') or 0) + 1}, no_update, no_update
+    alt = re.sub(r'[\[\]()<>"]+', '', (filename or 'Picture').rsplit('.', 1)[0]).replace('_', ' ').strip() or 'Picture'
+    return ({'md': f"\n![{alt}](/media/{image_id})\n", 'html': f'<img src="/media/{image_id}" alt="{alt}">',
+             'n': ((last or {}).get('n') or 0) + 1}, no_update, no_update)
 
 
 @callback(
@@ -542,6 +650,8 @@ def insert_picture(contents, filename, last):
     Output('gd-msg-modal', 'is_open', allow_duplicate=True),
     Output('gd-msg-body', 'children', allow_duplicate=True),
     Output('gd-history-refresh', 'data'),
+    Output('gd-body', 'value', allow_duplicate=True),
+    Output('gd-html', 'data', allow_duplicate=True),
     Input('gd-save', 'n_clicks'),
     State('gd-slug', 'data'),
     State('gd-group', 'value'),
@@ -551,36 +661,51 @@ def insert_picture(contents, filename, last):
     State('gd-often', 'value'),
     State('gd-summary', 'value'),
     State('gd-body', 'value'),
+    State('gd-advanced', 'value'),
+    State('gd-html', 'data'),
     State('gd-history-refresh', 'data'),
     prevent_initial_call=True,
 )
-def save_guide(n, slug, grp, title, number, owner, often, summary, body, refresh):
+def save_guide(n, slug, grp, title, number, owner, often, summary, body, advanced, edited_html, refresh):
     if not n:
         raise dash.exceptions.PreventUpdate
+    keep = (no_update,) * 2
     if not docs.may_edit():                                # checked on the server, not just by hiding the button
-        return (no_update, no_update, no_update) + _denied() + (no_update,)
+        return (no_update, no_update, no_update) + _denied() + (no_update,) + keep
+    # The word processor's content is turned into the stored Markdown; untouched text is saved exactly as it was
+    if not advanced and edited_html is not None:
+        body = html_to_md(edited_html)
     problems = []
     if not (title or '').strip():
-        problems.append(("Title", "fill it in."))
+        problems.append(("Title", "fill it in (under “Guide details”)."))
     if len((body or '').strip()) < 10:
         problems.append(("Guide text", "write the guide's text (it is empty)."))
     if problems:
-        return no_update, no_update, no_update, True, ui.problem_body("Not saved", problems,
-                                                                      "Please fix the following, then save again:"), no_update
+        return (no_update, no_update, no_update, True,
+                ui.problem_body("Not saved", problems, "Please fix the following, then save again:"), no_update) + keep
     fields = {'title': title, 'number': number, 'owner': owner, 'often': often, 'summary': summary, 'body': body}
     who = _who()
     if not slug:
         new = docs.create_doc(grp if grp in ('sop', 'manual') else 'sop', fields, who)
         if not new:
             return (ui.alert("The guide couldn't be created. Check the database connection and try again.", 'err'),
-                    no_update, no_update, no_update, no_update, no_update)
-        return no_update, no_update, f"/admin/guides/{new}", no_update, no_update, no_update
+                    no_update, no_update, no_update, no_update, no_update) + keep
+        return no_update, no_update, f"/admin/guides/{new}", no_update, no_update, no_update, no_update, no_update
     if not docs.save_doc(slug, fields, who):
         return (ui.alert("The changes couldn't be saved. Check the database connection and try again.", 'err'),
-                no_update, no_update, no_update, no_update, no_update)
+                no_update, no_update, no_update, no_update, no_update) + keep
     return (ui.alert([html.B("Saved. "), "Everyone now sees the new version. ",
                       dcc.Link("View guide", href=f"/admin/guides/{slug}")], 'ok'),
-            _saved_text(docs.get_doc(slug)), no_update, no_update, no_update, (refresh or 0) + 1)
+            _saved_text(docs.get_doc(slug)), no_update, no_update, no_update, (refresh or 0) + 1, body, None)
+
+
+# After a save the "Unsaved changes" mark goes away (the browser keeps it, see assets/js/guide_editor.js)
+clientside_callback(
+    "function(n) { if (n && window.gdMarkSaved) { window.gdMarkSaved(); } return window.dash_clientside.no_update; }",
+    Output('gd-insert-done', 'data', allow_duplicate=True),
+    Input('gd-history-refresh', 'data'),
+    prevent_initial_call=True,
+)
 
 
 @callback(
@@ -674,22 +799,28 @@ def view_version(clicks, slug):
     Output('gd-history-modal', 'is_open', allow_duplicate=True),
     Output('gd-msg-modal', 'is_open', allow_duplicate=True),
     Output('gd-msg-body', 'children', allow_duplicate=True),
+    Output('gd-html-init', 'data', allow_duplicate=True),
+    Output('gd-html', 'data', allow_duplicate=True),
     Input({'type': 'gd-ver-restore', 'id': ALL}, 'n_clicks'),
     State('gd-slug', 'data'),
+    State('gd-html-init', 'data'),
     prevent_initial_call=True,
 )
-def restore_version(clicks, slug):
+def restore_version(clicks, slug, init):
     if not ctx.triggered_id or not any(clicks or []):
         raise dash.exceptions.PreventUpdate
+    keep = (no_update,) * 2
     if not docs.may_edit():
-        return (no_update,) * 9 + _denied()
+        return (no_update,) * 9 + _denied() + keep
     if not docs.restore_version(slug, ctx.triggered_id['id'], _who()):
-        return (no_update,) * 7 + (ui.alert("That version couldn't be restored. Try again.", 'err'), False, no_update, no_update)
+        return (no_update,) * 7 + (ui.alert("That version couldn't be restored. Try again.", 'err'), False, no_update,
+                                   no_update) + keep
     d = docs.get_doc(slug)
     return (d['title'], d.get('number') or '', d.get('owner') or '', d.get('often') or '', d.get('summary') or '',
             d['body'], _saved_text(d),
             ui.alert([html.B("Restored. "), "Everyone now sees that version. To go back, open History and restore "
-                      "the version before it."], 'ok'), False, no_update, no_update)
+                      "the version before it."], 'ok'), False, no_update, no_update,
+            {'html': md_to_html(d['body']), 'n': ((init or {}).get('n') or 0) + 1}, None)
 
 
 ui.register_message_close('gd')

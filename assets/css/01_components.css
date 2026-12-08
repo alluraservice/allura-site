@@ -398,3 +398,7 @@ body .dash-dropdown-action-button { color: var(--green); font-family: var(--font
 .list-search { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
 .filter-empty { padding: 18px; text-align: center; color: var(--a-muted); background: var(--a-surface);
                 border: 1px dashed var(--a-line); border-radius: var(--a-radius); }
+
+/* Dash's dropdown keeps a hidden input for keyboard focus; on phones it stuck out past the screen edge and made
+   the Inquiries page scroll sideways. Keep it inside its dropdown. */
+body .dash-dropdown-focus-target { width: 1px !important; max-width: 1px !important; min-width: 0 !important; }
