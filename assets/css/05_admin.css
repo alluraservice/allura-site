@@ -6,11 +6,15 @@
 /* =====================================================================
    INQUIRIES INBOX
    ===================================================================== */
+/* Dec 8 item 08: Gmail-style, two columns. Folders on the left; the right column shows the list OR the open
+   inquiry (inquiries.py switches them), so neither is squeezed. */
 .inbox {
-    display: grid; grid-template-columns: 208px minmax(340px, 440px) minmax(0, 1fr); gap: 14px;
+    display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 14px;
     height: calc(100vh - 290px); min-height: 600px;
 }
 .inbox > * { min-height: 0; }
+.inbox-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.inbox-main > .a-card { flex: 1 1 auto; min-height: 0; }
 
 .folders { padding: 10px 8px; overflow-y: auto; }
 .folders .a-section-title { padding: 10px 10px 4px; }
@@ -48,22 +52,30 @@
 .star-btn::after { content: ""; position: absolute; inset: -14px; }   /* 44 px tap area without moving the layout */
 .star-btn:hover { color: #c99700; }
 .star-btn.on { color: #e0a800; }
-.inq-row-main { cursor: pointer; min-width: 0; }
+.inq-row-main {
+    cursor: pointer; min-width: 0; display: grid; align-items: start; gap: 2px 20px;
+    grid-template-columns: minmax(150px, 240px) minmax(0, 1fr) auto;
+}
+.inq-c-who, .inq-c-text { min-width: 0; }
+.inq-c-when { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
 .inq-row-top { display: flex; align-items: center; gap: 6px; }
 .inq-row-top .name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--a-ink); }
 .inq-row.unread .name { font-weight: 700; }
-.inq-row-top .when { font-size: .74rem; color: var(--a-muted); white-space: nowrap; }
+.inq-row .when { font-size: .78rem; color: var(--a-muted); white-space: nowrap; }
 .inq-row.unread .when { color: var(--dark-green); font-weight: 700; }
 .inq-row .refline { font-size: .7rem; color: var(--a-faint); font-family: Consolas, Menlo, monospace; letter-spacing: .03em; margin-top: 1px; }
-.inq-row .subject { font-size: .83rem; color: var(--a-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.inq-row .subject { font-size: .86rem; color: var(--a-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .inq-row.unread .subject { color: var(--a-ink); }
 .inq-row-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; align-items: center; }
 .inq-row-tags .chip { font-size: .66rem; padding: 2px 7px; }
-.inq-row-tags .meta { font-size: .72rem; color: var(--a-faint); margin-left: auto; }
+.inq-row .meta { font-size: .72rem; color: var(--a-muted); white-space: nowrap; }
 .inq-empty { padding: 48px 20px; text-align: center; color: var(--a-muted); }
 .inq-empty .big { font-size: 2rem; opacity: .35; }
 
 .reader { display: flex; flex-direction: column; overflow: hidden; }
+/* The open inquiry's top bar (Dec 8 item 08): Back to list on the left; "3 of 22" and previous / next on the right */
+.reader-nav { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--a-line); background: var(--white); flex: none; }
+.inq-pos { font-size: .82rem; color: var(--a-muted); font-variant-numeric: tabular-nums; margin-right: 4px; white-space: nowrap; }
 .reader-scroll { overflow-y: auto; flex: 1; }
 .reader-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--a-muted); padding: 40px; text-align: center; }
 .reader-empty img { width: 64px; opacity: .25; filter: brightness(0); margin-bottom: 12px; }
@@ -109,7 +121,7 @@
 .composer-status { font-size: .8rem; margin-top: 8px; }
 
 @media (max-width: 1280px) {
-    .inbox { grid-template-columns: 180px minmax(300px, 380px) minmax(0, 1fr); }
+    .inbox { grid-template-columns: 180px minmax(0, 1fr); }
     .reader-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 1024px) {
@@ -117,7 +129,7 @@
     .folders { display: flex; overflow-x: auto; gap: 4px; padding: 8px; }
     .folders .a-section-title, .folder-divider { display: none; }
     .folder { width: auto; white-space: nowrap; }
-    .inq-list { max-height: 420px; }
+    .inq-list { max-height: 70vh; }
     .reader { min-height: 520px; }
 }
 
@@ -353,7 +365,7 @@ body:has(.signin-page) .allubot-panel { display: none; }
 /* With the sidebar the content area is 252px narrower than the window, so the page layouts above switch
    at their usual content width: each breakpoint here = the original one + 252px. */
 @media (min-width: 992px) and (max-width: 1532px) {
-    .admin-layout .inbox { grid-template-columns: 180px minmax(300px, 380px) minmax(0, 1fr); }
+    .admin-layout .inbox { grid-template-columns: 180px minmax(0, 1fr); }
     .admin-layout .reader-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 992px) and (max-width: 1276px) {
@@ -361,7 +373,7 @@ body:has(.signin-page) .allubot-panel { display: none; }
     .admin-layout .folders { display: flex; overflow-x: auto; gap: 4px; padding: 8px; }
     .admin-layout .folders .a-section-title, .admin-layout .folder-divider { display: none; }
     .admin-layout .folder { width: auto; white-space: nowrap; }
-    .admin-layout .inq-list { max-height: 420px; }
+    .admin-layout .inq-list { max-height: 70vh; }
     .admin-layout .reader { min-height: 520px; }
 }
 @media (min-width: 992px) and (max-width: 1352px) {
@@ -643,3 +655,11 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .qa-ico .btn-i { width: 28px; height: 28px; }
 .qa-title { font-weight: 600; color: var(--dark-green); line-height: 1.25; }
 .qa-sub { font-size: .78rem; color: var(--a-muted); margin-top: 2px; }
+
+/* Inquiry rows on narrow screens (Dec 8 item 08): who and date on the first line, subject and tags under them */
+@media (max-width: 900px) {
+    .inq-row-main { grid-template-columns: minmax(0, 1fr) auto; }
+    .inq-c-text { grid-column: 1 / -1; grid-row: 2; }
+    .inq-c-when { grid-column: 2; grid-row: 1; }
+    .reader-nav { padding: 8px 12px; }
+}

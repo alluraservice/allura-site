@@ -356,13 +356,15 @@ _PERIOD_SQL = {
     'year': f"i.created_at >= {SQL_PH_YEAR_START}",
 }
 
+# Every sort ends with the id, so inquiries received at the same moment always come back in the same order
+# (the inbox's Previous / Next and "3 of 22" rely on a stable order, Dec 8 item 08).
 _SORT_SQL = {
-    'newest': "i.created_at DESC",
-    'oldest': "i.created_at ASC",
-    'updated': "COALESCE(i.updated_at, i.created_at) DESC",
-    'customer': "LOWER(i.customer_name) ASC, i.created_at DESC",
-    'priority': "CASE i.priority WHEN 'High' THEN 0 WHEN 'Normal' THEN 1 ELSE 2 END, i.created_at DESC",
-    'status': "CASE i.status WHEN 'Urgent' THEN 0 WHEN 'New' THEN 1 WHEN 'In Progress' THEN 2 ELSE 3 END, i.created_at DESC",
+    'newest': "i.created_at DESC, i.id DESC",
+    'oldest': "i.created_at ASC, i.id ASC",
+    'updated': "COALESCE(i.updated_at, i.created_at) DESC, i.id DESC",
+    'customer': "LOWER(i.customer_name) ASC, i.created_at DESC, i.id DESC",
+    'priority': "CASE i.priority WHEN 'High' THEN 0 WHEN 'Normal' THEN 1 ELSE 2 END, i.created_at DESC, i.id DESC",
+    'status': "CASE i.status WHEN 'Urgent' THEN 0 WHEN 'New' THEN 1 WHEN 'In Progress' THEN 2 ELSE 3 END, i.created_at DESC, i.id DESC",
 }
 
 _NOT_ARCHIVED = "COALESCE(i.is_archived, FALSE) = FALSE"

@@ -1,7 +1,10 @@
 """
 Inquiries inbox — a Gmail-style workspace for every inquiry sent from the website.
 
-Layout:  [ folders ]  [ message list ]  [ reading pane + reply composer ]
+Layout (Dec 8 item 08, Gmail style):  [ folders ]  [ message list  OR  the open inquiry ]
+Clicking an inquiry replaces the list with the whole inquiry (reading pane + reply composer). Its top bar has
+"Back to list" (same folder, filters, search and scroll position: the list is only hidden, never rebuilt for this)
+and Previous / Next with "3 of 22", which move through the inquiries in the current list (inq-visible-ids).
 Every inquiry shows WHERE it came from (its channel) and its REFERENCE NUMBER:
     Product Page  - "Contact Sales" on a product (the product name is shown with it)
     Service Page  - the Service Inquiry form on the Services page
@@ -282,7 +285,7 @@ def layout():
         ], id='inq-bulkbar', className="inq-bulkbar", style={'display': 'none'}),
         dcc.Loading(html.Div(id='inq-list'), type='dot', color='#006400', parent_className="inq-list",
                     overlay_style={'visibility': 'visible', 'opacity': .6}),
-    ], className="a-card inq-list-card")
+    ], id='inq-list-card', className="a-card inq-list-card")
 
     reader = html.Div([
         html.Div([
@@ -294,6 +297,15 @@ def layout():
         # C-17: the reading pane is a stack of cards with the same padding, gap and header (icon + title):
         # Summary, Handle this inquiry, Details, Message and conversation, Reply.
         html.Div([
+          # Dec 8 item 08: back to the list, and previous / next through the current list
+          html.Div([
+              html.Button(ui.ic("Back to list", "arrow_left"), id='inq-back', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+              html.Span(id='inq-pos', className="inq-pos ms-auto"),
+              html.Button(ui.icon("chevron_right", rotate=180), id='inq-prev', n_clicks=0,
+                          className="a-btn a-btn-outline a-btn-sm a-btn-icon", **ui.named("Previous inquiry")),
+              html.Button(ui.icon("chevron_right"), id='inq-next', n_clicks=0,
+                          className="a-btn a-btn-outline a-btn-sm a-btn-icon", **ui.named("Next inquiry")),
+          ], className="reader-nav"),
           html.Div([
             html.Div([
                 _pane_card("inquiries", "Summary", [
@@ -363,13 +375,14 @@ def layout():
             ], className="reader-stack"),
           ], id='inq-reader-scroll', className="reader-scroll"),
         ], id='inq-reader-main', className="flex-column", style={'display': 'none', 'height': '100%', 'minHeight': 0}),   # no d-flex: it would override display:none
-    ], className="a-card reader")
+    ], id='inq-reader-card', className="a-card reader", style={'display': 'none'})
 
     return html.Div([
         dcc.Store(id='inq-folder', data='inbox'),
         dcc.Store(id='inq-active', data=None),
         dcc.Store(id='inq-refresh', data=0),
         dcc.Store(id='inq-visible-ids', data=[]),
+        dcc.Store(id='inq-nav-ids', data=None),   # the list's order when an inquiry was opened (Previous / Next)
         dcc.Store(id='inq-print-doc', data=None),
         dcc.Download(id='inq-download'),
         # Hidden frame the printable document is loaded into (see the clientside callback at the bottom)
@@ -389,7 +402,7 @@ def layout():
             dbc.Alert(id='inq-toast', is_open=False, duration=5000, dismissable=True,
                       className="a-alert a-alert-ok mb-3"),
             filters,
-            html.Div([folders, message_list, reader], className="inbox"),
+            html.Div([folders, html.Div([message_list, reader], className="inbox-main")], className="inbox"),
         ], className="admin-container"),
     ], className="admin-shell")
 
@@ -424,11 +437,9 @@ def _row(iq, active_id):
     tags += [html.Span(lb, className="chip chip-label plain") for lb in labels[:2]]
     meta = []
     if iq.get('reply_count'):
-        meta.append(f"↩ {iq['reply_count']}")
+        meta.append(f"{iq['reply_count']} {'reply' if iq['reply_count'] == 1 else 'replies'}")
     if iq.get('assignee_name'):
         meta.append(iq['assignee_name'].split(' ')[0])
-    if meta:
-        tags.append(html.Span("  ·  ".join(meta), className="meta"))
     subject = _subject_line(iq.get('machine_inquiry'))
     if iq.get('source_detail'):
         subject = f"{iq['source_detail']} — {subject}"
@@ -437,15 +448,16 @@ def _row(iq, active_id):
         html.Button("★" if iq['is_starred'] else "☆", id={'type': 'inq-star', 'index': iq['id']}, n_clicks=0,
                     className="star-btn" + (" on" if iq['is_starred'] else ""), title="Star",
                     **{'aria-label': 'Unstar' if iq['is_starred'] else 'Star'}),
+        # Dec 8 item 08: the list is full width, so each row reads across: who | subject and tags | when
         html.Div([
             html.Div([
-                html.Span(className=f"prio prio-{iq['priority']}", title=f"{iq['priority']} priority"),
-                html.Span(iq.get('customer_name') or '(no name)', className="name"),
-                html.Span(ui.short_when(iq.get('created_at')), className="when"),
-            ], className="inq-row-top"),
-            html.Div(iq.get('reference_no') or '', className="refline"),
-            html.Div(subject, className="subject"),
-            html.Div(tags, className="inq-row-tags"),
+                html.Div([html.Span(className=f"prio prio-{iq['priority']}", title=f"{iq['priority']} priority"),
+                          html.Span(iq.get('customer_name') or '(no name)', className="name")], className="inq-row-top"),
+                html.Div(iq.get('reference_no') or '', className="refline"),
+            ], className="inq-c-who"),
+            html.Div([html.Div(subject, className="subject"), html.Div(tags, className="inq-row-tags")], className="inq-c-text"),
+            html.Div([html.Span(ui.short_when(iq.get('created_at')), className="when"),
+                      html.Span("  ·  ".join(meta), className="meta") if meta else None], className="inq-c-when"),
         ], id={'type': 'inq-open', 'index': iq['id']}, n_clicks=0, className="inq-row-main"),
     ], className=cls)
 
@@ -566,16 +578,20 @@ def render_list(folder, search, source, priority, assignee, period, sort, _refre
 @callback(
     Output('inq-active', 'data'),
     Output('inq-refresh', 'data', allow_duplicate=True),
+    Output('inq-nav-ids', 'data'),
     Input({'type': 'inq-open', 'index': ALL}, 'n_clicks'),
     State('inq-refresh', 'data'),
+    State('inq-visible-ids', 'data'),
     prevent_initial_call=True,
 )
-def open_inquiry(_, refresh):
+def open_inquiry(_, refresh, ids):
     if not _clicked():
         raise dash.exceptions.PreventUpdate
     iid = ctx.triggered_id['index']
     update_inquiry_fields(iid, is_read=True)
-    return iid, (refresh or 0) + 1
+    # Keep the list's order as it is now: in Unread, the opened inquiry leaves the list once it's read, but
+    # Previous / Next should still walk the list the user opened it from (like Gmail)
+    return iid, (refresh or 0) + 1, list(ids or [])
 
 
 @callback(
@@ -593,6 +609,7 @@ def period_from_link(search):
 @callback(
     Output('inq-active', 'data', allow_duplicate=True),
     Output('inq-refresh', 'data', allow_duplicate=True),
+    Output('inq-nav-ids', 'data', allow_duplicate=True),
     Input('url', 'search'),
     State('inq-refresh', 'data'),
     prevent_initial_call='initial_duplicate',
@@ -602,7 +619,7 @@ def open_from_link(search, refresh):
     if not value or not str(value).isdigit():
         raise dash.exceptions.PreventUpdate
     update_inquiry_fields(int(value), is_read=True)
-    return int(value), (refresh or 0) + 1
+    return int(value), (refresh or 0) + 1, None     # no snapshot: Previous / Next follow the Inbox as it loads
 
 
 @callback(
@@ -691,6 +708,81 @@ def render_reader(active_id, _refresh):
             str(iq['assigned_to']) if iq.get('assigned_to') else ANY, labels,
             ui.ic("Starred" if starred else "Star", "star"), "a-btn a-btn-sm " + ("a-btn-primary" if starred else "a-btn-outline"),
             ui.ic("Move to inbox", "restore") if iq.get('is_archived') else ui.ic("Archive", "archive"), subject)
+
+
+# ---------------------------------------------------------------------
+# Gmail-style view (Dec 8 item 08): the list OR the open inquiry, Back, Previous / Next
+# ---------------------------------------------------------------------
+@callback(
+    Output('inq-pos', 'children'),
+    Output('inq-prev', 'disabled'),
+    Output('inq-next', 'disabled'),
+    Input('inq-active', 'data'),
+    Input('inq-visible-ids', 'data'),
+    Input('inq-nav-ids', 'data'),
+)
+def reader_position(active_id, visible, snapshot):
+    """ "3 of 22" in the list the inquiry was opened from. One opened from a link that isn't in the list shows none."""
+    ids = snapshot or visible or []
+    if active_id not in ids:
+        return "", True, True
+    i = ids.index(active_id)
+    return f"{i + 1} of {len(ids)}", i == 0, i == len(ids) - 1
+
+
+@callback(
+    Output('inq-active', 'data', allow_duplicate=True),
+    Output('inq-refresh', 'data', allow_duplicate=True),
+    Input('inq-back', 'n_clicks'),
+    Input('inq-prev', 'n_clicks'),
+    Input('inq-next', 'n_clicks'),
+    State('inq-active', 'data'),
+    State('inq-visible-ids', 'data'),
+    State('inq-nav-ids', 'data'),
+    State('inq-refresh', 'data'),
+    prevent_initial_call=True,
+)
+def reader_navigate(_b, _p, _n, active_id, visible, snapshot, refresh):
+    if not _clicked():
+        raise dash.exceptions.PreventUpdate
+    if ctx.triggered_id == 'inq-back':
+        return None, no_update
+    ids = snapshot or visible or []
+    if active_id not in ids:
+        raise dash.exceptions.PreventUpdate
+    j = ids.index(active_id) + (1 if ctx.triggered_id == 'inq-next' else -1)
+    if not 0 <= j < len(ids):
+        raise dash.exceptions.PreventUpdate
+    update_inquiry_fields(ids[j], is_read=True)          # opening it counts as reading it, like a click in the list
+    return ids[j], (refresh or 0) + 1
+
+
+# Show the list or the open inquiry. Runs in the browser, so switching is instant and the list's scroll position
+# is remembered when an inquiry opens and put back on "Back to list" (the list itself is never rebuilt for this).
+clientside_callback(
+    """
+    function(activeId) {
+        var list = document.querySelector('#inq-list-card .inq-list');
+        if (activeId) {
+            if (list && list.offsetParent !== null) { window.__inqListScroll = list.scrollTop; }
+            setTimeout(function () {
+                var r = document.getElementById('inq-reader-scroll'); if (r) { r.scrollTop = 0; }
+                var c = document.getElementById('inq-reader-card');
+                if (c && c.getBoundingClientRect().top < 0) { c.scrollIntoView({block: 'start'}); }
+            }, 0);
+            return [{'display': 'none'}, {}];
+        }
+        setTimeout(function () {
+            var l = document.querySelector('#inq-list-card .inq-list');
+            if (l) { l.scrollTop = window.__inqListScroll || 0; }
+        }, 0);
+        return [{}, {'display': 'none'}];
+    }
+    """,
+    Output('inq-list-card', 'style'),
+    Output('inq-reader-card', 'style'),
+    Input('inq-active', 'data'),
+)
 
 
 # ---------------------------------------------------------------------
