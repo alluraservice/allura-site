@@ -1,94 +1,77 @@
 /*
- * One-page A4 printing for the Reports & Analytics page.
+ * One-page printing for the Reports & Analytics page (Dec 8 feedback).
  *
- * How the fit works:
- *   1. The sheet is laid out at A4 content width (194mm) and its natural height is measured.
- *   2. If it's taller than one page, it is laid out a little WIDER (width / scale) and then shrunk
- *      with transform: scale(), so after scaling it is exactly one page wide and at most one page tall.
- *      Transforms don't change layout size, so negative margins remove the space the shrink frees up.
- *   3. Charts are redrawn at the new width and the fit is measured again.
- *   60_report.css also fixes <html>/<body> to one page in print and clips the rest, so a
- *   second page can never appear even if a chart redraws slightly taller.
+ * The report on the screen is never changed. "Print report" (and Ctrl+P on that page) makes a print-only copy
+ * of the report (#report-print-copy) off-screen, at the desktop layout, and scales the copy down so it fits ONE
+ * page on the smallest common office paper: the printable area of Letter (8.5 × 11 in) is the shortest and the
+ * one of A4 (210 × 297 mm) the narrowest, so the copy fits inside 194 × 263 mm and stays on one page on Letter,
+ * A4, Legal or anything larger. Only the copy is printed (06_report.css hides the rest of the page in print).
+ * The charts in the copy are the same pictures as on the screen, so nothing is redrawn.
  * Dash loads every .js file in /assets automatically.
  */
 (function () {
-    var MM = 96 / 25.4;                    // CSS px per mm
-    var PAGE_W = 194 * MM;                 // A4 width 210mm minus 8mm side margins
-    var PAGE_H = (297 - 16) * MM - 16;     // A4 height minus 8mm top/bottom margins, with a safety gap
+    var MM = 96 / 25.4;                      // CSS px per mm
+    var PAGE_W = 194 * MM;                   // narrowest printable width (A4 210 mm minus 8 mm margins)
+    var PAGE_H = 263 * MM - 6;               // shortest printable height (Letter 279 mm minus 8 mm margins), small safety gap
+    var LAYOUT_W = 1060;                     // the copy is laid out at this width, so it always has the desktop grid
 
     function sheet() { return document.querySelector('.report-sheet'); }
 
-    function resizePlots(el) {
-        if (!el || !window.Plotly) return;
-        el.querySelectorAll('.js-plotly-plot').forEach(function (p) {
-            try { window.Plotly.Plots.resize(p); } catch (e) { /* ignore */ }
+    function removeCopy() {
+        var old = document.getElementById('report-print-copy');
+        if (old) { old.parentNode.removeChild(old); }
+        document.body.classList.remove('has-report-copy');
+    }
+
+    // The copy's ids get a suffix (and the chart references to them follow), so they never clash with the page
+    function renameIds(root) {
+        var map = {};
+        root.querySelectorAll('[id]').forEach(function (el) { map[el.id] = el.id + '-print'; el.id = map[el.id]; });
+        var ids = Object.keys(map);
+        if (!ids.length) { return; }
+        root.querySelectorAll('*').forEach(function (el) {
+            Array.prototype.forEach.call(el.attributes, function (a) {
+                if (a.value.indexOf('#') < 0) { return; }
+                var v = a.value.replace(/url\(\s*['"]?#([^'")\s]+)['"]?\s*\)/g, function (m, id) {
+                    return map[id] ? 'url(#' + map[id] + ')' : m;
+                });
+                if ((a.name === 'href' || a.name === 'xlink:href') && v.charAt(0) === '#' && map[v.slice(1)]) { v = '#' + map[v.slice(1)]; }
+                if (v !== a.value) { el.setAttribute(a.name, v); }
+            });
         });
     }
 
-    function clearFit(el) {
-        el.style.transform = '';
-        el.style.width = '';
-        el.style.marginBottom = '';
-        el.style.marginRight = '';
+    function buildCopy() {
+        var src = sheet();
+        if (!src) { return null; }
+        removeCopy();
+        var wrap = document.createElement('div');
+        wrap.id = 'report-print-copy';
+        var copy = src.cloneNode(true);
+        copy.classList.add('report-sheet-print');
+        renameIds(copy);
+        wrap.appendChild(copy);
+        document.body.appendChild(wrap);
+        document.body.classList.add('has-report-copy');
+
+        var w = Math.max(LAYOUT_W, src.offsetWidth);
+        copy.style.width = w + 'px';
+        var h = copy.offsetHeight;
+        var z = Math.min(1, PAGE_W / w, PAGE_H / h);
+        copy.style.transform = 'scale(' + z.toFixed(4) + ')';
+        wrap.style.width = Math.floor(w * z) + 'px';
+        wrap.style.height = Math.floor(h * z) + 'px';
+        return wrap;
     }
 
-    function fitToPage(el) {
-        clearFit(el);
-        // Find the scale z where (height at width PAGE_W / z) * z == one page. A wider layout is shorter,
-        // so this converges; damping avoids bouncing between two values.
-        var z = 1, w = PAGE_W, h = 0;
-        for (var i = 0; i < 14; i++) {
-            w = PAGE_W / z;
-            el.style.width = w + 'px';
-            h = el.offsetHeight;                        // layout height, unaffected by transform
-            var next = Math.min(1, PAGE_H / h);
-            if (Math.abs(next - z) < 0.002) { z = next; break; }
-            z = (z + next) / 2;
-        }
-        w = PAGE_W / z;
-        el.style.width = w + 'px';
-        h = el.offsetHeight;
-        if (h * z > PAGE_H) { z = PAGE_H / h; }         // never taller than the page (may leave a hair of side margin)
-        if (z < 1) {
-            el.style.transform = 'scale(' + z.toFixed(4) + ')';
-            el.style.marginBottom = (-(h * (1 - z))) + 'px';
-            el.style.marginRight = (-(w * (1 - z))) + 'px';
-        }
-        return z;
-    }
-
-    function prepare() {
-        var el = sheet();
-        if (!el) return null;
-        document.body.classList.add('printing-report');
-        fitToPage(el);
-        resizePlots(el);
-        return el;
-    }
-
-    function restore() {
-        var el = sheet();
-        document.body.classList.remove('printing-report');
-        if (el) {
-            clearFit(el);
-            setTimeout(function () { resizePlots(el); }, 50);
-        }
-    }
-
-    // Print button: lay out, let Plotly redraw at the new width, re-check the fit, then print
     window.alluraPrintReport = function () {
-        var el = prepare();
-        if (!el) { window.print(); return; }
-        setTimeout(function () {
-            fitToPage(el);
-            resizePlots(el);
-            setTimeout(function () { fitToPage(el); window.print(); }, 250);
-        }, 450);
+        if (!buildCopy()) { window.print(); return; }
+        setTimeout(function () { window.print(); }, 60);
     };
 
-    // Ctrl+P / browser menu on the analytics page: same layout, best effort
+    // Ctrl+P / the browser's print menu on the report page: the same one-page copy
     window.addEventListener('beforeprint', function () {
-        if (sheet() && !document.body.classList.contains('printing-report')) { prepare(); }
+        if (sheet() && !document.getElementById('report-print-copy')) { buildCopy(); }
     });
-    window.addEventListener('afterprint', restore);
+    window.addEventListener('afterprint', function () { setTimeout(removeCopy, 100); });
 })();

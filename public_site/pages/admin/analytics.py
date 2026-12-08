@@ -35,6 +35,12 @@ FONT = dict(family="Public Sans, Arial, sans-serif", size=11, color=INK)
 GRAPH_CONFIG = {'displayModeBar': False}
 
 
+def _option(entry):
+    """A switch in Customize report: the name, with a one-line description under it."""
+    return {'label': html.Span([html.Span(entry['label'], className="opt-t"), html.Span(entry['desc'], className="opt-d")]),
+            'value': entry['key']}
+
+
 def layout():
     from utils.auth import current_email
     prefs = _clean_prefs(get_report_prefs(current_email()))
@@ -43,21 +49,23 @@ def layout():
             html.Div([html.H6("Headline figures", className="mb-1"),
                       html.Div("The tiles at the top of the report.", className="a-help mb-2"),
                       dbc.Checklist(id='an-figures', value=prefs['figures'], switch=True,
-                                    options=[{'label': f['label'], 'value': f['key']} for f in FIGURES])],
+                                    options=[_option(f) for f in FIGURES])],
                      className="an-custom-col"),
             html.Div([html.H6("Sections", className="mb-1"),
                       html.Div("Charts, tables and findings, in this order.", className="a-help mb-2"),
                       dbc.Checklist(id='an-sections', value=prefs['sections'], switch=True,
-                                    options=[{'label': x['label'], 'value': x['key']} for x in SECTIONS])],
+                                    options=[_option(x) for x in SECTIONS])],
                      className="an-custom-col"),
         ], className="an-custom-grid"),
         html.Div([
             html.Div("Your choice is used for the page, Print report and Download slides, and is remembered for "
-                     "next time.", className="a-help me-auto"),
-            html.Button(ui.ic("Show everything", "check"), id='an-all', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
-            html.Button(ui.ic("Back to the standard report", "restore"), id='an-default', n_clicks=0,
-                        className="a-btn a-btn-outline a-btn-sm"),
-        ], className="d-flex flex-wrap gap-2 align-items-center mt-3"),
+                     "next time.", className="a-help"),
+            html.Div([
+                html.Button(ui.ic("Show everything", "check"), id='an-all', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+                html.Button(ui.ic("Back to the standard report", "restore"), id='an-default', n_clicks=0,
+                            className="a-btn a-btn-outline a-btn-sm"),
+            ], className="btns"),
+        ], className="an-custom-foot"),
     ], className="a-card a-card-body mb-3 no-print an-custom"), id='an-custom', is_open=False)
 
     return html.Div([
@@ -332,12 +340,18 @@ def _fig_unassigned(r):
 
 
 FIGURES = [
-    {'key': 'received', 'label': "Inquiries received", 'value': _fig_received},
-    {'key': 'open', 'label': "Open right now", 'value': _fig_open},
-    {'key': 'rate', 'label': "Resolution rate", 'value': _fig_rate},
-    {'key': 'reply', 'label': "Median first reply", 'value': _fig_reply},
-    {'key': 'resolve', 'label': "Avg. time to resolve", 'value': _fig_resolve},
-    {'key': 'unassigned', 'label': "Unassigned & open", 'value': _fig_unassigned},
+    {'key': 'received', 'label': "Inquiries received", 'value': _fig_received,
+     'desc': "How many came in during the period, compared with the period before."},
+    {'key': 'open', 'label': "Open right now", 'value': _fig_open,
+     'desc': "Inquiries not yet resolved (all time), and how long the oldest has waited."},
+    {'key': 'rate', 'label': "Resolution rate", 'value': _fig_rate,
+     'desc': "The share of this period's inquiries that are resolved."},
+    {'key': 'reply', 'label': "Median first reply", 'value': _fig_reply,
+     'desc': "Typical time from receiving an inquiry to the first email reply."},
+    {'key': 'resolve', 'label': "Avg. time to resolve", 'value': _fig_resolve,
+     'desc': "Average days from received to resolved."},
+    {'key': 'unassigned', 'label': "Unassigned & open", 'value': _fig_unassigned,
+     'desc': "Open inquiries with no one assigned, and how many are high priority."},
 ]
 
 
@@ -430,24 +444,31 @@ def _panel(title, caption, body):
 
 SECTIONS = [
     {'key': 'findings', 'label': "Key findings", 'wide': True, 'slide': _slide_findings,
+     'desc': "A few plain sentences that sum up the figures.",
      'page': lambda r: _panel("Key findings", "Generated from the figures in this report",
                               html.Ul(_highlights(r), className="highlights"))},
     {'key': 'volume', 'label': "Inquiry volume (chart)", 'slide': _slide_volume,
+     'desc': "Line chart of inquiries received over time, and how many are now resolved.",
      'page': lambda r: _panel("Inquiry volume", f"Received per {r['granularity']}; dotted line = how many of those are now resolved",
                               _graph(_volume_chart(r)))},
     {'key': 'status', 'label': "Status breakdown (chart)", 'slide': _slide_status,
+     'desc': "New, Urgent, In Progress and Resolved, for this period's inquiries.",
      'page': lambda r: _panel("Status breakdown", "Inquiries received in this period, by current status",
                               _graph(_status_chart(r['kpi'])))},
     {'key': 'categories', 'label': "Demand by equipment category (chart)", 'slide': _slide_categories,
+     'desc': "Which kinds of equipment people asked about most.",
      'page': lambda r: _panel("Demand by equipment category", "Grouped from the inquiry text",
                               _graph(_category_chart(r['categories'])) if r['categories']
                               else html.Div("No data", className="text-muted"))},
     {'key': 'channels', 'label': "Inquiry channels (table)", 'slide': _slide_channels,
+     'desc': "Which website form each inquiry came from: product page, service page or Contact Us.",
      'page': lambda r: _panel("Inquiry channels", "Which website form the inquiry came from",
                               _source_panel(r, int(r['kpi'].get('total') or 0)))},
     {'key': 'clients', 'label': "Top institutions (table)", 'slide': _slide_clients,
+     'desc': "The hospitals and clinics that sent the most inquiries.",
      'page': lambda r: _panel("Top institutions", "Most inquiries in this period", _clients_table(r))},
     {'key': 'workload', 'label': "Team workload (table)", 'slide': _slide_workload,
+     'desc': "Inquiries assigned to each team member, and replies sent.",
      'page': lambda r: _panel("Team workload", "Inquiries assigned in this period and email replies sent", _workload_table(r))},
 ]
 DEFAULT_PREFS = {'figures': [f['key'] for f in FIGURES], 'sections': [x['key'] for x in SECTIONS]}
@@ -592,6 +613,11 @@ def download_slides(n, period, figures, sections, s_name):
     for x in SECTIONS:
         if x['key'] in chosen['sections']:
             x['slide'](deck, r)
+    # Last slide: a one-page summary (headline numbers and the main findings), whatever was chosen
+    s, top = deck.section_slide("Summary", f"{r['period_label']} ({span})")
+    deck.add_summary(s, top, [(label, str(value)) for label, value, _n, _t, _c in
+                              [_figure(f, r) for f in FIGURES if f['key'] in ('received', 'open', 'rate', 'reply')]],
+                     _plain_findings(r)[:4])
     stamp = now_ph().strftime('%Y-%m-%d')
     return dcc.send_bytes(deck.to_bytes(), f"Allura Inquiry Report {stamp} ({r['period_label']}).pptx")
 

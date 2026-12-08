@@ -235,6 +235,28 @@ class Deck:
                       PP_ALIGN.RIGHT if c > 0 and r > 0 and str(value).replace('%', '').replace('.', '').isdigit() else None)
         return table
 
+    def add_summary(self, slide, top, figures, points):
+        """Closing slide: headline numbers stacked on the left, the main points on the right."""
+        left_w = Inches(3.6)
+        row_h = Inches(1.15)
+        for i, (label, value) in enumerate(figures):
+            y = top + (row_h + Inches(0.12)) * i
+            tile = _box(slide, MARGIN, y, left_w, row_h, LIGHT, None, MSO_SHAPE.ROUNDED_RECTANGLE)
+            tile.adjustments[0] = 0.1
+            tf = tile.text_frame
+            tf.word_wrap, tf.vertical_anchor = True, MSO_ANCHOR.MIDDLE
+            tf.margin_left = Inches(0.25)
+            _text(tf, label.upper(), 11, True, MUTED, PP_ALIGN.LEFT)
+            _text(tf, value, 26, True, DARK, PP_ALIGN.LEFT, first=False)
+        x = MARGIN + left_w + Inches(0.5)
+        head = slide.shapes.add_textbox(x, top, W - x - MARGIN, Inches(0.5)).text_frame
+        _text(head, "In short", 18, True, DARK)
+        tf = slide.shapes.add_textbox(x, top + Inches(0.6), W - x - MARGIN, H - top - Inches(1.4)).text_frame
+        tf.word_wrap = True
+        for i, item in enumerate(points or ["No inquiries in this period."]):
+            p = _text(tf, "•  " + item, 16, False, INK, first=(i == 0))
+            p.space_after = Pt(12)
+
     def add_note(self, slide, top, text):
         tf = slide.shapes.add_textbox(MARGIN, top, W - 2 * MARGIN, Inches(0.6)).text_frame
         tf.word_wrap = True

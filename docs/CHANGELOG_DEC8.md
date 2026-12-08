@@ -25,6 +25,7 @@ Everything was checked locally on desktop (1440 px) and phone width (500 px); no
 | — | Website Content opens **read-only**; **Edit** unlocks the tab, Cancel discards, Save puts it live (feedback). | Done |
 | — | Brand Library: "Brand Bible v2.2 (Slides)" renamed **Brand Bible** (feedback). | Done |
 | 10 | Reports & Analytics: **Customize report** switches each of the 6 headline figures and 7 sections on or off (remembered per account). It applies to the page, Print report and **Download slides**, a PowerPoint with a title slide and one slide per chosen section, with native charts in the Allura colours. New sections are one entry in `SECTIONS`. No new metrics were added (waiting for the Reports Questionnaire). | Done |
+| — | Reports feedback: each Customize switch has a one-line description; Print report prints a copy of the report scaled to **one page on Letter, A4 or Legal** (the report on the screen no longer changes size when printing); the slides end with a **Summary** slide. | Done |
 | 11 | `docs/drive_structure.md`: every Drive link the site uses, where each is edited, a two-area folder structure (A · used by the admin site, B · reference) and the steps to move. Moving files in Drive keeps all links. | Done (the move itself is done in Drive) |
 
 ## Database (all automatic on the next start, `database/admin_schema.py`)
