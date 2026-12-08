@@ -551,17 +551,25 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .sm-intro .grow { flex: 1 1 auto; min-width: 0; }
 .sm-intro-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 720px) { .sm-intro { flex-wrap: wrap; } .sm-intro-actions { width: 100%; } }
-.sm-tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 8px; }
+.sm-tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 8px; }
 .sm-tpl { display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--a-line);
           border-radius: var(--a-radius); box-shadow: var(--a-shadow); overflow: hidden; min-width: 0;
           color: inherit; text-decoration: none; transition: transform .15s, box-shadow .15s, border-color .15s; }
 .sm-tpl:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(8,64,8,.10); }
-/* Every preview box has the same shape; the picture fits inside it, whatever its own shape */
-.sm-thumb { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--a-surface);
-            border-bottom: 1px solid var(--a-line); }
-.sm-thumb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 10px; }
-.sm-thumb-img.is-icon { inset: 50% auto auto 50%; width: 48px; height: 48px; transform: translate(-50%, -50%); opacity: .5; padding: 0; }
-.sm-tpl-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; flex: 1 1 auto; }
+/* Template cards (Dec 8): no preview picture. A small tile shows the post's FORMAT, an outline drawn to its real
+   proportions (social_media._format_tile), beside the name and its size / channel chips. */
+.sm-tpl-head { display: flex; align-items: flex-start; gap: 12px; }
+.sm-tpl-titles { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sm-format {
+    flex: none; width: 52px; height: 52px; border-radius: 25%; background: var(--a-select); color: var(--green);
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.sm-format .btn-i { width: 24px; height: 24px; }
+.sm-format-shape { display: block; border: 1.8px solid currentColor; border-radius: 4px; background: var(--white); }
+.sm-caps { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; }
+.sm-caps .btn-i { width: 16px; height: 16px; color: var(--green); }
+.sm-caps.is-none .btn-i { color: var(--a-faint); }
+.sm-tpl-body { display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 12px; flex: 1 1 auto; }
 .sm-tpl-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 14px 14px; }
 .sm-tpl-pick { cursor: pointer; }
 .sm-tpl-pick.selected { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }

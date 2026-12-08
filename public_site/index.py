@@ -29,9 +29,6 @@ register_guides_routes(server)
 # Icons uploaded in Admin › Icons bank at /icons/<id>.svg (public: the catalog shows them, see pages/admin/icons_bank.py)
 from pages.admin.icons_bank import register_icon_routes
 register_icon_routes(server)
-# Live previews of the social media templates from Google Drive (see pages/admin/social_media.py)
-from pages.admin.social_media import register_social_routes
-register_social_routes(server)
 
 # Importing commonmodules and pages
 import commonmodules as cm

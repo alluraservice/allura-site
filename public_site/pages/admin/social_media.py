@@ -2,40 +2,33 @@
 Social Media & Drive (admin sidebar › Website). UAT D-19 / D-10; tabs from C-02, visuals and Brand Library from C-14,
 post templates and "Create post" from C-15.
 Each tab opens with an icon, a title and a one-line help:
-- Posts and templates (megaphone): "Create post" and "Add template"; the post templates as thumbnail cards;
+- Posts and templates (megaphone): "Create post" and "Add template"; the post templates as cards;
   the plan and posting SOPs; the pages to post on;
 - Captions (caption): the caption rules and every template's ready captions with "Copy caption";
 - Brand Library (palette): the Brand Library links from Website Content › Site settings, grouped by section;
 - Drive folders (folder): the Drive folders and other files, and the Start Here guide.
 
 Templates (C-15) are rows in the social_templates table (database/admin_schema.py), seeded once from
-database/seed/social_templates.json; thumbnails of the seeded ones are in assets/pictures/social/, uploaded ones are
-stored like item photos (/media/<id>). Clicking a template opens its Google Slides file in a new tab (no Google API):
+database/seed/social_templates.json. Clicking a template opens its Google Slides file in a new tab (no Google API):
 staff make a copy there and edit it. The caption rules come from the same JSON file.
 
-Live previews: a card's picture is /social-thumb/<id> (register_social_routes). It fetches Google Drive's own preview
-of the Slides file, so an edit to the post shows here too (Google refreshes its preview a few minutes after an edit;
-this site keeps a copy for LIVE_THUMB_SECONDS). That only works when the file is shared as "Anyone with the link can
-view"; otherwise Google answers with a sign-in page and the stored picture is shown instead.
+Cards (Dec 8): no preview pictures any more. Stored pictures and Google's previews often showed an older version of
+the post, so each card shows a FORMAT SHAPE instead: an outline drawn to the post's real proportions (from its size,
+e.g. 1080 × 1350 is tall, a cover is wide), which is always correct. The old `thumbnail` column is left unused.
 """
 import json
 import os
 import re
-import threading
-import time
-import urllib.request
 from urllib.parse import parse_qs
 
 import dash
 import dash_bootstrap_components as dbc
 from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
-from flask import Response, abort, redirect
 
 import admin_ui as ui
 from database.db_handler import (create_social_template, delete_social_template, find_social_template_by_name,
-                                 get_social_template, list_social_templates, save_uploaded_image)
+                                 list_social_templates)
 from site_ui import icon
-from utils.media import process_upload, validate_upload
 from utils.site_content import settings as site_settings
 
 dash.register_page(__name__, path='/admin/social-media')
@@ -45,66 +38,6 @@ SEED_FILE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 
 GROUPS = [('reusable', "Reusable templates"), ('launch', "Launch posts")]   # shown in this order (reusable first)
 CHANNELS = ('Facebook', 'LinkedIn')
 DRIVE_LINK_START = ('https://docs.google.com/', 'https://drive.google.com/')
-NO_THUMB = '/assets/icons/image.svg'
-
-# ---------------------------------------------------------------------
-# Live previews from Google Drive
-# ---------------------------------------------------------------------
-LIVE_THUMB_SECONDS = 30 * 60      # how long a fetched preview is reused before asking Google again
-FAILED_SECONDS = 10 * 60          # after a failure (file not shared by link, Google unreachable), wait this long
-MAX_THUMB_BYTES = 5 * 1024 * 1024
-_DRIVE_ID = re.compile(r'(?:/d/|[?&]id=)([A-Za-z0-9_-]{20,})')
-_thumb_cache = {}                 # template id -> (time, mime, bytes or None)
-_thumb_lock = threading.Lock()
-
-
-def drive_file_id(url):
-    """The Google Drive file id in a Slides / Drive link, or None."""
-    m = _DRIVE_ID.search(url or '')
-    return m.group(1) if m else None
-
-
-def _fetch_drive_preview(file_id):
-    """Google's current preview of the file as (mime, bytes), or None when it isn't shared by link."""
-    req = urllib.request.Request(f"https://drive.google.com/thumbnail?id={file_id}&sz=w800",
-                                 headers={'User-Agent': 'Mozilla/5.0 (compatible; website-preview)'})
-    try:
-        with urllib.request.urlopen(req, timeout=6) as r:
-            mime = (r.headers.get('Content-Type') or '').split(';')[0].strip().lower()
-            if not mime.startswith('image/'):          # a sign-in page: the file isn't shared by link
-                return None
-            data = r.read(MAX_THUMB_BYTES + 1)
-            return (mime, data) if 0 < len(data) <= MAX_THUMB_BYTES else None
-    except Exception:
-        return None
-
-
-def register_social_routes(server):
-    """/social-thumb/<id>: the template's live Google preview (signed-in admins only), else its stored picture."""
-    @server.route('/social-thumb/<int:template_id>')
-    def social_thumb(template_id):
-        from utils.auth import current_email
-        if not current_email():
-            abort(403)
-        t = get_social_template(template_id)
-        if not t:
-            abort(404)
-        now = time.time()
-        with _thumb_lock:
-            hit = _thumb_cache.get(template_id)
-        fresh = hit and now - hit[0] < (LIVE_THUMB_SECONDS if hit[2] else FAILED_SECONDS)
-        if not fresh:
-            file_id = drive_file_id(t.get('open_url'))
-            got = _fetch_drive_preview(file_id) if file_id else None
-            hit = (now, got[0], got[1]) if got else (now, None, None)
-            with _thumb_lock:
-                _thumb_cache[template_id] = hit
-        if hit[2]:
-            resp = Response(hit[2], mimetype=hit[1])
-            resp.headers['X-Content-Type-Options'] = 'nosniff'
-            resp.headers['Cache-Control'] = 'private, max-age=300'
-            return resp
-        return redirect(t.get('thumbnail') or NO_THUMB, code=302)   # stored picture
 
 # Icons for the Brand Library sections (Website Content › Site settings › Brand Library links); others get "folder"
 BRAND_ICONS = {'brand bible': 'book', 'logos': 'image', 'icons and fonts': 'icons_bank', 'document templates': 'file_text',
@@ -173,23 +106,36 @@ def _chips(t):
                     className="d-flex gap-1 flex-wrap")
 
 
-def _thumb(t):
-    # The live Google preview when the link is a Drive / Slides file (falls back to the stored picture by itself)
-    src = f"/social-thumb/{t['id']}" if drive_file_id(t.get('open_url')) else (t.get('thumbnail') or NO_THUMB)
-    return html.Div(html.Img(src=src, alt=f"{t['name']}: preview",
-                             className="sm-thumb-img" + (" is-icon" if src == NO_THUMB else "")), className="sm-thumb")
+_SIZE = re.compile(r'(\d{2,5})\s*[x×X*]\s*(\d{2,5})')
+
+
+def _format_tile(t):
+    """The post's shape instead of a preview picture: an outline with the post's real proportions
+    (1080 × 1350 tall, 1080 × 1080 square, 1128 × 191 a thin wide band), centred in a small square tile.
+    Without a readable size it shows the generic picture icon."""
+    m = _SIZE.search(t.get('size_px') or '')
+    if not m:
+        return html.Span(icon("image"), className="sm-format", **{'aria-hidden': 'true'})
+    w, h = int(m.group(1)), int(m.group(2))
+    big = 34   # px: the longer side of the outline
+    sw, sh = (big, max(6, round(big * h / w))) if w >= h else (max(6, round(big * w / h)), big)
+    return html.Span(html.Span(className="sm-format-shape", style={'width': f'{sw}px', 'height': f'{sh}px'}),
+                     className="sm-format", title=f"{w} × {h}", **{'aria-hidden': 'true'})
+
+
+def _card_head(t):
+    return html.Div([_format_tile(t), html.Div([html.Div(t['name'], className="sm-post-t"), _chips(t)],
+                                                className="sm-tpl-titles")], className="sm-tpl-head")
 
 
 def _template_card(t):
-    """A template in the Posts tab: preview, name, size and channels, open and delete."""
+    """A template in the Posts tab: format shape, name, size and channels, captions, open and delete."""
     n_caps = len([c for c in (t.get('captions') or {}).values() if (c.get('caption') or '').strip()])
     return html.Div([
-        html.A(_thumb(t), href=t['open_url'], target='_blank', rel='noopener', tabIndex='-1', **{'aria-hidden': 'true'}),
         html.Div([
-            html.Div(t['name'], className="sm-post-t"),
-            _chips(t),
-            html.Div(f"{n_caps} ready caption{'s' if n_caps != 1 else ''}" if n_caps else "No ready caption",
-                     className="sm-post-f"),
+            _card_head(t),
+            html.Div([icon("caption"), f"{n_caps} ready caption{'s' if n_caps != 1 else ''}" if n_caps else "No ready caption"],
+                     className="sm-post-f sm-caps" + ("" if n_caps else " is-none")),
         ], className="sm-tpl-body"),
         html.Div([
             html.A(ui.ic("Open in Slides", "external_link"), href=t['open_url'], target='_blank', rel='noopener',
@@ -203,8 +149,7 @@ def _template_card(t):
 def _pick_card(t, selected=None):
     """A template in the Create post gallery: the whole card opens the Slides file and shows its captions below."""
     return html.A([
-        _thumb(t),
-        html.Div([html.Div(t['name'], className="sm-post-t"), _chips(t)], className="sm-tpl-body"),
+        html.Div(_card_head(t), className="sm-tpl-body"),
     ], href=t['open_url'], target='_blank', rel='noopener', id={'type': 'sm-pick', 'index': t['id']}, n_clicks=0,
         className="sm-tpl sm-tpl-pick" + (" selected" if selected == t['id'] else ""),
         title=f"Open “{t['name']}” in Google Slides (new tab)")
@@ -304,12 +249,6 @@ def _add_window():
                    'sm-add-kind'),
             _field("Channels", dbc.Input(id='sm-add-channels', className="a-input", maxLength=120, value="Facebook + LinkedIn"),
                    'sm-add-channels'),
-            _field("Preview picture (optional)", html.Div([
-                dcc.Upload(html.Span(ui.ic("Choose picture", "upload"), className="a-btn a-btn-outline"), id='sm-add-thumb',
-                           accept='image/*', multiple=False, max_size=-1),
-                html.Span("No picture chosen", id='sm-add-thumb-name', className="text-muted bank-file"),
-            ], className="d-flex align-items-center gap-2"), 'sm-add-thumb',
-                "In Slides: File › Download › JPEG of the first slide. JPG, PNG or WEBP.", full=True),
             _field("Facebook caption (optional)", dbc.Textarea(id='sm-add-fb', className="a-input", style={'height': '90px'}),
                    'sm-add-fb', full=True),
             _field("LinkedIn caption (optional)", dbc.Textarea(id='sm-add-li', className="a-input", style={'height': '90px'}),
@@ -398,7 +337,6 @@ def layout(*args, **kwargs):
 
     return html.Div([
         dcc.Store(id='sm-refresh', data=0),
-        dcc.Store(id='sm-add-file'),
         dcc.Store(id='sm-del-target'),
         ui.page_header("Social Media & Drive",
                        "Launch posts, captions, brand files and the Google Drive folders. Open them from here.",
@@ -496,8 +434,6 @@ FORM_IDS = ['sm-add-name', 'sm-add-url', 'sm-add-size', 'sm-add-kind', 'sm-add-f
 @callback(
     Output('sm-add-modal', 'is_open'),
     *[Output(i, 'value') for i in FORM_IDS],
-    Output('sm-add-file', 'data'),
-    Output('sm-add-thumb-name', 'children'),
     Input('sm-add', 'n_clicks'),
     Input('sm-add-cancel', 'n_clicks'),
     prevent_initial_call=True,
@@ -506,23 +442,8 @@ def open_add(_, __):
     if not (ctx.triggered and ctx.triggered[0].get('value')):
         raise dash.exceptions.PreventUpdate
     if ctx.triggered_id == 'sm-add-cancel':
-        return (False,) + (no_update,) * (len(FORM_IDS) + 2)
-    return (True,) + ('',) * len(FORM_IDS) + (None, "No picture chosen")
-
-
-@callback(
-    Output('sm-add-file', 'data', allow_duplicate=True),
-    Output('sm-add-thumb-name', 'children', allow_duplicate=True),
-    Output('sm-add-thumb', 'contents'),
-    Input('sm-add-thumb', 'contents'),
-    State('sm-add-thumb', 'filename'),
-    prevent_initial_call=True,
-)
-def receive_thumb(contents, filename):
-    if not contents:
-        raise dash.exceptions.PreventUpdate
-    # Clear the Upload's own copy so choosing the same file again still triggers
-    return {'contents': contents, 'filename': filename}, filename or "picture", None
+        return (False,) + (no_update,) * len(FORM_IDS)
+    return (True,) + ('',) * len(FORM_IDS)
 
 
 @callback(
@@ -536,14 +457,13 @@ def receive_thumb(contents, filename):
     *[State(i, 'value') for i in FORM_IDS],
     State('sm-add-grp', 'value'),
     State('sm-add-channels', 'value'),
-    State('sm-add-file', 'data'),
     State('sm-refresh', 'data'),
     State('session-admin-email', 'data'),
     running=[(Output('sm-add-save', 'disabled'), True, False),
              (Output('sm-add-save-label', 'children'), "Adding…", "Add template")],
     prevent_initial_call=True,
 )
-def save_template(n, name, url, size, kind, fb, li, grp, channels, file, refresh, s_email):
+def save_template(n, name, url, size, kind, fb, li, grp, channels, refresh, s_email):
     if not n:
         raise dash.exceptions.PreventUpdate
     keep = (no_update,) * 4
@@ -559,26 +479,12 @@ def save_template(n, name, url, size, kind, fb, li, grp, channels, file, refresh
     elif not url.startswith(DRIVE_LINK_START):
         problems.append(("Google Slides link", "it must be a Google Drive or Google Slides link (https://docs.google.com/… "
                                                "or https://drive.google.com/…)."))
-    if file:
-        err = validate_upload(file.get('contents'), file.get('filename') or 'picture')
-        if err:
-            problems.append(("Preview picture", err))
     if problems:
         return keep + (True, ui.problem_body("Not added yet", problems, "Fix the following, then press Add template again:"))
 
-    thumbnail = None
-    if file:
-        try:
-            mime, data, w, h = process_upload(file['contents'])
-            image_id = save_uploaded_image(file.get('filename') or 'template', mime, data, w, h)
-            thumbnail = f"/media/{image_id}" if image_id else None
-        except Exception:
-            thumbnail = None
-        if not thumbnail:
-            return keep + (True, ui.problem_body("Not added", intro="The preview picture couldn't be saved. Please try again."))
     captions = {p: {'caption': text.strip()} for p, text in (('Facebook', fb), ('LinkedIn', li)) if (text or '').strip()}
     new_id = create_social_template(name[:160], url, grp if grp in dict(GROUPS) else 'reusable', (channels or '').strip(),
-                                    (size or '').strip(), (kind or '').strip(), thumbnail, captions, s_email)
+                                    (size or '').strip(), (kind or '').strip(), None, captions, s_email)
     if not new_id:
         return keep + (True, ui.problem_body("Not added", intro="The template couldn't be saved. Please try again."))
     return False, (refresh or 0) + 1, f"Template “{name}” added.", True, no_update, no_update
