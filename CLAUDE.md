@@ -31,7 +31,7 @@ python scripts/build_guides.py <path to allura-guides-source>
 
 Local DB fallback (when `DATABASE_URL` is unset): `postgres:admin@localhost:5432/allura_db`.
 
-Note: `Procfile` says `gunicorn app:app`, but `app.py` only creates the Dash instance — the layout, routes and callbacks are registered by importing `index.py`, so `index:server` is the real entry point.
+Note: `app.py` only creates the Dash instance — the layout, routes and callbacks are registered by importing `index.py`, so `index:server` is the real entry point (as the `Procfile` says; Render itself uses the start command in its dashboard).
 
 ## Architecture
 
@@ -85,14 +85,16 @@ Note: `Procfile` says `gunicorn app:app`, but `app.py` only creates the Dash ins
 ## Memory (Code Optimization, Dec 9; see docs/code_optimization_report.md)
 
 The site must fit Render's 512 MB Starter plan with 1 gunicorn worker (8 threads). Keep it that way:
-- Import heavy libraries inside the function that needs them (pandas for the CSV export, python-pptx, python-docx,
-  Pillow); never at the top of a page module. pandas alone is about 40 MB.
+- Import heavy libraries inside the function that needs them (python-pptx, python-docx, Pillow); never at the top
+  of a page module. pandas is no longer used (it cost ~40 MB); the inquiries CSV is written with the csv module.
+- Item photos: WEBP at method=2 (half the encoding memory of method=4, same file size).
 - Don't keep big data in `dcc.Store` or send it back and forth (e.g. the item editor keeps the processed photo, not
   the original upload).
 - Call `utils.media.release_memory()` after big jobs (photo processing, generated downloads).
 - `gunicorn.conf.py` replaces the worker after ~2000 requests and warms each new worker up (`post_worker_init`);
   keep both copies of the file identical.
-- `requirements_v02.txt` lists only what the code uses plus their dependencies, all pinned; Python 3.10–3.12.
+- `requirements_v02.txt` lists only what the code uses plus their dependencies, all pinned (33 packages).
+  Python is pinned to 3.12 in `.python-version` (a `PYTHON_VERSION` set on Render would override it).
   Measure with the method in docs/memory_baseline.md before and after a big change.
 
 ## Environment variables

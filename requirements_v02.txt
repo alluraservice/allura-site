@@ -1,5 +1,5 @@
 # Packages the live site needs, with their exact versions (Code Optimization, Dec 9 2026).
-# Render installs this file on every deploy. Needs Python 3.10–3.12 (pillow 12 needs 3.10+, numpy 2.0 has no 3.13 build).
+# Render installs this file on every deploy. Python version: .python-version (3.12).
 # Only packages the code imports, plus what those packages need themselves; notebook/Jupyter tools were removed.
 #
 # --- Used directly by the code ---
@@ -9,7 +9,6 @@ dash-bootstrap-components==2.0.4    # layout components
 Flask==3.1.3                        # web server under Dash (routes for photos, guides, downloads)
 gunicorn==23.0.0                    # runs the site on Render (see gunicorn.conf.py)
 mistune==3.3.4                      # guide editor and "Download as Word" (Markdown)
-pandas==2.3.3                       # inquiries CSV export
 pillow==12.3.0                      # resizing uploaded photos
 plotly==6.7.0                       # charts on Reports & Analytics
 psycopg2-binary==2.9.12             # PostgreSQL database
@@ -29,16 +28,12 @@ lxml==6.2.1                         # python-docx, python-pptx
 MarkupSafe==3.0.3
 narwhals==2.31.0
 nest-asyncio==1.6.0
-numpy==2.0.2
 packaging==26.3
-python-dateutil==2.9.0.post0
-pytz==2026.3.post1
 requests==2.32.5
 retrying==1.4.2
 setuptools==84.2.1
-six==1.17.0
 typing_extensions==4.16.0
-tzdata==2026.3
+tzdata==2026.3                      # time-zone data for Philippine time (utils/ph_time.py) if the server has none
 urllib3==2.6.3
 Werkzeug==3.1.8
 XlsxWriter==3.3.5                   # python-pptx (charts)

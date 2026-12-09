@@ -24,6 +24,8 @@ Print / PDF (button in the reading pane) prints either:
 The document is built in print_docs.py, loaded into a hidden frame and sent to the browser's print
 dialog; choose "Save as PDF" there to get the PDF. Printing a quotation is logged in the activity thread.
 """
+import csv
+import io
 import re
 import time
 from datetime import date, datetime
@@ -1325,11 +1327,13 @@ def export_csv(n, ids):
         for c in time_cols:
             v = to_ph(r.get(c))
             r[c] = v.strftime('%Y-%m-%d %H:%M') if isinstance(v, datetime) else v
-    # pandas is loaded only here, when someone exports (it costs about 40 MB of memory; code optimization, Dec 9)
-    import pandas as pd
-    df = pd.DataFrame(rows)
-    if df.empty:
-        df = pd.DataFrame(columns=['reference_no', 'id', 'created_at', 'customer_name', 'source'])
-    df = df.rename(columns={c: f"{c} (PH time)" for c in time_cols if c in df.columns})
+    # Written with Python's own csv module (code optimization, Dec 9): pandas, which did this before, cost about
+    # 40 MB of memory. Same columns, order and quoting; empty values stay empty.
+    columns = list(rows[0].keys()) if rows else ['reference_no', 'id', 'created_at', 'customer_name', 'source']
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator='\n')
+    writer.writerow([f"{c} (PH time)" if c in time_cols else c for c in columns])
+    for r in rows:
+        writer.writerow(['' if r.get(c) is None else r.get(c) for c in columns])
     stamp = now_ph().strftime('%Y%m%d-%H%M')
-    return dcc.send_data_frame(df.to_csv, f"allura-inquiries-{stamp}.csv", index=False)
+    return dcc.send_string(out.getvalue(), f"allura-inquiries-{stamp}.csv")

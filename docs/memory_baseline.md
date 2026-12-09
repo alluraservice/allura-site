@@ -69,3 +69,25 @@ What changed the numbers:
   +40 MB in that row). The worker restart added in step 3 (about every 2,000 requests) gives all of this back.
 - On Linux (Render), memory freed after a photo or a download is also handed back straight away (malloc_trim); macOS
   doesn't do that, so the "after" figures above are, if anything, on the high side for Render.
+
+## Final, after the recommendations (Dec 9)
+
+pandas removed completely (CSV written with Python's csv module), lighter WEBP encoding, Python pinned to 3.12.
+Fresh environment from the final `requirements_v02.txt` (33 packages). Same method, two runs.
+
+| Action | Before: after | Before: peak | Step 5: peak | **Final: after** | **Final: peak** |
+|---|---|---|---|---|---|
+| Right after startup | 125 | 126 | 62 | **71** | **80** |
+| Every public and admin page opened once | 153 | 156 | 94 | **94** | **98** |
+| Download slides (Reports) | 174 | 174 | 110 | **122** | **143** |
+| Print report | 174 | 174 | 110 | **122** | **143** |
+| Download as Word (Guides, User Manual ch. 4) | 186 | 186 | 110 | **131** | **151** |
+| Upload a product photo (5 MB, 4000×3000 JPEG) | 322 | 327 | 236 | **218** | **237** |
+| Product list with photos (public + admin) | 323 | 328 | 237 | **180** | **238** |
+| Export inquiries to CSV | 320 | 329 | 276 | **180** | **236** |
+| Idle after everything | 268 | 329 | 276 | **180** | **238** |
+
+- The CSV export no longer adds memory (it needed pandas before: +40 MB).
+- Highest point in a full session: 329 MB at the start of the work, 238 MB now.
+- Startup varies by about ±10 MB between runs (62–80 MB in the runs after step 3); nothing loaded at startup changed
+  in this last round.

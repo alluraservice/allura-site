@@ -71,7 +71,9 @@ def process_upload(contents):
         img = img.convert('RGBA' if 'A' in img.getbands() or img.mode == 'P' else 'RGB')
     img.thumbnail((MAX_DIMENSION, MAX_DIMENSION))
     out = io.BytesIO()
-    img.save(out, format='WEBP', quality=88, method=4)
+    # method=2 (encoder effort): about half the memory of method=4 with practically the same file size and quality
+    # (measured Dec 9: 17 vs 34 MB while encoding a 1600 px photo, 986 vs 985 KB; code optimization)
+    img.save(out, format='WEBP', quality=88, method=2)
     return 'image/webp', out.getvalue(), img.width, img.height
 
 
