@@ -98,7 +98,7 @@ a:hover > .btn-i-after, .category-card:hover .btn-i-after, .modality-card:hover 
 }
 
 /* Visible keyboard focus on every button and button-like link */
-:is(.a-btn, .btn-green, .btn-white, .a-link, .a-link-light, .btn-nav, .btn-nav-icon, .a-icon-btn, .tile-btn,
+:is(.a-btn, .btn-green, .btn-white, .a-link, .a-link-light, .btn-nav, .btn-nav-icon, .tile-btn,
     .star-btn, .home-card-link, .social-btn, .carousel-btn, .allubot-icon-btn, .allubot-nav-btn,
     .admin-topbar-menu, .folder, .sm-copy, .side-link, .guide-row, .guide-toc-link, .category-card,
     .modality-card, .btn-close):focus-visible {
@@ -118,13 +118,6 @@ a:hover > .btn-i-after, .category-card:hover .btn-i-after, .modality-card:hover 
          color: var(--a-muted); font-size: .86rem; cursor: pointer; text-decoration: none; }
 .a-link:hover { color: var(--green); text-decoration: underline; }
 
-.a-icon-btn {
-    width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-    border: 0; background: transparent; color: var(--a-muted); cursor: pointer; font-size: 1rem; line-height: 1;
-    transition: background .15s, color .15s;
-}
-.a-icon-btn:hover { background: var(--a-hover); color: var(--green); }
-.a-icon-btn.is-on { color: #c99700; }
 
 /* ---------- Inputs ---------- */
 .input-box, .search-box, .a-input {
@@ -296,7 +289,6 @@ body .dash-dropdown-action-button { color: var(--green); font-family: var(--font
 }
 /* C-05: no coloured left bars. Brand pattern instead: a small icon on a light-green tile next to the label,
    and the status colour only on the number (always beside words that say what it means). */
-.stat-head { display: flex; align-items: center; gap: 10px; }
 /* Stat card with an icon: label across the top, then the tile beside the number and its caption */
 .stat.stat-with-icon {
     display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "tile v" ". s";

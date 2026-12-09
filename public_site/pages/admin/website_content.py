@@ -245,13 +245,6 @@ def _set_path(data, path, value):
         obj[last] = value
 
 
-def _get_path(data, path):
-    obj = data
-    for p in path.split('.'):
-        obj = obj[int(p)] if isinstance(obj, list) else obj.get(p)
-    return obj
-
-
 def _apply_inputs(data, ids, values):
     """Copies what is typed in the form into the draft."""
     for id_, val in zip(ids or [], values or []):

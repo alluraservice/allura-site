@@ -136,24 +136,3 @@ def getdblocation():
         raise
     return PooledConnection(psycopg2.connect(**_connect_kwargs()), pooled=False)
 
-
-def modifyDB(sql, values):
-    db = getdblocation()
-    try:
-        cursor = db.cursor()
-        cursor.execute(sql, values)
-        db.commit()
-    finally:
-        db.close()
-
-
-def getDataFromDB(sql, values, dfcolumns):
-    import pandas as pd          # only loaded if this is called (code optimization, Dec 9: pandas costs ~40 MB)
-    db = getdblocation()
-    try:
-        cur = db.cursor()
-        cur.execute(sql, values)
-        rows = pd.DataFrame(cur.fetchall(), columns=dfcolumns)
-    finally:
-        db.close()
-    return rows

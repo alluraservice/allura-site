@@ -20,9 +20,6 @@ cd public_site && python index.py
 # Production-style (WSGI callable is index:server; gunicorn.conf.py is picked up from the cwd)
 cd public_site && gunicorn index:server
 
-# One-off data migration (from project root) — note database/migrations/ is not in the repo
-python -m database.apply_data_update
-
 # Backup + restore test of the Render DB
 DATABASE_URL="<external url>" ./scripts/backup_db.sh
 
@@ -47,7 +44,7 @@ Note: `Procfile` says `gunicorn app:app`, but `app.py` only creates the Dash ins
 **Admin auth (`utils/auth.py`).** Sign-in writes a signed Flask session cookie plus a `session-admin-email` `dcc.Store`. `displaypage` only renders `/admin*` pages when `session_matches()`. Additionally, `configure_auth(app)` (called at the end of `index.py`, after all pages are imported) collects every callback defined in modules starting with `pages.admin` or `admin_commonmodules` and blocks them via a `before_request` hook unless the session is valid. So: admin callbacks must live in those modules to be protected, and `configure_auth` must stay after all page imports. Also handles login lockout and flags accounts still using the legacy default password.
 
 **Database layer.**
-- `database/dbconnect.py`: `getdblocation()` returns a pooled psycopg2 connection (per-process `ThreadedConnectionPool`, health-checked after idle); `.close()` returns it to the pool. Also `modifyDB` / `getDataFromDB` (pandas) helpers.
+- `database/dbconnect.py`: `getdblocation()` returns a pooled psycopg2 connection (per-process `ThreadedConnectionPool`, health-checked after idle); `.close()` returns it to the pool.
 - `database/db_handler.py`: all app queries; most go through `_run(sql, params, fetch=..., commit=...)`.
 - `database/admin_schema.py`: `ensure_admin_schema()` runs on every app start — idempotent `CREATE TABLE IF NOT EXISTS` / `ALTER ... ADD COLUMN IF NOT EXISTS` steps (each committed separately) plus `ONE_TIME_UPDATES` applied once per DB. Schema changes go here, written to be safely re-runnable.
 
@@ -55,7 +52,7 @@ Note: `Procfile` says `gunicorn app:app`, but `app.py` only creates the Dash ins
 
 **Editable content (`utils/site_content.py`).** Text for settings/admin_links/home/about/services/allubot lives in the `site_content` table, with `DEFAULTS` in code as fallback and history in `site_content_history`. Read with `get_content(section)` / `settings()`; cached for `CACHE_SECONDS`, so edits aren't instantly visible across workers. Hard-coding copy in page files bypasses the Admin › Website Content editor. The editor is read-only until **Edit** (Dec 8 feedback): the form sits in a disabled `<fieldset class="wc-locked">`; while editing, the other tabs are locked and the toolbar shows Undo / Restore / Cancel / Save (`editor()` in `website_content.py`, state in the `wc-editing` store).
 
-**Other shared modules (public_site/).** `commonmodules.py` (public navbar, login/forgot-password modal, footer), `admin_commonmodules.py` (admin navbar), `site_ui.py` / `admin_ui.py` (page headers and shared UI pieces), `inquiry_forms.py` (saves inquiries from the three public forms with a source channel and reference number, sends acknowledgement email in a thread), `print_docs.py` (printable inquiry record / quotation HTML), `allubot.py` (menu-driven chat; question tree in `TREE`, wording editable via site_content). `public_site/callbacks.py` is not imported anywhere and imports functions that don't exist in `dbconnect` — treat it as dead code.
+**Other shared modules (public_site/).** `commonmodules.py` (public navbar, login/forgot-password modal, footer), `admin_commonmodules.py` (admin navbar), `site_ui.py` / `admin_ui.py` (page headers and shared UI pieces), `inquiry_forms.py` (saves inquiries from the three public forms with a source channel and reference number, sends acknowledgement email in a thread), `print_docs.py` (printable inquiry record / quotation HTML), `allubot.py` (menu-driven chat; question tree in `TREE`, wording editable via site_content).
 
 **Email (`utils/mailer.py`).** SMTP via `SMTP_*` env vars (or a root `.env`). If unconfigured, messages are written as `.eml` files to `/outbox` instead of sent.
 

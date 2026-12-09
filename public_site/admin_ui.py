@@ -182,11 +182,6 @@ def drive_button(url, label="Open in Google Drive"):
     ])
 
 
-def coming_soon(text):
-    return html.Div([html.Span("Coming soon", className="chip chip-pending plain"), html.P(text, className="mt-2 mb-0")],
-                    className="a-alert a-alert-info mb-3")
-
-
 # ---------------------------------------------------------------- message window (UAT D-12)
 # The same pop-up the public inquiry forms use (styles: .inquiry-done in 04_site.css): a round "!" and a
 # list of what to fix, or a short message. Component ids: <prefix>-msg-modal / -body / -ok.

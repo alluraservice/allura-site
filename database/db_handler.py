@@ -19,22 +19,6 @@ def get_categories_by_type(type_name):
     return results
 
 
-def get_modalities_by_category(category_id):
-    """Fetches modalities linked to a specific category ID"""
-    db = getdblocation()
-    cur = db.cursor()
-    query = """
-        SELECT id, name, description, image_url, category_id
-        FROM modalities
-        WHERE category_id = %s;
-    """
-    cur.execute(query, (category_id,))
-    columns = [desc[0] for desc in cur.description]
-    results = [dict(zip(columns, row)) for row in cur.fetchall()]
-    db.close()
-    return results
-
-
 def get_items_by_modality(modality_id, include_hidden=False):
     """Fetches items linked to a specific modality ID (hidden items only when include_hidden=True)"""
     db = getdblocation()
@@ -160,31 +144,11 @@ def get_item_by_id(item_id):
         db.close()
 
 
-def get_modality_id_by_name(modality_name):
-    """Helper to fetch modality ID based on its name string"""
-    db = getdblocation()
-    if not db:
-        return None
-    try:
-        cur = db.cursor()
-        cur.execute("SELECT id FROM modalities WHERE LOWER(name) = LOWER(%s);", (modality_name,))
-        row = cur.fetchone()
-        cur.close()
-        return row[0] if row else None
-    except Exception as e:
-        print(f"Error fetching modality ID: {e}")
-        return None
-    finally:
-        db.close()
-
-
 # =====================================================================
 #  Shared query helper
 # =====================================================================
 import json
-import re
-import unicodedata
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 _DEFAULTS = {'all': [], 'one': None, 'scalar': None, 'none': False}
 
@@ -273,34 +237,6 @@ def create_inquiry(customer_name, address, contact_person, department, phone, em
           source, source_detail], fetch='one', commit=True)
 
 
-def insert_inquiry(customer_name, address, contact_person, department, phone, email, machine_inquiry, remarks,
-                   source=SOURCE_CONTACT):
-    """Older name kept for compatibility. Prefer create_inquiry(), which returns the reference number."""
-    return bool(create_inquiry(customer_name, address, contact_person, department, phone, email,
-                               machine_inquiry, remarks, source))
-
-
-def get_all_inquiries(status_filter=None):
-    """Fetches all inquiries, with optional filtering by status tag"""
-    if status_filter and status_filter.lower() != 'all':
-        return _run("""SELECT id, reference_no, customer_name, email, phone, machine_inquiry, status, source, created_at
-                       FROM inquiries WHERE LOWER(status) = LOWER(%s) ORDER BY created_at DESC;""", [status_filter])
-    return _run("""SELECT id, reference_no, customer_name, email, phone, machine_inquiry, status, source, created_at
-                   FROM inquiries ORDER BY created_at DESC;""")
-
-
-def get_inquiry_by_id(inquiry_id):
-    """Fetches full details of a specific inquiry"""
-    return _run("""SELECT id, reference_no, customer_name, address, contact_person, department, phone, email,
-                          machine_inquiry, remarks, status, source, source_detail, created_at
-                   FROM inquiries WHERE id = %s;""", [inquiry_id], fetch='one')
-
-
-def update_inquiry_status(inquiry_id, new_status):
-    """Updates the status tag of an inquiry (e.g. New -> In Progress -> Resolved)"""
-    return update_inquiry_fields(inquiry_id, status=new_status)
-
-
 CATEGORY_CASE_SQL = """
     CASE
         WHEN LOWER(machine_inquiry) LIKE '%%ultrasound%%' OR LOWER(machine_inquiry) LIKE '%%affiniti%%'
@@ -320,32 +256,6 @@ CATEGORY_CASE_SQL = """
         ELSE 'Other / Supplies'
     END
 """
-
-
-def get_analytics_summary():
-    """High-level KPI metrics (legacy helper)"""
-    row = _run("""
-        SELECT COUNT(*) AS total_inquiries,
-               COUNT(*) FILTER (WHERE LOWER(status) = 'urgent') AS urgent_count,
-               COUNT(*) FILTER (WHERE LOWER(status) = 'resolved') AS resolved_count,
-               (SELECT COUNT(*) FROM items) AS total_items
-        FROM inquiries;
-    """, fetch='one') or {}
-    return {k: int(row.get(k) or 0) for k in ('total_inquiries', 'urgent_count', 'resolved_count', 'total_items')}
-
-
-def get_inquiries_by_modality_stats():
-    """Aggregates inquiries by equipment category (legacy helper)"""
-    rows = _run(f"SELECT {CATEGORY_CASE_SQL} AS modality, COUNT(*) AS count FROM inquiries GROUP BY 1 ORDER BY count DESC;")
-    return [{"modality": r['modality'], "count": r['count']} for r in rows]
-
-
-def get_top_inquiring_institutions(limit=5):
-    """Top hospital clients by inquiry volume (legacy helper)"""
-    return _run("""
-        SELECT customer_name, COUNT(*) AS inquiry_count, MAX(created_at) AS last_inquiry
-        FROM inquiries GROUP BY customer_name ORDER BY inquiry_count DESC LIMIT %s;
-    """, [limit])
 
 
 _PERIOD_SQL = {
@@ -556,22 +466,6 @@ def allura_email_exists(email, exclude_id=None):
     n = _run("SELECT COUNT(*) FROM accounts WHERE LOWER(email) = LOWER(%s) AND id <> %s;",
              [email.strip(), exclude_id or -1], fetch='scalar')
     return bool(n)
-
-
-def suggest_allura_email(full_name, domain='alluraenterpriseph.com'):
-    """'Juan Dela Cruz' -> juan.delacruz@domain (adds 2, 3... if taken)."""
-    if not full_name or not full_name.strip():
-        return ''
-    ascii_name = unicodedata.normalize('NFKD', full_name).encode('ascii', 'ignore').decode().lower()
-    parts = [p for p in (re.sub(r'[^a-z0-9]', '', p) for p in ascii_name.split()) if p]
-    if not parts:
-        return ''
-    local = parts[0] if len(parts) == 1 else f"{parts[0]}.{''.join(parts[1:])}"
-    candidate, n = f"{local}@{domain}", 2
-    while allura_email_exists(candidate):
-        candidate = f"{local}{n}@{domain}"
-        n += 1
-    return candidate
 
 
 def create_account(name, email, personal_email, contact_number, role, status, password_hash,
@@ -971,17 +865,6 @@ def create_item(name, modality_id, description, image_url, is_active=True, is_fe
         VALUES (%s, %s, %s, %s, %s, %s) RETURNING id;
     """, [name, modality_id, description, image_url or DEFAULT_ITEM_IMAGE, is_active, is_featured],
         fetch='scalar', commit=True)
-
-
-def insert_item(name, modality_id, description, image_url):
-    """Older name kept for compatibility. Prefer create_item()."""
-    return bool(create_item(name, modality_id, description, image_url))
-
-
-def update_item(item_id, name, modality_id, description, image_url):
-    """Older name kept for compatibility. Prefer update_item_full()."""
-    return _run("UPDATE items SET name = %s, modality_id = %s, description = %s, image_url = %s WHERE id = %s;",
-                [name, modality_id, description, image_url, item_id], fetch='none', commit=True)
 
 
 def update_item_full(item_id, name, modality_id, description, image_url, is_active=True, is_featured=False):
