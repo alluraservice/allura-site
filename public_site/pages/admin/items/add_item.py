@@ -16,7 +16,7 @@ from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 import admin_ui as ui
 from database.db_handler import (DEFAULT_ITEM_IMAGE, create_item, delete_item, find_item_by_name, get_categories_with_types,
                                  get_item_by_id, save_uploaded_image, update_item_full)
-from utils.media import MAX_UPLOAD_BYTES, process_upload, validate_upload
+from utils.media import MAX_UPLOAD_BYTES, decode_upload, process_upload, small_preview, validate_upload
 
 dash.register_page(__name__, path='/admin/items/add')
 
@@ -120,7 +120,9 @@ def layout():
         dcc.Store(id='item-f-id'),
         dcc.Store(id='item-f-modality-map', data=modality_map),
         dcc.Store(id='item-photo-current'),            # existing image_url when editing
-        dcc.Store(id='item-photo-new'),                 # {'contents': data-uri, 'filename': ...} not yet saved
+        # {'contents': data-uri, 'filename': ..., 'ready': True, 'w', 'h'}, not yet saved. Since Dec 9 'contents' is the
+        # already-processed photo (max 1600 px WEBP, a few hundred KB), not the original file (code optimization).
+        dcc.Store(id='item-photo-new'),
 
         ui.page_header("Add item", "Add a product to the catalog.", crumbs=[ui.ADMIN_HOME, ("Items", "/admin/items"), ("Add item", None)], guide='manual-3#s-3-2',
                        title_id='item-f-title', crumbs_id='item-f-crumbs',
@@ -237,8 +239,16 @@ def receive_upload(contents, filename):
         return no_update, None, None, True, ui.problem_body(
             "This photo can't be used", [("Photo", err)],
             "Nothing was changed. Choose another photo: JPG, PNG, WEBP or GIF, up to 8 MB.")
-    # Clear the Upload's own copy so picking the same file again still triggers
-    return {'contents': contents, 'filename': filename}, None, None, no_update, no_update
+    # Shrink it now, once, and keep only the small result for the preview and Save (code optimization, Dec 9).
+    try:
+        small, w, h = small_preview(contents)
+    except Exception as e:
+        print(f"[add_item] photo processing failed: {e}")
+        return no_update, None, None, True, ui.problem_body(
+            "This photo can't be used", [("Photo", "it could not be processed.")],
+            "Nothing was changed. Choose another photo: JPG, PNG, WEBP or GIF, up to 8 MB.")
+    # Clear the Upload's own copy (the big original) so picking the same file again still triggers
+    return {'contents': small, 'filename': filename, 'ready': True, 'w': w, 'h': h}, None, None, no_update, no_update
 
 
 @callback(
@@ -363,7 +373,11 @@ def save_item(n, item_id, name, modality, desc, new_photo, current, active, feat
     image_url = current or DEFAULT_ITEM_IMAGE
     if new_photo:
         try:
-            mime, data, w, h = process_upload(new_photo['contents'])
+            if new_photo.get('ready'):                 # already processed when it was chosen
+                mime, data = decode_upload(new_photo['contents'])
+                w, h = new_photo.get('w'), new_photo.get('h')
+            else:
+                mime, data, w, h = process_upload(new_photo['contents'])
             img_id = save_uploaded_image(new_photo.get('filename'), mime, data, w, h)
         except Exception as e:
             print(f"[add_item] photo processing failed: {e}")

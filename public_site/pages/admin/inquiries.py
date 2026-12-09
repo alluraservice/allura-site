@@ -25,6 +25,7 @@ The document is built in print_docs.py, loaded into a hidden frame and sent to t
 dialog; choose "Save as PDF" there to get the PDF. Printing a quotation is logged in the activity thread.
 """
 import re
+import time
 from datetime import date, datetime
 from urllib.parse import parse_qs
 
@@ -32,7 +33,6 @@ from utils.ph_time import now_ph, to_ph, today_ph
 
 import dash
 import dash_bootstrap_components as dbc
-import pandas as pd
 from dash import ALL, Input, Output, State, callback, clientside_callback, ctx, dash_table, dcc, html, no_update
 from dash.dash_table.Format import Format, Group, Scheme
 
@@ -1241,7 +1241,7 @@ def build_print_doc(n, kind, include, to_block, doc_day, subject, salutation, in
         return no_update, "Open an inquiry first.", True, no_update, no_update
     me = _me(s_email) or {}
     author = me.get('name') or s_name or 'Admin'
-    nonce = pd.Timestamp.now().value       # so printing the same document twice still triggers the print
+    nonce = time.time_ns()                 # so printing the same document twice still triggers the print
 
     if kind != 'quote':
         include = include or []
@@ -1325,6 +1325,8 @@ def export_csv(n, ids):
         for c in time_cols:
             v = to_ph(r.get(c))
             r[c] = v.strftime('%Y-%m-%d %H:%M') if isinstance(v, datetime) else v
+    # pandas is loaded only here, when someone exports (it costs about 40 MB of memory; code optimization, Dec 9)
+    import pandas as pd
     df = pd.DataFrame(rows)
     if df.empty:
         df = pd.DataFrame(columns=['reference_no', 'id', 'created_at', 'customer_name', 'source'])

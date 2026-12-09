@@ -60,6 +60,12 @@ def process_upload(contents):
         return mime, data, None, None
 
     img = Image.open(io.BytesIO(data))
+    # Code optimization (Dec 9): a large JPEG is decoded at 1/2, 1/4 or 1/8 size straight away (JPEG can do this
+    # cheaply), as long as the longest side stays at least MAX_DIMENSION. A 4000×3000 phone photo then needs about
+    # 9 MB while it's processed instead of 36 MB. The result is the same 1600 px photo.
+    if img.format == 'JPEG' and max(img.size) > MAX_DIMENSION:
+        ratio = MAX_DIMENSION / max(img.size)
+        img.draft('RGB', (max(1, int(img.width * ratio)), max(1, int(img.height * ratio))))
     img = ImageOps.exif_transpose(img)            # respect phone camera rotation
     if img.mode not in ('RGB', 'RGBA'):
         img = img.convert('RGBA' if 'A' in img.getbands() or img.mode == 'P' else 'RGB')
@@ -67,6 +73,31 @@ def process_upload(contents):
     out = io.BytesIO()
     img.save(out, format='WEBP', quality=88, method=4)
     return 'image/webp', out.getvalue(), img.width, img.height
+
+
+def release_memory():
+    """After a big job (photo processing, a slide or Word download), ask the C memory allocator to hand freed
+    memory back to the system. On Linux (Render) Python otherwise keeps it reserved for later, so the worker's memory
+    stays high after one large upload. Does nothing on other systems. (Code optimization, Dec 9.)"""
+    try:
+        import ctypes
+        import ctypes.util
+        name = ctypes.util.find_library('c')
+        if name and 'libc.so' in name:
+            ctypes.CDLL(name).malloc_trim(0)
+    except Exception:
+        pass
+
+
+def small_preview(contents):
+    """Processes an upload right away (same as process_upload) and returns it as a small data URI, plus the size.
+    Used by the item editor (Code optimization, Dec 9): the page then keeps and previews the ~100–300 KB processed
+    photo instead of the original (up to 8 MB, about 11 MB as text), and Save stores it without processing again."""
+    mime, data, w, h = process_upload(contents)
+    uri = f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
+    del data
+    release_memory()
+    return uri, w, h
 
 
 def register_media_routes(server):

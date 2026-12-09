@@ -29,7 +29,7 @@ from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 
 import admin_ui as ui
 from database.db_handler import get_account_by_email, save_uploaded_image
-from utils.media import process_upload, validate_upload
+from utils.media import process_upload, release_memory, validate_upload
 from utils import admin_docs
 from utils.site_content import (DEFAULTS, get_content, last_saved, restore_defaults, save_content,
                                 undo_last_save)
@@ -592,6 +592,7 @@ def editor(tab, _save, _undo, _restore, _add, _del, _up, uploads, _pdel, filenam
                 feedback = ui.alert(error, 'err')
             else:
                 mime, blob, w, h = process_upload(contents)
+                release_memory()
                 image_id = save_uploaded_image(fname, mime, blob, w, h)
                 if image_id:
                     _set_path(data, path, f"/media/{image_id}")

@@ -390,7 +390,10 @@ def _folder_clause(folder, me_id):
 
 def search_inquiries(folder='inbox', search=None, source=None, priority=None, assignee=None,
                      period=None, sort='newest', me_id=None, limit=500):
-    """Inbox list query. All filters are optional. Search also matches the reference number."""
+    """Inbox list query. All filters are optional. Search also matches the reference number.
+    The rows only carry the first 300 characters of the client's message (the list and the Dashboard show its first
+    line) and no remarks; the open inquiry reads the full text with get_inquiry_detail. Search still looks through
+    the whole text. (Code optimization, Dec 9: less data held per list refresh.)"""
     where, params = _folder_clause(folder, me_id)
     where = [where]
 
@@ -415,7 +418,8 @@ def search_inquiries(folder='inbox', search=None, source=None, priority=None, as
         where.append(_PERIOD_SQL[period])
 
     sql = f"""
-        SELECT i.id, i.reference_no, i.customer_name, i.contact_person, i.email, i.phone, i.machine_inquiry, i.remarks,
+        SELECT i.id, i.reference_no, i.customer_name, i.contact_person, i.email, i.phone,
+               LEFT(i.machine_inquiry, 300) AS machine_inquiry,
                i.status, COALESCE(i.priority, 'Normal') AS priority, COALESCE(i.source, 'Contact Us') AS source,
                i.source_detail,
                COALESCE(i.is_read, FALSE) AS is_read, COALESCE(i.is_starred, FALSE) AS is_starred,

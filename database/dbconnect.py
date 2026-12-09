@@ -13,7 +13,6 @@ import os
 import threading
 import time
 
-import pandas as pd
 import psycopg2
 from psycopg2 import pool as _pg_pool
 
@@ -149,6 +148,7 @@ def modifyDB(sql, values):
 
 
 def getDataFromDB(sql, values, dfcolumns):
+    import pandas as pd          # only loaded if this is called (code optimization, Dec 9: pandas costs ~40 MB)
     db = getdblocation()
     try:
         cur = db.cursor()

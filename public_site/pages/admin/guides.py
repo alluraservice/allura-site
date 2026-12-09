@@ -68,6 +68,8 @@ def register_guides_routes(server):
             abort(404)
         from utils.guide_docx import guide_docx
         data = guide_docx(doc, _body(doc), base_url=request.host_url)
+        from utils.media import release_memory
+        release_memory()                     # the Word file is built once, sent, and not kept (code optimization)
         name = re.sub(r'[^A-Za-z0-9 ._-]+', '', docs.label(doc)).strip()[:90] or slug
         return Response(data, headers={
             'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -634,7 +636,9 @@ def insert_picture(contents1, contents2, filename1, filename2, last):
     error = validate_upload(contents, filename or 'picture')
     if error:
         return no_update, True, ui.problem_body("Picture not added", intro=error)
+    from utils.media import release_memory
     mime, blob, w, h = process_upload(contents)
+    release_memory()
     image_id = save_uploaded_image(filename or 'guide picture', mime, blob, w, h)
     if not image_id:
         return no_update, True, ui.problem_body("Picture not added", intro="It couldn't be saved. Please try another file.")

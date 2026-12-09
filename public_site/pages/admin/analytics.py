@@ -486,6 +486,25 @@ def _clean_prefs(prefs):
     return out
 
 
+# The report's figures for a period are kept for REPORT_CACHE_SECONDS (code optimization, Dec 9), so switching
+# sections on and off in Customize report, printing and downloading slides don't each run all the report queries
+# again. A new inquiry shows in the report within a minute.
+REPORT_CACHE_SECONDS = 60
+_report_cache = {}
+
+
+def _report(period):
+    import time
+    period = period or '30d'
+    hit = _report_cache.get(period)
+    if hit and time.time() - hit[0] < REPORT_CACHE_SECONDS:
+        return hit[1]
+    r = get_analytics_report(period)
+    _report_cache.clear()                     # keep only the latest period (small and never grows)
+    _report_cache[period] = (time.time(), r)
+    return r
+
+
 @callback(
     Output('an-report', 'children'),
     Input('an-period', 'value'),
@@ -495,7 +514,7 @@ def _clean_prefs(prefs):
     State('session-admin-name', 'data'),
 )
 def render_report(period, figures, sections, s_email, s_name):
-    r = get_analytics_report(period or '30d')
+    r = _report(period)
     chosen = _clean_prefs({'figures': figures or [], 'sections': sections or []})
     me = get_account_by_email(s_email) if s_email else None
     prepared_by = (me or {}).get('name') or s_name or 'Allura Admin'
@@ -597,7 +616,7 @@ def download_slides(n, period, figures, sections, s_name):
         raise dash.exceptions.PreventUpdate
     from utils.auth import current_email
     from utils.report_slides import Deck
-    r = get_analytics_report(period or '30d')
+    r = _report(period)
     chosen = _clean_prefs({'figures': figures or [], 'sections': sections or []})
     me = get_account_by_email(current_email()) or {}
     span = (f"{r['start']:%b %d, %Y} – {r['end']:%b %d, %Y}" if r['start'] else f"All records up to {r['end']:%b %d, %Y}")
@@ -619,7 +638,11 @@ def download_slides(n, period, figures, sections, s_name):
                               [_figure(f, r) for f in FIGURES if f['key'] in ('received', 'open', 'rate', 'reply')]],
                      _plain_findings(r)[:4])
     stamp = now_ph().strftime('%Y-%m-%d')
-    return dcc.send_bytes(deck.to_bytes(), f"Allura Inquiry Report {stamp} ({r['period_label']}).pptx")
+    payload = dcc.send_bytes(deck.to_bytes(), f"Allura Inquiry Report {stamp} ({r['period_label']}).pptx")
+    del deck                                  # the file is built once, sent, and not kept (code optimization)
+    from utils.media import release_memory
+    release_memory()
+    return payload
 
 
 # ---------------------------------------------------------------------
