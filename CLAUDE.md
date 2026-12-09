@@ -82,9 +82,22 @@ Note: `Procfile` says `gunicorn app:app`, but `app.py` only creates the Dash ins
 
 **Assets.** `app.py` sets `assets_folder='../assets'`; Dash auto-loads `assets/css/*.css` in filename order (`00_base` → `10_motion`) and `assets/js/*.js`. Several module docstrings reference older CSS filenames (`20_layout.css`, `50_admin.css`, `allubot.css`, `assets/allubot.js`) — map them to the current numbered files.
 
+## Memory (Code Optimization, Dec 9; see docs/code_optimization_report.md)
+
+The site must fit Render's 512 MB Starter plan with 1 gunicorn worker (8 threads). Keep it that way:
+- Import heavy libraries inside the function that needs them (pandas for the CSV export, python-pptx, python-docx,
+  Pillow); never at the top of a page module. pandas alone is about 40 MB.
+- Don't keep big data in `dcc.Store` or send it back and forth (e.g. the item editor keeps the processed photo, not
+  the original upload).
+- Call `utils.media.release_memory()` after big jobs (photo processing, generated downloads).
+- `gunicorn.conf.py` replaces the worker after ~2000 requests and warms each new worker up (`post_worker_init`);
+  keep both copies of the file identical.
+- `requirements_v02.txt` lists only what the code uses plus their dependencies, all pinned; Python 3.10–3.12.
+  Measure with the method in docs/memory_baseline.md before and after a big change.
+
 ## Environment variables
 
-`DATABASE_URL`, `DB_POOL_MAX`, `SECRET_KEY` (else derived from `DATABASE_URL`), `SESSION_COOKIE_SECURE`, `RENDER`, `SITE_URL`, `SMTP_HOST/PORT/USER/PASSWORD/FROM/FROM_NAME`, `QUOTATION_VALIDATED` (removes DRAFT label on quotations), `LEGACY_DEFAULT_PASSWORD`, `WEB_CONCURRENCY`, `GUNICORN_THREADS`.
+`DATABASE_URL`, `DB_POOL_MAX`, `SECRET_KEY` (else derived from `DATABASE_URL`), `SESSION_COOKIE_SECURE`, `RENDER`, `SITE_URL`, `SMTP_HOST/PORT/USER/PASSWORD/FROM/FROM_NAME`, `QUOTATION_VALIDATED` (removes DRAFT label on quotations), `LEGACY_DEFAULT_PASSWORD`, `WEB_CONCURRENCY`, `GUNICORN_THREADS`, `GUNICORN_MAX_REQUESTS`, `GUNICORN_MAX_REQUESTS_JITTER`.
 
 ## Conventions
 

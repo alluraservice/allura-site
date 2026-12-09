@@ -1,4 +1,4 @@
-# Memory baseline: Allura site on gunicorn (Code Optimization, Dec 7–11)
+# Memory baseline and results: Allura site on gunicorn (Code Optimization, Dec 7–11)
 
 Memory (RSS, in MB) of the gunicorn **worker** process, measured before any optimization, on branch
 `optimize-memory` at commit 301e9c9 (the code that is live).
@@ -39,3 +39,33 @@ Memory (RSS, in MB) of the gunicorn **worker** process, measured before any opti
 2. Startup is about 125 MB; opening every page adds about 30 MB.
 3. Download slides, Download as Word, Print report and the CSV export each add 0–20 MB.
 4. Memory only grows over a session: nothing restarts the worker, so it can creep up over days.
+
+## After the optimization (Dec 9, branch `optimize-memory`)
+
+Same method, same machine, same data, same actions: two full runs on the final code (commit after step 4), in a
+fresh environment built from the cleaned `requirements_v02.txt`. "Before" columns are the baseline above.
+All numbers in MB of the gunicorn worker (RSS).
+
+| Action | Before: after | Before: peak | **After: after** | **After: peak** | Peak change |
+|---|---|---|---|---|---|
+| Right after startup | 125 | 126 | **62** | **62** | -64 |
+| Every public and admin page opened once | 153 | 156 | **72** | **94** | -62 |
+| Download slides (Reports) | 174 | 174 | **106** | **110** | -64 |
+| Print report | 174 | 174 | **97** | **110** | -64 |
+| Download as Word (Guides, User Manual ch. 4) | 186 | 186 | **108** | **110** | -76 |
+| Upload a product photo (5 MB, 4000×3000 JPEG) | 322 | 327 | **220** | **236** | -91 |
+| Product list with photos (public + admin) | 323 | 328 | **210** | **237** | -91 |
+| Export inquiries to CSV | 320 | 329 | **251** | **276** | -53 |
+| Idle after everything | 268 | 329 | **251** | **276** | -53 |
+
+What changed the numbers:
+- **Startup halved (about 125 → 62 MB):** pandas (about 40 MB) is no longer loaded at startup, only when someone
+  exports a CSV.
+- **Every page opened:** peak about 156 → 94 MB.
+- **Photo upload:** the photo is shrunk once when chosen, and only the small version is kept and previewed. In the
+  same test the item form now sends about 1.3 MB per keystroke instead of 6.7 MB (with a real photo it's a few
+  hundred KB), and large JPEGs are decoded at reduced size.
+- **Highest point in the whole session:** about 329 → 276 MB. The CSV export now loads pandas when it's used (the
+  +40 MB in that row). The worker restart added in step 3 (about every 2,000 requests) gives all of this back.
+- On Linux (Render), memory freed after a photo or a download is also handed back straight away (malloc_trim); macOS
+  doesn't do that, so the "after" figures above are, if anything, on the high side for Render.
