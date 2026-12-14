@@ -153,6 +153,18 @@ def select(id, options=None, value=None, className="", style=None, placeholder=N
                         maxHeight=kwargs.pop('maxHeight', 300), **kwargs)
 
 
+def password_field(input_component):
+    """A password box with an eye button at its right edge to show or hide what was typed (Dec 14 request).
+    Wrap any password dbc.Input / dcc.Input with it; the button is handled in assets/js/site_helpers.js
+    (no callback), so it works on the public Login pop-up, Sign in, Reset password and My account."""
+    return html.Div([
+        input_component,
+        html.Button(icon("eye"), type="button", className="pw-toggle", tabIndex="0",
+                    **{'title': "Show password", 'aria-label': "Show password", 'aria-pressed': "false",
+                       'data-pw-toggle': "1"}),
+    ], className="pw-wrap")
+
+
 def named(label):
     """Keyword args for an icon-only button: the tooltip and the accessible name, e.g.
     html.Button(icon("trash"), className="a-btn a-btn-danger a-btn-sm a-btn-icon", **named("Delete category X"))."""

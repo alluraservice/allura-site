@@ -12,7 +12,7 @@ from utils.mailer import send_password_reset_link, site_url
 from utils.security import new_reset_token
 from utils.site_content import settings as site_settings
 from utils.auth import safe_admin_next, start_session
-from site_ui import ic   # button icons (C-19)
+from site_ui import ic, password_field   # button icons (C-19); eye button on password boxes
 
 RESET_MINUTES = 60
 NAV_LINKS = [('Home', '/home'), ('About Us', '/about_us'), ('Products', '/products'),
@@ -88,8 +88,9 @@ navbar = [
                           dbc.Input(type="email", placeholder="Enter your email here", id="login-email-input",
                                     className="input-box", autoComplete="username")], className="mb-3"),
                 html.Div([_label("Password"),
-                          dbc.Input(type="password", placeholder="Enter your password here", id="login-password-input",
-                                    className="input-box", autoComplete="current-password", n_submit=0)], className="mb-3"),
+                          password_field(dbc.Input(type="password", placeholder="Enter your password here",
+                                                   id="login-password-input", className="input-box",
+                                                   autoComplete="current-password", n_submit=0))], className="mb-3"),
                 html.Div([
                     dbc.Checkbox(label="Remember me", id="login-remember-me", className="small text-muted"),
                     html.Button(ic("Forgot password?", "key"), id="login-forgot-password", n_clicks=0, type="button", className="a-link small"),

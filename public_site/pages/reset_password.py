@@ -26,9 +26,9 @@ def layout(*args, **kwargs):
         html.Div(id='rp-who', className="mb-3"),
         dcc.Input(id='rp-username', type='email', autoComplete='username', style={'display': 'none'}),
         html.Div([html.Label("New password", className="a-label"),
-                  dbc.Input(id='rp-new', type='password', className="input-box", autoComplete='new-password')], className="mb-3"),
+                  ui.password_field(dbc.Input(id='rp-new', type='password', className="input-box", autoComplete='new-password'))], className="mb-3"),
         html.Div([html.Label("Confirm new password", className="a-label"),
-                  dbc.Input(id='rp-confirm', type='password', className="input-box", autoComplete='new-password')]),
+                  ui.password_field(dbc.Input(id='rp-confirm', type='password', className="input-box", autoComplete='new-password'))]),
         html.Div([
             html.Div(html.Div(id='rp-meter-bar', style={'width': '0%'}), className="pw-meter", style={'flex': 1}),
             html.Span(id='rp-meter-label', style={'fontSize': '.78rem', 'minWidth': '70px', 'textAlign': 'right'}),

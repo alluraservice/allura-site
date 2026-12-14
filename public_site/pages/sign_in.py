@@ -16,7 +16,7 @@ from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 
 from app import app
 from commonmodules import attempt_sign_in, recovery_message
-from site_ui import ic   # button icons (C-19)
+from site_ui import ic, password_field   # button icons (C-19); eye button on password boxes
 
 
 def layout(search=None):
@@ -39,8 +39,9 @@ def layout(search=None):
                     dbc.Input(id='signin-email', type='email', name='username', autoComplete='username',
                               placeholder="name@alluraenterpriseph.com", className="input-box mb-3", autoFocus=True),
                     html.Label("Password", htmlFor='signin-password', className="a-label"),
-                    dbc.Input(id='signin-password', type='password', name='password', autoComplete='current-password',
-                              placeholder="Your password", className="input-box", n_submit=0),
+                    password_field(dbc.Input(id='signin-password', type='password', name='password',
+                                             autoComplete='current-password', placeholder="Your password",
+                                             className="input-box", n_submit=0)),
                     html.Div(html.Button(ic("Forgot password?", "key"), id='signin-show-forgot', n_clicks=0, type='button',
                                          className="a-link small"), className="text-end mt-2 mb-3"),
                     html.Div(id='signin-feedback'),

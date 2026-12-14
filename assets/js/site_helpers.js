@@ -182,3 +182,26 @@ if (document.readyState === 'loading') {
     }).observe(document.body, { childList: true, subtree: true });
     scan();
 })();
+
+// Show / hide password (Dec 14 request). The eye button comes from site_ui.password_field(); one listener for
+// the whole page, so it also works for boxes Dash draws later (Login pop-up, My account, Reset password).
+(function () {
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('[data-pw-toggle]');
+        if (!btn) return;
+        var input = btn.parentNode && btn.parentNode.querySelector('input');
+        if (!input) return;
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        var label = show ? 'Hide password' : 'Show password';
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+        var ico = btn.querySelector('.btn-i');
+        if (ico) ico.style.setProperty('--i', "url('/assets/icons/" + (show ? 'eye_off' : 'eye') + ".svg')");
+        // keep the cursor where it was so the user can keep typing
+        var pos = input.value.length;
+        input.focus();
+        try { input.setSelectionRange(pos, pos); } catch (err) { /* some input types refuse */ }
+    });
+})();

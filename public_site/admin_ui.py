@@ -3,6 +3,7 @@ from datetime import datetime, date
 
 from utils.ph_time import now_ph, to_ph
 from site_ui import ic, ic_after, icon, named   # shared button icons (C-19; ic_after: Dec 8 item 03)
+from site_ui import password_field   # password box with a show/hide eye button (Dec 14)
 from site_ui import select   # Allura-styled dropdown (Dec 8 item 07)
 from site_ui import photo_slot   # square product photo slot (Dec 8 items 01-02)
 

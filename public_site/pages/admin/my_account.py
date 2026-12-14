@@ -59,12 +59,13 @@ def layout():
             # Hidden username field so browsers/password managers save the new password against the right login
             dcc.Input(id='me-pw-username', type='email', autoComplete='username', style={'display': 'none'}),
             html.Div([
-                _field("Current password", dbc.Input(id='me-pw-current', type='password', className="a-input",
-                                                     autoComplete='current-password'), full=True),
-                _field("New password", dbc.Input(id='me-pw-new', type='password', className="a-input",
-                                                 autoComplete='new-password')),
-                _field("Confirm new password", dbc.Input(id='me-pw-confirm', type='password', className="a-input",
-                                                         autoComplete='new-password')),
+                _field("Current password", ui.password_field(
+                    dbc.Input(id='me-pw-current', type='password', className="a-input", autoComplete='current-password')),
+                    full=True),
+                _field("New password", ui.password_field(
+                    dbc.Input(id='me-pw-new', type='password', className="a-input", autoComplete='new-password'))),
+                _field("Confirm new password", ui.password_field(
+                    dbc.Input(id='me-pw-confirm', type='password', className="a-input", autoComplete='new-password'))),
             ], className="form-grid"),
             html.Div([
                 html.Div(html.Div(id='me-pw-meter-bar', style={'width': '0%'}), className="pw-meter", style={'flex': 1}),

@@ -394,3 +394,19 @@ body .dash-dropdown-action-button { color: var(--green); font-family: var(--font
 /* Dash's dropdown keeps a hidden input for keyboard focus; on phones it stuck out past the screen edge and made
    the Inquiries page scroll sideways. Keep it inside its dropdown. */
 body .dash-dropdown-focus-target { width: 1px !important; max-width: 1px !important; min-width: 0 !important; }
+
+/* Show / hide password (Dec 14 request): an eye button inside the right edge of every password box.
+   Built by site_ui.password_field(); the click is handled in assets/js/site_helpers.js. */
+.pw-wrap { position: relative; }
+.pw-wrap > input { padding-right: 46px; }
+.pw-toggle {
+    position: absolute; top: 50%; right: 4px; transform: translateY(-50%);
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; padding: 0; border: 0; border-radius: 8px;
+    background: transparent; color: var(--a-muted); cursor: pointer; transition: color .15s, background-color .15s;
+}
+.pw-toggle:hover { color: var(--green); background: var(--a-select); }
+.pw-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.pw-toggle[aria-pressed="true"] { color: var(--green); }
+/* hide the browser's own reveal button (Edge) so there are not two eyes */
+.pw-wrap > input::-ms-reveal, .pw-wrap > input::-ms-clear { display: none; }
