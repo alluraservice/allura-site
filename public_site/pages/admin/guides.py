@@ -254,6 +254,9 @@ def page_layout(path):
         dcc.Link(ui.ic_after(docs.label(next_p), "arrow_right"), href=f"/admin/guides/{next_p['slug']}", className="guide-pg next") if next_p else html.Span(),
     ], className="guide-pager")
 
+    # A guide with no section headings has no "On this page" list: then the article takes the whole width instead
+    # of dropping into the narrow 220 px list column (Dec 14 layout check).
+    layout_cls = "guide-layout" if toc else "guide-layout no-toc"
     hidden_note = ui.alert([html.B("This guide is hidden. "), "Only people who can edit guides see it. To show it "
                             "again, choose Edit guide › Show guide."], 'warn') if doc.get('hidden') else None
     return html.Div([
@@ -264,7 +267,7 @@ def page_layout(path):
         html.Div([
             html.Div([html.Div(className="guide-toc-space") if toc else None,
                       html.Div([hidden_note, _edit_note(can_edit, doc)])],
-                     className="guide-layout guide-note-row no-print"),
+                     className=f"{layout_cls} guide-note-row no-print"),
             html.Div([
                 toc,
                 html.Article([
@@ -275,7 +278,7 @@ def page_layout(path):
                     dcc.Markdown(body, className="guide-doc"),
                     pager,
                 ], className="a-card guide-article"),
-            ], className="guide-layout"),
+            ], className=layout_cls),
         ], className="admin-container guide-shell"),
     ], className="admin-shell")
 
