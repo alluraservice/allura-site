@@ -9,6 +9,7 @@ Account powers (stored per account):
     can_grant_access     - may give or remove these powers for any account
     can_edit_admin_content - may edit the SOPs, User Manual and admin links (Guides › Edit, Website Content ›
                            Admin links). Dec 8 item 09. Given or removed only by someone who can grant access.
+    can_manage_news        - may add, edit, hide and delete News posts (Admin › News). Dec 16 A3. Same rule.
 Everyone else can only view the list. The checks are enforced in the callbacks, not just hidden in
 the page. There must always be at least one active account that can grant access, and nobody can
 delete or deactivate their own account.
@@ -20,9 +21,11 @@ import dash_bootstrap_components as dbc
 from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 
 import admin_ui as ui
+import email_window as mail
 from database.db_handler import (ACCOUNT_ROLES, allura_email_exists, count_access_granters, create_account,
                                  delete_account, get_account_by_email, get_account_by_id, get_all_accounts,
                                  set_account_password, set_account_permissions, update_account_admin_fields)
+from database.db_handler import email_history
 from utils.mailer import send_account_credentials, send_admin_invite
 from utils.security import generate_temp_password, hash_password
 
@@ -59,6 +62,9 @@ def _perm_switches(prefix):
         html.Div([html.Div([html.B("Can edit SOPs, manuals and links"),
                             html.Span("Edit SOPs, manuals and document links on the admin site.")], className="t"),
                   dbc.Switch(id=f'{prefix}-content', value=False)], className="switch-row"),
+        html.Div([html.Div([html.B("Can manage news"),
+                            html.Span("Add, edit, hide and delete News posts on the website.")], className="t"),
+                  dbc.Switch(id=f'{prefix}-news', value=False)], className="switch-row"),
     ], className="perm-box")
 
 
@@ -97,7 +103,9 @@ def layout():
         ], id='acc-add-form'),
         html.Div([
             html.Div(id='acc-add-result'),
-            html.Div(html.Button(ui.ic("Done", "check"), id='acc-add-done', n_clicks=0, className="a-btn a-btn-primary"),
+            html.Div([html.Button(ui.ic("Try again", "redo"), id='acc-invite-retry', n_clicks=0,
+                                  className="a-btn a-btn-outline", style=HIDE),
+                      html.Button(ui.ic("Done", "check"), id='acc-add-done', n_clicks=0, className="a-btn a-btn-primary")],
                      className="modal-actions"),
         ], id='acc-add-done-view', style=HIDE),
     ]), id='acc-add-modal', size='lg', centered=True, is_open=False, className="a-modal", backdrop='static')
@@ -132,6 +140,8 @@ def layout():
                 html.Button(ui.ic("Delete account", "trash"), id='acc-m-delete', n_clicks=0, className="a-btn a-btn-danger a-btn-sm"),
             ], className="d-flex justify-content-between align-items-center gap-3 flex-wrap"),
         ], id='acc-m-manage-tools'),
+        html.Div([html.Div("Emails sent to this account", className="a-section-title mt-4"),
+                  html.Div(id='acc-m-emails')]),                       # D15-02
         html.Div(id='acc-manage-feedback', className="mt-3"),
         html.Div([
             html.Button(ui.ic("Cancel", "close"), id='acc-manage-cancel', n_clicks=0, className="a-btn a-btn-outline"),
@@ -143,6 +153,9 @@ def layout():
         # Confirmation pop-ups for the Manage window (docs/BRAND_RULES.md 3: confirm in a pop-up, not the browser)
         ui.delete_modal('acc-reset', "Reset password?", confirm="Reset password", danger=False, confirm_icon="key"),
         ui.delete_modal('acc-del', "Delete account?", confirm="Delete account"),
+        mail.sending_window('acc'),
+        mail.result_window('acc'),
+        dcc.Store(id='acc-mail-target'),          # account whose email failed, for Try again (D15-02)
         dcc.Store(id='acc-refresh', data=0),
         dcc.Store(id='acc-me', data={}),
         ui.page_header("Accounts", "Admin users, their roles, and who can manage access to this site.",
@@ -257,6 +270,8 @@ def render_accounts(_, search, role, status, me):
             powers.append(html.Span("Grants access", className="chip plain chip-power"))
         if a.get('can_edit_admin_content'):
             powers.append(html.Span("Edits guides and links", className="chip plain chip-power"))
+        if a.get('can_manage_news'):
+            powers.append(html.Span("Manages news", className="chip plain chip-power"))
         is_me = a['id'] == me.get('id')
         last = f"Last login {ui.time_ago(a.get('last_login'))}" if a.get('last_login') else "Never signed in"
         # C-18: no Contact column (shown under the name when there is one), Last login under the name,
@@ -298,6 +313,7 @@ def render_accounts(_, search, role, status, me):
     Output('acc-add-manage', 'value'),
     Output('acc-add-grant', 'value'),
     Output('acc-add-content', 'value'),
+    Output('acc-add-news', 'value'),
     Input('acc-add-open', 'n_clicks'),
     Input('acc-add-cancel', 'n_clicks'),
     Input('acc-add-x', 'n_clicks'),
@@ -307,7 +323,7 @@ def render_accounts(_, search, role, status, me):
 )
 def toggle_add_modal(_o, _c, _x, _d, me):
     opening = ctx.triggered_id == 'acc-add-open' and (me or {}).get('manage')
-    return bool(opening), {}, HIDE, None, '', '', '', False, False, False
+    return bool(opening), {}, HIDE, None, '', '', '', False, False, False, False
 
 
 @callback(
@@ -316,6 +332,8 @@ def toggle_add_modal(_o, _c, _x, _d, me):
     Output('acc-add-done-view', 'style', allow_duplicate=True),
     Output('acc-add-result', 'children'),
     Output('acc-refresh', 'data', allow_duplicate=True),
+    Output('acc-invite-retry', 'style'),
+    Output('acc-mail-target', 'data', allow_duplicate=True),
     Input('acc-add-save', 'n_clicks'),
     State('acc-name', 'value'),
     State('acc-email', 'value'),
@@ -325,14 +343,16 @@ def toggle_add_modal(_o, _c, _x, _d, me):
     State('acc-add-manage', 'value'),
     State('acc-add-grant', 'value'),
     State('acc-add-content', 'value'),
+    State('acc-add-news', 'value'),
     State('acc-refresh', 'data'),
     State('session-admin-email', 'data'),
     prevent_initial_call=True,
 )
-def create_new_account(n, name, email, contact, role, status, can_manage, can_grant, can_content, refresh, session_email):
+def create_new_account(n, name, email, contact, role, status, can_manage, can_grant, can_content, can_news, refresh,
+                       session_email):
     if not n:
         raise dash.exceptions.PreventUpdate
-    nope = (no_update,) * 4
+    nope = (no_update,) * 6
     me = _me(session_email)
     if not me or not me.get('can_manage_accounts'):
         return (ui.alert("You don't have permission to add accounts.", 'err'),) + nope
@@ -352,14 +372,21 @@ def create_new_account(n, name, email, contact, role, status, can_manage, can_gr
     give_manage = bool(can_manage) and bool(me.get('can_grant_access'))
     give_grant = bool(can_grant) and bool(me.get('can_grant_access'))
     give_content = bool(can_content) and bool(me.get('can_grant_access'))
+    give_news = bool(can_news) and bool(me.get('can_grant_access'))
 
     temp_pw = generate_temp_password()
     new_id = create_account(name, email, email, (contact or '').strip() or None, role, status or 'Active',
-                            hash_password(temp_pw), give_manage, give_grant, give_content)
+                            hash_password(temp_pw), give_manage, give_grant, give_content, give_news)
     if not new_id:
         return (ui.alert("The account couldn't be saved. Check the database connection and try again.", 'err'),) + nope
 
-    sent, info = send_admin_invite(email, name, temp_pw, role, invited_by=me.get('name'))
+    sent, info = send_admin_invite(email, name, temp_pw, role, invited_by=me.get('name'),
+                                   log={'kind': 'account_invite', 'account_id': new_id, 'sent_by': me.get('name')})
+    return None, HIDE, {}, _invite_result(sent, info, name, email, temp_pw), (refresh or 0) + 1, \
+        (HIDE if sent else {}), (None if sent else {'account_id': new_id, 'kind': 'invite'})
+
+
+def _invite_result(sent, info, name, email, temp_pw):
     if sent:
         result = html.Div([
             html.H4("Invite sent"),
@@ -374,10 +401,56 @@ def create_new_account(n, name, email, contact, role, status, can_manage, can_gr
             html.P(info, className="modal-sub"),
             html.Div([html.Div(["Email: ", html.Code(email)]),
                       html.Div(["Temporary password: ", html.Code(temp_pw)], className="mt-2"),
-                      html.Div("Share these with them securely. This password is shown only once.",
+                      html.Div("Share these with them securely. This password is shown only once. Or choose "
+                               "Try again to email them a new temporary password (this one then stops working).",
                                className="mt-2 text-muted")], className="cred-box"),
         ])
-    return None, HIDE, {}, result, (refresh or 0) + 1
+    return result
+
+
+def _send_new_credentials(account_id, me, kind):
+    """Try again (D15-02): a new temporary password is set and emailed. Returns (sent, info, account, to, temp_pw).
+    A new one, because the old password is never kept anywhere it could be read back."""
+    a = get_account_by_id(account_id)
+    if not a:
+        return False, "The account no longer exists.", None, None, None
+    temp_pw = generate_temp_password()
+    set_account_password(account_id, hash_password(temp_pw), must_change=True)
+    if kind == 'invite':
+        to = a['email']
+        sent, info = send_admin_invite(to, a['name'], temp_pw, a.get('role'), invited_by=me.get('name'),
+                                       log={'kind': 'account_invite', 'account_id': account_id, 'sent_by': me.get('name')})
+    else:
+        to = a.get('personal_email') or a['email']
+        sent, info = send_account_credentials(to, a['name'], a['email'], temp_pw, a.get('role'), is_reset=True,
+                                              log={'kind': 'account_credentials', 'account_id': account_id,
+                                                   'sent_by': me.get('name')})
+    return sent, info, a, to, temp_pw
+
+
+@callback(
+    Output('acc-add-result', 'children', allow_duplicate=True),
+    Output('acc-invite-retry', 'style', allow_duplicate=True),
+    Output('acc-mail-target', 'data', allow_duplicate=True),
+    Output('acc-refresh', 'data', allow_duplicate=True),
+    Input('acc-invite-retry', 'n_clicks'),
+    State('acc-mail-target', 'data'),
+    State('acc-refresh', 'data'),
+    State('session-admin-email', 'data'),
+    running=mail.sending_state('acc', 'acc-invite-retry', 'acc-add-done'),
+    prevent_initial_call=True,
+)
+def retry_invite(n, target, refresh, session_email):
+    if not n or not target or target.get('kind') != 'invite':
+        raise dash.exceptions.PreventUpdate
+    me = _me(session_email)
+    if not me or not me.get('can_manage_accounts'):
+        raise dash.exceptions.PreventUpdate
+    sent, info, a, to, temp_pw = _send_new_credentials(target['account_id'], me, 'invite')
+    if not a:
+        return ui.alert(info, 'err'), HIDE, None, no_update
+    return (_invite_result(sent, info, a['name'], to, temp_pw), HIDE if sent else {}, None if sent else target,
+            (refresh or 0) + 1)
 
 
 # ---------------------------------------------------------------------
@@ -395,6 +468,7 @@ def create_new_account(n, name, email, contact, role, status, can_manage, can_gr
     Output('acc-m-manage', 'value'),
     Output('acc-m-grant', 'value'),
     Output('acc-m-content', 'value'),
+    Output('acc-m-news', 'value'),
     Output('acc-m-pw-info', 'children'),
     Output('acc-manage-feedback', 'children'),
     # what this admin is allowed to change
@@ -405,6 +479,7 @@ def create_new_account(n, name, email, contact, role, status, can_manage, can_gr
     Output('acc-m-manage', 'disabled'),
     Output('acc-m-grant', 'disabled'),
     Output('acc-m-content', 'disabled'),
+    Output('acc-m-news', 'disabled'),
     Output('acc-m-manage-tools', 'style'),
     Output('acc-m-perm-note', 'children'),
     Input({'type': 'acc-manage-open', 'index': ALL}, 'n_clicks'),
@@ -444,10 +519,10 @@ def open_manage(_o, _x, _c, me):
         return (True, a['id'], head, role, [{'label': r, 'value': r} for r in roles], a.get('status') or 'Active',
                 a.get('personal_email') or '', a.get('contact_number') or '',
                 bool(a.get('can_manage_accounts')), bool(a.get('can_grant_access')),
-                bool(a.get('can_edit_admin_content')), pw, None,
-                no_manage, no_manage, no_manage, no_manage, no_grant, no_grant, no_grant,
+                bool(a.get('can_edit_admin_content')), bool(a.get('can_manage_news')), pw, None,
+                no_manage, no_manage, no_manage, no_manage, no_grant, no_grant, no_grant, no_grant,
                 HIDE if no_manage else {}, note)
-    return (False,) + (no_update,) * 11 + (None,) + (no_update,) * 9
+    return (False,) + (no_update,) * 12 + (None,) + (no_update,) * 10
 
 
 @callback(
@@ -465,12 +540,13 @@ def open_manage(_o, _x, _c, me):
     State('acc-m-manage', 'value'),
     State('acc-m-grant', 'value'),
     State('acc-m-content', 'value'),
+    State('acc-m-news', 'value'),
     State('acc-refresh', 'data'),
     State('session-admin-email', 'data'),
     prevent_initial_call=True,
 )
-def save_manage(n, account_id, role, status, personal_email, contact, can_manage, can_grant, can_content, refresh,
-                session_email):
+def save_manage(n, account_id, role, status, personal_email, contact, can_manage, can_grant, can_content, can_news,
+                refresh, session_email):
     if not n or not account_id:
         raise dash.exceptions.PreventUpdate
 
@@ -499,13 +575,14 @@ def save_manage(n, account_id, role, status, personal_email, contact, can_manage
         changes.append("details")
 
     if may_grant:
-        new_manage, new_grant, new_content = bool(can_manage), bool(can_grant), bool(can_content)
-        if (new_manage, new_grant, new_content) != (bool(a.get('can_manage_accounts')), bool(a.get('can_grant_access')),
-                                                    bool(a.get('can_edit_admin_content'))):
+        new_manage, new_grant, new_content, new_news = bool(can_manage), bool(can_grant), bool(can_content), bool(can_news)
+        if (new_manage, new_grant, new_content, new_news) != (
+                bool(a.get('can_manage_accounts')), bool(a.get('can_grant_access')),
+                bool(a.get('can_edit_admin_content')), bool(a.get('can_manage_news'))):
             if a.get('can_grant_access') and not new_grant and count_access_granters(exclude_id=a['id']) == 0:
                 return stop("At least one active account must be able to grant access. Give this power to someone "
                             "else first, then remove it here.")
-            set_account_permissions(account_id, new_manage, new_grant, new_content)
+            set_account_permissions(account_id, new_manage, new_grant, new_content, new_news)
             changes.append("account powers")
 
     if not changes:
@@ -553,30 +630,54 @@ def ask_delete_account(_open, _cancel, account_id):
     Output('acc-reset-delete-modal', 'is_open', allow_duplicate=True),
     Output('acc-manage-feedback', 'children', allow_duplicate=True),
     Output('acc-refresh', 'data', allow_duplicate=True),
+    *mail.result_outputs('acc'),
+    Output('acc-mail-target', 'data', allow_duplicate=True),
     Input('acc-reset-delete-confirm', 'n_clicks'),
+    Input('acc-mail-retry', 'n_clicks'),
     State('acc-manage-id', 'data'),
+    State('acc-mail-target', 'data'),
     State('acc-refresh', 'data'),
     State('session-admin-email', 'data'),
-    running=ui.deleting_state('acc-reset', "Resetting…", "Reset password"),
+    running=ui.deleting_state('acc-reset', "Resetting…", "Reset password") + mail.sending_state('acc'),
     prevent_initial_call=True,
 )
-def reset_password(n, account_id, refresh, session_email):
-    if not n or not account_id:
+def reset_password(n, retry, account_id, target, refresh, session_email):
+    """Reset password, and Try again in the result window (D15-02). Both set a new temporary password and email it."""
+    if not (ctx.triggered and ctx.triggered[0].get('value')):
+        raise dash.exceptions.PreventUpdate
+    if ctx.triggered_id == 'acc-mail-retry':
+        if not target or target.get('kind') != 'reset':
+            raise dash.exceptions.PreventUpdate
+        account_id = target['account_id']
+    if not account_id:
         raise dash.exceptions.PreventUpdate
     me = _me(session_email)
     if not me or not me.get('can_manage_accounts'):
-        return False, ui.alert("You don't have permission to reset passwords.", 'err'), no_update
-    a = get_account_by_id(account_id)
+        return (False, ui.alert("You don't have permission to reset passwords.", 'err')) + (no_update,) * 5
+    sent, info, a, to, temp_pw = _send_new_credentials(account_id, me, 'reset')
     if not a:
         raise dash.exceptions.PreventUpdate
-    temp_pw = generate_temp_password()
-    set_account_password(account_id, hash_password(temp_pw), must_change=True)
-    to = a.get('personal_email') or a['email']
-    sent, info = send_account_credentials(to, a['name'], a['email'], temp_pw, a.get('role'), is_reset=True)
     if sent:
-        return False, ui.alert(f"Password reset. A temporary password was emailed to {to}.", 'ok'), (refresh or 0) + 1
-    return False, ui.alert([f"Password reset, but the email failed ({info}). Temporary password: ",
-                            html.Code(temp_pw), " (shown once)."], 'err'), (refresh or 0) + 1
+        return (False, ui.alert(f"Password reset. A temporary password was emailed to {to}.", 'ok'), (refresh or 0) + 1) \
+            + mail.result(True, to, extra="They choose their own password the first time they sign in.") + (None,)
+    shown = html.Div([html.Div(["Temporary password: ", html.Code(temp_pw)]),
+                      html.Div("Share it with them securely; it is shown only once. Try again sets a new one and "
+                               "emails it.", className="mt-1 text-muted small")], className="cred-box")
+    return (False, ui.alert([f"Password reset, but the email failed. Temporary password: ", html.Code(temp_pw),
+                             " (shown once)."], 'err'), (refresh or 0) + 1) \
+        + mail.result(False, to, info, saved="The password was reset.", extra=shown) \
+        + ({'account_id': account_id, 'kind': 'reset'},)
+
+
+mail.register_close('acc')
+
+
+@callback(Output('acc-m-emails', 'children'), Input('acc-manage-id', 'data'), Input('acc-refresh', 'data'))
+def show_account_emails(account_id, _refresh):
+    """Invites, temporary passwords and reset links sent to this account, newest first (D15-02)."""
+    from pages.admin.inquiries import email_list
+    return email_list(email_history(account_id=account_id, limit=10) if account_id else [],
+                      "No emails recorded for this account yet.")
 
 
 @callback(

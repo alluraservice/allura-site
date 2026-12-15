@@ -121,10 +121,11 @@ def get_item_by_id(item_id):
         query = """
             SELECT i.id, i.name, i.description, i.image_url, c.name AS category_name, m.name AS modality_name,
                    i.modality_id, m.category_id, COALESCE(i.is_active, TRUE), COALESCE(i.is_featured, FALSE),
-                   c.icon, m.icon
+                   c.icon, m.icon, i.datasheet_file_id, f.filename, f.size_bytes
             FROM items i
             LEFT JOIN modalities m ON i.modality_id = m.id
             LEFT JOIN categories c ON m.category_id = c.id
+            LEFT JOIN uploaded_files f ON f.id = i.datasheet_file_id
             WHERE i.id = %s;
         """
         cur.execute(query, (item_id,))
@@ -135,6 +136,7 @@ def get_item_by_id(item_id):
                 "category_name": row[4] or "Products", "modality_name": row[5] or "General",
                 "modality_id": row[6], "category_id": row[7], "is_active": row[8], "is_featured": row[9],
                 "category_icon": row[10], "modality_icon": row[11],
+                "datasheet_file_id": row[12], "datasheet_name": row[13], "datasheet_size": row[14],
             }
         return None
     except Exception as e:
@@ -421,17 +423,55 @@ def update_inquiry_fields(inquiry_id, **fields):
 
 
 def add_inquiry_message(inquiry_id, kind, body, author=None, author_email=None, subject=None, sent_ok=True):
-    """kind: 'reply' (email sent to client), 'note' (internal), 'event' (activity log line)."""
+    """kind: 'reply' (email sent to client), 'note' (internal), 'event' (activity log line).
+    Returns the new message's id (None if it couldn't be saved)."""
     ok = _run("""
         INSERT INTO inquiry_messages (inquiry_id, kind, author, author_email, subject, body, sent_ok)
-        VALUES (%s, %s, %s, %s, %s, %s, %s);
-    """, [inquiry_id, kind, author, author_email, subject, body, sent_ok], fetch='none', commit=True)
+        VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id;
+    """, [inquiry_id, kind, author, author_email, subject, body, sent_ok], fetch='scalar', commit=True)
     if ok and kind == 'reply' and sent_ok:
         _run("UPDATE inquiries SET first_response_at = COALESCE(first_response_at, NOW()), updated_at = NOW() WHERE id = %s;",
              [inquiry_id], fetch='none', commit=True)
     elif ok and kind == 'note':
         _run("UPDATE inquiries SET updated_at = NOW() WHERE id = %s;", [inquiry_id], fetch='none', commit=True)
     return ok
+
+
+def get_inquiry_message(message_id):
+    return _run("""SELECT id, inquiry_id, kind, author, subject, body, sent_ok FROM inquiry_messages WHERE id = %s;""",
+                [message_id], fetch='one')
+
+
+def mark_reply_sent(message_id):
+    """A reply that failed to send and was sent with Try again (D15-02)."""
+    inquiry_id = _run("UPDATE inquiry_messages SET sent_ok = TRUE WHERE id = %s RETURNING inquiry_id;",
+                      [message_id], fetch='scalar', commit=True)
+    if inquiry_id:
+        _run("UPDATE inquiries SET first_response_at = COALESCE(first_response_at, NOW()), updated_at = NOW() WHERE id = %s;",
+             [inquiry_id], fetch='none', commit=True)
+    return bool(inquiry_id)
+
+
+# ---------------------------------------------------------------- email record (D15-02, Dec 16)
+EMAIL_KINDS = {'inquiry_ack': "Inquiry received (to customer)", 'inquiry_reply': "Reply to customer",
+               'account_invite': "Account invite", 'account_credentials': "Temporary password",
+               'password_reset': "Password reset link", 'password_changed': "Password changed notice"}
+
+
+def log_email(kind, recipient, subject, ok, error=None, inquiry_id=None, account_id=None, reference_no=None, sent_by=None):
+    return _run("""INSERT INTO email_log (kind, recipient, subject, ok, error, inquiry_id, account_id, reference_no, sent_by)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);""",
+                [kind, recipient, subject, bool(ok), (error or '')[:500] or None, inquiry_id, account_id, reference_no,
+                 sent_by], fetch='none', commit=True)
+
+
+def email_history(inquiry_id=None, account_id=None, limit=20):
+    """Newest first. One of inquiry_id / account_id."""
+    col, val = ('inquiry_id', inquiry_id) if inquiry_id else ('account_id', account_id)
+    if not val:
+        return []
+    return _run(f"""SELECT sent_at, kind, recipient, subject, ok, error, sent_by FROM email_log
+                    WHERE {col} = %s ORDER BY sent_at DESC, id DESC LIMIT %s;""", [val, limit], fetch='all') or []
 
 
 # =====================================================================
@@ -443,7 +483,8 @@ _ACCOUNT_COLS = """id, name, email, personal_email, contact_number, role, status
                    last_login, must_change_password, password_changed_at,
                    COALESCE(can_manage_accounts, FALSE) AS can_manage_accounts,
                    COALESCE(can_grant_access, FALSE) AS can_grant_access,
-                   COALESCE(can_edit_admin_content, FALSE) AS can_edit_admin_content"""
+                   COALESCE(can_edit_admin_content, FALSE) AS can_edit_admin_content,
+                   COALESCE(can_manage_news, FALSE) AS can_manage_news"""
 
 
 def get_all_accounts():
@@ -469,15 +510,17 @@ def allura_email_exists(email, exclude_id=None):
 
 
 def create_account(name, email, personal_email, contact_number, role, status, password_hash,
-                   can_manage_accounts=False, can_grant_access=False, can_edit_admin_content=False):
+                   can_manage_accounts=False, can_grant_access=False, can_edit_admin_content=False,
+                   can_manage_news=False):
     """Creates a login-enabled account flagged to change its temporary password. Returns the new id or None."""
     return _run("""
         INSERT INTO accounts (name, email, personal_email, contact_number, role, status, password_hash,
                               must_change_password, password_changed_at, can_manage_accounts, can_grant_access,
-                              can_edit_admin_content)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, TRUE, NOW(), %s, %s, %s) RETURNING id;
+                              can_edit_admin_content, can_manage_news)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, TRUE, NOW(), %s, %s, %s, %s) RETURNING id;
     """, [name, email.strip().lower(), personal_email, contact_number, role, status, password_hash,
-          bool(can_manage_accounts), bool(can_grant_access), bool(can_edit_admin_content)], fetch='scalar', commit=True)
+          bool(can_manage_accounts), bool(can_grant_access), bool(can_edit_admin_content), bool(can_manage_news)],
+        fetch='scalar', commit=True)
 
 
 def update_account_admin_fields(account_id, role, status, personal_email=None, contact_number=None):
@@ -488,12 +531,15 @@ def update_account_admin_fields(account_id, role, status, personal_email=None, c
     """, [role, status, personal_email, contact_number, account_id], fetch='none', commit=True)
 
 
-def set_account_permissions(account_id, can_manage_accounts, can_grant_access, can_edit_admin_content=None):
-    """can_edit_admin_content=None leaves that power as it is."""
+def set_account_permissions(account_id, can_manage_accounts, can_grant_access, can_edit_admin_content=None,
+                            can_manage_news=None):
+    """can_edit_admin_content=None / can_manage_news=None leave that power as it is."""
     return _run("""UPDATE accounts SET can_manage_accounts = %s, can_grant_access = %s,
-                           can_edit_admin_content = COALESCE(%s, can_edit_admin_content) WHERE id = %s;""",
+                           can_edit_admin_content = COALESCE(%s, can_edit_admin_content),
+                           can_manage_news = COALESCE(%s, can_manage_news) WHERE id = %s;""",
                 [bool(can_manage_accounts), bool(can_grant_access),
-                 None if can_edit_admin_content is None else bool(can_edit_admin_content), account_id],
+                 None if can_edit_admin_content is None else bool(can_edit_admin_content),
+                 None if can_manage_news is None else bool(can_manage_news), account_id],
                 fetch='none', commit=True)
 
 
@@ -620,6 +666,7 @@ def authenticate(email, password):
     # If nobody can manage accounts yet (e.g. a database that predates the Accounts page),
     # the first admin who signs in becomes the one who can.
     _run("""UPDATE accounts SET can_manage_accounts = TRUE, can_grant_access = TRUE, can_edit_admin_content = TRUE,
+                   can_manage_news = TRUE,
                    role = COALESCE(role, 'System Administrator')
             WHERE LOWER(email) = LOWER(%s)
               AND NOT EXISTS (SELECT 1 FROM accounts WHERE COALESCE(can_grant_access, FALSE)
@@ -848,6 +895,11 @@ def delete_image_if_unused(image_url):
         in_use = _run("""SELECT (SELECT COUNT(*) FROM site_content WHERE value::text LIKE %s)
                               + (SELECT COUNT(*) FROM site_content_history WHERE value::text LIKE %s);""",
                       [f'%"/media/{mid}"%', f'%"/media/{mid}"%'], fetch='scalar')
+    # News cover photos (A3, Dec 16)
+    if not in_use:
+        in_use = _run("""SELECT COUNT(*) FROM news_articles
+                          WHERE TRIM(LEADING '/' FROM COALESCE(cover_image, '')) = %s OR body LIKE %s;""",
+                      [f"media/{mid}", f'%/media/{mid})%'], fetch='scalar')
     if not in_use:
         _run("DELETE FROM uploaded_images WHERE id = %s;", [mid], fetch='none', commit=True)
 
@@ -878,6 +930,59 @@ def update_item_full(item_id, name, modality_id, description, image_url, is_acti
     if ok and old and old.get('image_url') != (image_url or DEFAULT_ITEM_IMAGE):
         delete_image_if_unused(old.get('image_url'))
     return ok
+
+
+# ---------------------------------------------------------------- datasheets (A5, Dec 16)
+# A PDF per product, kept in uploaded_files (like photos, because Render's disk is wiped on deploy) and served
+# at /files/<id>/<file name> (utils/media.py). items.datasheet_file_id points at it; empty = no Download button.
+def save_uploaded_file(filename, mime_type, data, created_by=None):
+    import psycopg2
+    return _run("""INSERT INTO uploaded_files (filename, mime_type, data, size_bytes, created_by)
+                   VALUES (%s, %s, %s, %s, %s) RETURNING id;""",
+                [filename, mime_type, psycopg2.Binary(data), len(data), created_by], fetch='scalar', commit=True)
+
+
+def get_uploaded_file(file_id):
+    return _run("SELECT id, filename, mime_type, data FROM uploaded_files WHERE id = %s;", [file_id], fetch='one')
+
+
+def get_file_info(file_id):
+    return _run("SELECT id, filename, size_bytes FROM uploaded_files WHERE id = %s;", [file_id], fetch='one')
+
+
+def public_file_allowed(file_id):
+    """A file may be downloaded by anyone only while it is the datasheet of an item shown on the website."""
+    return bool(_run("""SELECT COUNT(*) FROM items WHERE datasheet_file_id = %s AND COALESCE(is_active, TRUE);""",
+                     [file_id], fetch='scalar'))
+
+
+def delete_file_if_unused(file_id):
+    if file_id and not _run("SELECT COUNT(*) FROM items WHERE datasheet_file_id = %s;", [file_id], fetch='scalar'):
+        _run("DELETE FROM uploaded_files WHERE id = %s;", [file_id], fetch='none', commit=True)
+
+
+def set_item_datasheet(item_id, file_id):
+    """Links (or with None unlinks) the item's datasheet; the old file is removed when nothing else uses it."""
+    old = _run("SELECT datasheet_file_id FROM items WHERE id = %s;", [item_id], fetch='scalar')
+    ok = _run("UPDATE items SET datasheet_file_id = %s WHERE id = %s;", [file_id, item_id], fetch='none', commit=True)
+    if ok and old and old != file_id:
+        delete_file_if_unused(old)
+    return ok
+
+
+def related_items(item, limit=4):
+    """Up to `limit` other items shown on the website: same modality first, then the same category (A5)."""
+    rows = _run("""
+        SELECT i.id, i.name, i.description, i.image_url, m.name AS modality_name, c.name AS category_name
+        FROM items i
+        JOIN modalities m ON m.id = i.modality_id
+        LEFT JOIN categories c ON c.id = m.category_id
+        WHERE i.id <> %s AND COALESCE(i.is_active, TRUE)
+          AND (i.modality_id = %s OR m.category_id = %s)
+        ORDER BY (i.modality_id = %s) DESC, COALESCE(i.is_featured, FALSE) DESC, i.name
+        LIMIT %s;""", [item['id'], item.get('modality_id'), item.get('category_id'), item.get('modality_id'), limit],
+        fetch='all')
+    return rows or []
 
 
 def set_item_active(item_id, active):

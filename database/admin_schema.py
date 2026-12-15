@@ -298,6 +298,67 @@ ADMIN_SCHEMA_STEPS = [
     """
     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS report_prefs JSONB;
     """,
+    # ---------- Dec 16 A3: News (Admin › News, public /news). The table is called news_articles because an
+    # older, unused news_posts table (different columns) may still exist in some databases; it is left alone.
+    # status: draft (only admins see it), published (on the website from publish_date), hidden (taken down).
+    # can_manage_news: may add, edit, hide and delete news posts (given on the Accounts page). ----------
+    """
+    ALTER TABLE accounts ADD COLUMN IF NOT EXISTS can_manage_news BOOLEAN DEFAULT FALSE;
+    CREATE TABLE IF NOT EXISTS news_articles (
+        id            SERIAL PRIMARY KEY,
+        slug          VARCHAR(120) NOT NULL UNIQUE,          -- the address: /news/<slug>
+        title         TEXT NOT NULL,
+        category      VARCHAR(40) NOT NULL DEFAULT 'Announcement',
+        cover_image   TEXT,                                  -- media/<id> (uploaded_images)
+        summary       TEXT,
+        body          TEXT NOT NULL DEFAULT '',              -- Markdown, written in the word-processor editor
+        publish_date  DATE NOT NULL DEFAULT CURRENT_DATE,
+        status        VARCHAR(12) NOT NULL DEFAULT 'draft',
+        created_at    TIMESTAMP DEFAULT NOW(),
+        created_by    TEXT,
+        updated_at    TIMESTAMP,
+        updated_by    TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_news_articles_public ON news_articles(status, publish_date DESC);
+    """,
+    # ---------- Dec 16 A5: product datasheets. Files (PDF) are stored in the database like the photos, so they
+    # survive redeploys, and served at /files/<id>/<name>. items.datasheet_file_id: the item's datasheet, if any. ----------
+    """
+    CREATE TABLE IF NOT EXISTS uploaded_files (
+        id          SERIAL PRIMARY KEY,
+        filename    TEXT NOT NULL,
+        mime_type   TEXT NOT NULL,
+        data        BYTEA NOT NULL,
+        size_bytes  INTEGER,
+        created_at  TIMESTAMP DEFAULT NOW(),
+        created_by  TEXT
+    );
+    ALTER TABLE items ADD COLUMN IF NOT EXISTS datasheet_file_id INTEGER;
+    """,
+    # Datasheets chosen in Add / Edit Item but never saved to an item: cleared a day later (each app start)
+    """
+    DELETE FROM uploaded_files f WHERE f.created_at < NOW() - INTERVAL '1 day'
+       AND NOT EXISTS (SELECT 1 FROM items i WHERE i.datasheet_file_id = f.id);
+    """,
+    # ---------- Dec 16 D15-02: a record of every email the website tried to send (shown in the inquiry and
+    # account history). kind: inquiry_ack, inquiry_reply, inquiry_notice, account_invite, password_reset, ... ----------
+    """
+    CREATE TABLE IF NOT EXISTS email_log (
+        id            SERIAL PRIMARY KEY,
+        sent_at       TIMESTAMP DEFAULT NOW(),
+        kind          VARCHAR(40) NOT NULL,
+        recipient     TEXT,
+        subject       TEXT,
+        ok            BOOLEAN NOT NULL,
+        error         TEXT,
+        inquiry_id    INTEGER,
+        account_id    INTEGER,
+        reference_no  VARCHAR(24),
+        sent_by       TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_email_log_inquiry ON email_log(inquiry_id);
+    CREATE INDEX IF NOT EXISTS idx_email_log_account ON email_log(account_id);
+    """,
 ]
 
 
@@ -545,6 +606,11 @@ UPDATE site_content
    SET value = value - 'drive_files_url' - 'drive_sops_url' - 'drive_social_url' - 'drive_brand_url'
                      - 'social_files' - 'brand_library'
  WHERE key = 'settings';
+"""))
+
+# Dec 16 A3: the new "Can manage news" power starts with everyone who can grant access (as item 09 did).
+ONE_TIME_UPDATES.append(("2026_12_16_news_permission", """
+UPDATE accounts SET can_manage_news = TRUE WHERE COALESCE(can_grant_access, FALSE);
 """))
 
 # Dec 8 feedback: the Brand Bible link is called just "Brand Bible" (it was "Brand Bible v2.2 (Slides)").

@@ -12,11 +12,34 @@ from utils.mailer import send_password_reset_link, site_url
 from utils.security import new_reset_token
 from utils.site_content import settings as site_settings
 from utils.auth import safe_admin_next, start_session
-from site_ui import ic, password_field   # button icons (C-19); eye button on password boxes
+from site_ui import ic, icon, password_field   # button icons (C-19); eye button on password boxes
 
 RESET_MINUTES = 60
 NAV_LINKS = [('Home', '/home'), ('About Us', '/about_us'), ('Products', '/products'),
              ('Services', '/services'), ('Contact Us', '/contact_us')]
+
+
+# "Sending email…" on the Send button itself (D15-02): the form is already inside a pop-up, so the button shows a
+# spinner and is disabled while the email goes out (no double sends); a failure offers Try again under the form.
+def send_button_content(button_id, label="Send recovery email"):
+    return [html.Span(className="spinner-border spinner-border-sm me-2", id=f'{button_id}-spin',
+                      style={'display': 'none'}, **{'aria-hidden': 'true'}),
+            html.Span(icon("send"), id=f'{button_id}-icon'),
+            html.Span(label, id=f'{button_id}-label', className="btn-t")]
+
+
+def retry_button(button_id):
+    """Try again under the form, shown only after a failed send (D15-02)."""
+    return html.Button(ic("Try again", "redo"), id=button_id, n_clicks=0, type='button',
+                       className="a-btn a-btn-outline a-btn-sm mb-2", style={'display': 'none'})
+
+
+def sending_running(button_id, label="Send recovery email"):
+    return [(Output(button_id, 'disabled'), True, False),
+            (Output(f'{button_id}-label', 'children'), "Sending email…", label),
+            (Output(f'{button_id}-spin', 'style'), {'display': 'inline-block'}, {'display': 'none'}),
+            (Output(f'{button_id}-icon', 'style'), {'display': 'none'}, {})]
+
 
 
 def _label(text):
@@ -27,44 +50,167 @@ def _label(text):
 # The top green bar shows the contact details saved in Admin › Website Content › Site settings,
 # so the navbar is built per page view (get_navbar) instead of once at start-up.
 def _top_bar():
+    """One line at every width (D15-01): details drop off as the window narrows instead of wrapping.
+    Wide: full address + phone + email; medium: short address + phone + email; tablet: phone + email;
+    phone: phone only (tap to call). The breakpoints are in assets/css/02_layouts.css (.tb-*)."""
     s = site_settings()
+    phone, email = s['phone'], s['email']
+    tel = 'tel:' + ''.join(ch for ch in phone if ch.isdigit() or ch == '+')
+
+    def item(icon_name, children, href, cls, title=None):
+        return html.A([html.Img(src=app.get_asset_url(f'icons/{icon_name}.svg'), className='top-bar-icon', alt=''),
+                       html.Span(children)], href=href, title=title, className=f'top-bar-item {cls}')
     return html.Div(
         dbc.Container(
             html.Div([
-                html.Span([html.Img(src=app.get_asset_url('icons/office.svg'), className='top-bar-icon'),
-                           s['location_short']], className='top-bar-item'),
-                html.Span([html.Img(src=app.get_asset_url('icons/call.svg'), className='top-bar-icon'),
-                           s['phone']], className='top-bar-item'),
-                html.Span([html.Img(src=app.get_asset_url('icons/email.svg'), className='top-bar-icon'),
-                           s['email']], className='top-bar-item'),
-            ], className='d-flex justify-content-end align-items-center w-100'),
+                item('office', s['location_short'], '/contact_us', 'tb-addr-full', "Our offices"),
+                item('office', s.get('head_office_label') or s['location_short'], '/contact_us', 'tb-addr-short',
+                     "Our offices"),
+                item('call', phone, tel, 'tb-phone', f"Call {phone}"),
+                item('email', email, f'mailto:{email}', 'tb-email', f"Email {email}"),
+            ], className='top-bar-row'),
             fluid=True, className='px-5'
         ),
         className='top-green-bar py-1'
     )
 
 
-navbar = [
-    # 1. TOP GREEN BAR (scrolls away normally; filled in by get_navbar)
-    html.Div(id='top-bar-slot'),
+# --- MAIN NAVIGATION (A1 search, A2 Products menu, A3 News link; Dec 16) ---
+# Built per page view, like the top bar: the Products menu lists the categories and sub-groups from the database,
+# and "News" appears only while at least one news post is on the website.
+# The menus open and close in assets/js/site_helpers.js (hover or click on desktop; Esc closes; no callbacks).
+_MENU_CACHE = {}
+MENU_CACHE_SECONDS = 60
 
-    # 2. MAIN NAVIGATION BAR (sticky)
-    html.Header(
+
+def _catalog_menu():
+    """[{'id', 'name', 'icon', 'modalities': [{'id', 'name', 'icon'}]}] for the Products menu (cached briefly)."""
+    import time
+    hit = _MENU_CACHE.get('menu')
+    if hit and time.time() - hit[0] < MENU_CACHE_SECONDS:
+        return hit[1]
+    from database.db_handler import _run
+    cats = _run("""SELECT c.id, c.name, c.icon FROM categories c JOIN types t ON t.id = c.type_id
+                    WHERE LOWER(t.name) NOT LIKE %s ORDER BY c.id;""", ['%service%']) or []
+    mods = _run("SELECT id, name, icon, category_id FROM modalities ORDER BY id;") or []
+    for c in cats:
+        c['modalities'] = [m for m in mods if m['category_id'] == c['id']]
+    _MENU_CACHE['menu'] = (time.time(), cats)
+    return cats
+
+
+def _nav_links():
+    try:
+        from utils.news import has_published
+        show_news = has_published()
+    except Exception:
+        show_news = False
+    links = list(NAV_LINKS)
+    if show_news:
+        links.insert(4, ('News', '/news'))       # before Contact Us
+    return links
+
+
+def _products_dropdown():
+    import site_ui
+    cats = _catalog_menu()
+    cols = []
+    for c in cats:
+        cat_fallback = site_ui.catalog_icon(c['name']).rsplit('/', 1)[-1]
+        cols.append(html.Div([
+            dcc.Link([site_ui.icon_img(site_ui.entity_icon(c.get('icon'), c['name']), class_name="nav-dd-ico"),
+                      html.Span(c['name'])], href=site_ui.catalog_href('category', c['id']), className="nav-dd-cat"),
+            html.Ul([html.Li(dcc.Link([site_ui.icon_img(site_ui.entity_icon(m.get('icon'), m['name'], cat_fallback),
+                                                        class_name="nav-dd-ico sm"), html.Span(m['name'])],
+                                      href=site_ui.catalog_href('modality', m['id']), className="nav-dd-mod"))
+                     for m in c['modalities']], className="nav-dd-list"),
+        ], className="nav-dd-col"))
+    return html.Div([
+        html.Button([html.Span("Products"), html.Span(className="nav-dd-caret", **{'aria-hidden': 'true'})],
+                    type="button", className="btn-nav nav-dd-toggle", id="nav-products-toggle",
+                    **{'aria-expanded': 'false', 'aria-controls': 'nav-products-panel', 'aria-haspopup': 'true',
+                       'data-nav-toggle': 'nav-products-panel'}),
+        html.Div([
+            html.Div(cols or html.P("The catalog is being updated.", className="small text-muted m-0"),
+                     className="nav-dd-cols"),
+            html.Div([
+                dcc.Link(ic("View all products", "grid"), href="/products/all", className="a-btn a-btn-primary a-btn-sm"),
+                dcc.Link(ic("Browse by category", "items"), href="/products", className="a-btn a-btn-outline a-btn-sm"),
+            ], className="nav-dd-foot"),
+        ], id="nav-products-panel", className="nav-dd-panel", role="region", **{'aria-label': "Products"}),
+    ], className="nav-dd")
+
+
+def _search_popover():
+    return html.Div([
+        html.Button(html.Img(src=app.get_asset_url('icons/search.svg'), alt=''), type="button", id="nav-search-toggle",
+                    className="btn-nav-icon", title="Search",
+                    **{'aria-label': "Search the website", 'aria-expanded': 'false', 'aria-controls': 'nav-search-panel',
+                       'data-nav-toggle': 'nav-search-panel'}),
+        html.Div(html.Form([
+            html.Label("Search the website", htmlFor="nav-search-q", className="visually-hidden"),
+            dcc.Input(id="nav-search-q", name="q", type="search", placeholder="Search products, services, pages…",
+                      className="search-box nav-search-input", autoComplete="off", maxLength=100),
+            html.Button(ic("Search", "search"), type="submit", className="a-btn a-btn-primary a-btn-sm"),
+        ], action="/search", method="get", role="search", className="nav-search-form"),
+            id="nav-search-panel", className="nav-pop nav-search-panel"),
+    ], className="nav-search d-none d-md-block")
+
+
+def _phone_menu(links):
+    """Below 768 px: a menu button with a search box, the page links and Products expanded per category."""
+    import site_ui
+    cats = _catalog_menu()
+    items = []
+    for label, href in links:
+        if href == '/products':
+            items.append(html.Details([
+                html.Summary([html.Span("Products"), html.Span(className="nav-dd-caret", **{'aria-hidden': 'true'})],
+                             className="pm-link pm-summary"),
+                html.Div([dcc.Link("View all products", href="/products/all", className="pm-sub pm-strong"),
+                          dcc.Link("Browse by category", href="/products", className="pm-sub pm-strong")] + [
+                    html.Div([dcc.Link(c['name'], href=site_ui.catalog_href('category', c['id']), className="pm-sub pm-cat")]
+                             + [dcc.Link(m['name'], href=site_ui.catalog_href('modality', m['id']), className="pm-sub pm-mod")
+                                for m in c['modalities']], className="pm-group")
+                    for c in cats], className="pm-subs"),
+            ], className="pm-details"))
+        else:
+            items.append(dcc.Link(label, href=href, className="pm-link"))
+    return html.Div([
+        html.Button(html.Img(src=app.get_asset_url('icons/menu.svg'), alt=''), type="button", id="nav-phone-toggle",
+                    className="btn-nav-icon", title="Menu",
+                    **{'aria-label': "Menu", 'aria-expanded': 'false', 'aria-controls': 'nav-phone-panel',
+                       'data-nav-toggle': 'nav-phone-panel'}),
+        html.Nav([
+            html.Form([
+                html.Label("Search the website", htmlFor="pm-search-q", className="visually-hidden"),
+                dcc.Input(id="pm-search-q", name="q", type="search", placeholder="Search the website…",
+                          className="search-box", autoComplete="off", maxLength=100),
+                html.Button(html.Img(src=app.get_asset_url('icons/search.svg'), alt=''), type="submit",
+                            className="btn-nav-icon pm-search-btn", title="Search", **{'aria-label': "Search"}),
+            ], action="/search", method="get", role="search", className="pm-search"),
+            html.Div(items, className="pm-links"),
+        ], id="nav-phone-panel", className="nav-pop nav-phone-panel", **{'aria-label': "Menu"}),
+    ], className="nav-phone d-md-none")
+
+
+def _header():
+    links = _nav_links()
+    desktop = []
+    for label, href in links:
+        desktop.append(_products_dropdown() if href == '/products' else dbc.NavLink(label, href=href, className='btn-nav'))
+    return html.Header(
         dbc.Navbar(
             dbc.Container([
                 html.A(html.Img(src=app.get_asset_url('logos/alluralogo1.png'), height='45px', alt='Allura Enterprise'),
                        href='/home', className='navbar-brand d-flex align-items-center me-0 gap-3'),
 
-                html.Div([dbc.NavLink(label, href=href, className='btn-nav') for label, href in NAV_LINKS], className='nav-container d-none d-md-flex align-items-center justify-content-center gap-3'),
+                html.Nav(desktop, className='nav-container d-none d-md-flex align-items-center justify-content-center gap-3',
+                         **{'aria-label': "Main"}),
 
                 html.Div([
-                    # Small screens: the same links in a Menu button
-                    dbc.DropdownMenu(
-                        [dbc.DropdownMenuItem(label, href=href) for label, href in NAV_LINKS],
-                        label=html.Img(src=app.get_asset_url('icons/menu.svg'), alt='Menu'),
-                        nav=False, align_end=True, className='nav-menu d-md-none',
-                        toggleClassName='btn-nav-icon nav-menu-toggle', toggle_style={'border': 0},
-                    ),
+                    _search_popover(),
+                    _phone_menu(links),
                     html.A(html.Img(src=app.get_asset_url('icons/my_account.svg'), alt='Login'),
                            href='#', id='btn-open-login-modal', title='Login', className='btn-nav-icon'),
                     html.A(html.Img(src=app.get_asset_url('icons/allubot1.svg'), alt='Allura Bot'),
@@ -73,8 +219,15 @@ navbar = [
             ], fluid=True, className='d-flex align-items-center justify-content-between w-100 px-4 gap-3'),
             color='white', className='main-nav-bar shadow-sm py-2'
         ),
+        className='site-header',
         style={'position': 'sticky', 'top': '0', 'zIndex': '1030', 'backgroundColor': 'white'}
-    ),
+    )
+
+
+navbar = [
+    # 1. TOP GREEN BAR and 2. MAIN NAVIGATION BAR: filled in per page view by get_navbar()
+    html.Div(id='top-bar-slot'),
+    html.Div(id='main-nav-slot'),
 
     # 3. LOGIN / FORGOT PASSWORD POP-UP
     dbc.Modal([
@@ -109,9 +262,10 @@ navbar = [
                           dbc.Input(type="email", placeholder="name@example.com", id="forgot-email-input",
                                     className="input-box", n_submit=0)], className="mb-3"),
                 html.Div(id='forgot-feedback'),
+                retry_button('btn-send-recovery-retry'),
                 html.Div([
                     html.Button(ic("Back to sign-in", "arrow_left"), id="forgot-back", n_clicks=0, type="button", className="a-link small"),
-                    dbc.Button(ic("Send recovery email", "send"), id="btn-send-recovery", n_clicks=0,
+                    dbc.Button(send_button_content('btn-send-recovery'), id="btn-send-recovery", n_clicks=0,
                                className="a-btn a-btn-primary a-btn-lg"),
                 ], className="d-flex justify-content-between align-items-center mt-4"),
             ], id='forgot-view', className="px-3 py-2", style={'display': 'none'}),
@@ -124,7 +278,7 @@ navbar = [
 
 def get_navbar():
     """The public navbar with the current contact details in the top green bar."""
-    return [_top_bar()] + navbar[1:]
+    return [_top_bar(), _header()] + navbar[2:]
 
 
 # ==========================================
@@ -209,38 +363,50 @@ def attempt_sign_in(email, password, next_path=None):
 # ==========================================
 @callback(
     Output('forgot-feedback', 'children', allow_duplicate=True),
+    Output('btn-send-recovery-retry', 'style'),
     Input('btn-send-recovery', 'n_clicks'),
     Input('forgot-email-input', 'n_submit'),
+    Input('btn-send-recovery-retry', 'n_clicks'),
     State('forgot-email-input', 'value'),
+    running=sending_running('btn-send-recovery'),
     prevent_initial_call=True,
 )
-def send_recovery(_clicks, _enter, email):
+def send_recovery(_clicks, _enter, _retry, email):
     if not ctx.triggered or not ctx.triggered[0].get('value'):
         raise dash.exceptions.PreventUpdate
     return recovery_message(email)
 
 
+_RECENT_RECOVERY = {}         # email -> time of the last reset email, so a double click / Enter sends only one
+
+
 def recovery_message(email):
-    """Emails a one-time reset link if the address belongs to an admin account (pop-up and /admin/login)."""
+    """Emails a one-time reset link if the address belongs to an admin account (pop-up and /admin/login).
+    Returns (message, style of the Try again button)."""
+    import time
     email = (email or '').strip()
     if '@' not in email or '.' not in email.split('@')[-1]:
-        return html.Div("Please enter a valid email address.", className="a-alert a-alert-warn")
+        return html.Div("Please enter a valid email address.", className="a-alert a-alert-warn"), {'display': 'none'}
 
     account = find_account_for_recovery(email)
-    if account:
+    recent = time.time() - _RECENT_RECOVERY.get(email.lower(), 0) < 20
+    if account and not recent:
         token, token_hash = new_reset_token()
         create_password_reset(account['id'], token_hash, email, RESET_MINUTES)
         link = f"{site_url()}/reset-password?token={token}"
-        sent, info = send_password_reset_link(email, account.get('name'), link, RESET_MINUTES)
+        sent, info = send_password_reset_link(email, account.get('name'), link, RESET_MINUTES,
+                                              log={'kind': 'password_reset', 'account_id': account['id'],
+                                                   'sent_by': 'Forgot password form'})
         if not sent:
             print(f"[recovery] {info}")
-            return html.Div("We couldn't send the recovery email right now. Please try again later or contact your "
-                            "administrator.", className="a-alert a-alert-err")
+            return html.Div([html.B("Email not sent. "), "We couldn't send the recovery email right now. Try again, "
+                              "or contact your administrator."], className="a-alert a-alert-err"), {}
+        _RECENT_RECOVERY[email.lower()] = time.time()
     # Same answer whether or not the email exists, so the form can't be used to discover accounts
     return html.Div([html.B("Check your inbox. "),
                      f"If {email} belongs to an admin account, a password reset link is on its way. "
                      f"The link works once and expires in {RESET_MINUTES} minutes."],
-                    className="a-alert a-alert-ok")
+                    className="a-alert a-alert-ok"), {'display': 'none'}
 
 
 # --- FOOTER COMPONENT ---
@@ -256,13 +422,8 @@ def get_footer():
                 ], className='col-lg-4 col-md-12 mb-4 mb-lg-0'),
                 html.Div([
                     html.H6("Company", className="fw-bold mb-3"),
-                    html.Ul([
-                        html.Li(html.A("Home", href="/home")),
-                        html.Li(html.A("About Us", href="/about_us")),
-                        html.Li(html.A("Products", href="/products")),
-                        html.Li(html.A("Services", href="/services")),
-                        html.Li(html.A("Contact Us", href="/contact_us")),
-                    ], className="footer-links-list small"),
+                    html.Ul([html.Li(html.A(label, href=href)) for label, href in _nav_links()],   # News only when there is any
+                            className="footer-links-list small"),
                 ], className='col-lg-3 col-md-6 mb-4 mb-lg-0'),
                 html.Div([
                     html.H6("Get in Touch", className="fw-bold mb-3"),

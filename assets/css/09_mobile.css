@@ -6,11 +6,8 @@
 
 @media screen and (max-width: 767px) {
 
-    /* ---------- Top green bar: phone + email on one centred line, address hidden ---------- */
+    /* ---------- Top green bar: one centred line (D15-01; which items show is in 02_layouts.css) ---------- */
     .top-green-bar .container-fluid { padding-left: 12px !important; padding-right: 12px !important; }
-    .top-green-bar .container-fluid > div { justify-content: center !important; flex-wrap: wrap; column-gap: 14px; row-gap: 2px; }
-    .top-green-bar .top-bar-item { margin-left: 0; font-size: .74rem; white-space: nowrap; }
-    .top-green-bar .top-bar-item:first-child { display: none; }
 
     /* ---------- Main navbar: tighter padding, slightly smaller logo ---------- */
     .main-nav-bar .container-fluid { padding-left: 14px !important; padding-right: 14px !important; }
@@ -68,8 +65,4 @@
     .a-card:has(.a-table) { overflow-x: auto; }
 }
 
-/* Very narrow phones (e.g. 360 px): keep the email from wrapping under the phone number awkwardly */
-@media screen and (max-width: 380px) {
-    .top-green-bar .top-bar-item { font-size: .7rem; }
-    .top-green-bar .top-bar-icon { width: 12px; height: 12px; margin-right: 4px; }
-}
+

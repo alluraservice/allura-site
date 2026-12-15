@@ -45,6 +45,9 @@ from pages.products import product_details
 from pages.services import services
 from pages.services import service_list
 from pages.services import service_details
+from pages import news as news_page        # A3, Dec 16
+from pages import search as search_page    # A1, Dec 16
+from pages import not_found               # A4, Dec 16
 from pages.admin import dashboard
 from pages.admin import analytics
 from pages.admin import inquiries
@@ -58,6 +61,7 @@ from pages.admin import social_media
 from pages.admin import guides
 from pages.admin import categories
 from pages.admin import icons_bank
+from pages.admin import news as admin_news    # A3, Dec 16
 
 # Sign-in security: signed sessions, admin callback guard, default-password check (C-01)
 from utils.auth import configure as configure_auth, current_email, flag_default_password, session_matches
@@ -169,11 +173,15 @@ def displaypage(pathname, session_email, search):
 
     elif pathname == '/services':
         returnlayout = _render(services)
-    elif pathname in ['/service-details', '/services/details', '/services/detail']:
-        returnlayout = _render(service_details)
-    elif pathname.startswith('/services/'):
-        parts = pathname.strip('/').split('/')
-        returnlayout = service_list.layout(parts[1] if len(parts) > 1 else None)
+    # /services/<anything>: service_list.py and service_details.py are empty files (there are no service sub-pages),
+    # so these addresses now show Page not found instead of failing (found during the Dec 16 checks).
+
+    elif pathname == '/search':
+        returnlayout = search_page.layout(search)
+    elif pathname == '/news':
+        returnlayout = news_page.layout(search)
+    elif pathname.startswith('/news/'):
+        returnlayout = news_page.article_layout(pathname[len('/news/'):].strip('/'))
 
     # Admin Routes
     elif pathname in ['/admin/dashboard', '/admin', '/dashboard']:
@@ -200,12 +208,21 @@ def displaypage(pathname, session_email, search):
         returnlayout = _render(icons_bank)
     elif pathname == '/admin/social-media':
         returnlayout = _render(social_media)
+    elif pathname in ('/admin/news', '/admin/news/'):
+        returnlayout = _render(admin_news)
+    elif pathname == '/admin/news/new':
+        returnlayout = admin_news.editor_layout(None, search)
+    elif pathname.startswith('/admin/news/') and pathname.rstrip('/').endswith('/edit'):
+        try:
+            returnlayout = admin_news.editor_layout(int(pathname.strip('/').split('/')[2]), search)
+        except (ValueError, IndexError):
+            returnlayout = not_found.layout(pathname)
     elif pathname in ('/admin/guides', '/admin/guides/'):
         returnlayout = _render(guides)
     elif pathname.startswith('/admin/guides/'):
         returnlayout = guides.page_layout(pathname[len('/admin/guides/'):].strip('/'))
     else:
-        returnlayout = 'error404'
+        returnlayout = not_found.layout(pathname)
 
     return [returnlayout]
 

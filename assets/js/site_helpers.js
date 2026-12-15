@@ -205,3 +205,72 @@ if (document.readyState === 'loading') {
         try { input.setSelectionRange(pos, pos); } catch (err) { /* some input types refuse */ }
     });
 })();
+
+// Top bar menus (A1 search, A2 Products menu, phone menu; Dec 16). Each button with data-nav-toggle="<panel id>"
+// opens or closes that panel; only one is open at a time. Esc or a click outside closes it (Esc puts the focus back
+// on its button); choosing a link inside closes it. On desktop the Products menu also opens on hover (CSS,
+// 02_layouts.css). The navbar is redrawn on every page, so the listeners are on the document.
+(function () {
+    function panels() { return document.querySelectorAll('[data-nav-toggle]'); }
+    function setOpen(btn, open) {
+        var panel = document.getElementById(btn.getAttribute('data-nav-toggle'));
+        if (!panel) return;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        panel.classList.toggle('open', open);
+        if (btn.parentNode) btn.parentNode.classList.toggle('is-open', open);
+    }
+    function closeAll(except) {
+        panels().forEach(function (b) { if (b !== except && b.getAttribute('aria-expanded') === 'true') setOpen(b, false); });
+    }
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('[data-nav-toggle]');
+        if (btn) {
+            e.preventDefault();
+            var open = btn.getAttribute('aria-expanded') !== 'true';
+            closeAll(btn);
+            setOpen(btn, open);
+            if (open) {
+                var panel = document.getElementById(btn.getAttribute('data-nav-toggle'));
+                var field = panel && panel.querySelector('input[type="search"]');
+                if (field && btn.id === 'nav-search-toggle') setTimeout(function () { field.focus(); }, 30);
+            }
+            return;
+        }
+        var inPanel = e.target.closest && e.target.closest('.nav-dd-panel, .nav-pop');
+        if (inPanel) {
+            if (e.target.closest('a')) closeAll(null);     // a link was chosen
+            return;
+        }
+        closeAll(null);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        panels().forEach(function (b) {
+            var panel = document.getElementById(b.getAttribute('data-nav-toggle'));
+            var hasFocus = panel && panel.contains(document.activeElement);
+            if (b.getAttribute('aria-expanded') === 'true' || hasFocus) {
+                setOpen(b, false);
+                if (hasFocus || document.activeElement === b) b.focus();
+                if (panel && panel.contains(document.activeElement)) document.activeElement.blur();
+            }
+        });
+    });
+    // Tabbing out of an open menu closes it
+    document.addEventListener('focusout', function (e) {
+        var host = e.target.closest && e.target.closest('.nav-dd, .nav-search, .nav-phone');
+        if (!host) return;
+        setTimeout(function () {
+            if (host.contains(document.activeElement)) return;
+            var b = host.querySelector('[data-nav-toggle]');
+            if (b && b.getAttribute('aria-expanded') === 'true' && document.activeElement !== document.body) setOpen(b, false);
+        }, 0);
+    });
+    // An empty search does nothing (instead of opening a results page with nothing to show)
+    document.addEventListener('submit', function (e) {
+        var f = e.target;
+        if (f && f.getAttribute('action') === '/search') {
+            var q = f.querySelector('input[name="q"]');
+            if (q && !q.value.trim()) { e.preventDefault(); q.focus(); }
+        }
+    });
+})();
