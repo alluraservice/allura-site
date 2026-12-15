@@ -79,8 +79,10 @@ TREE = {
     },
     "prod_find": {
         "label": "How do I find a specific product?",
-        "answer": "Open our product list and either pick a category on the left or type the model name in the "
-                  "search box. Each product page has a Contact Sales button for quotations.\n\n"
+        # A1, Dec 16: mentions the website search (magnifying glass in the top bar) as well as the product list
+        "answer": "Tap the magnifying glass at the top of any page and type the product or model name to search "
+                  "the whole website. You can also open our product list and pick a category, or type the name in "
+                  "the list's own search box. Each product page has a Contact Sales button for quotations.\n\n"
                   "Can't find it? Ask our sales team and they'll tell you what's available.",
         "links": [L_ALL_PRODUCTS, L_CONTACT],
         "options": ["prod_imaging", "quote_single"],
