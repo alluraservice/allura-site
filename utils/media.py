@@ -7,6 +7,7 @@ An item's image_url is simply set to '/media/<id>', so every page that already d
 src=f"/{image_url}" keeps working without changes.
 """
 import base64
+import re
 import io
 
 from flask import Response, abort, request
@@ -104,6 +105,24 @@ def small_preview(contents):
 
 def register_media_routes(server):
     """Call once with the Flask server (index.py)."""
+
+    @server.route('/files/<int:file_id>/<path:name>')
+    def serve_uploaded_file(file_id, name):
+        """Product datasheets (A5, Dec 16): public while linked to an item on the website; signed-in admins can
+        open any (e.g. to check one before showing the item)."""
+        from database.db_handler import get_uploaded_file, public_file_allowed
+        from utils.auth import current_email
+        if not public_file_allowed(file_id) and not current_email():
+            abort(404)
+        f = get_uploaded_file(file_id)
+        if not f:
+            abort(404)
+        resp = Response(bytes(f['data']), mimetype=f['mime_type'] or 'application/pdf')
+        safe = re.sub(r'[^A-Za-z0-9._ -]', '_', f['filename'] or 'datasheet.pdf')
+        resp.headers['Content-Disposition'] = f'inline; filename="{safe}"'
+        resp.headers['Cache-Control'] = 'public, max-age=3600'
+        resp.headers['X-Content-Type-Options'] = 'nosniff'
+        return resp
 
     @server.route('/media/<int:image_id>')
     def serve_uploaded_image(image_id):

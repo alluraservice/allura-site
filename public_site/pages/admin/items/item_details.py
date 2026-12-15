@@ -101,6 +101,13 @@ def update_admin_item_detail_page(search, _refresh):
                     html.P([html.Strong("Category: "), dcc.Link(category_name, href=cat_href, className="text-decoration-none text-secondary")],
                            className="mb-1 text-secondary"),
                     html.P([html.Strong("Modality: "), dcc.Link(modality_name, href=mod_href, className="text-decoration-none text-secondary")],
+                           className="mb-1 text-secondary"),
+                    # A5: the PDF behind the public "Download datasheet" button
+                    html.P([html.Strong("Datasheet: "),
+                            html.A(item['datasheet_name'] or "datasheet.pdf",
+                                   href=f"/files/{item['datasheet_file_id']}/{item['datasheet_name'] or 'datasheet.pdf'}",
+                                   target="_blank", rel="noopener", className="text-secondary")
+                            if item.get('datasheet_file_id') else "none (add one in Edit item)"],
                            className="mb-4 text-secondary"),
                 ]),
                 html.Button(ui.ic("Contact Sales", "headset"), disabled=True, title="Visitors see this button on the public page",

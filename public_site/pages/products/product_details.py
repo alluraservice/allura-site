@@ -3,6 +3,8 @@ Public product page — same layout as the admin Item details page (admin/items/
 page header, a bar with breadcrumbs, and the product card.
 "Contact Sales" opens the quote form; submitted quotes are saved as Product Page inquiries
 (with the product name), and the customer gets a reference number.
+A5 (Dec 16): "Download datasheet" when the item has a PDF (Admin › Items › Edit › Datasheet), and a
+"Related products" row (same modality first, then the same category; hidden items are left out).
 """
 from urllib.parse import parse_qs
 
@@ -11,7 +13,7 @@ from dash import html, dcc, callback, Input, Output, State, no_update
 import dash_bootstrap_components as dbc
 
 import site_ui as ui
-from database.db_handler import SOURCE_PRODUCT, get_item_by_id
+from database.db_handler import SOURCE_PRODUCT, get_item_by_id, related_items
 from inquiry_forms import confirm_window, register_confirm_close, sending_state, submit_inquiry
 
 dash.register_page(__name__, path='/product-details', title='Allura Enterprise - Product Details')
@@ -146,9 +148,16 @@ def update_product_detail_page(search):
                                                              class_name="fact-ico"),
                                                  modality_name], href=mod_href), className="v")]),
                 ], className="detail-facts"),
-                html.Button(ui.ic("Contact Sales", "headset"),
-                            id="btn-open-quote-modal", n_clicks=0,
-                            className="a-btn a-btn-primary a-btn-lg"),
+                html.Div([
+                    html.Button(ui.ic("Contact Sales", "headset"),
+                                id="btn-open-quote-modal", n_clicks=0,
+                                className="a-btn a-btn-primary a-btn-lg"),
+                    html.A(ui.ic("Download datasheet", "download"),
+                           href=f"/files/{item['datasheet_file_id']}/{item.get('datasheet_name') or 'datasheet.pdf'}",
+                           target="_blank", rel="noopener", className="a-btn a-btn-outline a-btn-lg",
+                           title=f"{item.get('datasheet_name') or 'Datasheet'} (PDF)")
+                    if item.get('datasheet_file_id') else None,
+                ], className="d-flex flex-wrap gap-2"),
                 html.Div([
                     "Need installation, maintenance or power protection for this equipment? ",
                     dcc.Link(ui.ic_after("See our services"), href="/services", style={"whiteSpace": "nowrap"}),  # keep the link on one line
@@ -167,7 +176,28 @@ def update_product_detail_page(search):
         dcc.Store(id='modal-item-img-store', data=image_path),
         detail_bar,
         html.Div([details_body, description_section], className="a-card site-card-pad p-4 p-lg-5"),
+        _related(item),
     ])
+
+
+def _related(item):
+    """Related products (A5): up to 4 other items from the same modality, then the same category."""
+    try:
+        rows = related_items(item, 4)
+    except Exception as e:
+        print(f"Related products not loaded: {e}")
+        rows = []
+    if not rows:
+        return None
+    return html.Section([
+        html.H3("Related products", className="related-title"),
+        html.Div([html.Div(dcc.Link([
+            ui.photo_slot(ui.item_image_src(r.get('image_url')), alt=r['name']),
+            html.P(r['name'], className="item-card-title"),
+            html.Span(r.get('modality_name') or '', className="related-mod"),
+        ], href=f"/product-details?id={r['id']}", className="item-card"), className="item-tile")
+            for r in rows], className="related-grid"),
+    ], className="related-products", **{'aria-label': "Related products"})
 
 
 # ==========================================

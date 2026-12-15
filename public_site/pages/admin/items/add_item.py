@@ -5,6 +5,8 @@ Add / edit an item.   /admin/items/add          -> new item
 
 Photos are uploaded as files (drag & drop or browse). On save they're resized, stored in the
 database and the item's image_url becomes '/media/<id>' (see utils/media.py).
+Datasheet (A5, Dec 16): an optional PDF. It is stored as soon as it is chosen (table uploaded_files) and linked to
+the item on Save; the public product page then shows "Download datasheet". Unlinked uploads are cleared on app start.
 The right-hand column previews the item exactly as visitors will see it on the product list.
 """
 from urllib.parse import parse_qs
@@ -15,7 +17,8 @@ from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 
 import admin_ui as ui
 from database.db_handler import (DEFAULT_ITEM_IMAGE, create_item, delete_item, find_item_by_name, get_categories_with_types,
-                                 get_item_by_id, save_uploaded_image, update_item_full)
+                                 get_file_info, get_item_by_id, save_uploaded_file, save_uploaded_image,
+                                 set_item_datasheet, update_item_full)
 from utils.media import MAX_UPLOAD_BYTES, decode_upload, process_upload, small_preview, validate_upload
 
 dash.register_page(__name__, path='/admin/items/add')
@@ -81,6 +84,23 @@ def layout():
         ], className="a-card-body"),
     ], className="a-card mb-3")
 
+    datasheet = html.Div([
+        html.Div([html.H6("Datasheet"), html.Span(f"Optional · PDF up to {MAX_DATASHEET_BYTES // 1048576} MB",
+                                                  className="text-muted", style={'fontSize': '.78rem'})],
+                 className="a-card-head"),
+        html.Div([
+            html.Div(id='item-ds-view'),
+            html.Div([
+                dcc.Upload(html.Button(ui.ic("Choose PDF", "upload", label_id='item-ds-label'), className="a-btn a-btn-outline a-btn-sm"),
+                           id='item-ds-upload', multiple=False, max_size=-1),   # no 'accept': a wrong file gets a pop-up, not silence
+                html.Button(ui.ic("Remove datasheet", "trash"), id='item-ds-remove', n_clicks=0,
+                            className="a-btn a-btn-outline a-btn-sm"),
+            ], className="d-flex flex-wrap gap-2 mt-2"),
+            html.Div("Visitors see a “Download datasheet” button on the product page. Changes take effect when you "
+                     "press Save item.", className="a-help mt-2 mb-0"),
+        ], className="a-card-body"),
+    ], className="a-card mb-3")
+
     visibility = html.Div([
         html.Div(html.H6("Visibility"), className="a-card-head"),
         html.Div([
@@ -123,6 +143,7 @@ def layout():
         # {'contents': data-uri, 'filename': ..., 'ready': True, 'w', 'h'}, not yet saved. Since Dec 9 'contents' is the
         # already-processed photo (max 1600 px WEBP, a few hundred KB), not the original file (code optimization).
         dcc.Store(id='item-photo-new'),
+        dcc.Store(id='item-ds-id'),                    # uploaded_files id of the datasheet (A5)
 
         ui.page_header("Add item", "Add a product to the catalog.", crumbs=[ui.ADMIN_HOME, ("Items", "/admin/items"), ("Add item", None)], guide='manual-3#s-3-2',
                        title_id='item-f-title', crumbs_id='item-f-crumbs',
@@ -130,7 +151,7 @@ def layout():
         html.Div([
             html.Div([
                 html.Div([
-                    details, photo, visibility, danger,
+                    details, photo, datasheet, visibility, danger,
                     html.Div([
                         dcc.Link(ui.ic("Cancel", "close"), id='item-f-cancel', href='/admin/items', className="a-btn a-btn-outline"),
                         html.Button(ui.ic("Save item", "save", label_id='item-f-save-label'), id='item-f-save', n_clicks=0, className="a-btn a-btn-primary"),
@@ -341,11 +362,12 @@ def render_preview(name, desc, category, modality, new_photo, current, cat_opts,
     State('item-photo-current', 'data'),
     State('item-f-active', 'value'),
     State('item-f-featured', 'value'),
+    State('item-ds-id', 'data'),
     running=[(Output('item-f-save', 'disabled'), True, False),
              (Output('item-f-save-label', 'children'), "Saving…", "Save item")],
     prevent_initial_call=True,
 )
-def save_item(n, item_id, name, modality, desc, new_photo, current, active, featured):
+def save_item(n, item_id, name, modality, desc, new_photo, current, active, featured, datasheet_id):
     if not n:
         raise dash.exceptions.PreventUpdate
     name = (name or '').strip()
@@ -396,7 +418,80 @@ def save_item(n, item_id, name, modality, desc, new_photo, current, active, feat
     if not target:
         return True, ui.problem_body("The item couldn't be saved",
                                      intro="Check the internet or database connection and press Save item again."), no_update
+    set_item_datasheet(target, datasheet_id or None)
     return no_update, no_update, f"/admin/item-details?id={target}&saved=1"
+
+
+# ---------------------------------------------------------------------
+# Datasheet (A5)
+# ---------------------------------------------------------------------
+MAX_DATASHEET_BYTES = 10 * 1048576
+
+
+def _size(n):
+    return f"{n / 1048576:.1f} MB" if (n or 0) >= 1048576 else f"{max(1, round((n or 0) / 1024))} KB"
+
+
+@callback(Output('item-ds-id', 'data'), Input('item-f-url', 'search'))
+def load_datasheet(search):
+    q = parse_qs((search or '').lstrip('?'))
+    item_id = q.get('id', [None])[0]
+    if item_id and str(item_id).isdigit():
+        it = get_item_by_id(int(item_id)) or {}
+        return it.get('datasheet_file_id')
+    return None
+
+
+@callback(
+    Output('item-ds-view', 'children'),
+    Output('item-ds-remove', 'style'),
+    Output('item-ds-label', 'children'),
+    Input('item-ds-id', 'data'),
+)
+def show_datasheet(file_id):
+    info = get_file_info(file_id) if file_id else None
+    if not info:
+        return (html.Div("No datasheet. The product page shows no Download button.", className="text-muted small"),
+                {'display': 'none'}, "Choose PDF")
+    return (html.Div([ui.icon("file_text"), html.A(info['filename'], href=f"/files/{info['id']}/{info['filename']}",
+                                              target="_blank", rel="noopener", title="Open the PDF in a new tab"),
+                      html.Span(_size(info['size_bytes']), className="text-muted small")], className="ds-file"),
+            {}, "Replace PDF")
+
+
+@callback(
+    Output('item-ds-id', 'data', allow_duplicate=True),
+    Output('item-ds-upload', 'contents'),
+    Output('item-f-msg-modal', 'is_open', allow_duplicate=True),
+    Output('item-f-msg-body', 'children', allow_duplicate=True),
+    Input('item-ds-upload', 'contents'),
+    Input('item-ds-remove', 'n_clicks'),
+    State('item-ds-upload', 'filename'),
+    prevent_initial_call=True,
+)
+def receive_datasheet(contents, _remove, filename):
+    if ctx.triggered_id == 'item-ds-remove':
+        return None, no_update, no_update, no_update
+    if not contents:
+        raise dash.exceptions.PreventUpdate
+    import base64
+    from utils.auth import current_email
+
+    def bad(reason):
+        return no_update, None, True, ui.problem_body("Datasheet not added", [("Datasheet", reason)])
+    try:
+        data = base64.b64decode(contents.split(',', 1)[1])
+    except Exception:
+        return bad("the file could not be read.")
+    if not (filename or '').lower().endswith('.pdf') or not data.startswith(b'%PDF'):
+        return bad("choose a PDF file (.pdf).")
+    if len(data) > MAX_DATASHEET_BYTES:
+        return bad(f"the file is {_size(len(data))}; the limit is {MAX_DATASHEET_BYTES // 1048576} MB.")
+    file_id = save_uploaded_file(filename, 'application/pdf', data, current_email())
+    del data
+    if not file_id:
+        return bad("it couldn't be saved. Please try again.")
+    return file_id, None, no_update, no_update
 
 
 # ---------------------------------------------------------------------
