@@ -116,8 +116,27 @@ def text_to_html(text):
     return _html.escape(text or "").replace("\n", "<br>")
 
 
-def send_email(to, subject, text_body, html_body=None, reply_to=None):
-    """Sends one email. Returns (ok: bool, message: str). Never raises."""
+NOT_SET_UP = "Email is not set up on this server yet"
+
+
+def send_email(to, subject, text_body, html_body=None, reply_to=None, log=None):
+    """Sends one email. Returns (ok: bool, message: str). Never raises.
+    log: what the email is about, recorded with the result in the email_log table (D15-02, Dec 16), e.g.
+    {'kind': 'inquiry_reply', 'inquiry_id': 5, 'reference_no': 'AE-…', 'sent_by': 'Ana'} or
+    {'kind': 'password_reset', 'account_id': 3}. Shown in the inquiry's and the account's history."""
+    ok, message = _send(to, subject, text_body, html_body, reply_to)
+    if log:
+        try:
+            from database.db_handler import log_email
+            log_email(log.get('kind') or 'other', to, subject, ok, None if ok else message,
+                      inquiry_id=log.get('inquiry_id'), account_id=log.get('account_id'),
+                      reference_no=log.get('reference_no'), sent_by=log.get('sent_by'))
+        except Exception as e:                      # the record must never stop the email itself
+            print(f"[mailer] email_log not written: {e}")
+    return ok, message
+
+
+def _send(to, subject, text_body, html_body=None, reply_to=None):
     if not to:
         return False, "No recipient email address."
 
@@ -137,7 +156,7 @@ def send_email(to, subject, text_body, html_body=None, reply_to=None):
 
     if not is_configured():
         path = _save_to_outbox(msg, to)
-        return False, f"Email is not set up on this server yet (SMTP settings missing). A copy was saved to {path}."
+        return False, f"{NOT_SET_UP} (SMTP settings missing). A copy was saved to {path}."
 
     host = os.environ['SMTP_HOST']
     port = int(os.environ.get('SMTP_PORT', 587))
@@ -177,7 +196,7 @@ def _first(full_name):
 # ------------------------------------------------------------------
 # Admin accounts
 # ------------------------------------------------------------------
-def send_admin_invite(to, full_name, temp_password, role, invited_by=None, login_url=None):
+def send_admin_invite(to, full_name, temp_password, role, invited_by=None, login_url=None, log=None):
     """New admin: invite sent to the email that was typed in, with that email + a temporary password."""
     url = site_url(login_url)
     first = _first(full_name)
@@ -207,10 +226,10 @@ def send_admin_invite(to, full_name, temp_password, role, invited_by=None, login
       <p style="color:#5b6b5b;font-size:13px;">If you weren't expecting this invitation, you can ignore this email.</p>
     """
     return send_email(to, title, text, _branded_html(title, body,
-                      "You received this because an Allura Enterprise administrator invited this email address."))
+                      "You received this because an Allura Enterprise administrator invited this email address."), log=log)
 
 
-def send_account_credentials(to, full_name, allura_email, temp_password, role, login_url=None, is_reset=False):
+def send_account_credentials(to, full_name, allura_email, temp_password, role, login_url=None, is_reset=False, log=None):
     """Temporary password email (used when an administrator resets someone's password)."""
     url = site_url(login_url)
     first = _first(full_name)
@@ -235,10 +254,10 @@ def send_account_credentials(to, full_name, allura_email, temp_password, role, l
       {_button("Sign in", f"{url}/home?login=1")}
       <p style="color:#5b6b5b;font-size:13px;">If you weren't expecting this email, please contact your administrator.</p>
     """
-    return send_email(to, title, text, _branded_html(title, body))
+    return send_email(to, title, text, _branded_html(title, body), log=log)
 
 
-def send_password_reset_link(to, full_name, link, minutes=60):
+def send_password_reset_link(to, full_name, link, minutes=60, log=None):
     first = _first(full_name)
     title = "Reset your Allura password"
     text = (f"Hi {first},\n\nWe received a request to reset the password for your Allura Enterprise admin account.\n\n"
@@ -250,10 +269,10 @@ def send_password_reset_link(to, full_name, link, minutes=60):
             f"<p style='color:#5b6b5b;font-size:13px;'>This link works once and expires in {minutes} minutes. "
             f"If the button doesn't work, copy this address into your browser:<br>{_html.escape(link)}</p>"
             f"<p style='color:#5b6b5b;font-size:13px;'>If you didn't ask for this, you can ignore this email; your password won't change.</p>")
-    return send_email(to, title, text, _branded_html(title, body, "Account recovery for the Allura Enterprise website."))
+    return send_email(to, title, text, _branded_html(title, body, "Account recovery for the Allura Enterprise website."), log=log)
 
 
-def send_password_changed_notice(to, full_name):
+def send_password_changed_notice(to, full_name, log=None):
     first = _first(full_name)
     when = now_ph().strftime('%B %d, %Y at %I:%M %p') + " (Philippine time)"
     title = "Your Allura password was changed"
@@ -261,13 +280,13 @@ def send_password_changed_notice(to, full_name):
             f"If this was you, no action is needed. If it wasn't, contact your administrator right away.\n\n- Allura Enterprise")
     body = (f"<p>Hi {_html.escape(first)},</p><p>The password for your Allura Enterprise admin account was changed on "
             f"<b>{when}</b>.</p><p>If this was you, no action is needed. If it wasn't, contact your administrator right away.</p>")
-    return send_email(to, title, text, _branded_html(title, body))
+    return send_email(to, title, text, _branded_html(title, body), log=log)
 
 
 # ------------------------------------------------------------------
 # Inquiries
 # ------------------------------------------------------------------
-def send_inquiry_acknowledgement(to, contact_name, reference_no, source, summary):
+def send_inquiry_acknowledgement(to, contact_name, reference_no, source, summary, log=None):
     """Sent to the customer right after they submit a form, so they have the reference number."""
     first = (contact_name or '').strip() or 'Sir/Madam'
     title = f"We received your inquiry [{reference_no}]"
@@ -281,10 +300,10 @@ def send_inquiry_acknowledgement(to, contact_name, reference_no, source, summary
             f"<p style='color:#5b6b5b;font-size:13px;margin-bottom:4px;'>Your message</p>"
             f"<div style='border-left:3px solid #d6e3c6;padding-left:12px;'>{text_to_html(summary)}</div>"
             f"<p style='margin-top:18px;'>Please mention the reference number if you call or email us about this request.</p>")
-    return send_email(to, title, text, _branded_html(title, body, f"Inquiry received via {source}."))
+    return send_email(to, title, text, _branded_html(title, body, f"Inquiry received via {source}."), log=log)
 
 
-def send_inquiry_reply(to, subject, reply_text, agent_name=None, reply_to=None, reference_no=None):
+def send_inquiry_reply(to, subject, reply_text, agent_name=None, reply_to=None, reference_no=None, log=None):
     """reply_to = the agent's Allura email, so when the client hits Reply it reaches the team."""
     if reference_no and reference_no not in (subject or ''):
         subject = f"[{reference_no}] {subject}"
@@ -292,4 +311,4 @@ def send_inquiry_reply(to, subject, reply_text, agent_name=None, reply_to=None, 
     text = (f"Reference no.: {reference_no}\n\n" if reference_no else "") + (reply_text or "")
     return send_email(to, subject, text, _branded_html(subject, body,
                       f"Reply from {agent_name or 'Allura Enterprise'} regarding your inquiry"
-                      + (f" {reference_no}." if reference_no else ".")), reply_to=reply_to)
+                      + (f" {reference_no}." if reference_no else ".")), reply_to=reply_to, log=log)

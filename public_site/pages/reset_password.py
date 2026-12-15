@@ -112,7 +112,9 @@ def save_new_password(n, new, confirm, search):
     mark_password_reset_used(reset['id'])
     notify = reset.get('personal_email') or reset.get('email')
     if notify:
-        send_password_changed_notice(notify, reset.get('name'))
+        send_password_changed_notice(notify, reset.get('name'),
+                                     log={'kind': 'password_changed', 'account_id': reset['account_id'],
+                                          'sent_by': 'Reset password link'})
     return html.Div([html.B("Your password was changed. "), "You can now sign in with it. ",
                      dcc.Link("Sign in", href='/home?login=1', refresh=True)],
                     className="a-alert a-alert-ok"), True, '', ''

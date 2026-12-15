@@ -39,13 +39,15 @@ from dash import ALL, Input, Output, State, callback, clientside_callback, ctx, 
 from dash.dash_table.Format import Format, Group, Scheme
 
 import admin_ui as ui
+import email_window as mail
 import public_site.print_docs as print_docs
 from database.db_handler import (INQUIRY_LABELS, INQUIRY_PRIORITIES, INQUIRY_SOURCES, INQUIRY_STATUSES,
                                  SOURCE_DESCRIPTIONS, add_inquiry_message, bulk_update_inquiries,
                                  get_account_by_email, get_all_accounts, get_inquiries_by_ids, get_inquiry_detail,
                                  get_inquiry_folder_counts, get_inquiry_messages, search_inquiries,
                                  update_inquiry_fields)
-from utils.mailer import send_inquiry_reply
+from database.db_handler import EMAIL_KINDS, email_history, get_inquiry_message, mark_reply_sent
+from utils.mailer import NOT_SET_UP, send_inquiry_reply
 from utils.site_content import fill
 
 dash.register_page(__name__, path='/admin/inquiries')
@@ -397,6 +399,9 @@ def layout():
                  className="no-print", style={'position': 'absolute', 'width': 0, 'height': 0, 'overflow': 'hidden'}),
         html.Div(id='inq-print-dummy', style={'display': 'none'}),
         _print_modal(),
+        dcc.Store(id='inq-retry-msg'),           # the reply to send again with Try again (D15-02)
+        mail.sending_window('inq'),
+        mail.result_window('inq'),
 
         ui.page_header(
             "Inquiries",
@@ -483,6 +488,33 @@ def _pill(chip, title):
 
 def _detail_item(label, value):
     return html.Div([html.Div(label, className="k"), html.Div(value or '—', className="v")])
+
+
+def email_list(rows, empty):
+    """The emails the website tried to send (D15-02): when, what, to whom, and whether it went out.
+    Shared with the Accounts page."""
+    if not rows:
+        return html.Div(empty, className="text-muted small")
+    out = []
+    for r in rows:
+        ok = r.get('ok')
+        out.append(html.Div([
+            html.Span("Sent" if ok else "NOT sent", className="chip " + ("chip-resolved" if ok else "chip-urgent")),
+            html.Div([html.B(EMAIL_KINDS.get(r.get('kind'), r.get('kind'))),
+                      html.Span(f" to {r.get('recipient') or '—'}"),
+                      html.Div([ui.fmt_date(r.get('sent_at'), True),
+                                f" · by {r['sent_by']}" if r.get('sent_by') else "",
+                                html.Span(" · " + ("website email is off" if NOT_SET_UP in (r.get('error') or '') or
+                                                   "Website email is off" in (r.get('error') or '') else r['error']),
+                                          className="mail-err") if not ok and r.get('error') else None],
+                               className="text-muted small")], className="grow"),
+        ], className="mail-row"))
+    return html.Div(out, className="mail-list")
+
+
+def _email_card(iq):
+    return _pane_card("email", "Emails", email_list(email_history(inquiry_id=iq['id']),
+                                                    "No emails recorded for this inquiry yet."))
 
 
 def _thread(iq, messages):
@@ -704,7 +736,8 @@ def render_reader(active_id, _refresh):
         _detail_item("Resolved", ui.fmt_date(iq.get('resolved_at'), True) if iq.get('resolved_at') else '—'),
     ], className="detail-grid")
     body = [_pane_card("info", "Details", details),
-            _pane_card("inquiries", "Message and conversation", _thread(iq, get_inquiry_messages(iq['id'])))]
+            _pane_card("inquiries", "Message and conversation", _thread(iq, get_inquiry_messages(iq['id']))),
+            _email_card(iq)]
 
     starred = bool(iq.get('is_starred'))
     labels = [lb for lb in (iq.get('labels') or '').split(',') if lb]
@@ -1039,6 +1072,8 @@ def apply_template(key, active_id, s_name, s_email):
     Output('inq-reply-body', 'value'),
     Output('inq-refresh', 'data', allow_duplicate=True),
     Output('inq-reply-then', 'value'),
+    *mail.result_outputs('inq'),
+    Output('inq-retry-msg', 'data'),
     Input('inq-send', 'n_clicks'),
     State('inq-reply-body', 'value'),
     State('inq-reply-subject', 'value'),
@@ -1047,6 +1082,7 @@ def apply_template(key, active_id, s_name, s_email):
     State('inq-refresh', 'data'),
     State('session-admin-name', 'data'),
     State('session-admin-email', 'data'),
+    running=mail.sending_state('inq', 'inq-send'),       # "Sending email…" window; Send disabled (no double send)
     prevent_initial_call=True,
 )
 def send_reply(_, body, subject, then_status, active_id, refresh, s_name, s_email):
@@ -1055,10 +1091,11 @@ def send_reply(_, body, subject, then_status, active_id, refresh, s_name, s_emai
     iq = get_inquiry_detail(active_id) if active_id else None
     if not iq:
         raise dash.exceptions.PreventUpdate
+    quiet = (no_update,) * 6
     if not body or not body.strip():
-        return ui.alert("Write a reply before sending.", 'warn'), no_update, no_update, no_update
+        return (ui.alert("Write a reply before sending.", 'warn'),) + quiet + (no_update,)
     if not iq.get('email'):
-        return ui.alert("This inquiry has no email address to reply to.", 'err'), no_update, no_update, no_update
+        return (ui.alert("This inquiry has no email address to reply to.", 'err'),) + quiet + (no_update,)
 
     me = _me(s_email) or {}
     author = me.get('name') or s_name or 'Admin'
@@ -1067,8 +1104,10 @@ def send_reply(_, body, subject, then_status, active_id, refresh, s_name, s_emai
     if ref and ref not in subject:
         subject = f"[{ref}] {subject}"     # the customer sees the reference number in the subject and the message
     ok, info = send_inquiry_reply(iq['email'], subject, body.strip(), agent_name=author, reply_to=me.get('email'),
-                                  reference_no=ref)
-    add_inquiry_message(active_id, 'reply', body.strip(), author=author, author_email=s_email, subject=subject, sent_ok=ok)
+                                  reference_no=ref, log={'kind': 'inquiry_reply', 'inquiry_id': active_id,
+                                                         'reference_no': ref, 'sent_by': author})
+    msg_id = add_inquiry_message(active_id, 'reply', body.strip(), author=author, author_email=s_email, subject=subject,
+                                 sent_ok=ok)
 
     then_status = _v(then_status)
     if then_status and then_status != iq.get('status'):
@@ -1078,9 +1117,55 @@ def send_reply(_, body, subject, then_status, active_id, refresh, s_name, s_emai
         update_inquiry_fields(active_id, status='In Progress')
         add_inquiry_message(active_id, 'event', "changed status to In Progress (first reply sent)", author=author, author_email=s_email)
 
+    window = mail.result(ok, iq['email'], info, saved="The reply was saved to the inquiry's conversation.")
     if ok:
-        return ui.alert(f"Reply sent to {iq['email']} and saved to the thread.", 'ok'), '', (refresh or 0) + 1, ANY
-    return ui.alert(["Reply was saved to the thread but NOT emailed. ", html.Span(info)], 'err'), no_update, (refresh or 0) + 1, ANY
+        return (ui.alert(f"Reply sent to {iq['email']} and saved to the thread.", 'ok'), '', (refresh or 0) + 1, ANY) \
+            + window + (None,)
+    # The text stays in the box only until it is safely saved in the thread; it is cleared so it can't be sent twice
+    why = "Website email is off on the current hosting plan." if NOT_SET_UP in (info or '') else info
+    return (ui.alert(["Reply was saved to the thread but NOT emailed. ", html.Span(why)], 'err'), '' if msg_id else no_update,
+            (refresh or 0) + 1, ANY) + window + ({'message_id': msg_id, 'inquiry_id': active_id} if msg_id else None,)
+
+
+@callback(
+    *mail.result_outputs('inq'),
+    Output('inq-retry-msg', 'data', allow_duplicate=True),
+    Output('inq-refresh', 'data', allow_duplicate=True),
+    Output('inq-compose-status', 'children', allow_duplicate=True),
+    Input('inq-mail-retry', 'n_clicks'),
+    State('inq-retry-msg', 'data'),
+    State('inq-refresh', 'data'),
+    State('session-admin-name', 'data'),
+    State('session-admin-email', 'data'),
+    running=mail.sending_state('inq', 'inq-send'),
+    prevent_initial_call=True,
+)
+def retry_reply(n, target, refresh, s_name, s_email):
+    """Try again (D15-02): sends the reply that was saved but not emailed. It is not added to the thread again;
+    when it goes out, that reply is marked "replied by email"."""
+    if not n or not target:
+        raise dash.exceptions.PreventUpdate
+    m = get_inquiry_message(target.get('message_id'))
+    iq = get_inquiry_detail(target.get('inquiry_id'))
+    if not m or not iq or m.get('sent_ok'):
+        raise dash.exceptions.PreventUpdate
+    me = _me(s_email) or {}
+    author = me.get('name') or s_name or 'Admin'
+    ok, info = send_inquiry_reply(iq['email'], m.get('subject') or "Re: Your inquiry with Allura Enterprise", m['body'],
+                                  agent_name=m.get('author') or author, reply_to=me.get('email'),
+                                  reference_no=iq.get('reference_no'),
+                                  log={'kind': 'inquiry_reply', 'inquiry_id': iq['id'],
+                                       'reference_no': iq.get('reference_no'), 'sent_by': author})
+    if ok:
+        mark_reply_sent(m['id'])
+        add_inquiry_message(iq['id'], 'event', "sent the saved reply by email (Try again)", author=author,
+                            author_email=s_email)
+    status = ui.alert(f"Reply sent to {iq['email']}.", 'ok') if ok else no_update
+    return mail.result(ok, iq['email'], info, saved="The reply is still saved in the inquiry's conversation.") + \
+        (None if ok else target, (refresh or 0) + 1, status)
+
+
+mail.register_close('inq')
 
 
 @callback(

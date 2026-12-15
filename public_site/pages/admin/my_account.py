@@ -261,7 +261,8 @@ def change_password(n, current, new, confirm, session_email, refresh, search):
     set_account_password(a['id'], hash_password(new), must_change=False)
     note = ""
     if a.get('personal_email'):
-        sent, _ = send_password_changed_notice(a['personal_email'], a['name'])
+        sent, _ = send_password_changed_notice(a['personal_email'], a['name'],
+                                               log={'kind': 'password_changed', 'account_id': a['id'], 'sent_by': a['name']})
         note = f" A confirmation was sent to {a['personal_email']}." if sent else ""
     # First password after a temporary one: continue to where they were going (UAT D-14)
     go_to = (_next_page(search) or '/admin/dashboard') if was_temporary else no_update

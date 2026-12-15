@@ -81,13 +81,22 @@ def submit_inquiry(source, customer, address, person, dept, phone, email, inquir
     if emailing and not saved.get('duplicate'):
         # Sent in the background: the visitor sees the confirmation right away instead of waiting
         # for the mail server (UAT D-01).
-        threading.Thread(target=_send_ack, args=(email, person, ref, source, inquiry), daemon=True).start()
+        threading.Thread(target=_send_ack, args=(email, person, ref, source, inquiry, saved.get('id')),
+                         daemon=True).start()
+    elif not saved.get('duplicate') and email:
+        # D15-02: the inquiry's history shows that no acknowledgement went out, and why
+        from database.db_handler import log_email
+        log_email('inquiry_ack', email, f"We received your inquiry [{ref}]", False,
+                  "Website email is off (not set up on this server).", inquiry_id=saved.get('id'), reference_no=ref,
+                  sent_by="Website")
     return True, confirmation(ref, email if emailing else None), ref, confirm_for(ref, email)
 
 
-def _send_ack(email, person, ref, source, inquiry):
+def _send_ack(email, person, ref, source, inquiry, inquiry_id=None):
     try:
-        send_inquiry_acknowledgement(email, person, ref, source, inquiry)
+        send_inquiry_acknowledgement(email, person, ref, source, inquiry,
+                                     log={'kind': 'inquiry_ack', 'inquiry_id': inquiry_id, 'reference_no': ref,
+                                          'sent_by': "Website"})
     except Exception as e:
         print(f"[inquiry_forms] acknowledgement email for {ref} failed: {e}")
 

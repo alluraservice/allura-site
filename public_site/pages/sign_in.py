@@ -15,7 +15,7 @@ import dash_bootstrap_components as dbc
 from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 
 from app import app
-from commonmodules import attempt_sign_in, recovery_message
+from commonmodules import attempt_sign_in, recovery_message, retry_button, send_button_content, sending_running
 from site_ui import ic, password_field   # button icons (C-19); eye button on password boxes
 
 
@@ -61,7 +61,8 @@ def layout(search=None):
                 dbc.Input(id='signin-forgot-email', type='email', placeholder="name@example.com",
                           className="input-box mb-3", n_submit=0),
                 html.Div(id='signin-forgot-feedback'),
-                html.Button(ic("Send recovery email", "send"), id='signin-send-recovery', n_clicks=0, type='button',
+                retry_button('signin-send-recovery-retry'),
+                html.Button(send_button_content('signin-send-recovery'), id='signin-send-recovery', n_clicks=0, type='button',
                             className="a-btn a-btn-primary a-btn-lg w-100 mt-2"),
                 html.Div(html.Button(ic("Back to sign-in", "arrow_left"), id='signin-show-login', n_clicks=0, type='button',
                                      className="a-link small"), className="text-center mt-3"),
@@ -110,12 +111,15 @@ def sign_in_page(_clicks, _enter, email, password, nxt):
 
 @callback(
     Output('signin-forgot-feedback', 'children'),
+    Output('signin-send-recovery-retry', 'style'),
     Input('signin-send-recovery', 'n_clicks'),
     Input('signin-forgot-email', 'n_submit'),
+    Input('signin-send-recovery-retry', 'n_clicks'),
     State('signin-forgot-email', 'value'),
+    running=sending_running('signin-send-recovery'),
     prevent_initial_call=True,
 )
-def send_recovery_page(_clicks, _enter, email):
+def send_recovery_page(_clicks, _enter, _retry, email):
     if not ctx.triggered or not ctx.triggered[0].get('value'):
         raise dash.exceptions.PreventUpdate
     return recovery_message(email)
