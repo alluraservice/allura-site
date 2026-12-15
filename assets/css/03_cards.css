@@ -42,8 +42,10 @@
     display: flex; flex-direction: column; justify-content: center;
     background: radial-gradient(circle at 85% 50%, rgba(0, 120, 60, .6) 0%, var(--dark-green) 70%);
 }
-.meet-allubot-img { position: absolute; bottom: 0; right: 40px; padding: 0 !important; }
-.meet-allubot-img img { width: 300px; height: auto; object-fit: contain; }
+/* D15-03: the robot now has a full body on wheels, so it sits inside the card with a margin (it used to be cut off
+   at the bottom edge on purpose); on phones it goes under the text (09_mobile.css) */
+.meet-allubot-img { position: absolute; bottom: 16px; right: 40px; padding: 0 !important; height: auto !important; }
+.meet-allubot-img img { width: 262px; height: auto; object-fit: contain; }
 
 
 /* ---------- Category cards (products): white card with the category icon ---------- */
