@@ -82,6 +82,11 @@ SCHEMA = {
         ('text', 'facebook_url', "Facebook page link", None),
         ('text', 'linkedin_url', "LinkedIn page link", None),
         ('area', 'footer_text', "Footer description", "The short paragraph under the logo in the footer."),
+        ('head', "News", "Posts are written in Admin › News. The News link in the top bar shows only while a post is "
+                         "on the website."),
+        ('text', 'news_recent_months', "Show “Latest news” on Home for (months)",
+         "Home shows its Latest news row only while the newest post is younger than this many months, so the site "
+         "never shows old news on the front page. A whole number from 1 to 36; 6 if left empty."),
     ],
     # Dec 8 item 09: only accounts with "Can edit SOPs, manuals and links" can save this tab (checked in editor())
     'admin_links': [
@@ -652,6 +657,9 @@ def _validate(section, data):
             v = str(data.get(key) or '').strip()
             if v and not v.startswith('https://'):
                 problems.append(f"the {label} link must start with https://")
+        months = str(data.get('news_recent_months') or '').strip()
+        if months and not (months.isdigit() and 1 <= int(months) <= 36):
+            problems.append("“Show Latest news on Home for (months)” must be a whole number from 1 to 36")
     if section == 'admin_links':
         for key in ('drive_social_url', 'drive_brand_url', 'drive_sops_url', 'drive_files_url'):
             v = str(data.get(key) or '').strip()

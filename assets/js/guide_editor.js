@@ -7,19 +7,24 @@
  * after each change; on Save the server turns it into the stored Markdown (utils/guide_html.py).
  * Advanced mode ("Edit as plain text"): the #gd-body text box with Markdown codes and the .gd-tool[data-md] buttons.
  * window.gdInsert(item) adds an uploaded picture where the cursor was, in whichever mode is showing.
+ *
+ * The same editor serves Admin › News (A3, Dec 16): there the ids start with "nw-" instead of "gd-" (#nw-visual,
+ * "nw-html", #nw-unsaved, #nw-tip). P() picks whichever editor is on the page; the buttons (.gd-cmd) are shared.
  */
 (function () {
     var saveTimer = null, lastRange = null;
 
-    function visual() { return document.getElementById('gd-visual'); }
-    function box() { return document.getElementById('gd-body'); }
+    function P() { return document.getElementById('nw-visual') ? 'nw' : 'gd'; }
+    function byId(name) { return document.getElementById(P() + '-' + name); }
+    function visual() { return byId('visual'); }
+    function box() { return byId('body'); }
     function isVisualMode() { var v = visual(); return v && v.offsetParent !== null; }
 
     // ------------------------------------------------------------------ visual mode
     function pushHtml() {
         var v = visual();
         if (!v || !window.dash_clientside || !window.dash_clientside.set_props) { return; }
-        window.dash_clientside.set_props('gd-html', { data: v.innerHTML });
+        window.dash_clientside.set_props(P() + '-html', { data: v.innerHTML });
     }
     function changed() {
         clearTimeout(saveTimer);
@@ -27,7 +32,7 @@
         markUnsaved(true);
     }
     function markUnsaved(on) {
-        var flag = document.getElementById('gd-unsaved');
+        var flag = byId('unsaved');
         if (flag) { flag.classList.toggle('show', on); }
     }
     window.gdMarkSaved = function () { markUnsaved(false); };
@@ -60,7 +65,7 @@
         return null;
     }
     function note(text) {
-        var el = document.getElementById('gd-tip');
+        var el = byId('tip');
         if (!el) { return; }
         el.textContent = text;
         el.classList.add('show');
@@ -211,7 +216,7 @@
         } else if (cmd === 'ul' || cmd === 'ol') {
             toggleList(cmd);
         } else if (cmd === 'link') {
-            var url = window.prompt('Link to (a web address, or a guide such as /admin/guides/sop-03):', 'https://');
+            var url = window.prompt(P() === 'nw' ? 'Link to (a web address, or a page such as /products):' : 'Link to (a web address, or a guide such as /admin/guides/sop-03):', 'https://');
             if (!url || url === 'https://') { return; }
             restoreRange();
             var sel = window.getSelection();
@@ -322,8 +327,8 @@
 
     // ------------------------------------------------------------------ events
     document.addEventListener('input', function (ev) {
-        if (ev.target && ev.target.id === 'gd-visual') { changed(); }
-        if (ev.target && ev.target.id === 'gd-body') { markUnsaved(true); }
+        if (ev.target && ev.target.id === P() + '-visual') { changed(); }
+        if (ev.target && ev.target.id === P() + '-body') { markUnsaved(true); }
     });
     document.addEventListener('selectionchange', function () { keepRange(); refreshStates(); });
     document.addEventListener('mousedown', function (ev) {       // keep the text selected when a button is pressed
@@ -337,7 +342,7 @@
     });
     // Pasted pictures can't be stored from the clipboard: point to the Picture button instead
     document.addEventListener('paste', function (ev) {
-        if (!ev.target.closest || !ev.target.closest('#gd-visual')) { return; }
+        if (!ev.target.closest || !ev.target.closest('#gd-visual, #nw-visual')) { return; }
         var items = (ev.clipboardData && ev.clipboardData.items) || [];
         for (var i = 0; i < items.length; i++) {
             if (items[i].kind === 'file') {
@@ -349,7 +354,7 @@
         setTimeout(changed, 50);
     });
     document.addEventListener('keydown', function (ev) {
-        if ((ev.ctrlKey || ev.metaKey) && ev.target && ev.target.id === 'gd-visual') {
+        if ((ev.ctrlKey || ev.metaKey) && ev.target && ev.target.id === P() + '-visual') {
             var key = ev.key.toLowerCase();
             if (key === 'z' || key === 'y') {
                 ev.preventDefault();
@@ -357,14 +362,14 @@
                 return;
             }
         }
-        if ((ev.ctrlKey || ev.metaKey) && ev.target && ev.target.id === 'gd-body') {
+        if ((ev.ctrlKey || ev.metaKey) && ev.target && ev.target.id === P() + '-body') {
             var k = ev.key.toLowerCase();
             if (k === 'b' || k === 'i') { ev.preventDefault(); applyMd(k === 'b' ? 'bold' : 'italic'); }
         }
     });
     // Leaving with unsaved changes asks first
     window.addEventListener('beforeunload', function (ev) {
-        var flag = document.getElementById('gd-unsaved');
+        var flag = byId('unsaved');
         if (flag && flag.classList.contains('show')) { ev.preventDefault(); ev.returnValue = ''; }
     });
 })();

@@ -52,6 +52,8 @@ DEFAULTS = {
         'linkedin_url': "https://www.linkedin.com/company/allura-enterprise/",
         'footer_text': ("Allura Enterprise is a premier Philippine medical equipment distributor and service provider, "
                         "delivering reliable radiology, imaging, and hospital infrastructure solutions nationwide."),
+        # News (A3, Dec 16): Home shows "Latest news" only while the newest post is younger than this (utils/news.py)
+        'news_recent_months': "6",
     },
 
     # ------------------------------------------------------------------ Admin links (Dec 8 item 09)

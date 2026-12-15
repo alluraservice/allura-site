@@ -28,6 +28,7 @@ ADMIN_NAV = [
                  ("Categories & Modalities", '/admin/categories', 'product_icon.svg', False),           # D-20
                  ("Icons bank", '/admin/icons', 'icons_bank.svg', False)]),                             # C-13
     ("Website", [("Website Content", '/admin/website', 'website_globe.svg', False),
+                 ("News", '/admin/news', 'megaphone.svg', False),                                        # A3, Dec 16
                  ("Social Media & Drive", '/admin/social-media', 'facebook.svg', False)]),               # D-19
     ("Help", [("Guides", '/admin/guides', 'quote.svg', False)]),                   # D-19
     ("Admin", [("Accounts", '/admin/accounts', 'accounts.svg', False)]),

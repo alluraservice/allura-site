@@ -16,6 +16,7 @@ import dash_bootstrap_components as dbc
 import site_ui as ui
 from database.db_handler import get_categories_by_type, get_modalities
 from utils.site_content import get_content, lines, settings as site_settings
+from pages.news import latest_strip      # A3, Dec 16
 
 dash.register_page(__name__, path='/home')
 
@@ -153,6 +154,9 @@ def layout(*args, **kwargs):
 
         # 5. How working with us works
         next_steps,
+
+        # 5b. Latest news (A3): only while the newest post is recent (Admin › Website Content › Site settings)
+        latest_strip(),
 
         # 6. Contact
         _section_card(
