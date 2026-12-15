@@ -931,6 +931,59 @@
   ]
  },
  {
+  "slug": "sop-16",
+  "group": "sop",
+  "title": "Posting News on the Website",
+  "number": "SOP-16",
+  "owner": "Brand Custodian",
+  "often": "Per news item; review monthly",
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Roles and responsibilities"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Before you start"
+   },
+   {
+    "id": "s-5",
+    "title": "5. Procedure"
+   },
+   {
+    "id": "s-6",
+    "title": "6. Checks"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Troubleshooting"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Records"
+   }
+  ],
+  "anchors": [
+   "h-sop-16-posting-news-on-the-website",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "s-6",
+   "s-7",
+   "s-8"
+  ]
+ },
+ {
   "slug": "manual-about",
   "group": "manual",
   "title": "About the User Manual",
@@ -1311,6 +1364,52 @@
   "sections": [],
   "anchors": [
    "s-12"
+  ]
+ },
+ {
+  "slug": "manual-13",
+  "group": "manual",
+  "title": "News, site search and product datasheets",
+  "number": "Chapter 13",
+  "sections": [
+   {
+    "id": "s-13-1",
+    "title": "13.1 News: what visitors see"
+   },
+   {
+    "id": "s-13-2",
+    "title": "13.2 Who can post news"
+   },
+   {
+    "id": "s-13-3",
+    "title": "13.3 Posting a news item"
+   },
+   {
+    "id": "s-13-4",
+    "title": "13.4 Hiding, showing and deleting"
+   },
+   {
+    "id": "s-13-5",
+    "title": "13.5 Site search"
+   },
+   {
+    "id": "s-13-6",
+    "title": "13.6 Product datasheets (PDF)"
+   },
+   {
+    "id": "s-13-7",
+    "title": "13.7 Related products"
+   }
+  ],
+  "anchors": [
+   "s-13",
+   "s-13-1",
+   "s-13-2",
+   "s-13-3",
+   "s-13-4",
+   "s-13-5",
+   "s-13-6",
+   "s-13-7"
   ]
  },
  {
