@@ -12,3 +12,8 @@ __pycache__/
 
 # Mac system file
 .DS_Store
+
+# Database backups and restore scripts hold live data (scripts/backup_db.sh, SOP-11)
+*.dump
+*.dump.gpg
+restore.sql
