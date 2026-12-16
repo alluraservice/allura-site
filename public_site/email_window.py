@@ -56,12 +56,16 @@ def result_outputs(prefix, duplicate=True):
             Output(f'{prefix}-mail-retry', 'style', **kw)]
 
 
-def result(ok, to, info=None, saved=None, extra=None, retry=True):
+def result(ok, to, info=None, saved=None, extra=None, retry=True, reference=None):
     """(open, contents, retry style). saved: what was kept even though the email failed, e.g. "The reply was
-    saved to the inquiry's conversation." extra: anything to show under it (e.g. a temporary password)."""
+    saved to the inquiry's conversation." extra: anything to show under it (e.g. a temporary password).
+    reference: the inquiry's reference number, shown with the time it was sent (D16-08)."""
     if ok:
+        from utils.ph_time import now_ph
+        at = now_ph().strftime('%I:%M %p').lstrip('0')            # Philippine time, e.g. 3:42 PM
         body = html.Div([html.Div("✓", className="done-tick"), html.H4("Email sent", className="fw-bold mb-2"),
-                         html.P(["Sent to ", html.B(to), "."], className="mb-0"),
+                         html.P(["Sent to ", html.B(to), f" at {at}."], className="mb-0"),
+                         html.P(["Reference no. ", html.B(reference)], className="mb-0 mt-1") if reference else None,
                          html.Div(extra, className="mt-3") if extra else None], className="inquiry-done text-center")
         return True, body, {'display': 'none'}
     off = NOT_SET_UP in (info or '')
@@ -71,7 +75,8 @@ def result(ok, to, info=None, saved=None, extra=None, retry=True):
         html.Div("!", className="done-tick done-tick-warn"),
         html.H4("Saved, but NOT emailed" if saved else "Email not sent", className="fw-bold mb-2"),
         html.P([html.Span(saved + " ") if saved else None, reason], className="mb-2"),
-        html.P(["To: ", html.B(to)], className="small text-muted mb-0") if to else None,
+        html.P(["To: ", html.B(to)] + ([" · Reference no. ", html.B(reference)] if reference else []),
+               className="small text-muted mb-0") if to else None,
         html.Div(extra, className="mt-3") if extra else None,
     ], className="inquiry-done text-center")
     return True, body, ({} if retry else {'display': 'none'})

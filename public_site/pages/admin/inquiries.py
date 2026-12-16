@@ -1117,7 +1117,8 @@ def send_reply(_, body, subject, then_status, active_id, refresh, s_name, s_emai
         update_inquiry_fields(active_id, status='In Progress')
         add_inquiry_message(active_id, 'event', "changed status to In Progress (first reply sent)", author=author, author_email=s_email)
 
-    window = mail.result(ok, iq['email'], info, saved="The reply was saved to the inquiry's conversation.")
+    window = mail.result(ok, iq['email'], info, saved="The reply was saved to the inquiry's conversation.",
+                         reference=iq.get('reference_no'))
     if ok:
         return (ui.alert(f"Reply sent to {iq['email']} and saved to the thread.", 'ok'), '', (refresh or 0) + 1, ANY) \
             + window + (None,)
@@ -1161,7 +1162,8 @@ def retry_reply(n, target, refresh, s_name, s_email):
         add_inquiry_message(iq['id'], 'event', "sent the saved reply by email (Try again)", author=author,
                             author_email=s_email)
     status = ui.alert(f"Reply sent to {iq['email']}.", 'ok') if ok else no_update
-    return mail.result(ok, iq['email'], info, saved="The reply is still saved in the inquiry's conversation.") + \
+    return mail.result(ok, iq['email'], info, saved="The reply is still saved in the inquiry's conversation.",
+                         reference=iq.get('reference_no')) + \
         (None if ok else target, (refresh or 0) + 1, status)
 
 
