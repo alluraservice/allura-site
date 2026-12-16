@@ -37,12 +37,12 @@ from utils.ph_time import now_ph, to_ph, today_ph
 
 import dash
 import dash_bootstrap_components as dbc
-from dash import ALL, Input, Output, State, callback, clientside_callback, ctx, dash_table, dcc, html, no_update
-from dash.dash_table.Format import Format, Group, Scheme
+from dash import ALL, Input, Output, State, callback, clientside_callback, ctx, dcc, html, no_update
 
 import admin_ui as ui
 import email_window as mail
 import public_site.print_docs as print_docs
+from pages.admin import quote_editor          # R4-13 to R4-15: quotation line items
 from database.db_handler import (INQUIRY_LABELS, INQUIRY_PRIORITIES, INQUIRY_SOURCES, INQUIRY_STATUSES,
                                  SOURCE_DESCRIPTIONS, add_inquiry_message, bulk_update_inquiries,
                                  get_account_by_email, get_all_accounts, get_inquiries_by_ids, get_inquiry_detail,
@@ -119,7 +119,6 @@ TEMPLATES = {
 # Quotation defaults (editable in the print window every time)
 QUOTE_DEFAULTS = {'validity': "30 days from the date of this quotation", 'delivery': "", 'warranty': "",
                   'payment': ""}
-EMPTY_LINE = {'item': '', 'qty': 1, 'price': None}
 
 
 def _folder_button(key, label, icon):
@@ -160,27 +159,7 @@ def _print_modal():
         ]),
     ], id='inq-pr-record-opts')
 
-    items_table = dash_table.DataTable(
-        id='inq-pr-items',
-        columns=[{'name': 'Item / description', 'id': 'item', 'type': 'text'},
-                 {'name': 'Qty', 'id': 'qty', 'type': 'numeric'},
-                 {'name': 'Unit price (PHP) *', 'id': 'price', 'type': 'numeric',
-                  'format': Format(precision=2, scheme=Scheme.fixed, group=Group.yes)}],
-        data=[dict(EMPTY_LINE)], editable=True, row_deletable=True,
-        style_table={'overflowX': 'auto'},
-        style_cell={'fontFamily': 'var(--font-brand)', 'fontSize': '.86rem', 'padding': '8px 10px',
-                    'whiteSpace': 'normal', 'height': 'auto', 'textAlign': 'left', 'border': '1px solid var(--a-line)'},
-        style_cell_conditional=[{'if': {'column_id': 'qty'}, 'width': '70px', 'textAlign': 'right'},
-                                {'if': {'column_id': 'price'}, 'width': '160px', 'textAlign': 'right'}],
-        style_header={'backgroundColor': 'var(--a-hover)', 'fontWeight': 700, 'color': 'var(--dark-green)'},
-        # A line with a description but no unit price is shaded so it's easy to spot (UAT T5.4)
-        style_data_conditional=[{'if': {'filter_query': '{item} != "" && {price} is blank', 'column_id': 'price'},
-                                 'backgroundColor': '#fdecea', 'border': '1px solid #e0a39b'}],
-        css=[{'selector': '.dash-spreadsheet td div', 'rule': 'line-height: 1.35;'},
-             {'selector': 'td.cell--selected, td.focused',
-              'rule': 'background-color: var(--a-select) !important; border: 1px solid var(--green) !important;'}],
-    )
-
+    # R4-13 to R4-15: the line items are a row editor of ordinary text boxes (pages/admin/quote_editor.py)
     quote_opts = html.Div([
         html.Div([
             _field("To", dbc.Textarea(id='inq-pr-to', className="a-input", style={'height': '118px'}),
@@ -195,10 +174,8 @@ def _print_modal():
         ], className="mt-2"),
         _field("Opening paragraph", dbc.Textarea(id='inq-pr-intro', className="a-input", style={'height': '70px'})),
 
-        html.Div([html.Div("Items", className="a-label mb-0"),
-                  html.Button(ui.ic("Add line", "plus"), id='inq-pr-add-row', n_clicks=0, className="a-btn a-btn-outline a-btn-sm")],
-                 className="d-flex justify-content-between align-items-center mt-3 mb-1"),
-        items_table,
+        html.Div("Items", className="a-label mt-3 mb-1"),
+        quote_editor.editor(),
         html.Div(id='inq-pr-total', className="pr-total"),
 
         html.Div([
@@ -1336,7 +1313,7 @@ def clear_compose_status(_):
     Output('inq-pr-subject', 'value'),
     Output('inq-pr-salutation', 'value'),
     Output('inq-pr-intro', 'value'),
-    Output('inq-pr-items', 'data'),
+    Output('inq-pr-rows', 'data'),
     Output('inq-pr-validity', 'value'),
     Output('inq-pr-delivery', 'value'),
     Output('inq-pr-warranty', 'value'),
@@ -1364,7 +1341,7 @@ def open_print_window(_p, _c, _x, active_id):
     salutation = f"Dear {contact}," if contact else "Dear Sir or Madam,"
     intro = (f"Thank you for your inquiry (reference {iq.get('reference_no')}) regarding {topic}. "
              f"Below is our quotation for {iq.get('customer_name') or 'your facility'}.")
-    first_line = dict(EMPTY_LINE, item=iq.get('source_detail') or '')
+    first_line = quote_editor.new_row(1, item=iq.get('source_detail') or '')
     return (True, None, to_block, today_ph().isoformat(), f"Quotation for {topic}", salutation, intro,
             [first_line], QUOTE_DEFAULTS['validity'], QUOTE_DEFAULTS['delivery'], QUOTE_DEFAULTS['warranty'],
             QUOTE_DEFAULTS['payment'], '')
@@ -1381,24 +1358,18 @@ def print_kind(kind):
 
 
 @callback(
-    Output('inq-pr-items', 'data', allow_duplicate=True),
-    Input('inq-pr-add-row', 'n_clicks'),
-    State('inq-pr-items', 'data'),
-    prevent_initial_call=True,
-)
-def add_quote_line(n, rows):
-    if not n:
-        raise dash.exceptions.PreventUpdate
-    return (rows or []) + [dict(EMPTY_LINE)]
-
-
-@callback(
     Output('inq-pr-total', 'children'),
-    Input('inq-pr-items', 'data'),
+    *[Input({'type': 'qli', 'col': c, 'row': ALL}, 'value') for c in quote_editor.COLS],
     Input('inq-pr-vat', 'value'),
+    State('inq-pr-rows', 'data'),
 )
-def quote_total_preview(rows, vat_mode):
-    lines = print_docs.quote_lines(rows)
+def quote_total_preview(items, qtys, units, prices, vat_mode, rows):
+    keys = [r['key'] for r in rows or []]
+    lines, problems = quote_editor.check_rows(quote_editor.current_rows(
+        keys, {'item': items, 'qty': qtys, 'unit': units, 'price': prices}))
+    if problems:
+        return html.Span("Fix the boxes marked in red to see the total.", className="text-danger")
+    lines = print_docs.quote_lines(lines)
     if not lines:
         return "Add at least one item."
     extra, total, label = print_docs.quote_totals(lines, vat_mode)
@@ -1431,7 +1402,8 @@ def close_print_warning(n):
     State('inq-pr-subject', 'value'),
     State('inq-pr-salutation', 'value'),
     State('inq-pr-intro', 'value'),
-    State('inq-pr-items', 'data'),
+    State('inq-pr-rows', 'data'),
+    *[State({'type': 'qli', 'col': c, 'row': ALL}, 'value') for c in quote_editor.COLS],
     State('inq-pr-vat', 'value'),
     State('inq-pr-validity', 'value'),
     State('inq-pr-delivery', 'value'),
@@ -1444,7 +1416,8 @@ def close_print_warning(n):
     State('session-admin-email', 'data'),
     prevent_initial_call=True,
 )
-def build_print_doc(n, kind, include, to_block, doc_day, subject, salutation, intro, rows, vat_mode, validity,
+def build_print_doc(n, kind, include, to_block, doc_day, subject, salutation, intro, rows, items, qtys, units,
+                    prices, vat_mode, validity,
                     delivery, warranty, payment, notes, active_id, refresh, s_name, s_email):
     if not n:
         raise dash.exceptions.PreventUpdate
@@ -1463,16 +1436,18 @@ def build_print_doc(n, kind, include, to_block, doc_day, subject, salutation, in
             source_description=SOURCE_DESCRIPTIONS.get(iq.get('source_v')))
         return {'html': page, 'title': title, 'n': nonce}, no_update, no_update, False, no_update
 
+    # R4-15: every box is checked; anything that isn't right blocks printing and is listed (nothing is dropped)
+    keys = [r['key'] for r in rows or []]
+    checked, problems = quote_editor.check_rows(quote_editor.current_rows(
+        keys, {'item': items, 'qty': qtys, 'unit': units, 'price': prices}))
+    if problems:
+        warning = [html.P("The quotation was not printed. Fix these, then press Print again:", className="mb-2"),
+                   html.Ul([html.Li([html.B(w + ": "), why]) for w, why in problems], className="small mb-0")]
+        return no_update, warning, True, no_update, no_update
+    rows = checked
     lines = print_docs.quote_lines(rows)
     if not lines:
         return no_update, "Add at least one item to the quotation.", True, no_update, no_update
-    missing = [d or f"Line {i}" for i, (d, _, p, _) in enumerate(lines, start=1) if p is None]
-    if missing:
-        warning = [html.P("Every item needs a unit price (amount). Type 0 for items included free of charge.",
-                          className="mb-2"),
-                   html.Div("Missing a price:", className="fw-semibold small"),
-                   html.Ul([html.Li(m) for m in missing], className="small mb-0")]
-        return no_update, warning, True, no_update, no_update
     if not (to_block or '').strip():
         return no_update, "Fill in who the quotation is addressed to (the To box).", True, no_update, no_update
 

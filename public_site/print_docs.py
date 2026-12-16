@@ -90,7 +90,8 @@ def to_number(x):
 
 
 def quote_lines(rows):
-    """Cleans the line-item table. Returns [(description, qty, unit_price, amount)], skipping empty rows."""
+    """Cleans the line items. Returns [(description, qty, unit_price, amount, unit)], skipping empty rows.
+    R4-14: the unit ("lot", "unit", "pc"...) typed next to the Qty is kept and printed with it."""
     lines = []
     for r in rows or []:
         desc = (r.get('item') or '').strip()
@@ -99,13 +100,13 @@ def quote_lines(rows):
         if not desc and price is None:
             continue
         qty = qty if qty is not None else 1
-        lines.append((desc, qty, price, qty * price if price is not None else None))
+        lines.append((desc, qty, price, qty * price if price is not None else None, (r.get('unit') or '').strip()))
     return lines
 
 
 def quote_totals(lines, vat_mode):
     """Returns (rows for the totals block, grand total)."""
-    subtotal = sum(a for *_, a in lines if a is not None)
+    subtotal = sum(line[3] for line in lines if line[3] is not None)
     if vat_mode == 'excl':
         vat = subtotal * VAT_RATE
         total = subtotal + vat
@@ -305,9 +306,9 @@ def quotation_html(iq, *, to_block, subject, salutation, intro, rows, vat_mode='
               f"<div class='date'>{escape(doc_date(doc_day))}</div>")
 
     items = "".join(
-        f"<tr><td class='n'>{i}</td><td>{_e(d)}</td><td class='q'>{_qty(q)}</td>"
+        f"<tr><td class='n'>{i}</td><td>{_e(d)}</td><td class='q'>{_qty(q)}{(' ' + escape(u)) if u else ''}</td>"
         f"<td class='p'>{money(p) if p is not None else 'TBA'}</td><td class='a'>{money(a) if a is not None else 'TBA'}</td></tr>"
-        for i, (d, q, p, a) in enumerate(lines, 1))
+        for i, (d, q, p, a, u) in enumerate(lines, 1))
     totals = "".join(f"<tr><td>{escape(k)}</td><td>{money(v)}</td></tr>" for k, v in extra_rows)
     totals += f"<tr class='grand'><td>{escape(total_label)}</td><td>PHP {money(total)}</td></tr>"
 

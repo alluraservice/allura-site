@@ -819,3 +819,22 @@ body:has(.signin-page) .allubot-panel { display: none; }
 a.attach-chip:hover { background: var(--a-select); }
 .attach-x { border: 0; background: transparent; padding: 2px; border-radius: 50%; line-height: 0; color: var(--a-muted); }
 .attach-x:hover { background: #f3d7d4; color: var(--st-urgent); }
+/* R4-13 to R4-15: quotation line items (pages/admin/quote_editor.py) */
+.qli-head, .qli-row { display: grid; grid-template-columns: 28px minmax(180px, 1fr) 70px 86px 140px 120px 36px; gap: 6px; align-items: start; }
+.qli-head { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--dark-green);
+            padding: 0 0 4px; border-bottom: 1px solid var(--a-line); margin-bottom: 6px; }
+.qli-row { padding: 4px 0; }
+.qli-n { font-size: .8rem; color: var(--a-muted); padding-top: 9px; text-align: center; }
+.qli-cell .a-input { width: 100%; padding: 6px 8px; font-size: .86rem; }
+.qli-qty input, .qli-price input { text-align: right; }
+.qli-head .qli-amount { font-size: inherit; padding-top: 0; }
+.qli-err { font-size: .72rem; line-height: 1.25; color: var(--st-urgent); margin-top: 2px; }
+.qli-err:empty { display: none; }
+.qli-cell:has(.qli-err:not(:empty)) .a-input { border-color: var(--st-urgent); background: #fdecea; }
+.qli-amount { font-size: .86rem; text-align: right; padding-top: 8px; font-variant-numeric: tabular-nums; }
+.qli-del { margin-top: 2px; }
+@media (max-width: 720px) {
+  .qli-head { display: none; }
+  .qli-row { grid-template-columns: 24px 1fr 1fr; border-bottom: 1px solid var(--a-line); padding-bottom: 10px; }
+  .qli-row .c-item { grid-column: 2 / 4; }
+}
