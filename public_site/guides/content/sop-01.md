@@ -89,6 +89,7 @@ The Login pop-up, My Account, password rules, password recovery and logging out.
 | Problem | What to do |
 | :---- | :---- |
 | “Incorrect email or password.” | Check spelling and Caps Lock; use Forgot password, or ask an admin to reset it. |
+| “Too many incorrect attempts… sign-in is paused for 1 minute.” | After 5 wrong passwords in a row the account is paused for 1 minute (even the right password is refused during that minute). Wait a minute, then type the password carefully. If you have forgotten it, use Forgot password; a new password ends the pause at once. |
 | “This account is inactive.” | An admin with “Can manage accounts” sets your Status to Active ([SOP-05](/admin/guides/sop-05)). |
 | “This link has expired or was already used” | Request a new link and use it within 60 minutes. |
 | “Please sign in to continue…” | Your session ended (tab closed). Sign in again. |

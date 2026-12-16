@@ -10,6 +10,8 @@ Admin sign-in security (tracker item C-01).
 2. Login lockout
    After MAX_FAILED_LOGINS wrong passwords in a row, the account is locked for LOCK_MINUTES.
    A correct password (after the lock ends) or a password reset by an admin clears the counter.
+   R4-05 (Allura's request, Dec 16 Round 4 UAT): the lock lasts 1 minute instead of 15. Five wrong passwords
+   still lock the account, so guessing stays slow (at most 5 tries a minute per account).
 
 3. Default password check
    On start-up, any account still using the default password from the Milestone 3 report is marked
@@ -27,7 +29,7 @@ from flask import abort, request, session
 
 SESSION_HOURS = 12
 MAX_FAILED_LOGINS = 5
-LOCK_MINUTES = 15
+LOCK_MINUTES = 1     # R4-05: was 15
 
 # Modules whose callbacks only signed-in admins may run
 ADMIN_MODULE_PREFIXES = ('pages.admin', 'admin_commonmodules')
@@ -141,8 +143,9 @@ def session_matches(store_email):
 # ------------------------------------------------------------------ lockout
 def lock_message(minutes_left):
     m = max(1, int(minutes_left + 0.999))
-    return (f"Too many incorrect attempts. This account is locked for {m} more minute{'s' if m != 1 else ''}. "
-            "Try again later, or ask an admin with “Can manage accounts” to reset your password.")
+    when = "1 minute" if m == 1 else f"{m} minutes"
+    return (f"Too many incorrect attempts. For your security, sign-in is paused for {when}. "
+            "Wait, then try again with the right password, or use Forgot password.")
 
 
 # ------------------------------------------------------------------ default password

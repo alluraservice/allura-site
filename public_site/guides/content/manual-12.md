@@ -3,6 +3,7 @@
 | Message | Where | What to do |
 | :---- | :---- | :---- |
 | Incorrect email or password. | Login | Check spelling and Caps Lock; use Forgot password (2.3) or ask an admin to reset it (6.3). |
+| Too many incorrect attempts… sign-in is paused for 1 minute. | Login | 5 wrong passwords in a row pause sign-in for 1 minute. Wait, then try again; or use Forgot password (2.3), which ends the pause. |
 | This account is inactive. Please contact an administrator. | Login | An admin with “Can manage accounts” sets your Status to Active (6.3). |
 | We couldn't send the recovery email right now. | Forgot password | The email couldn't be sent. Ask an admin to reset your password (6.3). |
 | This link has expired or was already used | Reset password | Request a new link and use it within 60 minutes. |

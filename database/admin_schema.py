@@ -203,7 +203,7 @@ ADMIN_SCHEMA_STEPS = [
     );
     """,
 
-    # ---------- Login lockout (C-01): counts wrong passwords in a row, locks for 15 minutes after 5
+    # ---------- Login lockout (C-01): counts wrong passwords in a row, locks for 1 minute after 5 (R4-05; was 15)
     """
     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS failed_logins INTEGER DEFAULT 0;
     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS locked_until TIMESTAMP;
