@@ -1035,6 +1035,7 @@ def delete_item(item_id):
     if not deleted:
         return False, "This item no longer exists. It may already have been deleted."
     delete_image_if_unused(old.get('image_url'))
+    delete_file_if_unused(old.get('datasheet_file_id'))   # its datasheet PDF too, unless another item uses it (D16-05)
     return True, f"Deleted “{old['name']}”."
 
 
