@@ -1,0 +1,25 @@
+page,browser,device,runs,ttfb_ms,dom_ready_ms,load_ms,content_shown_ms,slowest_content_shown_ms,requests,transferred_kb,screenshot,url
+Home,Chrome,desktop,3,132,514,671,981,1027,40,454,perf/chrome_desktop_home.png,/home
+Products,Chrome,desktop,3,124,372,427,682,1224,66,472,perf/chrome_desktop_products.png,/products/all
+Product page (Affiniti 50),Chrome,desktop,3,98,342,410,726,919,67,504,perf/chrome_desktop_product_page.png,/product-details?id=149
+Contact Us,Chrome,desktop,3,82,336,398,624,1113,67,465,perf/chrome_desktop_contact_us.png,/contact_us
+Admin sign-in (live),Chrome,desktop,3,84,326,497,694,901,42,449,perf/chrome_desktop_admin_sign-in.png,/admin/login
+Home,Chrome,phone,3,124,379,559,681,908,46,457,perf/chrome_phone_home.png,/home
+Products,Chrome,phone,3,125,396,443,755,1357,65,511,perf/chrome_phone_products.png,/products/all
+Product page (Affiniti 50),Chrome,phone,3,82,317,373,603,1213,63,502,perf/chrome_phone_product_page.png,/product-details?id=149
+Contact Us,Chrome,phone,3,130,380,425,718,1408,65,503,perf/chrome_phone_contact_us.png,/contact_us
+Admin sign-in (live),Chrome,phone,3,80,317,371,478,640,38,447,perf/chrome_phone_admin_sign-in.png,/admin/login
+Home,Safari (WebKit),desktop,3,91,400,971,992,1196,80,1228,perf/safari_desktop_home.png,/home
+Products,Safari (WebKit),desktop,3,78,353,1247,1269,1332,96,21519,perf/safari_desktop_products.png,/products/all
+Product page (Affiniti 50),Safari (WebKit),desktop,3,128,387,1588,1616,1733,74,5728,perf/safari_desktop_product_page.png,/product-details?id=149
+Contact Us,Safari (WebKit),desktop,3,91,347,1139,1167,1213,71,839,perf/safari_desktop_contact_us.png,/contact_us
+Admin sign-in (live),Safari (WebKit),desktop,3,91,343,732,776,783,44,783,perf/safari_desktop_admin_sign-in.png,/admin/login
+Home,Safari (WebKit),phone,3,121,382,904,927,933,78,1227,perf/safari_phone_home.png,/home
+Products,Safari (WebKit),phone,3,79,399,1540,1557,2280,93,21517,perf/safari_phone_products.png,/products/all
+Product page (Affiniti 50),Safari (WebKit),phone,3,119,383,1395,1421,1422,71,5726,perf/safari_phone_product_page.png,/product-details?id=149
+Contact Us,Safari (WebKit),phone,3,132,395,1314,1340,1711,68,838,perf/safari_phone_contact_us.png,/contact_us
+Admin sign-in (live),Safari (WebKit),phone,3,87,349,758,779,825,44,783,perf/safari_phone_admin_sign-in.png,/admin/login
+Admin dashboard (local copy),Chrome,desktop,3,4,35,36,148,150,73,1607,perf/chrome_desktop_admin_dashboard.png,(local)/admin/dashboard
+Admin dashboard (local copy),Chrome,phone,3,3,30,32,140,149,73,1607,perf/chrome_phone_admin_dashboard.png,(local)/admin/dashboard
+Admin dashboard (local copy),Safari (WebKit),desktop,3,7,57,63,223,225,77,228,perf/safari_desktop_admin_dashboard.png,(local)/admin/dashboard
+Admin dashboard (local copy),Safari (WebKit),phone,3,5,48,55,203,203,77,228,perf/safari_phone_admin_dashboard.png,(local)/admin/dashboard

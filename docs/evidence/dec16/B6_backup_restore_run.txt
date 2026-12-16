@@ -1,0 +1,28 @@
+Backup written: allura_db_2026-12-15.dump (256K) in 5s
+Restored into allura_db_restore_test in 0s
+table                        live restored
+about_sections                  0        0
+accounts                        1        1
+admin_docs                     33       33
+admin_docs_history              0        0
+admin_users                     0        0
+categories                      6        6
+email_log                       0        0
+inquiries                      23       23
+inquiry_messages               16       16
+items                          36       36
+modalities                     10       10
+news_articles                   0        0
+news_posts                      0        0
+password_resets                 0        0
+schema_migrations              10       10
+site_content                    2        2
+site_content_history            1        1
+site_settings                   1        1
+social_templates                9        9
+types                           2        2
+uploaded_files                  0        0
+uploaded_icons                  0        0
+uploaded_images                 3        3
+Restore test passed: every table has the same number of rows. Upload allura_db_2026-12-15.dump to 06 Codes › Database Backups,
+then remove the local copy:  dropdb allura_db_restore_test
