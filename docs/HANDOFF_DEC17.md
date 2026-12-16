@@ -4,9 +4,8 @@ Prepared Dec 17, 2026 by Claude Code for Lorenz Gerolaga (Lead Systems Developer
 Live site: https://alluraenterpriseph.com · Code: GitHub `alluraservice/allura-site` (public repository) ·
 Hosting: Render (redeploys after a push to `main`) · Stack: Python Dash / Flask, PostgreSQL.
 
-**State right now:** `main` = `705a375`, deployed and live (Dec 17, about 80 s after the push).
-One more local commit (`7624868`, live retest rows) is on the `optimize-memory` branch and is **not pushed yet**.
-This file is committed on the `optimize-memory` branch (not pushed yet).
+**State right now (updated Dec 17, after the news changes):** `main` = `ec7a640` = `optimize-memory`, deployed and
+live (Render deploys about 60–80 s after a push). Nothing is waiting to be pushed except any later edit of this file.
 
 ---
 
@@ -75,6 +74,26 @@ Details: `docs/CHANGELOG_DEC16.md`.
 
 ---
 
+### Dec 17 – News additions (developer's requests; pushed `2ffa469`, `ec7a640`, live)
+- **First News post:** "Follow Allura Enterprise on Facebook and LinkedIn" (Announcement). It covers the purpose of
+  each official page, taken from the Social Media Plan guide: Facebook as the regional hub for installations, news,
+  events and job openings; LinkedIn as the company profile for milestones, partnerships, technical updates and
+  careers. It also says these are the only official pages and that quotations go through Contact Us.
+  - Added by a one-time database update (`2026_12_17_news_social_media`) as a **Draft**, following SOP-16. A deleted
+    post doesn't come back.
+  - The developer has since **published** it on live: it's at `/news/allura-on-facebook-and-linkedin`, and the News
+    link is in the top bar.
+- **"Show on Home page" switch** per post (Admin › News › Edit, under Status; column `news_articles.show_on_home`,
+  off by default; an "On Home page" tag in the Admin › News list).
+  - Home "Latest news" shows only published posts with the switch on (up to 3), still within the "news_recent_months"
+    setting. The News page lists every published post, whatever the switch says.
+  - Home cards share the whole row: one post is one wide card (picture left, text right; stacked on phones); two or
+    three posts split the row.
+  - Live check (signed out): the Home strip is gone, since the post's switch is off; the post is still on `/news`
+    and its page opens.
+  - Not yet in the guides: User Manual Chapter 13 doesn't mention the switch (add a line in the next guide update;
+    guides are changed through a one-time update, see section 4).
+
 ## 3. What is still open
 
 ### Part D – finish
@@ -89,7 +108,6 @@ Details: `docs/CHANGELOG_DEC16.md`.
 - **R4-18:** the temporary password from an invite was refused on live during the B3 test. Cause not confirmed: most
   likely the password from an earlier invite whose account was deleted, followed by the 5-attempt pause. Retest
   with one fresh invite.
-- Push `7624868` (needs the developer's go-ahead).
 
 ### Part E – Allura quotation format (R4-10, R4-11, R4-12): not started
 Brief: rebuild Admin › Inquiries › Print / PDF on Allura's own format (sample RFQ 2026-070), Brand Bible v2.4.
@@ -158,6 +176,9 @@ for review.
 - **Guides:** the database (`admin_docs`) is the master copy. Changing `public_site/guides/content/*.md` does nothing
   on live by itself. Use a one-time update like `2026_12_17_guides_round4` in `database/admin_schema.py`: it
   replaces a guide only if its text still matches a shipped version, and saves the old text to History first.
+- **Adding content on live:** Claude has no live sign-in. Content such as the news post goes in through a one-time
+  update in `database/admin_schema.py` (applied once on the next start; insert with `ON CONFLICT DO NOTHING`, as a
+  Draft where an SOP asks for approval). Test it on the test copy first; the developer may want to run it locally.
 - **Small issue found, not fixed:** the "Quotation to follow" reply template puts the customer's message into the
   sentence ("interest in Our CT scanner UPS is beeping…"). It was already there before Round 4; suggest logging it as
   a Low defect.
