@@ -89,7 +89,8 @@ def layout(*args, **kwargs):
         dcc.Store(id='icons-file'),
         dcc.Store(id='icons-del-target'),
         ui.page_header("Icons bank", "Icons for categories, modalities and buttons. Add your own as SVG.",
-                       crumbs=[ui.ADMIN_HOME, ("Catalog", "/admin/items"), ("Icons bank", None)]),
+                       crumbs=[ui.ADMIN_HOME, ("Catalog", "/admin/items"), ("Icons bank", None)],
+                       guide='manual-3'),   # User guide button on every admin page (D19, D16-06)
         html.Div([
             dbc.Alert(id='icons-toast', is_open=False, duration=5000, dismissable=True, className="a-alert a-alert-ok mb-3"),
             upload,
