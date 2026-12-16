@@ -7,7 +7,8 @@ News (A3, Dec 16): the public pages for the posts written in Admin › News (uti
 Only published posts whose publish date has come are shown (drafts, hidden and scheduled posts never appear).
 Both pages end with the "Follow us for daily updates" band (Facebook and LinkedIn from Site settings), because
 day-to-day updates are posted there and News is kept for the bigger stories.
-latest_strip() is the "Latest news" row on Home, shown only while the newest post is recent (see utils/news.py).
+latest_strip() is the "Latest news" row on Home: only posts ticked "Show on Home page", while the newest is recent
+(see utils/news.py).
 """
 from urllib.parse import parse_qs, quote
 
@@ -67,7 +68,8 @@ def follow_band():
 
 
 def latest_strip():
-    """Home: the three newest posts, or nothing when the newest is older than the setting allows."""
+    """Home: the three newest posts ticked "Show on Home page" in Admin › News, or nothing when there are none or the
+    newest of them is older than the setting allows."""
     try:
         posts = news.recent_posts(limit=3)
     except Exception as e:
@@ -77,7 +79,8 @@ def latest_strip():
         return None
     return html.Div([
         ui.section_head("News", "Latest news", "Projects, milestones and announcements from Allura.", center=True),
-        html.Div([card(p) for p in posts], className="news-grid"),
+        # Dec 17: the cards share the whole row (one post = one wide card, picture left, text right)
+        html.Div([card(p) for p in posts], className=f"news-grid news-home-grid n-{len(posts)}"),
         html.Div(dcc.Link(ui.ic_after("See all news"), href="/news", className="a-btn a-btn-outline"),
                  className="text-center mt-3"),
     ], className="home-section news-home")

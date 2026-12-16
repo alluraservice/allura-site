@@ -100,7 +100,10 @@ def _row(p, can):
     return html.Div([
         html.Div([
             html.Div([html.Span(state, className=f"chip {STATE_CHIP.get(state, 'chip-pending')}"),
-                      html.Span(p['category'], className="chip plain"), html.Span(when, className="acc-meta")],
+                      html.Span(p['category'], className="chip plain"),
+                      html.Span("On Home page", className="chip plain", title="Shown in Latest news on the Home page")
+                      if p.get('show_on_home') else None,
+                      html.Span(when, className="acc-meta")],
                      className="nw-meta"),
             html.B(p['title'], className="nw-title"),
             html.Div(p.get('summary') or news.plain(p.get('body'), 140), className="nw-sum"),
@@ -277,7 +280,7 @@ def editor_layout(post_id=None, search=None):
         ], className="admin-shell")
     is_new = p is None
     src = p or {'title': '', 'category': news.CATEGORIES[0], 'summary': '', 'body': '', 'cover_image': None,
-                'publish_date': news.today_ph(), 'status': 'draft'}
+                'publish_date': news.today_ph(), 'status': 'draft', 'show_on_home': False}
 
     details = html.Div([
         _field("Title", dbc.Input(id='nw-title', value=src['title'], className="a-input", maxLength=160),
@@ -290,6 +293,11 @@ def editor_layout(post_id=None, search=None):
                                    options=[{'label': "Draft: not on the website yet", 'value': 'draft'},
                                             {'label': "Published: on the website", 'value': 'published'},
                                             {'label': "Hidden: taken off the website", 'value': 'hidden'}]), 'nw-status'),
+        # Dec 17: Home's "Latest news" shows only posts with this switched on; the News page lists every published post
+        _field("Home page", dbc.Switch(id='nw-home', value=bool(src.get('show_on_home')), label="Show on Home page",
+                                       className="nw-home-switch"),
+               'nw-home', "Also show this post in “Latest news” on the Home page (while it is Published). "
+                          "It is always on the News page.", cls="wide"),
         _field("Summary", dbc.Textarea(id='nw-summary', value=src.get('summary') or '', className="a-input", rows=2,
                                        maxLength=300),
                'nw-summary', "One or two sentences for the news cards and search results (up to 300 characters).",
@@ -424,6 +432,7 @@ def set_cover(contents, _remove, filename):
     State('nw-category', 'value'),
     State('nw-date', 'value'),
     State('nw-status', 'value'),
+    State('nw-home', 'value'),
     State('nw-summary', 'value'),
     State('nw-cover', 'data'),
     State('nw-html', 'data'),
@@ -431,7 +440,7 @@ def set_cover(contents, _remove, filename):
     running=[(Output('nw-save', 'disabled'), True, False)],          # no double save while it runs
     prevent_initial_call=True,
 )
-def save_post(n, post_id, title, category, pub_date, status, summary, cover, edited_html, init):
+def save_post(n, post_id, title, category, pub_date, status, show_on_home, summary, cover, edited_html, init):
     if not n:
         raise dash.exceptions.PreventUpdate
     keep = (no_update,) * 3
@@ -460,7 +469,7 @@ def save_post(n, post_id, title, category, pub_date, status, summary, cover, edi
     if problems:
         return True, ui.problem_body("Not saved", problems, "Please fix the following, then save again:"), no_update, \
             no_update, no_update
-    fields = {'title': title, 'category': category, 'publish_date': d, 'status': status,
+    fields = {'title': title, 'category': category, 'publish_date': d, 'status': status, 'show_on_home': bool(show_on_home),
               'summary': ' '.join((summary or '').split()) or None, 'cover_image': cover, 'body': body}
     who = _who()
     if not post_id:

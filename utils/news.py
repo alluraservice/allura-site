@@ -23,7 +23,7 @@ STATUSES = [('draft', "Draft"), ('published', "Published"), ('hidden', "Hidden")
 STATUS_LABEL = dict(STATUSES)
 CACHE_SECONDS = 20          # the navbar asks on every page view; a new post shows within this many seconds
 
-_COLS = """id, slug, title, category, cover_image, summary, body, publish_date, status,
+_COLS = """id, slug, title, category, cover_image, summary, body, publish_date, status, show_on_home,
            created_at, created_by, updated_at, updated_by"""
 _cache = {}
 
@@ -68,10 +68,12 @@ def _public_where():
     return "status = 'published' AND publish_date <= %s"
 
 
-def published(category=None, limit=None):
-    """Posts on the website, newest first (optionally one category)."""
+def published(category=None, limit=None, home_only=False):
+    """Posts on the website, newest first (optionally one category; home_only: only those ticked "Show on Home page")."""
     sql = f"SELECT {_COLS} FROM news_articles WHERE {_public_where()}"
     params = [today_ph()]
+    if home_only:
+        sql += " AND show_on_home"
     if category:
         sql += " AND category = %s"
         params.append(category)
@@ -117,8 +119,9 @@ def months_ago(months, today=None):
 
 
 def recent_posts(limit=3):
-    """For the Home strip: the newest posts, but only if the newest is within the last N months (else [])."""
-    posts = published(limit=limit)
+    """For the Home strip: the newest published posts ticked "Show on Home page" (Dec 17), but only if the newest of
+    them is within the last N months (else [])."""
+    posts = published(limit=limit, home_only=True)
     if not posts or posts[0]['publish_date'] < months_ago(months_setting()):
         return []
     return posts
@@ -166,10 +169,11 @@ def unique_slug(title, exclude_id=None):
 def create_post(fields, who):
     slug = unique_slug(fields['title'])
     new_id = _run(f"""INSERT INTO news_articles (slug, title, category, cover_image, summary, body, publish_date, status,
-                                                created_by, updated_at, updated_by)
-                      VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, NOW(), %s) RETURNING id;""",
+                                                show_on_home, created_by, updated_at, updated_by)
+                      VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW(), %s) RETURNING id;""",
                   [slug, fields['title'], fields['category'], fields.get('cover_image'), fields.get('summary'),
-                   fields.get('body') or '', fields['publish_date'], fields['status'], who, who],
+                   fields.get('body') or '', fields['publish_date'], fields['status'], bool(fields.get('show_on_home')),
+                   who, who],
                   fetch='scalar', commit=True)
     _clear_cache()
     return new_id
@@ -178,9 +182,11 @@ def create_post(fields, who):
 def update_post(post_id, fields, who):
     """The address (slug) stays the same after the title changes, so links already shared keep working."""
     ok = _run("""UPDATE news_articles SET title = %s, category = %s, cover_image = %s, summary = %s, body = %s,
-                        publish_date = %s, status = %s, updated_at = NOW(), updated_by = %s WHERE id = %s;""",
+                        publish_date = %s, status = %s, show_on_home = %s, updated_at = NOW(), updated_by = %s
+                    WHERE id = %s;""",
               [fields['title'], fields['category'], fields.get('cover_image'), fields.get('summary'),
-               fields.get('body') or '', fields['publish_date'], fields['status'], who, post_id],
+               fields.get('body') or '', fields['publish_date'], fields['status'], bool(fields.get('show_on_home')),
+               who, post_id],
               fetch='none', commit=True)
     _clear_cache()
     return bool(ok)

@@ -838,3 +838,4 @@ a.attach-chip:hover { background: var(--a-select); }
   .qli-row { grid-template-columns: 24px 1fr 1fr; border-bottom: 1px solid var(--a-line); padding-bottom: 10px; }
   .qli-row .c-item { grid-column: 2 / 4; }
 }
+.nw-home-switch .form-check-label { margin-left: 8px; }   /* Dec 17: space between the switch and "Show on Home page" */

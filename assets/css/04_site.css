@@ -314,3 +314,16 @@
 
 /* "Sending email…" window (D15-02, Dec 16; public_site/email_window.py) */
 .mail-spinner { width: 54px; height: 54px; border-width: 5px; color: var(--green); margin: 4px auto 16px; display: block; }
+/* Dec 17: Home "Latest news" cards share the whole row; a single post is one wide card (picture left, text right) */
+.news-home .news-home-grid.n-1 { grid-template-columns: 1fr; }
+.news-home .news-home-grid.n-2 { grid-template-columns: repeat(2, 1fr); }
+.news-home .news-home-grid.n-3 { grid-template-columns: repeat(3, 1fr); }
+@media (min-width: 768px) {
+  .news-home .news-home-grid.n-1 .news-card { flex-direction: row; }
+  .news-home .news-home-grid.n-1 .news-cover { flex: 0 0 42%; aspect-ratio: auto; min-height: 260px; }
+  .news-home .news-home-grid.n-1 .news-card-body { padding: 28px 32px; justify-content: center; }
+  .news-home .news-home-grid.n-1 .news-card-title { font-size: 1.5rem; }
+}
+@media (max-width: 767.98px) {
+  .news-home .news-home-grid.n-2, .news-home .news-home-grid.n-3 { grid-template-columns: 1fr; }
+}

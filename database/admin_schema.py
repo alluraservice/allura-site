@@ -321,6 +321,11 @@ ADMIN_SCHEMA_STEPS = [
     );
     CREATE INDEX IF NOT EXISTS idx_news_articles_public ON news_articles(status, publish_date DESC);
     """,
+    # ---------- Dec 17 (developer's request): a post appears in Home's "Latest news" only when "Show on Home page" is
+    # ticked in Admin › News (off by default); the News page still lists every published post. ----------
+    """
+    ALTER TABLE news_articles ADD COLUMN IF NOT EXISTS show_on_home BOOLEAN NOT NULL DEFAULT FALSE;
+    """,
     # ---------- Dec 16 A5: product datasheets. Files (PDF) are stored in the database like the photos, so they
     # survive redeploys, and served at /files/<id>/<name>. items.datasheet_file_id: the item's datasheet, if any. ----------
     """
