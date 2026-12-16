@@ -141,6 +141,39 @@ def _tile(item):
     ], className="item-tile"), className="col-lg-4 col-md-6 mb-4 item-col")
 
 
+def _grouped_tiles(items):
+    """R4-16 (Dec 16 Round 4 UAT): "All products" is grouped in sections, one per category with a heading, in the same
+    order as the Products menu (categories, and the modalities inside them, in the order they were created). Inside a
+    section, products follow their modality's order, then A–Z. Products whose modality isn't in a product category
+    come last under "Other products"."""
+    try:
+        cats = _product_categories()
+    except Exception as e:
+        print(f"Error loading categories: {e}")
+        cats = []
+    where = {}                                   # modality id -> (category position, modality position)
+    for ci, c in enumerate(cats):
+        for mi, t in enumerate(sorted(c.get('types') or [], key=lambda t: t['id'])):
+            where[t['id']] = (ci, mi)
+    groups = {}
+    for it in items:
+        ci, mi = where.get(it.get('modality_id'), (len(cats), 0))
+        groups.setdefault(ci, []).append((mi, str(it.get('name') or '').lower(), it))
+    out = []
+    for ci in sorted(groups):
+        rows = [r[2] for r in sorted(groups[ci], key=lambda r: (r[0], r[1]))]
+        if ci < len(cats):
+            name, icon = cats[ci]['name'], ui.entity_icon(cats[ci].get('icon'), cats[ci]['name'])
+        else:
+            name, icon = "Other products", None
+        out.append(html.Div(html.H2([ui.icon_img(icon, class_name="side-ico") if icon else None, html.Span(name),
+                                     html.Span(f"{len(rows)} product{'s' if len(rows) != 1 else ''}", className="count")],
+                                    className="catalog-section-title"),
+                            className="col-12 catalog-section"))
+        out += [_tile(i) for i in rows]
+    return out
+
+
 @callback(
     Output('items-grid-container', 'children'),
     Output({'type': 'filter-btn', 'filter_type': ALL, 'target_id': ALL}, 'className'),
@@ -178,7 +211,9 @@ def render_filtered_grid(filter_data, search_term, _wake, button_ids):
         term = str(search_term).strip().lower()
         visible = [i for i in visible if term in str(i.get('name', '')).lower()]
 
-    if visible:
+    if visible and filter_type == 'all':
+        tiles = _grouped_tiles(visible)        # R4-16: sections by category
+    elif visible:
         tiles = [_tile(i) for i in visible]
     else:
         tiles = [html.Div(html.Div([

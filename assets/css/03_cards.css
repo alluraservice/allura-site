@@ -169,3 +169,10 @@
 .catalog-empty { text-align: center; color: var(--a-muted); padding: 48px 20px; }
 .catalog-mobile-filter { display: none; margin-bottom: 14px; }
 @media (max-width: 991px) { .catalog-mobile-filter { display: block; } }
+
+/* R4-16: "All products" section headings, one per category (pages/products/product_list.py _grouped_tiles) */
+.catalog-section { margin: 8px 0 14px; }
+.catalog-section:not(:first-child) { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--a-line, #e3e8e0); }
+.catalog-section-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--dark-green); }
+.catalog-section-title .side-ico { width: 22px; height: 22px; filter: brightness(0) saturate(100%) invert(18%) sepia(91%) saturate(2250%) hue-rotate(95deg) brightness(95%) contrast(104%); }
+.catalog-section-title .count { margin-left: auto; font-size: .8rem; font-weight: 600; color: var(--a-muted, #5c665c); }

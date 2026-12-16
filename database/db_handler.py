@@ -57,7 +57,7 @@ def get_categories_with_types():
             c.name AS category_name,
             COALESCE(
                 json_agg(
-                    json_build_object('id', m.id, 'name', m.name, 'icon', m.icon)
+                    json_build_object('id', m.id, 'name', m.name, 'icon', m.icon) ORDER BY m.id
                 ) FILTER (WHERE m.id IS NOT NULL), '[]'
             ) AS types,
             c.icon AS category_icon
