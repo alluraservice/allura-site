@@ -148,9 +148,10 @@ def _tile(item):
     Output('product-list-mobile-filter', 'value'),
     Input('active-filter-store', 'data'),
     Input('product_search_input', 'value'),
+    Input('page-wake', 'data'),          # R4-03: re-read the items when the open page is shown again
     State({'type': 'filter-btn', 'filter_type': ALL, 'target_id': ALL}, 'id'),
 )
-def render_filtered_grid(filter_data, search_term, button_ids):
+def render_filtered_grid(filter_data, search_term, _wake, button_ids):
     filter_type = (filter_data or {}).get('type', 'all')
     target_id = (filter_data or {}).get('id', 'none')
 

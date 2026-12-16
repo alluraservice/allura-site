@@ -277,3 +277,31 @@ if (document.readyState === 'loading') {
         if (f && f.id === 'signin-form') { e.preventDefault(); }
     });
 })();
+
+/* R4-03 (Dec 16 Round 4 UAT): an open product page shows the latest catalog.
+   The site is one page that draws each address with Dash, so a page already open in a tab kept what it showed when
+   it was opened: switching back to the tab, using Back, or clicking a link to the page you are on did not read the
+   database again. In those three cases this bumps the "page-wake" value, and the product list and product page
+   re-read their items (pages with forms are not redrawn, so nothing typed is lost). */
+(function () {
+    var hiddenAt = 0;
+    function wake() {
+        if (window.dash_clientside && window.dash_clientside.set_props) {
+            window.dash_clientside.set_props('page-wake', {data: Date.now()});
+        }
+    }
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+        if (hiddenAt && Date.now() - hiddenAt > 2000) wake();
+    });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) wake(); });
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a || a.target === '_blank') return;
+        var url = new URL(a.getAttribute('href'), window.location.href);
+        if (url.origin === window.location.origin && url.pathname === window.location.pathname &&
+            url.search === window.location.search) {
+            setTimeout(wake, 50);
+        }
+    }, true);
+})();

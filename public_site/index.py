@@ -72,6 +72,9 @@ app.layout = html.Div(
         # Signed-in admin session (kept here, not in the navbars, so it always exists before any page reads it)
         dcc.Store(id='session-admin-name', storage_type='session'),
         dcc.Store(id='session-admin-email', storage_type='session'),
+        # R4-03: changed by assets/js/site_helpers.js when an open page should show the latest catalog (tab shown
+        # again, Back button, or a link to the page you are already on); the product pages re-read the database then
+        dcc.Store(id='page-wake', data=0),
         html.Div(id='navbar-container'),
         html.Div(id='page_content'),
         # Footer: public pages only (index.update_navbar fills it)

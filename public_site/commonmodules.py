@@ -83,6 +83,12 @@ _MENU_CACHE = {}
 MENU_CACHE_SECONDS = 60
 
 
+def clear_menu_cache():
+    """R4-03: called after a category or modality is saved or deleted, so the Products menu shows it on the next
+    page load instead of up to a minute later."""
+    _MENU_CACHE.clear()
+
+
 def _catalog_menu():
     """[{'id', 'name', 'icon', 'modalities': [{'id', 'name', 'icon'}]}] for the Products menu (cached briefly)."""
     import time

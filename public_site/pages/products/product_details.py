@@ -91,9 +91,10 @@ def _item_id(search):
 # ==========================================
 @callback(
     Output('product-detail-content', 'children'),
-    Input('url', 'search')
+    Input('url', 'search'),
+    Input('page-wake', 'data'),          # R4-03: re-read the item when the open page is shown again
 )
-def update_product_detail_page(search):
+def update_product_detail_page(search, _wake=None):
     item_id = _item_id(search)
     item = None
     if item_id:

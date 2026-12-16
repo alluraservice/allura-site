@@ -20,6 +20,7 @@ from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 import admin_ui as ui
 from pages.admin.icons_bank import all_icons, icon_tiles
 from site_ui import catalog_icon, entity_icon
+from commonmodules import clear_menu_cache
 from database.db_handler import (create_category, create_modality, delete_category, delete_modality,
                                  get_catalog_tree, update_category, update_modality)
 
@@ -297,6 +298,7 @@ def save_editor(n, target, name, desc, category, refresh, icon):
     if not ok:   # window stays open so the typed text is kept
         return no_update, True, ui.problem_body("Not saved yet", [("Problem", msg)], "Fix this, then press Save again."), \
             no_update, no_update, no_update
+    clear_menu_cache()          # R4-03: the Products menu shows the change on the next page load
     return False, no_update, no_update, (refresh or 0) + 1, msg, True
 
 
@@ -351,6 +353,7 @@ def confirm_delete(n, target, refresh):
     ok, msg = (delete_category if target['kind'] == 'category' else delete_modality)(target['index'])
     if not ok:
         return False, True, ui.problem_body("Can't delete this yet", intro=msg), no_update, no_update, no_update
+    clear_menu_cache()
     return False, no_update, no_update, (refresh or 0) + 1, msg, True
 
 
