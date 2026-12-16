@@ -44,17 +44,28 @@ def password_rules(password):
         ("A lowercase letter", bool(re.search(r"[a-z]", p))),
         ("A number", bool(re.search(r"\d", p))),
         ("A symbol (e.g. ! @ # $)", bool(re.search(r"[^A-Za-z0-9]", p))),
+        # Dec 16 (B3, S-04): the old shared default password was published, so it may never be chosen again
+        ("Not the old shared default password", not is_legacy_default(p)),
     ]
+
+
+def is_legacy_default(password):
+    import os
+    default = os.environ.get('LEGACY_DEFAULT_PASSWORD', 'Admin2026!')
+    return bool(password) and password.strip().lower() == default.lower()
 
 
 def password_strength(password):
     """0-4 score plus a label, for the strength meter."""
     if not password:
         return 0, ""
-    passed = sum(ok for _, ok in password_rules(password))
+    rules = password_rules(password)[:5]     # the 5 character rules; "not the old default" is not part of strength
+    passed = sum(ok for _, ok in rules)
     score = max(0, passed - 1)               # 5 rules -> 0..4
     if len(password) >= 14 and passed == 5:
         score = 4
+    if is_legacy_default(password):          # the published default is never strong
+        score = 0
     labels = {0: "Very weak", 1: "Weak", 2: "Fair", 3: "Good", 4: "Strong"}
     return score, labels[score]
 

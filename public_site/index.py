@@ -154,6 +154,15 @@ def displaypage(pathname, session_email, search):
     if pathname.startswith('/admin') and not _tab_signed_in(session_email):
         return [_signed_out(pathname)]
 
+    # Dec 16 (B3, S-04): an account that must change its password (temporary password, or the old shared default
+    # password) can open only My Account until it has; the page it wanted is kept, and opened after the change.
+    if pathname.startswith('/admin') and pathname.rstrip('/') not in ('/admin/my-account', '/admin/my_account'):
+        acc = _active_account(current_email())
+        if acc and acc.get('must_change_password'):
+            from urllib.parse import quote
+            return [dcc.Location(id='must-change-go', refresh=True,
+                                 href='/admin/my-account?next=' + quote(pathname + (search or ''), safe=''))]
+
     if pathname in ('/', '/home'):
         returnlayout = _render(home)
     elif pathname in ('/about_us', '/about-us'):
