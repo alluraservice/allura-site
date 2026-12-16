@@ -1,7 +1,7 @@
 """
 My Account — the signed-in user's own profile and password.
 
-Profile: name, personal email and contact number are editable; login email, role and status are
+Profile: name, personal email, contact number and job title (R4-04) are editable; login email, role and status are
 managed by an administrator on the Accounts page.
 Password: change it by confirming the current one (standard practice), with a live strength meter
 and rule checklist. People signing in with a temporary password are sent here first: a banner at the
@@ -44,6 +44,9 @@ def layout():
                 _field("Personal email", dbc.Input(id='me-personal-email', type='email', className="a-input"),
                        "Used for password resets and security notices."),
                 _field("Contact number", dbc.Input(id='me-contact', className="a-input", placeholder="+63 9XX XXX XXXX")),
+                # R4-04: free-text job title, shown with your name; it gives no access (Role and powers decide that)
+                _field("Job title", dbc.Input(id='me-job', className="a-input", placeholder="e.g. Sales Officer", maxLength=80),
+                       "Shown with your name, e.g. Sales Officer."),
                 _field("Role", dbc.Input(id='me-role', className="a-input", disabled=True)),
             ], className="form-grid"),
             html.Div(id='me-profile-feedback', className="mt-3"),
@@ -109,6 +112,7 @@ def layout():
     Output('me-allura-email', 'value'),
     Output('me-personal-email', 'value'),
     Output('me-contact', 'value'),
+    Output('me-job', 'value'),
     Output('me-role', 'value'),
     Output('me-pw-banner', 'children'),
     Output('me-pw-last', 'children'),
@@ -120,12 +124,13 @@ def layout():
 def load_account(session_email, _, search):
     a = get_account_by_email(session_email) if session_email else None
     if not a:
-        return ({}, {'display': 'none'}) + (no_update,) * 9
+        return ({}, {'display': 'none'}) + (no_update,) * 10
 
     status = a.get('status') or 'Active'
     profile = [
         ui.avatar(a['name'], 'lg'),
         html.H4(a['name']),
+        html.Div(a['job_title'], className="job") if a.get('job_title') else None,
         html.Div(a.get('role') or '—', className="role"),
         html.Div(html.Span(status, className=f"chip chip-{status.lower()}"), className="mt-2"),
         html.Div([
@@ -147,10 +152,10 @@ def load_account(session_email, _, search):
     last = (f"Last changed {ui.time_ago(a['password_changed_at'])}" if a.get('password_changed_at') else "")
     if ctx.triggered_id == 'me-refresh':
         # A save elsewhere on the page: refresh the card/banner but don't overwrite unsaved form edits
-        return ({'display': 'none'}, {}, profile, no_update, no_update, no_update, no_update, no_update,
+        return ({'display': 'none'}, {}, profile, no_update, no_update, no_update, no_update, no_update, no_update,
                 banner, last, no_update)
     return ({'display': 'none'}, {}, profile, a['name'], a['email'], a.get('personal_email') or '',
-            a.get('contact_number') or '', a.get('role') or '', banner, last, a['email'])
+            a.get('contact_number') or '', a.get('job_title') or '', a.get('role') or '', banner, last, a['email'])
 
 
 def _next_page(search):
@@ -170,11 +175,12 @@ def _next_page(search):
     State('me-name', 'value'),
     State('me-personal-email', 'value'),
     State('me-contact', 'value'),
+    State('me-job', 'value'),
     State('session-admin-email', 'data'),
     State('me-refresh', 'data'),
     prevent_initial_call=True,
 )
-def save_profile(n, name, personal_email, contact, session_email, refresh):
+def save_profile(n, name, personal_email, contact, job, session_email, refresh):
     if not n:
         raise dash.exceptions.PreventUpdate
     a = get_account_by_email(session_email)
@@ -186,7 +192,7 @@ def save_profile(n, name, personal_email, contact, session_email, refresh):
         return ui.alert("Your name can't be empty.", 'warn'), no_update, no_update
     if personal_email and not EMAIL_RE.match(personal_email):
         return ui.alert("That personal email doesn't look right.", 'warn'), no_update, no_update
-    update_account_profile(a['id'], name, personal_email or None, (contact or '').strip() or None)
+    update_account_profile(a['id'], name, personal_email or None, (contact or '').strip() or None, job_title=job)
     return ui.alert("Profile saved.", 'ok'), (refresh or 0) + 1, name.split(' ')[0]
 
 

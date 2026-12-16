@@ -480,7 +480,7 @@ def email_history(inquiry_id=None, account_id=None, limit=20):
 # =====================================================================
 ACCOUNT_ROLES = ['System Administrator', 'Operations Director', 'Systems Consultant', 'Project Manager']
 
-_ACCOUNT_COLS = """id, name, email, personal_email, contact_number, role, status, created_at,
+_ACCOUNT_COLS = """id, name, email, personal_email, contact_number, role, status, created_at, job_title,
                    last_login, must_change_password, password_changed_at,
                    COALESCE(can_manage_accounts, FALSE) AS can_manage_accounts,
                    COALESCE(can_grant_access, FALSE) AS can_grant_access,
@@ -512,24 +512,32 @@ def allura_email_exists(email, exclude_id=None):
 
 def create_account(name, email, personal_email, contact_number, role, status, password_hash,
                    can_manage_accounts=False, can_grant_access=False, can_edit_admin_content=False,
-                   can_manage_news=False):
+                   can_manage_news=False, job_title=None):
     """Creates a login-enabled account flagged to change its temporary password. Returns the new id or None."""
     return _run("""
         INSERT INTO accounts (name, email, personal_email, contact_number, role, status, password_hash,
                               must_change_password, password_changed_at, can_manage_accounts, can_grant_access,
-                              can_edit_admin_content, can_manage_news)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, TRUE, NOW(), %s, %s, %s, %s) RETURNING id;
+                              can_edit_admin_content, can_manage_news, job_title)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, TRUE, NOW(), %s, %s, %s, %s, %s) RETURNING id;
     """, [name, email.strip().lower(), personal_email, contact_number, role, status, password_hash,
-          bool(can_manage_accounts), bool(can_grant_access), bool(can_edit_admin_content), bool(can_manage_news)],
+          bool(can_manage_accounts), bool(can_grant_access), bool(can_edit_admin_content), bool(can_manage_news),
+          _job_title(job_title)],
         fetch='scalar', commit=True)
 
 
-def update_account_admin_fields(account_id, role, status, personal_email=None, contact_number=None):
+def _job_title(text):
+    """R4-04: job title as typed (e.g. "Sales Officer"), trimmed to 80 characters; empty becomes None."""
+    text = ' '.join(str(text or '').split())[:80]
+    return text or None
+
+
+def update_account_admin_fields(account_id, role, status, personal_email=None, contact_number=None, job_title=None):
     return _run("""
         UPDATE accounts SET role = %s, status = %s,
-               personal_email = COALESCE(%s, personal_email), contact_number = COALESCE(%s, contact_number)
+               personal_email = COALESCE(%s, personal_email), contact_number = COALESCE(%s, contact_number),
+               job_title = %s
         WHERE id = %s;
-    """, [role, status, personal_email, contact_number, account_id], fetch='none', commit=True)
+    """, [role, status, personal_email, contact_number, _job_title(job_title), account_id], fetch='none', commit=True)
 
 
 def set_account_permissions(account_id, can_manage_accounts, can_grant_access, can_edit_admin_content=None,
@@ -591,9 +599,9 @@ def delete_account(account_id):
     return _run("DELETE FROM accounts WHERE id = %s;", [account_id], fetch='none', commit=True)
 
 
-def update_account_profile(account_id, name, personal_email, contact_number):
-    return _run("UPDATE accounts SET name = %s, personal_email = %s, contact_number = %s WHERE id = %s;",
-                [name, personal_email, contact_number, account_id], fetch='none', commit=True)
+def update_account_profile(account_id, name, personal_email, contact_number, job_title=None):
+    return _run("UPDATE accounts SET name = %s, personal_email = %s, contact_number = %s, job_title = %s WHERE id = %s;",
+                [name, personal_email, contact_number, _job_title(job_title), account_id], fetch='none', commit=True)
 
 
 def set_account_password(account_id, password_hash, must_change=False):

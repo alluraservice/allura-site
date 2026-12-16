@@ -359,6 +359,11 @@ ADMIN_SCHEMA_STEPS = [
     CREATE INDEX IF NOT EXISTS idx_email_log_inquiry ON email_log(inquiry_id);
     CREATE INDEX IF NOT EXISTS idx_email_log_account ON email_log(account_id);
     """,
+    # ---------- R4-04 (Dec 16 Round 4 UAT): a free-text job title per account, e.g. "Sales Officer".
+    # Only a label: it gives no access (account powers stay as they are). ----------
+    """
+    ALTER TABLE accounts ADD COLUMN IF NOT EXISTS job_title VARCHAR(80);
+    """,
 ]
 
 

@@ -88,6 +88,9 @@ def layout():
                 _field("Email", dbc.Input(id='acc-email', type='email', className="a-input", placeholder="name@gmail.com"),
                        "The invite is sent here, and this is the email they'll sign in with.", full=True),
                 _field("Contact number (optional)", dbc.Input(id='acc-contact', className="a-input", placeholder="+63 9XX XXX XXXX")),
+                # R4-04: free-text job title; account powers below are unchanged by it
+                _field("Job title (optional)", dbc.Input(id='acc-job', className="a-input", placeholder="e.g. Sales Officer",
+                                                         maxLength=80), "Shown with their name, e.g. Sales Officer. A label only: it gives no access."),
                 _field("Role", _role_select('acc-role')),
                 _field("Status", _status_select('acc-status')),
             ], className="form-grid"),
@@ -121,6 +124,8 @@ def layout():
             _field("Backup email (optional)", dbc.Input(id='acc-m-personal-email', type='email', className="a-input"),
                    "Where password notices are sent."),
             _field("Contact number", dbc.Input(id='acc-m-contact', className="a-input")),
+            _field("Job title", dbc.Input(id='acc-m-job', className="a-input", placeholder="e.g. Sales Officer", maxLength=80),
+                   "Shown with their name, e.g. Sales Officer. A label only: it gives no access."),
         ], className="form-grid"),
         html.Div([
             html.Div("Account powers", className="a-section-title mt-4"),
@@ -279,6 +284,7 @@ def render_accounts(_, search, role, status, me):
         body.append(html.Tr([
             html.Td(html.Div([ui.avatar(a.get('name')),
                               html.Div([html.B([a.get('name'), html.Span("  (you)", className="you text-muted") if is_me else None]),
+                                        html.Span(a['job_title'], className="acc-job") if a.get('job_title') else None,
                                         html.Span(a.get('email')),
                                         html.Span(a['contact_number'], className="acc-meta") if a.get('contact_number') else None,
                                         html.Span(last, className="acc-meta")], className="who")], className="person"),
@@ -310,6 +316,7 @@ def render_accounts(_, search, role, status, me):
     Output('acc-name', 'value'),
     Output('acc-email', 'value'),
     Output('acc-contact', 'value'),
+    Output('acc-job', 'value'),
     Output('acc-add-manage', 'value'),
     Output('acc-add-grant', 'value'),
     Output('acc-add-content', 'value'),
@@ -323,7 +330,7 @@ def render_accounts(_, search, role, status, me):
 )
 def toggle_add_modal(_o, _c, _x, _d, me):
     opening = ctx.triggered_id == 'acc-add-open' and (me or {}).get('manage')
-    return bool(opening), {}, HIDE, None, '', '', '', False, False, False, False
+    return bool(opening), {}, HIDE, None, '', '', '', '', False, False, False, False
 
 
 @callback(
@@ -338,6 +345,7 @@ def toggle_add_modal(_o, _c, _x, _d, me):
     State('acc-name', 'value'),
     State('acc-email', 'value'),
     State('acc-contact', 'value'),
+    State('acc-job', 'value'),
     State('acc-role', 'value'),
     State('acc-status', 'value'),
     State('acc-add-manage', 'value'),
@@ -348,7 +356,7 @@ def toggle_add_modal(_o, _c, _x, _d, me):
     State('session-admin-email', 'data'),
     prevent_initial_call=True,
 )
-def create_new_account(n, name, email, contact, role, status, can_manage, can_grant, can_content, can_news, refresh,
+def create_new_account(n, name, email, contact, job, role, status, can_manage, can_grant, can_content, can_news, refresh,
                        session_email):
     if not n:
         raise dash.exceptions.PreventUpdate
@@ -376,7 +384,7 @@ def create_new_account(n, name, email, contact, role, status, can_manage, can_gr
 
     temp_pw = generate_temp_password()
     new_id = create_account(name, email, email, (contact or '').strip() or None, role, status or 'Active',
-                            hash_password(temp_pw), give_manage, give_grant, give_content, give_news)
+                            hash_password(temp_pw), give_manage, give_grant, give_content, give_news, job_title=job)
     if not new_id:
         return (ui.alert("The account couldn't be saved. Check the database connection and try again.", 'err'),) + nope
 
@@ -465,6 +473,7 @@ def retry_invite(n, target, refresh, session_email):
     Output('acc-m-status', 'value'),
     Output('acc-m-personal-email', 'value'),
     Output('acc-m-contact', 'value'),
+    Output('acc-m-job', 'value'),
     Output('acc-m-manage', 'value'),
     Output('acc-m-grant', 'value'),
     Output('acc-m-content', 'value'),
@@ -476,6 +485,7 @@ def retry_invite(n, target, refresh, session_email):
     Output('acc-m-status', 'disabled'),
     Output('acc-m-personal-email', 'disabled'),
     Output('acc-m-contact', 'disabled'),
+    Output('acc-m-job', 'disabled'),
     Output('acc-m-manage', 'disabled'),
     Output('acc-m-grant', 'disabled'),
     Output('acc-m-content', 'disabled'),
@@ -517,12 +527,12 @@ def open_manage(_o, _x, _c, me):
         role = a.get('role') or ACCOUNT_ROLES[0]
         roles = ACCOUNT_ROLES + ([role] if role not in ACCOUNT_ROLES else [])
         return (True, a['id'], head, role, [{'label': r, 'value': r} for r in roles], a.get('status') or 'Active',
-                a.get('personal_email') or '', a.get('contact_number') or '',
+                a.get('personal_email') or '', a.get('contact_number') or '', a.get('job_title') or '',
                 bool(a.get('can_manage_accounts')), bool(a.get('can_grant_access')),
                 bool(a.get('can_edit_admin_content')), bool(a.get('can_manage_news')), pw, None,
-                no_manage, no_manage, no_manage, no_manage, no_grant, no_grant, no_grant, no_grant,
+                no_manage, no_manage, no_manage, no_manage, no_manage, no_grant, no_grant, no_grant, no_grant,
                 HIDE if no_manage else {}, note)
-    return (False,) + (no_update,) * 12 + (None,) + (no_update,) * 10
+    return (False,) + (no_update,) * 13 + (None,) + (no_update,) * 11
 
 
 @callback(
@@ -537,6 +547,7 @@ def open_manage(_o, _x, _c, me):
     State('acc-m-status', 'value'),
     State('acc-m-personal-email', 'value'),
     State('acc-m-contact', 'value'),
+    State('acc-m-job', 'value'),
     State('acc-m-manage', 'value'),
     State('acc-m-grant', 'value'),
     State('acc-m-content', 'value'),
@@ -545,7 +556,7 @@ def open_manage(_o, _x, _c, me):
     State('session-admin-email', 'data'),
     prevent_initial_call=True,
 )
-def save_manage(n, account_id, role, status, personal_email, contact, can_manage, can_grant, can_content, can_news,
+def save_manage(n, account_id, role, status, personal_email, contact, job, can_manage, can_grant, can_content, can_news,
                 refresh, session_email):
     if not n or not account_id:
         raise dash.exceptions.PreventUpdate
@@ -571,7 +582,7 @@ def save_manage(n, account_id, role, status, personal_email, contact, can_manage
         if a.get('can_grant_access') and status != 'Active' and count_access_granters(exclude_id=a['id']) == 0:
             return stop("This is the only active account that can grant access, so it can't be deactivated.")
         update_account_admin_fields(account_id, role, status, (personal_email or '').strip() or None,
-                                    (contact or '').strip() or None)
+                                    (contact or '').strip() or None, job_title=job)
         changes.append("details")
 
     if may_grant:

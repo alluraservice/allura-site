@@ -143,6 +143,8 @@
 .profile-card { text-align: center; padding: 26px 20px; }
 .profile-card h4 { margin: 12px 0 2px; font-size: 1.15rem; }
 .profile-card .role { color: var(--a-muted); font-size: .85rem; }
+/* R4-04: job title under the name (My Account card, Accounts list) */
+.profile-card .job { font-weight: 600; font-size: .9rem; color: var(--dark-green); }
 .profile-facts { text-align: left; margin-top: 18px; border-top: 1px solid var(--a-line-soft); padding-top: 14px; display: grid; gap: 10px; }
 .profile-facts .k { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--a-label-ink); font-weight: 600; }
 .profile-facts .v { font-size: .86rem; word-break: break-word; }
@@ -623,6 +625,7 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .acc-table .who { min-width: 0; }
 .acc-table .who > span { overflow-wrap: anywhere; }
 .acc-table .acc-meta { display: block; font-size: .76rem; color: var(--a-muted); }
+.acc-table .acc-job { display: block; font-size: .8rem; font-weight: 600; color: var(--dark-green); }
 .acc-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .acc-table td[data-label="Status"] .acc-pills { margin-top: 0; }
 .acc-table .acc-action { width: 1%; white-space: nowrap; }
