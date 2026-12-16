@@ -272,5 +272,8 @@ if (document.readyState === 'loading') {
             var q = f.querySelector('input[name="q"]');
             if (q && !q.value.trim()) { e.preventDefault(); q.focus(); }
         }
+        // The sign-in form is a real <form> only so the browser offers to save the password; Dash signs in,
+        // so the browser must never submit it itself (D15-05: replaces action="javascript:void(0)")
+        if (f && f.id === 'signin-form') { e.preventDefault(); }
     });
 })();

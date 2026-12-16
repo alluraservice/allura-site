@@ -47,9 +47,9 @@ def layout(search=None):
                     html.Div(id='signin-feedback'),
                     html.Button(ic("Sign in", "key", label_id='signin-submit-label'), id='signin-submit', n_clicks=0, type='button',
                                 className="a-btn a-btn-primary a-btn-lg w-100 mt-2"),
-                ], id='signin-form', autoComplete='on', className="signin-form",
-                    # the browser offers to save the password only for a real form; Dash handles the submit
-                    action='javascript:void(0)'),
+                ], id='signin-form', autoComplete='on', className="signin-form"),
+                # the browser offers to save the password only for a real form; Dash handles the submit and
+                # assets/js/site_helpers.js stops the browser submitting it itself (D15-05)
             ], id='signin-view'),
 
             # ---- Forgot password ----
