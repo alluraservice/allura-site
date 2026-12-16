@@ -59,6 +59,22 @@ def configure(app):
     )
     _collect_admin_outputs(app)
 
+    @server.after_request
+    def _security_headers(response):
+        """D16-09 (security check S-09): browser safety headers on every answer.
+        - the site may not be shown inside another website's frame (protects the admin pages from "clickjacking");
+          the site's own print previews are unaffected
+        - files are used only as the type the server says (e.g. an uploaded picture can't act as a script)
+        - other sites only see "alluraenterpriseph.com" as the referrer, never the full admin address
+        - on Render (HTTPS) the browser is told to use HTTPS only for the next year"""
+        h = response.headers
+        h.setdefault('X-Frame-Options', 'SAMEORIGIN')
+        h.setdefault('X-Content-Type-Options', 'nosniff')
+        h.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+        if os.environ.get('RENDER'):
+            h.setdefault('Strict-Transport-Security', 'max-age=31536000')
+        return response
+
     @server.before_request
     def _guard_admin_callbacks():
         if not request.path.endswith('/_dash-update-component'):
