@@ -13,7 +13,7 @@ Admin › Accounts lists everyone who can sign in to the admin site. Two account
 | 1 | **Invite admin** (section 6.2). |
 | 2 | Search by name or email; filter by role and status. |
 | 3 | Totals: accounts, active, inactive, awaiting first login, and who can manage accounts. |
-| 4 | Account list: name, email and last sign-in; role and account powers; status. **Manage** opens the account (section 6.3). |
+| 4 | Account list: name, job title, email and last sign-in; role and account powers; status. **Manage** opens the account (section 6.3). |
 
 ## 6.2 Inviting a new admin
 
@@ -25,7 +25,7 @@ Admin › Accounts lists everyone who can sign in to the admin site. Two account
 | :---- | :---- |
 | 1 | Full name. |
 | 2 | Email: the invite is sent here, and it becomes their login email. |
-| 3 | Role: System Administrator, Operations Director, Systems Consultant or Project Manager. |
+| 3 | Role: System Administrator, Operations Director, Systems Consultant or Project Manager. **Job title (optional)**: free text such as “Sales Officer”, shown with the name. It is a label only: what the person can do depends on the Role and the account powers. |
 | 4 | Status: Active. |
 | 5 | Account powers (only shown if you can grant access): leave both off unless Management approved them. |
 | 6 | **Send invite**. “Invite sent” means the person receives their login and temporary password by email. |
@@ -42,7 +42,7 @@ Admin › Accounts lists everyone who can sign in to the admin site. Two account
 | No. | What it is and what to do |
 | :---- | :---- |
 | 1 | The account being managed. |
-| 2 | Role. |
+| 2 | Role, contact details and **Job title** (free text, e.g. Sales Officer; a label only). |
 | 3 | Status: **Inactive** stops the person signing in (use this on their last working day). |
 | 4 | **Reset password**: emails a new temporary password, and their current password stops working. If the email can't be sent, the temporary password is shown on screen; give it privately. |
 | 5 | **Delete account**: permanent; their inquiries become unassigned. |

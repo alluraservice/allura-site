@@ -8,7 +8,7 @@
 
 | No. | What it is and what to do |
 | :---- | :---- |
-| 1 | Personal information: Full name, Personal email (where recovery links can be sent) and Contact number. Login email and Role can only be changed by an admin with “Can manage accounts”. |
+| 1 | Personal information: Full name, Personal email (where recovery links can be sent), Contact number and **Job title** (e.g. Sales Officer; shown with your name in Accounts; it gives no access). Login email and Role can only be changed by an admin with “Can manage accounts”. |
 | 6 | **Save changes** saves the profile. You should see “Profile saved.” |
 | 2 | Current password (on first sign-in, the temporary password from your invite). |
 | 3 | New password, then type it again in “Confirm new password”. Tick “Show passwords” to check what you typed. |
@@ -19,10 +19,10 @@
 
 | Step | Action |
 | :---- | :---- |
-| 1 | Sign in with the temporary password from your invite (section 1.2). You are taken to My Account. |
+| 1 | Sign in with the temporary password from your invite (section 1.2). You are taken to My Account. Until you choose your own password, every other admin page brings you back here. |
 | 2 | In the Password card, type the temporary password in **Current password** (mark 2 in Figure 4). |
 | 3 | Type a new password that meets every rule, and type it again in **Confirm new password**. |
-| 4 | Click **Update password**. The dashboard no longer shows “You're on a temporary password”. |
+| 4 | Click **Update password**. You go on to the Dashboard (or the page you first opened), and every admin page opens again. The old shared default password is never accepted as a new password. |
 
 ## 2.3 Recovering a forgotten password
 

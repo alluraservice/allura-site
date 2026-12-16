@@ -14,8 +14,11 @@
 | Choose a category first / No modalities in this category | Items | Choose the category; ask the Technical Maintainer for a new modality. |
 | The item couldn't be saved. Check the database connection and try again. | Items | Wait a minute (site waking up) and retry; if it repeats, report it ([SOP-13](/admin/guides/sop-13)). |
 | This inquiry has no email address to reply to. | Inquiries | Call the client and log the call as an internal note. |
-| Reply was saved to the thread but NOT emailed. | Inquiries | Send from the info@ mailbox (4.3). |
-| Every item needs a unit price (use 0 for items included free of charge). | Quotation | Fill in every price. |
+| Saved, but NOT emailed (window after Send reply). | Inquiries | Click **Try again**; if it fails again, send from the info@ mailbox (4.3). |
+| Some files weren't attached | Inquiries | The window says why for each file: a kind of file that can't be sent, a file that isn't what its name says, or more than 10 MB in total (4.3). |
+| Numbers only, e.g. 1250000 or 1,250,000.50 (red box under Items) | Quotation | Type the number without letters (4.4). |
+| The quotation was not printed. Fix these, then press Print again | Quotation | Fix each line listed; type 0 for items included free (4.4). |
+| Please check the inquiry (New inquiry) | Inquiries | Fill in what the window lists (4.6). |
 | The print window does not open | Print / PDF | Allow pop-ups for the website in your browser. |
 | View only | Accounts | You don't have “Can manage accounts”. |
 | This is the only active account that can grant access, so it can't be deactivated. | Accounts | Give “Can grant access” to another active admin first. |

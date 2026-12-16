@@ -652,6 +652,54 @@ UPDATE site_content
 """))
 
 
+# ---------------------------------------------------------------------
+# R4-01 / R4-17 (Dec 17): bring the updated guide texts (SOP-01, SOP-03 rewritten step by step, User Manual
+# chapters 2, 4, 6 and 12) into the admin_docs table, which is the master copy (the files only seed NEW guides).
+# Safe for staff edits: a guide is replaced only if its text in the database is still exactly one of the versions
+# shipped in this repository (fingerprints below), i.e. nobody has edited it in Admin › Guides. Its old text is
+# first copied to the guide's History, so Admin › Guides › History › Restore brings it back. A guide that staff
+# edited is left alone (check its History: no "system: Round 4 guide update" entry); update it by hand in
+# Admin › Guides › Edit.
+# ---------------------------------------------------------------------
+_GUIDE_OLD_VERSIONS = {
+    'sop-01': ['30533072537c2d62326e19aef1293893', '680cf44f2b4abb610fa3da296ab9c980', '8ff8a83a5ac3b698106986c1df479c51', '91822acf55e8caa7a8384e47d62f0251', 'f331db421850d0e1256b0995a7e3400d'],
+    'sop-03': ['2ac3b7b5800c842e7a7adeace9fdd6b5', '7a43524cdd9807c2c9304d266b3a883a', 'a2d435b0cf202e22019245b974e077fa', 'b8e3d6d22a111f1d6630d8d697860744'],
+    'manual-2': ['9f42f5d6edb0c95bf5f1fe7cd46ed319', 'cf65d1001e59b2b74ac722dc1aaea4fd', 'ddddb592e8db6e00736a86cc4230a787'],
+    'manual-4': ['3cbd911587dddb6699d8e140e2df8f9f', '806bc4fddc66e8911609d154186c41ae', 'fa41103c6a0d27c62fbbe296eae129d9'],
+    'manual-6': ['77a40b777be4e148d0a58bcd810dfa7f', '8e8725d31b0fa2204b62a73f6c811f65', 'b3cc2fd9180d7cd039592dd2d3562ffc'],
+    'manual-12': ['105648b08fdfeb2a1d20b9d073271488', '1d533c7a03dc8e3f82c42326bdf1fb4c', '5374b67dd0c3d90843516d715fc5d24e', 'f4b175d134df33f8af259785a0135e85'],
+}
+
+
+def _guide_refresh(slugs, tag):
+    root = os.path.join(os.path.dirname(__file__), '..', 'public_site', 'guides', 'content')
+
+    def q(v):
+        return "'" + str(v).replace("'", "''") + "'"
+    steps = []
+    for slug in slugs:
+        try:
+            body = open(os.path.join(root, f"{slug}.md"), encoding='utf-8').read()
+        except OSError:
+            continue
+        old = ", ".join(q(h) for h in _GUIDE_OLD_VERSIONS.get(slug, [])) or "''"
+        match = f"slug = {q(slug)} AND md5(body) IN ({old})"
+        steps.append(f"""
+INSERT INTO admin_docs_history (slug, action, title, number, owner, often, summary, body, hidden, saved_by)
+SELECT slug, 'edit', title, number, owner, often, summary, body, hidden, {q('system: before ' + tag)}
+  FROM admin_docs WHERE {match};
+UPDATE admin_docs SET body = {q(body)}, updated_at = NOW(), updated_by = {q('system: ' + tag)} WHERE {match};
+INSERT INTO admin_docs_history (slug, action, title, number, owner, often, summary, body, hidden, saved_by)
+SELECT slug, 'edit', title, number, owner, often, summary, body, hidden, {q('system: ' + tag)}
+  FROM admin_docs WHERE slug = {q(slug)} AND updated_by = {q('system: ' + tag)} AND md5(body) = md5({q(body)})
+   AND NOT EXISTS (SELECT 1 FROM admin_docs_history h WHERE h.slug = {q(slug)} AND h.saved_by = {q('system: ' + tag)});""")
+    return "\n".join(steps) or "SELECT 1;"
+
+
+ONE_TIME_UPDATES.append(("2026_12_17_guides_round4",
+                         _guide_refresh(list(_GUIDE_OLD_VERSIONS), "Round 4 guide update (R4-17)")))
+
+
 def _apply_one_time_updates(db):
     cur = db.cursor()
     cur.execute("""CREATE TABLE IF NOT EXISTS schema_migrations (
