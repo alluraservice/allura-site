@@ -13,7 +13,8 @@ from dash import Input, Output, clientside_callback, dcc, html
 AVATAR_COLORS = ['#006400', '#084008', '#2f7d32', '#1d5f8f', '#7a5c00', '#5b3f8c', '#8a3b12']
 
 # Inquiry channel -> chip colour class (see .chip-src-* in 10_components.css)
-SOURCE_CHIP = {'Product Page': 'chip-src-product', 'Service Page': 'chip-src-service', 'Contact Us': 'chip-src-contact'}
+SOURCE_CHIP = {'Product Page': 'chip-src-product', 'Service Page': 'chip-src-service', 'Contact Us': 'chip-src-contact',
+               'Phone': 'chip-src-phone', 'Email': 'chip-src-email', 'Walk-in': 'chip-src-walkin'}   # R4-08
 
 
 ADMIN_HOME = ("Admin", "/admin/dashboard")
@@ -73,7 +74,8 @@ def source_chip(source, detail=None):
     source = source or 'Contact Us'
     label = f"{source}: {detail}" if detail else source
     return html.Span(label, className=f"chip plain chip-src {SOURCE_CHIP.get(source, 'chip-src-contact')}",
-                     title=f"Sent from the {source}" + (f" ({detail})" if detail else ""))
+                     title=(f"Received by {source.lower()}, logged by staff" if source in ('Phone', 'Email', 'Walk-in')
+                            else f"Sent from the {source}") + (f" ({detail})" if detail else ""))
 
 
 def ref_chip(reference_no):

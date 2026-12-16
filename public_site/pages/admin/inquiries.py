@@ -9,6 +9,8 @@ Every inquiry shows WHERE it came from (its channel) and its REFERENCE NUMBER:
     Product Page  - "Contact Sales" on a product (the product name is shown with it)
     Service Page  - the Service Inquiry form on the Services page
     Contact Us    - the inquiry form on the Contact Us page
+    Phone / Email / Walk-in - R4-08: received outside the website and typed in by staff with "New inquiry"
+                    (same record, same ALR reference number, replied to, assigned and quoted the same way)
 The folder rail has a "Channels" section for each one, and the Source filter narrows any view.
 The reference number appears in the list, the reading pane, search, CSV export, and in every reply
 emailed to the customer (subject line and message).
@@ -47,6 +49,7 @@ from database.db_handler import (INQUIRY_LABELS, INQUIRY_PRIORITIES, INQUIRY_SOU
                                  get_inquiry_folder_counts, get_inquiry_messages, search_inquiries,
                                  update_inquiry_fields)
 from database.db_handler import EMAIL_KINDS, email_history, get_inquiry_message, mark_reply_sent
+from database.db_handler import OFFLINE_SOURCES, create_staff_inquiry
 from utils.mailer import NOT_SET_UP, send_inquiry_reply
 from utils.site_content import fill
 
@@ -56,11 +59,18 @@ ANY = '_'
 FOLDERS_MAIN = [('inbox', 'Inbox', '✉'), ('unread', 'Unread', '●'), ('starred', 'Starred', '★'), ('mine', 'Assigned to me', '◎')]
 FOLDERS_SOURCE = [('source:Product Page', 'Product Page', html.Span(className="dot dot-product")),
                   ('source:Service Page', 'Service Page', html.Span(className="dot dot-service")),
-                  ('source:Contact Us', 'Contact Us', html.Span(className="dot dot-contact"))]
+                  ('source:Contact Us', 'Contact Us', html.Span(className="dot dot-contact")),
+                  # R4-08: received outside the website, typed in by staff
+                  ('source:Phone', 'Phone', html.Span(className="dot dot-phone")),
+                  ('source:Email', 'Email', html.Span(className="dot dot-email")),
+                  ('source:Walk-in', 'Walk-in', html.Span(className="dot dot-walkin"))]
 FOLDERS_STATUS = [('New', 'New', '◆'), ('Urgent', 'Urgent', '!'), ('In Progress', 'In Progress', '◐'), ('Resolved', 'Resolved', '✓')]
 FOLDERS_OTHER = [('archived', 'Archived', '▤')]
 FOLDER_TITLES = {f: t for f, t, _ in FOLDERS_MAIN + FOLDERS_SOURCE + FOLDERS_STATUS + FOLDERS_OTHER}
-FOLDER_TITLES.update({f'source:{s}': f"From the {s}" if s != 'Contact Us' else "From Contact Us" for s in INQUIRY_SOURCES})
+CHANNEL_NAMES = {'Product Page': "From the Product Page", 'Service Page': "From the Service Page",
+                 'Contact Us': "From Contact Us", 'Phone': "By phone", 'Email': "By email", 'Walk-in': "Walk-in"}
+FOLDER_TITLES.update({f'source:{s}': CHANNEL_NAMES.get(s, s) for s in INQUIRY_SOURCES})
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 # Signature and phone number come from Admin › Website Content › Site settings ({company}, {email}, {phone})
 SIGNATURE_TAIL = "{company}\n{email}  |  {phone}"
@@ -228,6 +238,46 @@ def _print_modal():
     ]), id='inq-pr-modal', is_open=False, size='lg', centered=True, scrollable=True, className="a-modal")
 
 
+def _new_inquiry_modal(accounts):
+    """R4-08 (Dec 16 Round 4 UAT): New inquiry, for inquiries received by phone, email or walk-in. Saved as a normal
+    inquiry (with its ALR reference number), so staff reply, assign and quote it like a website inquiry."""
+    def f(label, comp, req=False, full=False, hint=None):
+        return html.Div([html.Label([label, html.Span(" *", className="req") if req else None], className="a-label"),
+                         comp, html.Div(hint, className="a-help") if hint else None], className="full" if full else None)
+    return dbc.Modal(dbc.ModalBody([
+        html.Div([html.H4("New inquiry"),
+                  html.Button(id='inq-new-x', n_clicks=0, className="btn-close", **{'aria-label': 'Close'})],
+                 className="d-flex justify-content-between align-items-center"),
+        html.P("For an inquiry that came by phone, email or a walk-in visit. It gets an ALR reference number and is "
+               "handled like a website inquiry (assign, reply, quotation).", className="modal-sub"),
+        html.Div([
+            f("Received by", dbc.RadioItems(id='inq-new-source', options=[{'label': s, 'value': s} for s in OFFLINE_SOURCES],
+                                            value='Phone', inline=True, className="inq-new-source"), req=True, full=True),
+            f("Customer / hospital name", dbc.Input(id='inq-new-customer', className="a-input",
+                                                    placeholder="e.g. Bicol Regional Hospital"), req=True, full=True),
+            f("Contact person", dbc.Input(id='inq-new-person', className="a-input", placeholder="e.g. Dr. Ana Reyes")),
+            f("Department and title", dbc.Input(id='inq-new-dept', className="a-input", placeholder="e.g. Radiology, Head")),
+            f("Contact no.", dbc.Input(id='inq-new-phone', className="a-input", placeholder="+63 9XX XXX XXXX")),
+            f("Email", dbc.Input(id='inq-new-email', type='email', className="a-input", placeholder="name@hospital.ph"),
+              hint="Needed to reply by email from the website."),
+            f("Office address", dbc.Input(id='inq-new-address', className="a-input"), full=True),
+            f("Product or service (optional)", dbc.Input(id='inq-new-detail', className="a-input",
+                                                         placeholder="e.g. Affiniti 70, or Preventive maintenance"), full=True),
+            f("What they need", dbc.Textarea(id='inq-new-inquiry', className="a-input", style={'height': '110px'},
+                                             placeholder="What the customer asked for, in their words."), req=True, full=True),
+            f("Remarks (optional)", dbc.Textarea(id='inq-new-remarks', className="a-input", style={'height': '60px'}), full=True),
+            f("Priority", _select('inq-new-priority', INQUIRY_PRIORITIES, None, value='Normal')),
+            f("Assign to", _select('inq-new-assignee', [{'label': a['name'], 'value': str(a['id'])} for a in accounts],
+                                   'Unassigned')),
+        ], className="form-grid"),
+        html.Div([
+            html.Button(ui.ic("Cancel", "close"), id='inq-new-cancel', n_clicks=0, className="a-btn a-btn-outline"),
+            html.Button(ui.ic("Save inquiry", "save", label_id='inq-new-save-label'), id='inq-new-save', n_clicks=0,
+                        className="a-btn a-btn-primary"),
+        ], className="modal-actions"),
+    ]), id='inq-new-modal', size='lg', centered=True, scrollable=True, is_open=False, className="a-modal", backdrop='static')
+
+
 def layout():
     accounts = [a for a in get_all_accounts() if (a.get('status') or 'Active') == 'Active']
     assignee_opts = [{'label': 'Unassigned', 'value': 'unassigned'}] + \
@@ -253,7 +303,8 @@ def layout():
         ui.labeled("Search", html.Div(dbc.Input(id='inq-search', type='search', debounce=True, className="a-input",
                            placeholder="Reference no., customer, contact, email, phone, product or message…"),
                  className="a-search"), for_id='inq-search', cls="grow"),
-        ui.labeled("Channel", _select('inq-f-source', [{'label': f"From {s}", 'value': s} for s in INQUIRY_SOURCES], 'All channels'),
+        ui.labeled("Channel", _select('inq-f-source', [{'label': CHANNEL_NAMES.get(s, s), 'value': s} for s in INQUIRY_SOURCES],
+                                      'All channels'),
                    for_id='inq-f-source', cls="fit"),
         ui.labeled("Priority", _select('inq-f-priority', INQUIRY_PRIORITIES, 'Any priority'), for_id='inq-f-priority', cls="fit"),
         ui.labeled("Assigned to", _select('inq-f-assignee', assignee_opts, 'Anyone'), for_id='inq-f-assignee', cls="fit"),
@@ -403,15 +454,19 @@ def layout():
                  className="no-print", style={'position': 'absolute', 'width': 0, 'height': 0, 'overflow': 'hidden'}),
         html.Div(id='inq-print-dummy', style={'display': 'none'}),
         _print_modal(),
+        _new_inquiry_modal(accounts),
+        ui.message_window('inq-new'),
         dcc.Store(id='inq-retry-msg'),           # the reply to send again with Try again (D15-02)
         mail.sending_window('inq'),
         mail.result_window('inq'),
 
         ui.page_header(
             "Inquiries",
-            "Every quote and service request from the website, filed by the page it came from.",
+            "Every quote and service request: from the website, or logged by staff (phone, email, walk-in).",
             crumbs=[ui.ADMIN_HOME, ("Inquiries", None)], guide='manual-4',
-            actions=[html.Button(ui.ic("Export CSV", "download"), id='inq-export', n_clicks=0, className="a-btn a-btn-light")],
+            actions=[html.Button(ui.ic("New inquiry", "plus"), id='inq-new-open', n_clicks=0, className="a-btn a-btn-light",
+                                 title="Log an inquiry received by phone, email or walk-in (R4-08)"),
+                     html.Button(ui.ic("Export CSV", "download"), id='inq-export', n_clicks=0, className="a-btn a-btn-light")],
         ),
         html.Div([
             dbc.Alert(id='inq-toast', is_open=False, duration=5000, dismissable=True,
@@ -1444,6 +1499,102 @@ clientside_callback(
     Input('inq-print-doc', 'data'),
     prevent_initial_call=True,
 )
+
+
+# ---------------------------------------------------------------------
+# R4-08: New inquiry (phone / email / walk-in)
+# ---------------------------------------------------------------------
+NEW_FIELDS = ['inq-new-customer', 'inq-new-person', 'inq-new-dept', 'inq-new-phone', 'inq-new-email', 'inq-new-address',
+              'inq-new-detail', 'inq-new-inquiry', 'inq-new-remarks']
+
+
+@callback(
+    Output('inq-new-modal', 'is_open'),
+    *[Output(i, 'value', allow_duplicate=True) for i in NEW_FIELDS],
+    Output('inq-new-source', 'value'),
+    Output('inq-new-priority', 'value'),
+    Output('inq-new-assignee', 'value'),
+    Input('inq-new-open', 'n_clicks'),
+    Input('inq-new-cancel', 'n_clicks'),
+    Input('inq-new-x', 'n_clicks'),
+    State('session-admin-email', 'data'),
+    prevent_initial_call=True,
+)
+def toggle_new_inquiry(_o, _c, _x, s_email):
+    if not _clicked():
+        raise dash.exceptions.PreventUpdate
+    if ctx.triggered_id != 'inq-new-open':
+        return (False,) + (no_update,) * (len(NEW_FIELDS) + 3)
+    me = _me(s_email) or {}
+    # Assigned to the person typing it in, unless they choose someone else
+    return (True,) + ('',) * len(NEW_FIELDS) + ('Phone', 'Normal', str(me['id']) if me.get('id') else ANY)
+
+
+@callback(
+    Output('inq-new-modal', 'is_open', allow_duplicate=True),
+    Output('inq-active', 'data', allow_duplicate=True),
+    Output('inq-refresh', 'data', allow_duplicate=True),
+    Output('inq-nav-ids', 'data', allow_duplicate=True),
+    Output('inq-new-msg-modal', 'is_open'),
+    Output('inq-new-msg-body', 'children'),
+    Input('inq-new-save', 'n_clicks'),
+    State('inq-new-source', 'value'),
+    *[State(i, 'value') for i in NEW_FIELDS],
+    State('inq-new-priority', 'value'),
+    State('inq-new-assignee', 'value'),
+    State('inq-refresh', 'data'),
+    State('session-admin-name', 'data'),
+    State('session-admin-email', 'data'),
+    running=[(Output('inq-new-save', 'disabled'), True, False),
+             (Output('inq-new-save-label', 'children'), "Saving…", "Save inquiry")],
+    prevent_initial_call=True,
+)
+def save_new_inquiry(n, source, customer, person, dept, phone, email, address, detail, inquiry, remarks, priority,
+                     assignee, refresh, s_name, s_email):
+    if not n:
+        raise dash.exceptions.PreventUpdate
+    clean = lambda v: ' '.join(str(v or '').split()) or None
+    customer, person, dept, phone, email, address, detail = map(clean, (customer, person, dept, phone, email, address, detail))
+    inquiry, remarks = (inquiry or '').strip() or None, (remarks or '').strip() or None
+    problems = []
+    if source not in OFFLINE_SOURCES:
+        problems.append(("Received by", "choose Phone, Email or Walk-in."))
+    if not customer:
+        problems.append(("Customer / hospital name", "is required."))
+    if not inquiry:
+        problems.append(("What they need", "is required."))
+    if not phone and not email:
+        problems.append(("Contact no. or Email", "enter at least one, so Allura can get back to them."))
+    if email and not EMAIL_RE.match(email):
+        problems.append(("Email", "doesn't look like an email address."))
+    if problems:
+        return (no_update,) * 4 + (True, ui.problem_body("Please check the inquiry", problems,
+                                                       "Nothing was saved yet. Fix the following, then press Save inquiry:"))
+    me = _me(s_email) or {}
+    author = me.get('name') or s_name or 'Admin'
+    new = create_staff_inquiry(source, customer, address, person, dept, phone, email.lower() if email else None, inquiry,
+                               remarks, source_detail=detail, priority=priority,
+                               assigned_to=int(assignee) if _v(assignee) else None)
+    if not new:
+        return (no_update,) * 4 + (True, ui.problem_body("The inquiry couldn't be saved",
+                                                       intro="Check the connection and press Save inquiry again."))
+    how = {'Phone': "a phone call", 'Email': "an email", 'Walk-in': "a walk-in visit"}[source]
+    add_inquiry_message(new['id'], 'event', f"logged this inquiry from {how} ({new.get('reference_no')})",
+                        author=author, author_email=s_email)
+    if _v(assignee):
+        name = next((a['name'] for a in get_all_accounts() if str(a['id']) == str(assignee)), None)
+        if name:
+            add_inquiry_message(new['id'], 'event', f"assigned this to {name}", author=author, author_email=s_email)
+    done = html.Div([
+        html.Div("✓", className="done-tick"),
+        html.H4("Inquiry saved", className="fw-bold mb-2"),
+        html.P(["Reference number ", html.B(new.get('reference_no') or '—'), ". It is open now: assign it, reply or "
+                "make a quotation as for any website inquiry."], className="mb-0"),
+    ], className="inquiry-done text-center")
+    return False, new['id'], (refresh or 0) + 1, None, True, done
+
+
+ui.register_message_close('inq-new')
 
 
 # ---------------------------------------------------------------------

@@ -193,11 +193,18 @@ INQUIRY_STATUSES = ['New', 'Urgent', 'In Progress', 'Resolved']
 INQUIRY_PRIORITIES = ['High', 'Normal', 'Low']
 # Which website form the inquiry came from
 SOURCE_PRODUCT, SOURCE_SERVICE, SOURCE_CONTACT = 'Product Page', 'Service Page', 'Contact Us'
-INQUIRY_SOURCES = [SOURCE_PRODUCT, SOURCE_SERVICE, SOURCE_CONTACT]
+WEB_SOURCES = [SOURCE_PRODUCT, SOURCE_SERVICE, SOURCE_CONTACT]
+# R4-08: inquiries that reached Allura outside the website, typed in by staff with Admin › Inquiries › New inquiry
+SOURCE_PHONE, SOURCE_EMAIL, SOURCE_WALKIN = 'Phone', 'Email', 'Walk-in'
+OFFLINE_SOURCES = [SOURCE_PHONE, SOURCE_EMAIL, SOURCE_WALKIN]
+INQUIRY_SOURCES = WEB_SOURCES + OFFLINE_SOURCES
 SOURCE_DESCRIPTIONS = {
     SOURCE_PRODUCT: "“Contact Sales” on a product page",
     SOURCE_SERVICE: "Service inquiry form on the Services page",
     SOURCE_CONTACT: "Inquiry form on the Contact Us page",
+    SOURCE_PHONE: "Phone call, logged by staff",
+    SOURCE_EMAIL: "Email to Allura, logged by staff",
+    SOURCE_WALKIN: "Walk-in visit, logged by staff",
 }
 INQUIRY_LABELS = ['Quotation Sent', 'Follow-up', 'Site Visit', 'Demo Request',
                   'Service Contract', 'Warranty', 'Government / Bidding']
@@ -216,7 +223,7 @@ def create_inquiry(customer_name, address, contact_person, department, phone, em
     The same inquiry sent again within DUPLICATE_WINDOW_MINUTES (e.g. the Submit button pressed twice
     while the page was still working) is not saved twice: the first one is returned instead (UAT D-01).
     """
-    source = source if source in INQUIRY_SOURCES else SOURCE_CONTACT
+    source = source if source in WEB_SOURCES else SOURCE_CONTACT
     existing = _run(f"""
         SELECT id, reference_no FROM inquiries
         WHERE LOWER(COALESCE(email, '')) = LOWER(%s)
@@ -348,6 +355,30 @@ def search_inquiries(folder='inbox', search=None, source=None, priority=None, as
     return _run(sql, params)
 
 
+def create_staff_inquiry(source, customer_name, address, contact_person, department, phone, email, machine_inquiry,
+                         remarks, source_detail=None, priority='Normal', assigned_to=None):
+    """R4-08: an inquiry received by phone, email or walk-in, typed in by staff (Admin › Inquiries › New inquiry).
+    It is the same kind of record as a website inquiry, so it gets its ALR reference number from the same database
+    trigger and can be assigned, replied to and quoted the same way. It starts as read (staff typed it in).
+    Returns {'id', 'reference_no'} or None."""
+    if source not in OFFLINE_SOURCES:
+        return None
+    return _run("""
+        INSERT INTO inquiries (customer_name, address, contact_person, department, phone, email,
+                               machine_inquiry, remarks, status, source, source_detail, priority, is_read, assigned_to)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'New', %s, %s, %s, TRUE, %s)
+        RETURNING id, reference_no;
+    """, [customer_name, address, contact_person, department, phone, email, machine_inquiry, remarks,
+          source, source_detail, priority if priority in INQUIRY_PRIORITIES else 'Normal', assigned_to],
+        fetch='one', commit=True)
+
+
+# One count per channel folder (website forms and, R4-08, phone / email / walk-in); the names are fixed in this file
+_SOURCE_COUNTS = "\n            ".join(
+    f"""COUNT(*) FILTER (WHERE {_NOT_ARCHIVED} AND COALESCE(i.source, 'Contact Us') = '{s}') AS "source:{s}","""
+    for s in INQUIRY_SOURCES)
+
+
 def get_inquiry_folder_counts(me_id=None):
     row = _run(f"""
         SELECT
@@ -359,9 +390,7 @@ def get_inquiry_folder_counts(me_id=None):
             COUNT(*) FILTER (WHERE {_NOT_ARCHIVED} AND i.status = 'Urgent') AS "Urgent",
             COUNT(*) FILTER (WHERE {_NOT_ARCHIVED} AND i.status = 'In Progress') AS "In Progress",
             COUNT(*) FILTER (WHERE {_NOT_ARCHIVED} AND i.status = 'Resolved') AS "Resolved",
-            COUNT(*) FILTER (WHERE {_NOT_ARCHIVED} AND COALESCE(i.source, 'Contact Us') = 'Product Page') AS "source:Product Page",
-            COUNT(*) FILTER (WHERE {_NOT_ARCHIVED} AND COALESCE(i.source, 'Contact Us') = 'Service Page') AS "source:Service Page",
-            COUNT(*) FILTER (WHERE {_NOT_ARCHIVED} AND COALESCE(i.source, 'Contact Us') = 'Contact Us') AS "source:Contact Us",
+            {_SOURCE_COUNTS}
             COUNT(*) FILTER (WHERE COALESCE(i.is_archived, FALSE)) AS archived,
             COUNT(*) FILTER (WHERE i.created_at >= {SQL_PH_TODAY_START}) AS today
         FROM inquiries i;

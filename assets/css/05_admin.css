@@ -804,3 +804,7 @@ body:has(.signin-page) .allubot-panel { display: none; }
 #inq-ctl-status[data-status="Urgent"] { border-left-color: var(--st-urgent); }
 #inq-ctl-status[data-status="In Progress"] { border-left-color: var(--st-progress); }
 #inq-ctl-status[data-status="Resolved"] { border-left-color: var(--st-resolved); }
+/* R4-08: channels for inquiries typed in by staff (phone, email, walk-in) */
+.dot-phone { background: #6d3fa0; } .dot-email { background: #0f766e; } .dot-walkin { background: #9a3412; }
+.inq-new-source .form-check { margin-right: 18px; }
+.a-label .req { color: var(--st-urgent); }
