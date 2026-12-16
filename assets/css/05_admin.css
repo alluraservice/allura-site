@@ -795,3 +795,6 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .mail-row .chip { flex: none; margin-top: 2px; }
 .mail-err { color: #9a3412; }
 @media (max-width: 600px) { .nw-details { grid-template-columns: 1fr; } }
+
+/* R4-06: Inquiries reply box, about 10 lines, grows with the text (assets/js/auto_grow.js) */
+.reply-box { min-height: 220px; resize: vertical; line-height: 1.5; transition: height .08s ease-out; }

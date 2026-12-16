@@ -364,7 +364,9 @@ def layout():
                             ui.labeled("Template", _select('inq-template', [{'label': v[0], 'value': k} for k, v in TEMPLATES.items()],
                                              'Insert template…', cls="a-input"), for_id='inq-template', cls="fit-200"),
                         ], className="composer-row mb-2"),
-                        dbc.Textarea(id='inq-reply-body', className="a-input", style={'height': '110px'},
+                        # R4-06: larger box (about 10 lines) that grows with the text, up to 60% of the screen
+                        dbc.Textarea(id='inq-reply-body', className="a-input auto-grow reply-box",
+                                     style={'height': '220px', 'minHeight': '220px'},
                                      placeholder="Write your reply to the client. It is emailed from Allura (with the reference "
                                                  "number) and saved to this thread."),
                         html.Div([
@@ -387,7 +389,8 @@ def layout():
         dcc.Store(id='inq-refresh', data=0),
         dcc.Store(id='inq-visible-ids', data=[]),
         dcc.Store(id='inq-nav-ids', data=None),
-        dcc.Store(id='inq-anim-done'),   # the list's order when an inquiry was opened (Previous / Next)
+        dcc.Store(id='inq-anim-done'),
+        dcc.Store(id='inq-grow-done'),           # R4-06: output for the browser-only reply-box callback   # the list's order when an inquiry was opened (Previous / Next)
         dcc.Store(id='inq-print-doc', data=None),
         dcc.Download(id='inq-download'),
         # Hidden frame the printable document is loaded into (see the clientside callback at the bottom)
@@ -1362,6 +1365,21 @@ def build_print_doc(n, kind, include, to_block, doc_day, subject, salutation, in
     add_inquiry_message(active_id, 'event', f"printed a quotation · {label}: PHP {print_docs.money(total)}",
                         author=author, author_email=s_email)
     return {'html': page, 'title': title, 'n': nonce}, no_update, no_update, False, (refresh or 0) + 1
+
+
+# R4-06: the reply box grows with its text, also when the text is put in by "Insert template" or cleared after Send.
+clientside_callback(
+    """
+    function(_value) {
+        var el = document.getElementById('inq-reply-body');
+        if (el && window.alluraAutoGrow) { setTimeout(function () { window.alluraAutoGrow(el); }, 0); }
+        return window.dash_clientside.no_update;
+    }
+    """,
+    Output('inq-grow-done', 'data'),
+    Input('inq-reply-body', 'value'),
+    prevent_initial_call=True,
+)
 
 
 # Loads the document into the hidden frame, waits for the font and logo, then opens the print dialog.
