@@ -4,7 +4,8 @@
 #   BACKUP_PASSPHRASE    – a long passphrase, kept in Allura's password manager (needed to restore)
 # The backup is encrypted before upload because this repository is public. It is kept for 90 days under
 # Actions › Database backup › the run › Artifacts. Download it to 06 Codes › Database Backups as well.
-# Restore:  gpg -d allura_db_YYYY-MM-DD.dump.gpg > allura_db.dump  then  pg_restore -d <database> allura_db.dump
+# Restore:  gpg -d allura_db_YYYY-MM-DD.dump.gpg > allura_db.dump, then (Render adds "pg_attver" lines other servers reject)
+#   pg_restore --no-owner --no-acl -f - allura_db.dump | grep -v "SET (pg_attver=" | psql -v ON_ERROR_STOP=1 -d <database>
 name: Database backup
 
 on:
@@ -31,7 +32,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-common
           yes "" | sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh > /dev/null
-          sudo apt-get install -y -qq postgresql-client-16
+          # The client must be the same major version as the live server or newer (Render runs PostgreSQL 18,
+          # Dec 2026; pg_dump 16 aborts on a newer server). Change the number if Render upgrades the database.
+          sudo apt-get install -y -qq postgresql-client-18
       - name: Dump and encrypt
         env:
           DB: ${{ secrets.ALLURA_DATABASE_URL }}
