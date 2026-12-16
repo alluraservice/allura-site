@@ -700,6 +700,52 @@ ONE_TIME_UPDATES.append(("2026_12_17_guides_round4",
                          _guide_refresh(list(_GUIDE_OLD_VERSIONS), "Round 4 guide update (R4-17)")))
 
 
+# ---------------------------------------------------------------------
+# Dec 17 (developer's request): a first News post, about Allura's official Facebook and LinkedIn pages (purposes as
+# in the Social Media Plan guide). Added as a DRAFT: following SOP-16, someone with "Can manage news" reads it and
+# publishes it in Admin › News (Edit › Status: Published). Added once; if it is deleted it does not come back.
+# The page addresses are the official ones (also in Website Content › Settings).
+# ---------------------------------------------------------------------
+_SOCIAL_NEWS_BODY = """You can now follow us on two official pages, each with its own purpose: our **Facebook page** and our **LinkedIn company page**. Follow either one (or both) to keep up with our work, our news and our team.
+
+## Facebook: our work across the region
+
+Our Facebook page is our main hub for hospitals, clinics, LGU partners and the local technical community. Follow it for:
+
+* Installations, repairs and deliveries, shortly after they are done
+* Company news, events and conventions
+* Job openings at Allura
+
+[Visit our Facebook page](https://www.facebook.com/profile.php?id=61589813960476)
+
+## LinkedIn: our company profile
+
+Our LinkedIn page is our corporate profile for healthcare leaders, biomedical engineers and industry partners. Follow it for:
+
+* Company milestones and partnerships
+* Projects and technical updates
+* Career opportunities
+
+[Follow us on LinkedIn](https://www.linkedin.com/company/allura-enterprise/)
+
+## Why we are on social media
+
+We want clients and partners to see the work our team does every day, to hear our news first, and to find and reach us easily.
+
+## Official pages only
+
+These are Allura Enterprise's only official social media pages; they are also linked at the bottom of every page of this website. For quotations and service requests, please use [Contact Us](/contact-us) or the inquiry forms on this website, so your request gets a reference number and reaches the right person.
+"""
+
+ONE_TIME_UPDATES.append(("2026_12_17_news_social_media", f"""
+INSERT INTO news_articles (slug, title, category, summary, body, publish_date, status, created_by, updated_by)
+VALUES ('allura-on-facebook-and-linkedin', 'Follow Allura Enterprise on Facebook and LinkedIn', 'Announcement',
+        'Allura Enterprise now has official Facebook and LinkedIn pages. Here is what you will find on each.',
+        '{_SOCIAL_NEWS_BODY.replace("'", "''")}', (NOW() AT TIME ZONE 'Asia/Manila')::date, 'draft', 'system', 'system')
+ON CONFLICT (slug) DO NOTHING;
+"""))
+
+
 def _apply_one_time_updates(db):
     cur = db.cursor()
     cur.execute("""CREATE TABLE IF NOT EXISTS schema_migrations (
