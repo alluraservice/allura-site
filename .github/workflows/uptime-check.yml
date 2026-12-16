@@ -1,7 +1,14 @@
-# Uptime check (tracker item C-02)
-# Every 10 minutes GitHub opens the live website. If it does not answer within about 3 minutes
-# (allowing for the free plan waking up), the run fails and GitHub emails the repository admins
-# (Settings › Notifications › Actions: "Send notifications for failed workflows only").
+# Uptime check (tracker item C-02, tightened Dec 16 – B4)
+# GitHub opens the live website (Home, Contact Us and the admin sign-in page). Each page must answer 200 within
+# 20 seconds; one quick retry is allowed for a network blip. Since Dec 2026 the site no longer sleeps (it answers in
+# under a second after 20 idle minutes), so a slow or failed answer is a real problem. On the FIRST failed run:
+#   1. the run fails, and GitHub emails the repository admins (Settings › Notifications › Actions:
+#      "Send notifications for failed workflows only"), and
+#   2. an issue "Website down" is opened in this repository (one at a time), so everyone watching it is alerted.
+#      Close the issue when the site is back and the incident is written up (SOP-11 E, docs/evidence/dec16/incident_log.md).
+# IMPORTANT: GitHub runs scheduled workflows "best effort". In Nov–Dec 2026 this check asked for every 10 minutes
+# but actually ran only 1–4 times a day (see docs/evidence/dec16/uptime_history.csv). It is a back-up check, not a
+# minute-by-minute monitor; use an outside monitor (e.g. UptimeRobot, free, every 5 minutes) for that.
 # Note: GitHub pauses scheduled workflows in a repository with no activity for 60 days; re-enable under Actions.
 name: Uptime check
 
@@ -10,25 +17,44 @@ on:
     - cron: "*/10 * * * *"
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 3
     steps:
       - name: Open the website and the admin sign-in page
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://alluraenterpriseph.com' }}
         run: |
-          for path in /home /contact_us; do
+          for path in /home /contact_us /admin/login; do
             ok=0
-            for attempt in 1 2 3 4 5 6; do
-              code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$SITE_URL$path" || echo 000)
-              echo "$(date -u +%H:%M:%S) $path -> $code (attempt $attempt)"
+            for attempt in 1 2; do
+              res=$(curl -s -o /dev/null -w "%{http_code} %{time_total}" --max-time 20 "$SITE_URL$path" || echo "000 20")
+              code=${res%% *}
+              echo "$(date -u +%H:%M:%S) $path -> $code in ${res##* } s (attempt $attempt)"
               if [ "$code" = "200" ]; then ok=1; break; fi
-              sleep 15
+              sleep 10
             done
             if [ "$ok" != "1" ]; then
-              echo "::error::$SITE_URL$path did not answer with 200. Follow SOP-11 E (website down)."
+              echo "::error::$SITE_URL$path did not answer with 200 within 20 seconds. Follow SOP-11 E (website down)."
               exit 1
             fi
           done
+
+      - name: Alert – open a "Website down" issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "Website down in:title" --json number --jq 'length')
+          if [ "$open" = "0" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Website down – $(date -u '+%Y-%m-%d %H:%M') UTC" \
+              --body "The uptime check failed: $RUN_URL. Follow SOP-11 E, then close this issue when the site is back."
+          else
+            echo "A 'Website down' issue is already open; not opening another."
+          fi
