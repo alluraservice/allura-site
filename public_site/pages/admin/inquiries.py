@@ -50,7 +50,10 @@ from database.db_handler import (INQUIRY_LABELS, INQUIRY_PRIORITIES, INQUIRY_SOU
                                  update_inquiry_fields)
 from database.db_handler import EMAIL_KINDS, email_history, get_inquiry_message, mark_reply_sent
 from database.db_handler import OFFLINE_SOURCES, create_staff_inquiry
+from database.db_handler import (add_inquiry_attachment, attach_to_message, delete_pending_attachment,
+                                 get_inquiry_attachment_data, get_inquiry_attachments)
 from utils.mailer import NOT_SET_UP, send_inquiry_reply
+from utils.media import release_memory
 from utils.site_content import fill
 
 dash.register_page(__name__, path='/admin/inquiries')
@@ -71,6 +74,19 @@ CHANNEL_NAMES = {'Product Page': "From the Product Page", 'Service Page': "From 
                  'Contact Us': "From Contact Us", 'Phone': "By phone", 'Email': "By email", 'Walk-in': "Walk-in"}
 FOLDER_TITLES.update({f'source:{s}': CHANNEL_NAMES.get(s, s) for s in INQUIRY_SOURCES})
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+# R4-09: files that can go with a reply. The first bytes of each file are checked too, so a renamed file is refused.
+ATTACH_TYPES = {
+    '.pdf': ('application/pdf', (b'%PDF',)),
+    '.png': ('image/png', (b'\x89PNG',)),
+    '.jpg': ('image/jpeg', (b'\xff\xd8',)), '.jpeg': ('image/jpeg', (b'\xff\xd8',)),
+    '.gif': ('image/gif', (b'GIF8',)),
+    '.webp': ('image/webp', (b'RIFF',)),
+    '.docx': ('application/vnd.openxmlformats-officedocument.wordprocessingml.document', (b'PK',)),
+    '.xlsx': ('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', (b'PK',)),
+}
+ATTACH_MAX_TOTAL = 10 * 1048576          # 10 MB for all files of one reply
+ATTACH_UPLOAD_MAX = 11 * 1048576         # the browser refuses a single file above this before uploading it
 
 # Signature and phone number come from Admin › Website Content › Site settings ({company}, {email}, {phone})
 SIGNATURE_TAIL = "{company}\n{email}  |  {phone}"
@@ -420,6 +436,15 @@ def layout():
                                      style={'height': '220px', 'minHeight': '220px'},
                                      placeholder="Write your reply to the client. It is emailed from Allura (with the reference "
                                                  "number) and saved to this thread."),
+                        # R4-09: files sent with the reply (kept with it in the history)
+                        html.Div([
+                            dcc.Upload(html.Span(ui.ic("Attach files", "upload"), className="a-btn a-btn-outline a-btn-sm"),
+                                       id='inq-attach-upload', multiple=True, max_size=ATTACH_UPLOAD_MAX,
+                                       accept=",".join(ATTACH_TYPES)),
+                            html.Span("PDF, pictures, Word (.docx) or Excel (.xlsx); up to 10 MB in total.",
+                                      className="handle-hint"),
+                        ], className="attach-row mt-2"),
+                        html.Div(id='inq-attach-list', className="attach-list"),
                         html.Div([
                             ui.labeled("After sending", _select('inq-reply-then', [{'label': 'Set to In Progress', 'value': 'In Progress'},
                                                                 {'label': 'Set to Resolved', 'value': 'Resolved'}],
@@ -456,6 +481,8 @@ def layout():
         _print_modal(),
         _new_inquiry_modal(accounts),
         ui.message_window('inq-new'),
+        ui.message_window('inq-att'),
+        dcc.Store(id='inq-attach-ids', data=[]),   # R4-09: files chosen for the next reply (ids only, never the files)
         dcc.Store(id='inq-retry-msg'),           # the reply to send again with Try again (D15-02)
         mail.sending_window('inq'),
         mail.result_window('inq'),
@@ -576,6 +603,20 @@ def _email_card(iq):
                                                     "No emails recorded for this inquiry yet."))
 
 
+def _size_text(n):
+    return f"{n / 1048576:.1f} MB" if (n or 0) >= 1048576 else f"{max(1, round((n or 0) / 1024))} KB"
+
+
+def _attachment_links(files):
+    """R4-09: the files sent with a reply, as links (open in a new tab; signed-in staff only)."""
+    if not files:
+        return None
+    return html.Div([html.A([ui.icon("file_text"), html.Span(f"{a['filename']} ({_size_text(a['size_bytes'])})")],
+                            href=f"/inquiry-files/{a['id']}/{a['filename']}", target="_blank", rel="noopener",
+                            className="attach-chip", title="Open the file that was sent")
+                     for a in files], className="attach-list mt-2")
+
+
 def _thread(iq, messages):
     items = [html.Div([
         html.Div([html.Span([html.B(iq.get('contact_person') or iq.get('customer_name')), f"  <{iq.get('email') or 'no email'}>"]),
@@ -585,6 +626,10 @@ def _thread(iq, messages):
                   html.Div(iq.get('remarks'), className="mc-body")]) if (iq.get('remarks') or '').strip() else None,
     ], className="message-card from-client")]
 
+    reply_ids = [m['id'] for m in messages if m['kind'] == 'reply']
+    files = {}
+    for a in get_inquiry_attachments(message_ids=reply_ids) if reply_ids else []:
+        files.setdefault(a['message_id'], []).append(a)
     for m in messages:
         when = ui.fmt_date(m.get('created_at'), True)
         if m['kind'] == 'event':
@@ -600,6 +645,7 @@ def _thread(iq, messages):
                 html.Div([html.Span([html.B(m.get('author') or 'Allura'), f"  {status}"]), html.Span(when)], className="mc-head"),
                 html.Div(m.get('subject') or '', className="fw-bold mb-1", style={'fontSize': '.84rem'}) if m.get('subject') else None,
                 html.Div(m['body'], className="mc-body"),
+                _attachment_links(files.get(m['id'])),
             ], className="message-card reply" + ("" if m.get('sent_ok') else " failed")))
     return items
 
@@ -1135,7 +1181,9 @@ def apply_template(key, active_id, s_name, s_email):
     Output('inq-reply-then', 'value'),
     *mail.result_outputs('inq'),
     Output('inq-retry-msg', 'data'),
+    Output('inq-attach-ids', 'data', allow_duplicate=True),
     Input('inq-send', 'n_clicks'),
+    State('inq-attach-ids', 'data'),
     State('inq-reply-body', 'value'),
     State('inq-reply-subject', 'value'),
     State('inq-reply-then', 'value'),
@@ -1146,7 +1194,7 @@ def apply_template(key, active_id, s_name, s_email):
     running=mail.sending_state('inq', 'inq-send'),       # "Sending email…" window; Send disabled (no double send)
     prevent_initial_call=True,
 )
-def send_reply(_, body, subject, then_status, active_id, refresh, s_name, s_email):
+def send_reply(_, attach_ids, body, subject, then_status, active_id, refresh, s_name, s_email):
     if not _clicked():
         raise dash.exceptions.PreventUpdate
     iq = get_inquiry_detail(active_id) if active_id else None
@@ -1154,9 +1202,13 @@ def send_reply(_, body, subject, then_status, active_id, refresh, s_name, s_emai
         raise dash.exceptions.PreventUpdate
     quiet = (no_update,) * 6
     if not body or not body.strip():
-        return (ui.alert("Write a reply before sending.", 'warn'),) + quiet + (no_update,)
+        return (ui.alert("Write a reply before sending.", 'warn'),) + quiet + (no_update, no_update)
     if not iq.get('email'):
-        return (ui.alert("This inquiry has no email address to reply to.", 'err'),) + quiet + (no_update,)
+        return (ui.alert("This inquiry has no email address to reply to.", 'err'),) + quiet + (no_update, no_update)
+    # R4-09: the chosen files (only this inquiry's, not yet sent), with their contents for the email
+    files = [get_inquiry_attachment_data(a['id']) for a in get_inquiry_attachments(ids=attach_ids or [])
+             if a['inquiry_id'] == active_id and not a.get('message_id')]
+    files = [f for f in files if f]
 
     me = _me(s_email) or {}
     author = me.get('name') or s_name or 'Admin'
@@ -1166,9 +1218,14 @@ def send_reply(_, body, subject, then_status, active_id, refresh, s_name, s_emai
         subject = f"[{ref}] {subject}"     # the customer sees the reference number in the subject and the message
     ok, info = send_inquiry_reply(iq['email'], subject, body.strip(), agent_name=author, reply_to=me.get('email'),
                                   reference_no=ref, log={'kind': 'inquiry_reply', 'inquiry_id': active_id,
-                                                         'reference_no': ref, 'sent_by': author})
+                                                         'reference_no': ref, 'sent_by': author},
+                                  attachments=files)
     msg_id = add_inquiry_message(active_id, 'reply', body.strip(), author=author, author_email=s_email, subject=subject,
                                  sent_ok=ok)
+    if msg_id and files:
+        attach_to_message([f['id'] for f in files], msg_id, active_id)     # kept with the reply in the history
+    files = None
+    release_memory()
 
     then_status = _v(then_status)
     if then_status and then_status != iq.get('status'):
@@ -1182,11 +1239,12 @@ def send_reply(_, body, subject, then_status, active_id, refresh, s_name, s_emai
                          reference=iq.get('reference_no'))
     if ok:
         return (ui.alert(f"Reply sent to {iq['email']} and saved to the thread.", 'ok'), '', (refresh or 0) + 1, ANY) \
-            + window + (None,)
+            + window + (None, [])
     # The text stays in the box only until it is safely saved in the thread; it is cleared so it can't be sent twice
     why = "Website email is off on the current hosting plan." if NOT_SET_UP in (info or '') else info
     return (ui.alert(["Reply was saved to the thread but NOT emailed. ", html.Span(why)], 'err'), '' if msg_id else no_update,
-            (refresh or 0) + 1, ANY) + window + ({'message_id': msg_id, 'inquiry_id': active_id} if msg_id else None,)
+            (refresh or 0) + 1, ANY) + window + ({'message_id': msg_id, 'inquiry_id': active_id} if msg_id else None,
+                                                 [] if msg_id else no_update)
 
 
 @callback(
@@ -1213,11 +1271,15 @@ def retry_reply(n, target, refresh, s_name, s_email):
         raise dash.exceptions.PreventUpdate
     me = _me(s_email) or {}
     author = me.get('name') or s_name or 'Admin'
+    files = [get_inquiry_attachment_data(a['id']) for a in get_inquiry_attachments(message_ids=[m['id']])]  # R4-09
     ok, info = send_inquiry_reply(iq['email'], m.get('subject') or "Re: Your inquiry with Allura Enterprise", m['body'],
                                   agent_name=m.get('author') or author, reply_to=me.get('email'),
                                   reference_no=iq.get('reference_no'),
                                   log={'kind': 'inquiry_reply', 'inquiry_id': iq['id'],
-                                       'reference_no': iq.get('reference_no'), 'sent_by': author})
+                                       'reference_no': iq.get('reference_no'), 'sent_by': author},
+                                  attachments=[f for f in files if f])
+    files = None
+    release_memory()
     if ok:
         mark_reply_sent(m['id'])
         add_inquiry_message(iq['id'], 'event', "sent the saved reply by email (Try again)", author=author,
@@ -1499,6 +1561,109 @@ clientside_callback(
     Input('inq-print-doc', 'data'),
     prevent_initial_call=True,
 )
+
+
+# ---------------------------------------------------------------------
+# R4-09: files attached to a reply
+# ---------------------------------------------------------------------
+def _attach_list(ids):
+    files = get_inquiry_attachments(ids=ids or [])
+    if not files:
+        return None
+    total = sum(a['size_bytes'] for a in files)
+    chips = [html.Span([ui.icon("file_text"), html.Span(f"{a['filename']} ({_size_text(a['size_bytes'])})"),
+                        html.Button(ui.icon("close"), id={'type': 'inq-attach-remove', 'index': a['id']}, n_clicks=0,
+                                    className="attach-x", **ui.named(f"Remove {a['filename']}"))],
+                       className="attach-chip") for a in files]
+    return [*chips, html.Span(f"{len(files)} file{'s' if len(files) != 1 else ''}, {_size_text(total)} of 10 MB",
+                              className="handle-hint")]
+
+
+@callback(
+    Output('inq-attach-ids', 'data', allow_duplicate=True),
+    Output('inq-attach-upload', 'contents'),
+    Output('inq-att-msg-modal', 'is_open'),
+    Output('inq-att-msg-body', 'children'),
+    Input('inq-attach-upload', 'contents'),
+    State('inq-attach-upload', 'filename'),
+    State('inq-attach-ids', 'data'),
+    State('inq-active', 'data'),
+    State('session-admin-name', 'data'),
+    prevent_initial_call=True,
+)
+def receive_attachments(contents, names, ids, active_id, s_name):
+    """Checks each chosen file (type, real contents, 10 MB in total) and keeps the good ones for the reply."""
+    import base64
+    if not contents or not active_id:
+        raise dash.exceptions.PreventUpdate
+    ids = list(ids or [])
+    total = sum(a['size_bytes'] for a in get_inquiry_attachments(ids=ids))
+    problems = []
+    for content, name in zip(contents, names or []):
+        name = (name or 'file').strip()
+        ext = ('.' + name.rsplit('.', 1)[-1].lower()) if '.' in name else ''
+        kind = ATTACH_TYPES.get(ext)
+        if not kind:
+            problems.append((name, "this kind of file can't be attached. Use PDF, a picture (JPG, PNG), Word (.docx) "
+                                   "or Excel (.xlsx)."))
+            continue
+        try:
+            data = base64.b64decode(content.split(',', 1)[1])
+        except Exception:
+            problems.append((name, "the file couldn't be read."))
+            continue
+        if not data.startswith(kind[1]) or (ext == '.webp' and data[8:12] != b'WEBP'):
+            problems.append((name, f"the file is not a real {ext[1:].upper()} file."))
+            continue
+        if total + len(data) > ATTACH_MAX_TOTAL:
+            problems.append((name, f"it would bring the files to {_size_text(total + len(data))}; one reply can carry "
+                                   "10 MB in total. Send it in a second reply, or share a link instead."))
+            continue
+        new_id = add_inquiry_attachment(active_id, name, kind[0], data, created_by=s_name)
+        if new_id:
+            ids.append(new_id)
+            total += len(data)
+        else:
+            problems.append((name, "it couldn't be saved. Try again."))
+        data = None
+    release_memory()
+    window = (True, ui.problem_body("Some files weren't attached", problems,
+                                    "The other files are attached. Fix these, then attach them again:")) if problems \
+        else (no_update, no_update)
+    return (ids, None) + window
+
+
+@callback(
+    Output('inq-attach-ids', 'data', allow_duplicate=True),
+    Input({'type': 'inq-attach-remove', 'index': ALL}, 'n_clicks'),
+    State('inq-attach-ids', 'data'),
+    State('inq-active', 'data'),
+    prevent_initial_call=True,
+)
+def remove_attachment(_, ids, active_id):
+    if not _clicked():
+        raise dash.exceptions.PreventUpdate
+    att = ctx.triggered_id['index']
+    delete_pending_attachment(att, active_id)
+    return [i for i in (ids or []) if i != att]
+
+
+@callback(Output('inq-attach-list', 'children'), Input('inq-attach-ids', 'data'))
+def show_attachments(ids):
+    return _attach_list(ids)
+
+
+@callback(
+    Output('inq-attach-ids', 'data', allow_duplicate=True),
+    Input('inq-active', 'data'),
+    prevent_initial_call=True,
+)
+def clear_attachments_on_switch(_):
+    """Files chosen for one inquiry never go with another inquiry's reply."""
+    return []
+
+
+ui.register_message_close('inq-att')
 
 
 # ---------------------------------------------------------------------

@@ -124,6 +124,24 @@ def register_media_routes(server):
         resp.headers['X-Content-Type-Options'] = 'nosniff'
         return resp
 
+    @server.route('/inquiry-files/<int:att_id>/<path:name>')
+    def serve_inquiry_attachment(att_id, name):
+        """R4-09: a file attached to an inquiry reply. Only signed-in admins can open it (it is a customer record)."""
+        from database.db_handler import get_inquiry_attachment_data
+        from utils.auth import current_email
+        if not current_email():
+            abort(404)
+        f = get_inquiry_attachment_data(att_id)
+        if not f:
+            abort(404)
+        resp = Response(bytes(f['data']), mimetype=f['mime_type'] or 'application/octet-stream')
+        safe = re.sub(r'[^A-Za-z0-9._ -]', '_', f['filename'] or 'attachment')
+        inline = (f['mime_type'] or '').startswith(('image/', 'application/pdf'))
+        resp.headers['Content-Disposition'] = f'{"inline" if inline else "attachment"}; filename="{safe}"'
+        resp.headers['Cache-Control'] = 'private, no-store'
+        resp.headers['X-Content-Type-Options'] = 'nosniff'
+        return resp
+
     @server.route('/media/<int:image_id>')
     def serve_uploaded_image(image_id):
         etag = f'"img-{image_id}"'

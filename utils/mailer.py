@@ -121,12 +121,13 @@ def text_to_html(text):
 NOT_SET_UP = "Email is not set up on this server yet"
 
 
-def send_email(to, subject, text_body, html_body=None, reply_to=None, log=None):
+def send_email(to, subject, text_body, html_body=None, reply_to=None, log=None, attachments=None):
     """Sends one email. Returns (ok: bool, message: str). Never raises.
     log: what the email is about, recorded with the result in the email_log table (D15-02, Dec 16), e.g.
     {'kind': 'inquiry_reply', 'inquiry_id': 5, 'reference_no': 'AE-…', 'sent_by': 'Ana'} or
-    {'kind': 'password_reset', 'account_id': 3}. Shown in the inquiry's and the account's history."""
-    ok, message = _send(to, subject, text_body, html_body, reply_to)
+    {'kind': 'password_reset', 'account_id': 3}. Shown in the inquiry's and the account's history.
+    attachments (R4-09): [{'filename', 'mime_type', 'data'}, ...] sent as files with the email."""
+    ok, message = _send(to, subject, text_body, html_body, reply_to, attachments)
     if log:
         try:
             from database.db_handler import log_email
@@ -138,7 +139,7 @@ def send_email(to, subject, text_body, html_body=None, reply_to=None, log=None):
     return ok, message
 
 
-def _send(to, subject, text_body, html_body=None, reply_to=None):
+def _send(to, subject, text_body, html_body=None, reply_to=None, attachments=None):
     if not to:
         return False, "No recipient email address."
 
@@ -155,6 +156,10 @@ def _send(to, subject, text_body, html_body=None, reply_to=None):
     msg.set_content(text_body or "")
     if html_body:
         msg.add_alternative(html_body, subtype='html')
+    for a in attachments or []:                     # R4-09: files attached to an inquiry reply
+        maintype, _, subtype = (a.get('mime_type') or 'application/octet-stream').partition('/')
+        msg.add_attachment(bytes(a['data']), maintype=maintype, subtype=subtype or 'octet-stream',
+                           filename=a.get('filename') or 'attachment')
 
     if not is_configured():
         path = _save_to_outbox(msg, to)
@@ -344,12 +349,15 @@ def send_new_inquiry_notice(reference_no, source, source_detail, customer, perso
                       reply_to=email or None, log=log)
 
 
-def send_inquiry_reply(to, subject, reply_text, agent_name=None, reply_to=None, reference_no=None, log=None):
-    """reply_to = the agent's Allura email, so when the client hits Reply it reaches the team."""
+def send_inquiry_reply(to, subject, reply_text, agent_name=None, reply_to=None, reference_no=None, log=None,
+                       attachments=None):
+    """reply_to = the agent's Allura email, so when the client hits Reply it reaches the team.
+    attachments (R4-09): files chosen in the reply box, sent with the email."""
     if reference_no and reference_no not in (subject or ''):
         subject = f"[{reference_no}] {subject}"
     body = (_ref_box(reference_no) if reference_no else "") + f"<div>{text_to_html(reply_text)}</div>"
     text = (f"Reference no.: {reference_no}\n\n" if reference_no else "") + (reply_text or "")
     return send_email(to, subject, text, _branded_html(subject, body,
                       f"Reply from {agent_name or 'Allura Enterprise'} regarding your inquiry"
-                      + (f" {reference_no}." if reference_no else ".")), reply_to=reply_to, log=log)
+                      + (f" {reference_no}." if reference_no else ".")), reply_to=reply_to, log=log,
+                      attachments=attachments)

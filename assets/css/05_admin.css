@@ -808,3 +808,14 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .dot-phone { background: #6d3fa0; } .dot-email { background: #0f766e; } .dot-walkin { background: #9a3412; }
 .inq-new-source .form-check { margin-right: 18px; }
 .a-label .req { color: var(--st-urgent); }
+/* R4-09: files attached to a reply (chosen ones in the reply box; sent ones in the conversation) */
+.attach-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.attach-list { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.attach-list:empty { display: none; }
+.attach-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 6px 4px 10px; border: 1px solid var(--a-line);
+               border-radius: 999px; background: #fff; font-size: .8rem; color: var(--dark-green); text-decoration: none; }
+.attach-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
+.attach-chip .btn-i { width: 15px; height: 15px; }
+a.attach-chip:hover { background: var(--a-select); }
+.attach-x { border: 0; background: transparent; padding: 2px; border-radius: 50%; line-height: 0; color: var(--a-muted); }
+.attach-x:hover { background: #f3d7d4; color: var(--st-urgent); }

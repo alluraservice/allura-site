@@ -364,6 +364,27 @@ ADMIN_SCHEMA_STEPS = [
     """
     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS job_title VARCHAR(80);
     """,
+    # ---------- R4-09 (Dec 16 Round 4 UAT): files attached to email replies (PDF, pictures, Word, Excel; 10 MB in
+    # total per reply). Kept with the reply (message_id) so the inquiry's history shows what was sent. A file chosen
+    # but never sent (message_id empty) is removed a day later, on the next app start. Its own table, so the
+    # datasheet clean-up (uploaded_files) never touches it. ----------
+    """
+    CREATE TABLE IF NOT EXISTS inquiry_attachments (
+        id          SERIAL PRIMARY KEY,
+        inquiry_id  INTEGER NOT NULL,
+        message_id  INTEGER,
+        filename    TEXT NOT NULL,
+        mime_type   TEXT NOT NULL,
+        size_bytes  INTEGER NOT NULL,
+        data        BYTEA NOT NULL,
+        source      VARCHAR(20) NOT NULL DEFAULT 'upload',     -- 'upload' or 'quotation'
+        created_at  TIMESTAMP DEFAULT NOW(),
+        created_by  TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_inquiry_attachments_inquiry ON inquiry_attachments(inquiry_id);
+    CREATE INDEX IF NOT EXISTS idx_inquiry_attachments_message ON inquiry_attachments(message_id);
+    DELETE FROM inquiry_attachments WHERE message_id IS NULL AND created_at < NOW() - INTERVAL '1 day';
+    """,
 ]
 
 

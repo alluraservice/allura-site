@@ -471,6 +471,48 @@ def get_inquiry_message(message_id):
                 [message_id], fetch='one')
 
 
+# R4-09: files attached to email replies
+ATTACHMENT_COLS = "id, inquiry_id, message_id, filename, mime_type, size_bytes, source, created_at, created_by"
+
+
+def add_inquiry_attachment(inquiry_id, filename, mime_type, data, created_by=None, source='upload'):
+    """Saves a file chosen for a reply (not sent yet). Returns its id or None."""
+    import psycopg2
+    return _run("""INSERT INTO inquiry_attachments (inquiry_id, filename, mime_type, size_bytes, data, source, created_by)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id;""",
+                [inquiry_id, filename, mime_type, len(data), psycopg2.Binary(data), source, created_by],
+                fetch='scalar', commit=True)
+
+
+def get_inquiry_attachments(ids=None, message_ids=None):
+    """File details (no contents) for the given attachment ids, or for the given replies."""
+    if ids:
+        return _run(f"SELECT {ATTACHMENT_COLS} FROM inquiry_attachments WHERE id = ANY(%s) ORDER BY id;", [list(ids)]) or []
+    if message_ids:
+        return _run(f"SELECT {ATTACHMENT_COLS} FROM inquiry_attachments WHERE message_id = ANY(%s) ORDER BY id;",
+                    [list(message_ids)]) or []
+    return []
+
+
+def get_inquiry_attachment_data(att_id):
+    return _run(f"SELECT {ATTACHMENT_COLS}, data FROM inquiry_attachments WHERE id = %s;", [att_id], fetch='one')
+
+
+def attach_to_message(ids, message_id, inquiry_id):
+    """Links the chosen files to the reply that was saved (only files of this inquiry that aren't linked yet)."""
+    if not ids:
+        return
+    _run("""UPDATE inquiry_attachments SET message_id = %s
+            WHERE id = ANY(%s) AND inquiry_id = %s AND message_id IS NULL;""",
+         [message_id, list(ids), inquiry_id], fetch='none', commit=True)
+
+
+def delete_pending_attachment(att_id, inquiry_id):
+    """Removes a chosen file before the reply is sent (a sent file stays in the history)."""
+    return _run("DELETE FROM inquiry_attachments WHERE id = %s AND inquiry_id = %s AND message_id IS NULL;",
+                [att_id, inquiry_id], fetch='none', commit=True)
+
+
 def mark_reply_sent(message_id):
     """A reply that failed to send and was sent with Try again (D15-02)."""
     inquiry_id = _run("UPDATE inquiry_messages SET sent_ok = TRUE WHERE id = %s RETURNING inquiry_id;",
