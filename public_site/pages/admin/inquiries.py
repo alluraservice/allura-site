@@ -390,7 +390,8 @@ def layout():
         dcc.Store(id='inq-visible-ids', data=[]),
         dcc.Store(id='inq-nav-ids', data=None),
         dcc.Store(id='inq-anim-done'),
-        dcc.Store(id='inq-grow-done'),           # R4-06: output for the browser-only reply-box callback   # the list's order when an inquiry was opened (Previous / Next)
+        dcc.Store(id='inq-grow-done'),           # R4-06 / R4-07: outputs for the two browser-only callbacks
+        dcc.Store(id='inq-status-done'),   # the list's order when an inquiry was opened (Previous / Next)
         dcc.Store(id='inq-print-doc', data=None),
         dcc.Download(id='inq-download'),
         # Hidden frame the printable document is loaded into (see the clientside callback at the bottom)
@@ -720,7 +721,9 @@ def render_reader(active_id, _refresh):
         html.H3(iq.get('customer_name') or '(no name)'),
         html.Div(contact_bits, className="sub"),
         html.Div([_pill(ui.ref_chip(iq.get('reference_no')), f"Reference number {iq.get('reference_no')}"),
-                  _pill(ui.status_chip(iq.get('status')), f"Status: {iq.get('status') or 'New'}"),
+                  # R4-07: "inq-status-pill" lets the browser recolour it the moment the status changes
+                  html.Span(ui.status_chip(iq.get('status')), className="ip-pill inq-status-pill",
+                            title=f"Status: {iq.get('status') or 'New'}"),
                   _pill(ui.source_chip(iq.get('source_v'), iq.get('source_detail')), f"Came from the {source_label}"),
                   _pill(html.Span(f"{iq.get('priority_v')} priority", className="chip plain"), f"{iq.get('priority_v')} priority")],
                  className="ip-pills"),
@@ -1378,6 +1381,36 @@ clientside_callback(
     """,
     Output('inq-grow-done', 'data'),
     Input('inq-reply-body', 'value'),
+    prevent_initial_call=True,
+)
+
+
+# R4-07 (Dec 16 Round 4 UAT): the status colour changes the moment a status is chosen. Before, the colour only changed
+# after the server had saved the status and redrawn the inquiry (two trips to the server), so on the live site the old
+# colour stayed for a while and looked stuck. Now the browser recolours at once: the Status pill in the Summary, the
+# inquiry's row in the list, and a coloured edge on the Status box itself. The server still saves and redraws as before.
+clientside_callback(
+    """
+    function(status, activeId) {
+        if (!status) { return window.dash_clientside.no_update; }
+        var cls = 'chip chip-' + status.toLowerCase().replace(/ /g, '-');
+        var box = document.getElementById('inq-ctl-status');
+        if (box) { box.setAttribute('data-status', status); }
+        document.querySelectorAll('#inq-reader-head .inq-status-pill .chip').forEach(function (c) {
+            c.className = cls; c.textContent = status;
+            var pill = c.closest('.inq-status-pill'); if (pill) { pill.title = 'Status: ' + status; }
+        });
+        if (activeId !== null && activeId !== undefined) {
+            var row = document.getElementById(JSON.stringify({index: activeId, type: 'inq-open'}));
+            var chip = row && row.querySelector('.inq-row-tags .chip');
+            if (chip) { chip.className = cls; chip.textContent = status; }
+        }
+        return window.dash_clientside.no_update;
+    }
+    """,
+    Output('inq-status-done', 'data'),
+    Input('inq-ctl-status', 'value'),
+    State('inq-active', 'data'),
     prevent_initial_call=True,
 )
 
