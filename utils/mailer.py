@@ -1,5 +1,5 @@
 """
-Outgoing email: admin invites, password emails, inquiry acknowledgements and replies.
+Outgoing email: admin invites, password emails, inquiry acknowledgements, replies and new-inquiry notices to Allura.
 
 Configure with environment variables, or put them in a `.env` file in the project root
 (see `.env.example`; that file is read automatically, no extra package needed):
@@ -10,6 +10,8 @@ Configure with environment variables, or put them in a `.env` file in the projec
     SMTP_FROM        optional, defaults to SMTP_USER
     SMTP_FROM_NAME   optional, defaults to "Allura Enterprise"
     SITE_URL         the public address of the website, used in links (e.g. https://allura.onrender.com)
+    INQUIRY_NOTIFY_TO optional: who gets the "new inquiry" notice (commas for several); defaults to the
+                     email in Website Content › Site settings (D16-07)
 
 If SMTP isn't configured, nothing is sent: the message is saved as an .eml file in /outbox
 so you can open it and see exactly what would have gone out, and the caller is told it was not sent.
@@ -301,6 +303,45 @@ def send_inquiry_acknowledgement(to, contact_name, reference_no, source, summary
             f"<div style='border-left:3px solid #d6e3c6;padding-left:12px;'>{text_to_html(summary)}</div>"
             f"<p style='margin-top:18px;'>Please mention the reference number if you call or email us about this request.</p>")
     return send_email(to, title, text, _branded_html(title, body, f"Inquiry received via {source}."), log=log)
+
+
+def inquiry_notice_recipients():
+    """Who hears about a new inquiry (D16-07): INQUIRY_NOTIFY_TO (one address, or several separated by commas),
+    otherwise the email address in Website Content › Site settings (info@alluraenterpriseph.com)."""
+    raw = os.environ.get('INQUIRY_NOTIFY_TO', '').strip()
+    if not raw:
+        try:
+            from utils.site_content import settings
+            raw = settings().get('email') or ''
+        except Exception:
+            raw = ''
+    return [a.strip() for a in raw.split(',') if a.strip()]
+
+
+def send_new_inquiry_notice(reference_no, source, source_detail, customer, person, phone, email, summary,
+                            admin_link=None, log=None):
+    """Tells the Allura team that a new inquiry came in from the website (D16-07). Replying to this email
+    goes straight to the client; the inquiry itself is handled in Admin › Inquiries (SOP-03)."""
+    to = inquiry_notice_recipients()
+    if not to:
+        return False, "No address to notify (set INQUIRY_NOTIFY_TO or the site email)."
+    where = source + (f" – {source_detail}" if source_detail else "")
+    title = f"New inquiry [{reference_no}] from {customer or person}"
+    rows = [("Reference no.", reference_no), ("Came from", where), ("Hospital / company", customer),
+            ("Contact person", person), ("Phone", phone), ("Email", email)]
+    text = "A new inquiry came in from the website.\n\n" + "\n".join(f"{k}: {v or '-'}" for k, v in rows) \
+        + f"\n\nMessage:\n{summary}\n\n" + (f"Open it in the admin site: {admin_link}\n" if admin_link else "") \
+        + "Handle it in Admin › Inquiries (SOP-03). Replying to this email writes to the client directly."
+    table = "".join(f"<tr><td style='padding:4px 12px 4px 0;color:#5b6b5b;'>{_html.escape(k)}</td>"
+                    f"<td style='padding:4px 0;'><b>{_html.escape(str(v or '-'))}</b></td></tr>" for k, v in rows)
+    body = (f"<p>A new inquiry came in from the website.</p><table style='font-size:14px;'>{table}</table>"
+            f"<p style='color:#5b6b5b;font-size:13px;margin:16px 0 4px;'>Message</p>"
+            f"<div style='border-left:3px solid #d6e3c6;padding-left:12px;'>{text_to_html(summary)}</div>"
+            + (_button('Open in Admin › Inquiries', admin_link) if admin_link else "")
+            + "<p style='color:#5b6b5b;font-size:13px;'>Handle it in Admin › Inquiries (SOP-03). "
+              "Replying to this email writes to the client directly.</p>")
+    return send_email(", ".join(to), title, text, _branded_html(title, body, "New inquiry notice for the Allura team."),
+                      reply_to=email or None, log=log)
 
 
 def send_inquiry_reply(to, subject, reply_text, agent_name=None, reply_to=None, reference_no=None, log=None):

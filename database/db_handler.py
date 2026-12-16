@@ -454,6 +454,7 @@ def mark_reply_sent(message_id):
 
 # ---------------------------------------------------------------- email record (D15-02, Dec 16)
 EMAIL_KINDS = {'inquiry_ack': "Inquiry received (to customer)", 'inquiry_reply': "Reply to customer",
+               'inquiry_notice': "New inquiry notice (to Allura)",
                'account_invite': "Account invite", 'account_credentials': "Temporary password",
                'password_reset': "Password reset link", 'password_changed': "Password changed notice"}
 

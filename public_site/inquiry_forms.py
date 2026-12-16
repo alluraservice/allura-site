@@ -15,7 +15,7 @@ import dash_bootstrap_components as dbc
 from dash import Input, Output, clientside_callback, html
 
 from database.db_handler import create_inquiry
-from utils.mailer import is_configured as email_is_configured, send_inquiry_acknowledgement
+from utils.mailer import is_configured as email_is_configured, send_inquiry_acknowledgement, send_new_inquiry_notice
 from utils.site_content import settings as site_settings
 from site_ui import ic   # button icons (C-19)
 
@@ -83,6 +83,11 @@ def submit_inquiry(source, customer, address, person, dept, phone, email, inquir
         # for the mail server (UAT D-01).
         threading.Thread(target=_send_ack, args=(email, person, ref, source, inquiry, saved.get('id')),
                          daemon=True).start()
+        # D16-07: and the Allura team is told a new inquiry came in
+        from utils.mailer import site_url
+        link = site_url() + '/admin/inquiries'           # worked out here: the background thread has no web request
+        threading.Thread(target=_send_notice, args=(ref, source, source_detail, customer, person, phone, email,
+                                                    inquiry, saved.get('id'), link), daemon=True).start()
     elif not saved.get('duplicate') and email:
         # D15-02: the inquiry's history shows that no acknowledgement went out, and why
         from database.db_handler import log_email
@@ -99,6 +104,15 @@ def _send_ack(email, person, ref, source, inquiry, inquiry_id=None):
                                           'sent_by': "Website"})
     except Exception as e:
         print(f"[inquiry_forms] acknowledgement email for {ref} failed: {e}")
+
+
+def _send_notice(ref, source, source_detail, customer, person, phone, email, inquiry, inquiry_id=None, link=None):
+    try:
+        send_new_inquiry_notice(ref, source, source_detail, customer, person, phone, email, inquiry, admin_link=link,
+                                log={'kind': 'inquiry_notice', 'inquiry_id': inquiry_id, 'reference_no': ref,
+                                     'sent_by': "Website"})
+    except Exception as e:
+        print(f"[inquiry_forms] new-inquiry notice for {ref} failed: {e}")
 
 
 def confirmation(reference_no, emailed_to=None):
