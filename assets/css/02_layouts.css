@@ -18,7 +18,9 @@
     .tb-email { display: none; }
     .top-bar-item { margin-left: 0; font-size: .78rem; }
 }
-.top-bar-icon { width: 14px; height: 14px; margin-right: 6px; filter: brightness(0) invert(1); }
+/* B7-01 (Dec 17): no brightness/invert filter. The office/call/email icons are already white, and at 14 px WebKit
+   (Safari, iPhone) drew the filtered icons as solid white blocks. */
+.top-bar-icon { width: 14px; height: 14px; margin-right: 6px; }
 
 /* ---------- Main navbar (public + admin share it) ---------- */
 .main-nav-bar { background-color: var(--white); border-bottom: 1px solid #eaeaea; }
