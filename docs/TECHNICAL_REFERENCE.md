@@ -128,7 +128,7 @@ Without SMTP settings, emails are written as `.eml` files to `/outbox` instead o
 | tzdata | 2026.3 | Philippine time if the server has no time-zone data |
 | Others | pinned | blinker 1.9.0, certifi 2026.7.22, chardet 5.2.0, charset-normalizer 3.4.9, click 8.5.1, idna 3.18, importlib_metadata 8.7.1, itsdangerous 2.2.0, Jinja2 3.1.6, lxml 6.2.1, MarkupSafe 3.0.3, narwhals 2.31.0, nest-asyncio 1.6.0, packaging 26.3, requests 2.32.5, retrying 1.4.2, setuptools 84.2.1, typing_extensions 4.16.0, urllib3 2.6.3, XlsxWriter 3.3.5, zipp 3.23.1 |
 
-Fonts: Public Sans (web) and League Spartan / Public Sans TTFs for the PDF, all SIL Open Font License (licence
+Fonts: Public Sans only (web variable font and fixed-weight TTFs for the PDF), all SIL Open Font License (licence
 files in `assets/fonts/`).
 
 ## 10. Seed data
@@ -157,5 +157,5 @@ after a big change (`docs/code_optimization_report.md`).
 | Content cache of 20 s per worker | A Website Content or News edit can take up to 20 s to show | By design |
 | Website email depends on the SMTP settings and the Render plan | Without them, replies are saved with "NOT emailed" | Email on since Dec 16 (E-01 to E-05 received) |
 | Quotation bank details and signatory names are not in the code | Placeholders print until typed in Quotation settings | By design (public repository) |
-| League Spartan (Brand Bible v2.5 headings) is used in the quotation PDF only | Website headings use Public Sans | Not adopted (Developer decision Dec 17) |
+| Brand Bible v2.5 lists League Spartan for headings | Website, admin and quotation PDF use Public Sans only | Not adopted anywhere (Developer decision Dec 17, 2026: Public Sans everywhere, no League Spartan) |
 | Older tables (`site_settings`, `about_sections`, `news_posts`) remain; `admin_users` is only a sign-in fallback | None | Kept for safety |

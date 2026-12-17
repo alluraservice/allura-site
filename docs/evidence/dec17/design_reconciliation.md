@@ -18,13 +18,13 @@ from the data, not from the design. The comparison below is about layout, type a
 
 | | Nov 13 | Dec 17 live | Brand Bible v2.5 (Dec 17) | Matches? |
 |---|---|---|---|---|
-| Headings (h1/h2) | League Spartan | Public Sans | League Spartan | **No.** League Spartan is **not yet applied** to website headlines. |
+| Headings (h1/h2) | League Spartan | Public Sans | League Spartan | **No, by decision:** Public Sans kept (Developer decision Dec 17, 2026: Public Sans everywhere, no League Spartan). |
 | Body text | League Spartan | Public Sans | Public Sans | Yes |
-| Quotation PDF | (did not exist) | League Spartan headings, Public Sans body | same | Yes |
+| Quotation PDF | (did not exist) | Public Sans headings and body (League Spartan removed Dec 17) | League Spartan headings | **No, by decision** |
 
 The site moved fully to Public Sans in the Brand Bible v2.3 period (League Spartan was then retired); v2.5
-brings League Spartan back for headings. Applying it to website headings is a separate, optional change (one CSS
-token for headings in `assets/css/00_base.css` plus the font files); not done in this round.
+brings League Spartan back for headings. The Developer decided on Dec 17 to keep Public Sans everywhere; League
+Spartan was also taken out of the quotation PDF.
 
 ## What changed, page by page
 
@@ -45,5 +45,5 @@ Colours (Allura Green `#006400` family, light green page background, dark green 
 structure are unchanged between the two versions.
 
 ## Open points
-1. **League Spartan on website headings** (Brand Bible v2.5): not applied. Developer decision Dec 17, 2026: website headlines stay Public Sans; League Spartan is used in the quotation PDF only.
+1. **League Spartan on website headings** (Brand Bible v2.5): not applied. Developer decision Dec 17, 2026: Public Sans everywhere, no League Spartan (website and quotation PDF).
 2. B7-01 (top-bar icons in Safari) is fixed on the test copy; check on live after the next deploy.

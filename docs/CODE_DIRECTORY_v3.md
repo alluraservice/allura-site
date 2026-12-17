@@ -118,7 +118,7 @@ HTML quotation in `print_docs.py`, and the `QUOTATION_VALIDATED` setting.
 | `js/auto_grow.js` | Reply box grows as you type |
 | `js/guide_editor.js` | Guide word-processor editor (buttons, Undo/Redo) |
 | `js/quote_editor.js` | Quotation lines: Enter moves to the next box and adds a line |
-| `fonts/` | Public Sans web fonts (`OFL-PublicSans.txt`); `fonts/pdf/` fixed-weight TTFs for the quotation PDF: League Spartan Bold and Public Sans (OFL licence files beside them) |
+| `fonts/` | Public Sans web fonts (`OFL-PublicSans.txt`); `fonts/pdf/` fixed-weight Public Sans TTFs for the quotation PDF (OFL licence file beside them) |
 
 ## 6. Scripts and workflows
 

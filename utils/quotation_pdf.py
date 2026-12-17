@@ -7,8 +7,8 @@ same header (logo top-left; "SALES QUOTATION", the Quotation No. typed by staff 
 right) and footer (ALLURA Enterprise, Head Office | Main Office, contact details, "Page X of Y"), the table's column titles
 repeat on each page, and a row that doesn't fit moves to the next page instead of being cut.
 
-Brand Bible v2.4: League Spartan for headings, Public Sans for the text, Allura Green #006400. The fonts are fixed-
-weight copies (assets/fonts/pdf, SIL Open Font License) because a PDF can't use the website's .woff2 files.
+Public Sans for every heading and text (Developer decision Dec 17: no League Spartan), Allura Green #006400. The fonts
+are fixed-weight copies (assets/fonts/pdf, SIL Open Font License) because a PDF can't use the website's .woff2 files.
 reportlab is imported inside make_pdf only (512 MB memory limit, see CLAUDE.md).
 """
 import io
@@ -36,7 +36,7 @@ def _fonts():
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.lib.fonts import addMapping
-    for name in ('PublicSans-Regular', 'PublicSans-Bold', 'PublicSans-SemiBold', 'LeagueSpartan-Bold'):
+    for name in ('PublicSans-Regular', 'PublicSans-Bold', 'PublicSans-SemiBold'):
         pdfmetrics.registerFont(TTFont(name, os.path.join(FONT_DIR, name + '.ttf')))
     addMapping('PublicSans', 0, 0, 'PublicSans-Regular')
     addMapping('PublicSans', 1, 0, 'PublicSans-Bold')
@@ -126,7 +126,8 @@ def make_pdf(doc, t=None):
     cell_rb = ParagraphStyle('crb', parent=cell_r, fontName='PublicSans-Bold')
     cell_c = ParagraphStyle('cc', parent=cell_b, alignment=TA_CENTER)
     bullet = ParagraphStyle('bul', parent=cell, leftIndent=14, bulletIndent=4, bulletFontName='PublicSans-Regular')
-    head = ParagraphStyle('h', parent=base, fontName='LeagueSpartan-Bold', fontSize=12, leading=15, textColor=green)
+    PS = ('FONTNAME', (0, 0), (-1, -1), 'PublicSans-Regular')   # tables and pages default to Helvetica otherwise
+    head = ParagraphStyle('h', parent=base, fontName='PublicSans-Bold', fontSize=12, leading=15, textColor=green)
 
     computed, _problems = Q.compute(doc.get('lines'))
     extra, grand, grand_label = Q.totals(computed, doc.get('vat') or 'none')
@@ -163,7 +164,7 @@ def make_pdf(doc, t=None):
         c.saveState()
         c.drawImage(logo, LM - 2 * mm, H - 12 * mm - logo_h, logo_w, logo_h, mask='auto')
         c.setFillColor(green)
-        c.setFont('LeagueSpartan-Bold', 17)
+        c.setFont('PublicSans-Bold', 17)
         c.drawRightString(W - RM, H - 19 * mm, "SALES QUOTATION")
         c.setFillColor(colors.black)
         c.setFont('PublicSans-Bold', 10)
@@ -299,7 +300,7 @@ def make_pdf(doc, t=None):
               ('LINEABOVE', (0, len(rows) - 1), (-1, len(rows) - 1), 0.8, colors.black),
               ('BACKGROUND', (0, len(rows) - 1), (-1, len(rows) - 1), colors.HexColor('#EEF4EA'))]
     table = Table(rows, colWidths=cw, repeatRows=1, splitByRow=1)
-    table.setStyle(TableStyle(style))
+    table.setStyle(TableStyle([PS] + style))
     story.append(table)
 
     # ---------------------------------------------------------------- terms, bank, closing
@@ -316,7 +317,7 @@ def make_pdf(doc, t=None):
     if term_rows:
         story.append(Spacer(1, 8 * mm))
         tt = Table(term_rows, colWidths=[42 * mm, W - LM - RM - 42 * mm])
-        tt.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0),
+        tt.setStyle(TableStyle([PS, ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0),
                                 ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
         story.append(KeepTogether([Paragraph("<u>Terms and Conditions:</u>", head), Spacer(1, 3 * mm), tt]))
     if (doc.get('closing') or '').strip():
@@ -332,7 +333,7 @@ def make_pdf(doc, t=None):
             out += [Paragraph(_e(p['name']), bold), Paragraph(_e(p.get('title')), base)]
         else:
             line = Table([['']], colWidths=[62 * mm], rowHeights=[1])
-            line.setStyle(TableStyle([('LINEABOVE', (0, 0), (-1, -1), 0.8, colors.black)]))
+            line.setStyle(TableStyle([PS, ('LINEABOVE', (0, 0), (-1, -1), 0.8, colors.black)]))
             line.hAlign = 'LEFT'
             out += [line, Paragraph("<b>Signature Over Printed Name/Date</b>", base), Spacer(1, 2 * mm),
                     Paragraph("<b>Designation</b>: ____________________", base)]
@@ -341,13 +342,13 @@ def make_pdf(doc, t=None):
     sig_table = Table([[person("Prepared by,", 'prepared'), person("Reviewed and recommended by:", 'reviewed', True)],
                        [person("Checked by,", 'checked'), '']],
                       colWidths=[(W - LM - RM) / 2] * 2)
-    sig_table.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0),
+    sig_table.setStyle(TableStyle([PS, ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0),
                                    ('BOTTOMPADDING', (0, 0), (-1, -1), 9 * mm)]))
     story += [Spacer(1, 10 * mm), KeepTogether(sig_table)]
 
     # ---------------------------------------------------------------- build
     buf = io.BytesIO()
-    pdf = BaseDocTemplate(buf, pagesize=A4, leftMargin=LM, rightMargin=RM, topMargin=TOP, bottomMargin=BOTTOM,
+    pdf = BaseDocTemplate(buf, pagesize=A4, initialFontName='PublicSans-Regular', leftMargin=LM, rightMargin=RM, topMargin=TOP, bottomMargin=BOTTOM,
                           title=f"Sales Quotation {doc.get('quotation_no') or ''}".strip(),
                           author=site.get('company_name') or "Allura Enterprise")
     frame = Frame(LM, BOTTOM, W - LM - RM, H - TOP - BOTTOM, id='body', leftPadding=0, rightPadding=0,
