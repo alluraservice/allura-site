@@ -35,7 +35,7 @@ Inquiries from the three website forms (Contact Sales on a product page, the Ser
 
 ## 5\. Procedure
 
-![Admin Site: Handling Inquiries and Quotations: flowchart](/guides-img/sops/sop-03-inquiries.svg)
+![SOP-03 flowchart: a website form or a phone, email or walk-in inquiry, through assigning, the quotation and its check, to closing](/guides-img/sops/sop-03-inquiries.svg)
 
 *Figure 4\. SOP-03 flow: from the client's request to a closed (resolved and archived) inquiry*
 
@@ -86,14 +86,14 @@ An inquiry moves through these statuses: **New** → **In Progress** (or **Urgen
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | In the **Summary** card, click **Print / PDF**, then choose **Quotation**. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
-| 2 | Check **To**, **Date**, **Subject**, **Greeting** and **Opening paragraph** (filled in from the inquiry). | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
-| 3 | Under **Items**, type the **Description**, **Qty**, **Unit** (lot, unit, pc…) and **Unit price (PHP)** of each line. **Enter** moves to the next box; **Enter** in the last box adds a line (or click **Add line**). Numbers only in Qty and Unit price: anything else is marked in red with a message, and printing is blocked until it is fixed. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
-| 4 | Choose **VAT**, and fill in **Validity**, **Delivery**, **Warranty**, **Payment terms** and **Notes**. Check the total under the items. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
-| 5 | Click **Print / Save as PDF**. In the browser's print window choose **Save as PDF** and save the file. The printing is logged in the conversation. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
-| 6 | After the Operations Team has checked it, send it: in the reply card choose the **Quotation to follow** template or write the message, click **Attach files**, choose the saved PDF, and click **Send reply**. Add the label **Quotation Sent**. | [4.3 Replies ↗](/admin/guides/manual-4#s-4-3) |
+| 1 | In the **Summary** card, click **Print / PDF**, then choose **Quotation**. The latest saved quotation of the inquiry opens; for a new one choose **New quotation** under Saved quotations. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
+| 2 | Type the **Quotation No.** (e.g. 2026-026; for a change to a sent quotation keep the number and add rev.01). Check the **Date**, **Addressed to**, **Greeting** and **Opening**. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
+| 3 | Under **Offer summary**, add one card per item: Title, Qty, Unit, Unit price, More title lines (model, serial no., location), Details (headings, - bullets, - part | price) and a Photo if useful. Add travel and other costs as **Cost line**. Numbers only in Qty and prices. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
+| 4 | Choose **VAT**, check the total, and check the **Terms and Conditions**, **Closing paragraph** and **Signatories** (filled in from Quotation settings). | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
+| 5 | Click **Save and make PDF**, then **Open PDF** and check every page. The quotation is saved in the inquiry's **Quotations** card and logged in the conversation. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
+| 6 | Send it: click **Attach to the reply** (or, from the Quotations card, open the PDF and use **Attach files**), choose the **Quotation to follow** template or write the message, and click **Send reply**. Add the label **Quotation Sent**. | [4.3 Replies ↗](/admin/guides/manual-4#s-4-3) |
 
-| Important  The Operations Team checks the figures and terms of every quotation printed from the website before it is sent to a client. |
+| Important  Check the figures and terms of every quotation before it is sent to a client; quotations follow the format and terms approved by the Operations Team. |
 | :---- |
 
 ### G. Close the inquiry
@@ -126,10 +126,10 @@ An inquiry moves through these statuses: **New** → **In Progress** (or **Urgen
 | “This inquiry has no email address to reply to.” | Call the client and log the call as a note. For a phone inquiry, ask for an email and add it in a new note. |
 | “Saved, but NOT emailed” | Click **Try again**. If it fails again, send from the info@ mailbox; report it ([SOP-13](/admin/guides/sop-13)). |
 | “Some files weren't attached” | The window lists each file and why: a kind of file that can't be sent, a file that isn't what its name says, or more than 10 MB in total. |
-| A box under Items is red: “Numbers only…” | Type the number without letters, e.g. 1250000 or 1,250,000.50. |
-| “The quotation was not printed. Fix these…” | Fix each line listed (empty description or price, a word in a number box), then click **Print / Save as PDF** again. Type 0 for items included free. |
-| The print window doesn't open | Allow pop-ups for the website in the browser. |
+| A box under Offer summary is red: “Numbers only…” | Type the number without letters, e.g. 1250000 or 1,250,000.50. |
+| “The quotation was not saved. Fix these…” | Fix each item listed (no Quotation No., no name or hospital, an empty title or price, a word in a number box), then click **Save and make PDF** again. Type 0 for items included free. |
+| The print window doesn't open (Inquiry record) | Allow pop-ups for the website in the browser. The quotation PDF opens from the **Open PDF** button instead. |
 
 ## 8\. Records
 
-Everything is kept in the inquiry: replies with their attachments, notes, status changes, quotations printed and emails sent. Monthly: CSV export and the monthly report ([SOP-04](/admin/guides/sop-04)).
+Everything is kept in the inquiry: replies with their attachments, notes, status changes, quotations saved (every revision, in the Quotations card) and emails sent. Monthly: CSV export and the monthly report ([SOP-04](/admin/guides/sop-04)).

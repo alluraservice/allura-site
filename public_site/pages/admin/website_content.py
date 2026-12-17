@@ -120,12 +120,12 @@ SCHEMA = {
     ],
     # Part E (R4-11, Dec 17): what is the same on every quotation (Admin › Inquiries › Print / PDF › Quotation).
     'quotation': [
-        ('head', "Number and DRAFT label", "The quotation number itself is typed on each quotation."),
+        ('head', "Header and footer", "The quotation number itself is typed on each quotation; the inquiry's ALR "
+                                      "reference is printed under it."),
         ('text', 'ref_label', "Label before the quotation number",
-         "Top right of every page, e.g. “AlluraEnt.:” gives “AlluraEnt.: 2026-070”."),
-        ('text', 'draft_label', "DRAFT label",
-         "Printed across every page until the Operations Team validates the quotation format (DR-06). "
-         "Empty this box to remove it."),
+         "Top right of every page, e.g. “Quotation No.:” gives “Quotation No.: 2026-026 rev.01”."),
+        ('text', 'footer_head_office', "Head Office address (footer)", "Empty: the Head office address in Site settings."),
+        ('text', 'footer_main_office', "Main Office address (footer)", "Empty: the Main office address in Site settings."),
         ('head', "Opening", "Pre-filled on every new quotation; staff can change them for one client."),
         ('text', 'greeting', "Greeting line", "e.g. Warm greetings from Allura Enterprise!"),
         ('area', 'opening', "Opening paragraph", None),

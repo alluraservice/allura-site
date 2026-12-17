@@ -1,14 +1,13 @@
 """
 Printable documents for the Inquiries manager (Admin › Inquiries › Print / PDF).
 
-Two documents, both A4 portrait and in the brand layout (Brand Bible, Part 08 · Proposals & Quotations):
+The inquiry record, A4 portrait in the brand layout:
     inquiry_record_html(...)  - the inquiry on Allura letterhead: client details, the request and,
                                 optionally, the email thread and internal notes. For filing / internal use.
-    quotation_html(...)       - a client quotation built from the inquiry: reference number, date,
-                                addressee, line items, VAT treatment, validity, delivery, warranty,
-                                payment terms, named contact and signature blocks.
+Quotations are no longer made here: since Part E (Dec 17) they are PDFs in Allura's own format, made on the server
+(utils/quotation_pdf.py). The old HTML quotation and its DRAFT label (QUOTATION_VALIDATED) were removed.
 
-Each function returns a complete, self-contained HTML page. The Inquiries page loads it into a
+The function returns a complete, self-contained HTML page. The Inquiries page loads it into a
 hidden frame and opens the browser's print dialog, where "Save as PDF" produces the PDF.
 The reference number is printed on every page (repeating footer).
 """
@@ -21,14 +20,6 @@ from app import app
 from utils.site_content import settings as site_settings
 
 
-import os
-
-# Quotations carry a DRAFT label until the Operations Team validates the format and terms (tracker M4-06).
-# After their sign-off, set QUOTATION_VALIDATED=1 on the Render web service (or change this line) to remove it.
-QUOTATION_DRAFT = os.environ.get('QUOTATION_VALIDATED', '') != '1'
-DRAFT_TEXT = "DRAFT – for internal review only. Not for sending to clients until validated by the Operations Team."
-
-
 class _Company:
     """Letterhead details, read from Admin › Website Content › Site settings each time a document is printed."""
     _KEYS = {'name': 'company_name', 'address': 'main_office', 'phone': 'phone', 'email': 'email', 'web': 'website'}
@@ -38,12 +29,6 @@ class _Company:
 
 
 COMPANY = _Company()
-VAT_RATE = 0.12
-VAT_MODES = {
-    'incl': 'Prices are VAT inclusive (12%)',
-    'excl': 'Prices are VAT exclusive; 12% VAT is added',
-    'exempt': 'VAT exempt',
-}
 
 
 # ---------------------------------------------------------------------
@@ -75,55 +60,6 @@ def doc_datetime(value):
     return f"{doc_date(value)}, {value.strftime('%I:%M %p').lstrip('0')}"
 
 
-def money(x):
-    return f"{x:,.2f}"
-
-
-def to_number(x):
-    """Table cells can come back as numbers, '1,250,000', '' or None."""
-    if x in (None, ''):
-        return None
-    try:
-        return float(str(x).replace(',', '').replace('PHP', '').replace('₱', '').strip())
-    except ValueError:
-        return None
-
-
-def quote_lines(rows):
-    """Cleans the line items. Returns [(description, qty, unit_price, amount, unit)], skipping empty rows.
-    R4-14: the unit ("lot", "unit", "pc"...) typed next to the Qty is kept and printed with it."""
-    lines = []
-    for r in rows or []:
-        desc = (r.get('item') or '').strip()
-        qty = to_number(r.get('qty'))
-        price = to_number(r.get('price'))
-        if not desc and price is None:
-            continue
-        qty = qty if qty is not None else 1
-        lines.append((desc, qty, price, qty * price if price is not None else None, (r.get('unit') or '').strip()))
-    return lines
-
-
-def quote_totals(lines, vat_mode):
-    """Returns (rows for the totals block, grand total)."""
-    subtotal = sum(line[3] for line in lines if line[3] is not None)
-    if vat_mode == 'excl':
-        vat = subtotal * VAT_RATE
-        total = subtotal + vat
-        return [('Subtotal (VAT exclusive)', subtotal), ('Add: VAT (12%)', vat)], total, 'Total (VAT inclusive)'
-    if vat_mode == 'exempt':
-        return [], subtotal, 'Total (VAT exempt)'
-    vat = subtotal * VAT_RATE / (1 + VAT_RATE)
-    return [('VATable amount', subtotal - vat), ('VAT (12%)', vat)], subtotal, 'Total (VAT inclusive)'
-
-
-def _qty(q):
-    return f"{int(q):,}" if float(q).is_integer() else f"{q:,.2f}"
-
-
-# ---------------------------------------------------------------------
-# shared page shell
-# ---------------------------------------------------------------------
 def _css():
     # Brand font Public Sans (Brand Bible v2.3), Arial if it can't load
     latin = app.get_asset_url('fonts/public-sans-latin.woff2')
@@ -197,10 +133,6 @@ table.totals tr.grand td:first-child { color: #084008; }
 .terms .k { color: #66766a; }
 .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 18px; }
 .sign .line { border-top: 1px solid #1f2e1f; margin-top: 26px; padding-top: 4px; }
-.draft-mark { position: fixed; top: 42%; left: 0; right: 0; text-align: center; transform: rotate(-30deg);
-  font-size: 96pt; font-weight: 800; letter-spacing: .12em; color: rgba(192, 57, 43, .13); z-index: 0; pointer-events: none; }
-.draft-banner { border: 1.5px solid #c0392b; color: #9a2a16; background: #fdece7; padding: 6px 10px; margin: 0 0 12px;
-  font-size: 9pt; font-weight: 700; border-radius: 4px; }
 .sign .cap { font-size: 8.5pt; letter-spacing: .08em; text-transform: uppercase; color: #66766a; }
 """)
 
@@ -289,66 +221,3 @@ def inquiry_record_html(iq, messages, include_thread=True, include_internal=Fals
     foot = f"{COMPANY['name']} · Inquiry record · {escape(printed)}" + (" · Internal, do not forward" if include_internal else "")
     title = f"{ref} Inquiry - {iq.get('customer_name') or ''}".strip(' -')
     return _page(title, header, "\n".join(body), foot, ref), title
-
-
-# ---------------------------------------------------------------------
-# 2) Quotation
-# ---------------------------------------------------------------------
-def quotation_html(iq, *, to_block, subject, salutation, intro, rows, vat_mode='incl', doc_day=None,
-                   validity='', delivery='', warranty='', payment='', notes='', prepared_by=None, prepared_role=None,
-                   prepared_email=None):
-    """Returns (html, title, grand_total). rows: [{'item', 'qty', 'price'}, ...]."""
-    ref = iq.get('reference_no') or ''
-    lines = quote_lines(rows)
-    extra_rows, total, total_label = quote_totals(lines, vat_mode)
-
-    header = (f"<h1>QUOTATION</h1><div class='ref'>Ref. {escape(ref or '—')}</div>"
-              f"<div class='date'>{escape(doc_date(doc_day))}</div>")
-
-    items = "".join(
-        f"<tr><td class='n'>{i}</td><td>{_e(d)}</td><td class='q'>{_qty(q)}{(' ' + escape(u)) if u else ''}</td>"
-        f"<td class='p'>{money(p) if p is not None else 'TBA'}</td><td class='a'>{money(a) if a is not None else 'TBA'}</td></tr>"
-        for i, (d, q, p, a, u) in enumerate(lines, 1))
-    totals = "".join(f"<tr><td>{escape(k)}</td><td>{money(v)}</td></tr>" for k, v in extra_rows)
-    totals += f"<tr class='grand'><td>{escape(total_label)}</td><td>PHP {money(total)}</td></tr>"
-
-    def term(k, v):
-        return f"<div class='k'>{escape(k)}</div><div>{_e(v or 'To be confirmed')}</div>"
-
-    terms = "".join([
-        term('Validity', validity), term('VAT', VAT_MODES.get(vat_mode, VAT_MODES['incl'])),
-        term('Delivery', delivery), term('Warranty', warranty), term('Payment terms', payment),
-    ])
-
-    contact_bits = [b for b in [prepared_by, prepared_role] if b]
-    contact = ", ".join(contact_bits) if contact_bits else "our sales team"
-    reach = " or ".join([b for b in [prepared_email, COMPANY['phone']] if b])
-    closing = (f"For questions about this quotation, please contact {escape(contact)} at {escape(reach)}, "
-               f"quoting reference {escape(ref)}.")
-
-    body = [
-        (f"<div class='draft-mark'>DRAFT</div><div class='draft-banner'>{escape(DRAFT_TEXT)}</div>"
-         if QUOTATION_DRAFT else ""),
-        f"<div class='to'><span class='muted'>To:</span><br><b>{_e(to_block)}</b></div>",
-        f"<div class='subject'>Subject: {_e(subject)}</div>",
-        f"<p>{_e(salutation)}</p>",
-        f"<p>{_e(intro)}</p>" if (intro or '').strip() else "",
-        "<table class='items'><thead><tr><th class='n'>No.</th><th>Item</th><th class='q'>Qty</th>"
-        "<th class='p'>Unit price (PHP)</th><th class='a'>Amount (PHP)</th></tr></thead>"
-        f"<tbody>{items}</tbody></table>",
-        f"<table class='totals'>{totals}</table>",
-        f"<div class='block'><h2>Terms</h2><div class='terms'>{terms}</div></div>",
-        f"<div class='block'><h2>Notes</h2><p>{_e(notes)}</p></div>" if (notes or '').strip() else "",
-        f"<div class='block'><p style='margin-top:14px'>{closing}</p>",
-        "<div class='sign'>"
-        f"<div><div class='cap'>Prepared by</div><div class='line'><b>{_e(prepared_by or '')}</b><br>"
-        f"<span class='muted'>{_e(prepared_role or '')}{' · ' if prepared_role else ''}{COMPANY['name']}</span></div></div>"
-        "<div><div class='cap'>Conforme</div><div class='line'><b>&nbsp;</b><br>"
-        "<span class='muted'>Signature over printed name · Date</span></div></div>"
-        "</div></div>",
-    ]
-    foot = f"{COMPANY['name']} · {escape(COMPANY['address'])} · {COMPANY['web']}"
-    title = f"{ref} Quotation - {iq.get('customer_name') or ''}".strip(' -')
-    if QUOTATION_DRAFT:
-        title = "DRAFT " + title
-    return _page(title, header, "\n".join(body), foot, ref), title, total

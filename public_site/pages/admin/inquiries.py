@@ -168,7 +168,7 @@ def _print_modal():
                "Open one to print it again or to make a revision (change the Quotation No., e.g. add rev.01)."),
         html.Div([
             _field("Quotation No. *", dbc.Input(id='inq-pr-qno', className="a-input", placeholder="e.g. 2026-070"),
-                   "Printed top right as “AlluraEnt.: 2026-070”. Not the inquiry's ALR number."),
+                   "Typed by you, e.g. 2026-026 rev.01. Printed top right with the inquiry's ALR ref. under it."),
             _field("Date", dbc.Input(id='inq-pr-date', type='date', className="a-input")),
         ], className="pr-grid mt-2"),
         html.Div("Addressed to", className="pr-sec"),
@@ -597,7 +597,7 @@ def _quotations_card(iq):
         when = ui.fmt_date(h['saved_at'], True)
         who = h.get('updated_by') or h.get('created_by') or ''
         items.append(html.Li([
-            html.Div([html.B(f"AlluraEnt.: {h['quotation_no']}"),
+            html.Div([html.B(f"Quotation No. {h['quotation_no']}"),
                       html.Span(f"PHP {Q.money(float(h['total'] or 0))} · saved {when}" + (f" by {who}" if who else ""),
                                 className="sub")], className="grow"),
             html.A(ui.ic("Open PDF", "external_link"), href=f"/quotation-pdf/{h['id']}/{name}", target='_blank',
@@ -1555,6 +1555,7 @@ def save_quotation(n, *args):
            'signatories': {'prepared': {'name': f['inq-pr-prep-name'] or '', 'title': f['inq-pr-prep-title'] or ''},
                            'reviewed': {'name': f['inq-pr-rev-name'] or '', 'title': f['inq-pr-rev-title'] or ''},
                            'checked': {'name': f['inq-pr-chk-name'] or '', 'title': f['inq-pr-chk-title'] or ''}},
+           'inquiry_ref': iq.get('reference_no') or '',
            # kept with the quotation, so printing it again later gives the same document
            'ref_label': t.get('ref_label') or '',
            'bank': {key: t.get(key) or '' for key in ('bank_name', 'account_name', 'account_label', 'account_number')}}

@@ -58,14 +58,15 @@ The page works like an email inbox: the folders are on the left and the list in 
 
 | No. | What it is and what to do |
 | :---- | :---- |
-| 1 | Choose **Inquiry record** (the inquiry on letterhead, for filing; you can include the email thread and, for internal use only, the notes) or **Quotation** (prices and terms, to send to the client). |
-| 2 | To, Date, Subject, Greeting and Opening paragraph are filled in from the inquiry; check and edit them. |
-| 3 | Items: one line per item, with **Description**, **Qty**, **Unit** (lot, unit, pc…; type any word) and **Unit price (PHP)**. Type 0 for items included free of charge. **Enter** moves to the next box, and **Enter** in the last box adds a line; Backspace deletes one character. Qty and Unit price take numbers only (1250000 or 1,250,000.50): anything else turns the box red with “Numbers only…”, and the quotation can't be printed until it is fixed. The amount of each line and the totals update as you type. |
-| 4 | **Add line** for more items; the bin button at the end of a line removes it. |
-| 5 | VAT inclusive, exclusive or exempt, then Validity (default 30 days), Delivery, Warranty, Payment terms and Notes. |
-| 6 | **Print / Save as PDF** opens the browser's print window: choose “Save as PDF” for a file or a printer to print. If something is missing or not a number, a window lists each line to fix instead. |
+| 1 | Choose **Inquiry record** (the inquiry on letterhead, for filing; you can include the email thread and, for internal use only, the notes) and click **Print / Save as PDF**, or choose **Quotation** (Allura's Sales Quotation, a PDF to send to the client). |
+| 2 | **Saved quotations of this inquiry**: the latest one opens by itself. Choose another to print it again, or **New quotation** to start from the settings. |
+| 3 | **Quotation No.** (required): type it, e.g. 2026-026 or 2026-026 rev.01. It is not the ALR number; both are printed at the top of every page. Then **Date**. |
+| 4 | **Addressed to**: Name (printed in bold), Title / position, Hospital or company, Address. Filled in from the inquiry; check them. Then **Greeting** (“Dear …,”) and **Opening** (a blank line starts a new paragraph). |
+| 5 | **Offer summary**, one card per line. **Item (numbered)**: Title, Qty, Unit (lot, unit, pc…), Unit price, **More title lines** (bold, e.g. model and serial no., location), **Details** (a line on its own is a heading; start a line with - for a bullet; add | and a price for a part with its own price, e.g. - Flow Sensor | 59,670.00) and an optional **Photo** (choose a product or **Upload**). If Unit price is empty, the parts' prices are added up. **Cost line**: a title and a price only, no number (e.g. travel and accommodation). **Enter** moves to the next box; **Enter** in the last box adds a line. Numbers only in Qty and prices: anything else turns red. |
+| 6 | **VAT** (total only, inclusive, exclusive or exempt); the total shows next to it. **Terms and Conditions**: eight terms filled in from Website Content › Quotation settings; change them for this client if needed (an empty term is not printed). **Closing paragraph** and the three **Signatories** (Prepared by is you; name and designation only). Bank details come from Quotation settings. |
+| 7 | **Save and make PDF**. If something is missing or not a number, a window lists what to fix. Otherwise the quotation is saved and a window offers **Open PDF** (check it) and **Attach to the reply**. A new Quotation No. (e.g. rev.01) is saved as a new revision; the **Quotations** card of the inquiry lists every revision with its date and **Open PDF**. |
 
-| Important  The Operations Team checks the figures and terms of every quotation printed from the website before it is sent to a client. |
+| Important  Check the figures and terms of every quotation before it is sent to a client (SOP-03 part F). |
 | :---- |
 
 ## 4.5 Working on several inquiries, archiving and exporting

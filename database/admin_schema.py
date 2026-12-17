@@ -743,6 +743,13 @@ ONE_TIME_UPDATES.append(("2026_12_17_guides_lockout_5min", _guide_refresh(
     ['sop-01', 'manual-12'], "Lockout 5 minutes (R4-05)",
     {'sop-01': _GUIDE_OLD_VERSIONS['sop-01'] + ['680cf44f2b4abb610fa3da296ab9c980'],
      'manual-12': _GUIDE_OLD_VERSIONS['manual-12'] + ['f3b82244d56b7c5e4a15980f66adf21e']})))
+# Part E quotations (R4-10 to R4-12, Dec 17): User Manual 4.4 and SOP-03 part F describe the new quotation form
+# (Quotation No., offer summary cards, Save and make PDF, revisions, Attach to the reply); SOP-03's flowchart now
+# starts from a website form OR a phone / email / walk-in inquiry. Only guides still on a shipped text are replaced.
+ONE_TIME_UPDATES.append(("2026_12_17_guides_quotations", _guide_refresh(
+    ['sop-03', 'manual-4'], "Quotations in Allura's format (R4-10 to R4-12)",
+    {'sop-03': _GUIDE_OLD_VERSIONS['sop-03'] + ['2a38457c73d2b57c4bfc3eb98fc24330'],
+     'manual-4': _GUIDE_OLD_VERSIONS['manual-4'] + ['b28e1e520a19d26f417d9f1eba37ede7']})))
 
 
 # ---------------------------------------------------------------------

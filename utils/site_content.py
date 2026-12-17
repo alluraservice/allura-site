@@ -64,8 +64,10 @@ DEFAULTS = {
     # accounts with "Can edit SOPs, manuals and links". The repository is public: bank details and signatories'
     # names are typed in Website Content › Quotation settings by Allura, never here.
     'quotation': {
-        'ref_label': "AlluraEnt.:",
-        'draft_label': "DRAFT",
+        'ref_label': "Quotation No.:",
+        # Footer of every page (Sales Quotation template v2.5); empty = the Site settings addresses
+        'footer_head_office': "19th Floor, Capital House, 34th St. cor. 9th Ave., BGC, Taguig City",
+        'footer_main_office': "Doña Paz Village, Cruzada, Legazpi City",
         'greeting': "Warm greetings from Allura Enterprise!",
         'opening': "Please refer to the quotation below.",
         'scope_of_work': "As described in the Offer Summary above.",
@@ -76,10 +78,11 @@ DEFAULTS = {
         'installation': "",
         'cancellation': "",
         'preventive_maintenance': "",
-        'bank_name': "",
-        'account_name': "",
+        # Placeholders only (public repository): Allura types the real details in Quotation settings after deploy
+        'bank_name': "[Bank name]",
+        'account_name': "[Account name]",
         'account_label': "Account No.",
-        'account_number': "",
+        'account_number': "[Account number]",
         'closing': ("We would like to thank you for giving us the opportunity to serve your needs. Should you have any "
                     "further clarifications regarding this matter, please feel free to contact us with this mobile "
                     "number {contact_number}."),

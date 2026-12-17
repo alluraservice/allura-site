@@ -3,7 +3,7 @@ Allura quotations (Part E · R4-10, R4-11, R4-12, Dec 17): the rules shared by t
 (pages/admin/quote_editor.py), the PDF (utils/quotation_pdf.py) and the quotation history of an inquiry.
 
 The format follows Allura's own quotation (sample RFQ 2026-070):
-  header on every page: logo · "Sales Quotation" · "AlluraEnt.: <quotation no.>"
+  header on every page: logo · "SALES QUOTATION" · "Quotation No.: <no.>" · "Inquiry ref.: <ALR no.>"
   date · recipient (name, title, institution) · "Dear …," · opening paragraph
   OFFER SUMMARY: Item | Descriptions | Qty | Unit Price | Total Price
   Terms and Conditions · Bank Details · closing paragraph · Prepared by / Reviewed and recommended by / Checked by
@@ -11,11 +11,12 @@ The format follows Allura's own quotation (sample RFQ 2026-070):
 
 TEMPLATE (the same on every quotation) lives in Admin › Website Content › Quotation settings (site_content section
 'quotation'): the label before the number, greeting, default opening, the eight terms, bank details, closing
-paragraph and contact number, the Reviewed / Checked signatories and the DRAFT label. Bank details and names are
+paragraph and contact number, the Reviewed / Checked signatories and the two office addresses in the footer.
+No DRAFT label or watermark (Developer decision Dec 17; QUOTATION_VALIDATED is no longer read). Bank details and names are
 typed there by Allura: this repository is public, so they are never written in code or seed files.
 
 DYNAMIC (changes from client to client) is typed in Admin › Inquiries › Print / PDF › Quotation: the quotation
-number (typed by staff, e.g. "2026-026 rev.01", separate from the inquiry's ALR number, which is not printed), date,
+number (typed by staff, e.g. "2026-026 rev.01", separate from the inquiry's ALR number; both are printed), date,
 recipient, greeting, opening paragraph, the lines, VAT, the terms for this client and the signatories.
 
 A line is either an ITEM (numbered: a bold title, more bold lines such as the model / serial no. and location, then
@@ -175,15 +176,6 @@ def template():
 def closing_text(t):
     contact = (t.get('contact_number') or '').strip() or t['_site'].get('phone') or ''
     return str(t.get('closing') or '').replace('{contact_number}', contact)
-
-
-def draft_label(t):
-    """The DRAFT label (DR-06): shown until the Operations Team validates the format. Removed by emptying the setting
-    in Quotation settings, or by QUOTATION_VALIDATED=1 on Render (the older switch, still honoured)."""
-    import os
-    if os.environ.get('QUOTATION_VALIDATED', '') == '1':
-        return ''
-    return str(t.get('draft_label') or '').strip()
 
 
 def may_edit_settings(email=None):

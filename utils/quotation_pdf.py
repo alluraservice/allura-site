@@ -2,8 +2,9 @@
 The quotation PDF (Part E · R4-11, Dec 17), in Allura's own format (sample RFQ 2026-070). See utils/quotations.py
 for what is template and what is typed per client.
 
-Made on the server with reportlab, so every A4 page has the same header (logo, "Sales Quotation", "AlluraEnt.: <no.>")
-and footer (ALLURA Enterprise, Head Office | Main Office, contact details, "Page X of Y"), the table's column titles
+Layout: Sales Quotation template v2.5 (Brand Library). Made on the server with reportlab, so every A4 page has the
+same header (logo top-left; "SALES QUOTATION", the Quotation No. typed by staff and the inquiry's ALR ref. on the
+right) and footer (ALLURA Enterprise, Head Office | Main Office, contact details, "Page X of Y"), the table's column titles
 repeat on each page, and a row that doesn't fit moves to the next page instead of being cut.
 
 Brand Bible v2.4: League Spartan for headings, Public Sans for the text, Allura Green #006400. The fonts are fixed-
@@ -130,9 +131,9 @@ def make_pdf(doc, t=None):
     computed, _problems = Q.compute(doc.get('lines'))
     extra, grand, grand_label = Q.totals(computed, doc.get('vat') or 'none')
     # a saved quotation keeps the label and bank details it was saved with, so it prints the same later
-    ref = f"{doc.get('ref_label', t.get('ref_label')) or ''} {doc.get('quotation_no') or ''}".strip()
+    qno_line = f"{doc.get('ref_label') or t.get('ref_label') or 'Quotation No.:'} {doc.get('quotation_no') or ''}".strip()
+    alr_line = f"Inquiry ref.: {doc['inquiry_ref']}" if doc.get('inquiry_ref') else ''
     bank_src = doc.get('bank') or t
-    draft = Q.draft_label(t)
 
     # ---------------------------------------------------------------- header, footer, page numbers
     logo = ImageReader(io.BytesIO(_logo_bytes()))
@@ -158,36 +159,31 @@ def make_pdf(doc, t=None):
             x += c.stringWidth(tx, f, size)
 
     def on_page(c, _doc):
-        if draft:                                     # DR-06: until the Operations Team validates the format
-            c.saveState()                             # its own state, so the see-through grey doesn't fade the logo
-            c.setFillColor(colors.Color(0.85, 0.85, 0.85, alpha=0.45))
-            c.setFont('LeagueSpartan-Bold', 110)
-            c.translate(W / 2, H / 2)
-            c.rotate(35)
-            c.drawCentredString(0, -35, draft.upper()[:12])
-            c.restoreState()
+        # No DRAFT label or watermark (Developer decision Dec 17)
         c.saveState()
         c.drawImage(logo, LM - 2 * mm, H - 12 * mm - logo_h, logo_w, logo_h, mask='auto')
-        c.setFillColor(colors.black)
+        c.setFillColor(green)
         c.setFont('LeagueSpartan-Bold', 17)
-        c.drawRightString(W - RM, H - 20 * mm, "Sales Quotation")
-        c.setFont('PublicSans-Regular', 10)
-        c.drawRightString(W - RM, H - 25.5 * mm, ref)
-        if draft:
-            c.setFont('PublicSans-Bold', 8)
-            c.setFillColor(colors.HexColor('#B3261E'))
-            c.drawRightString(W - RM, H - 30.5 * mm, f"{draft} – for checking by the Operations Team")
+        c.drawRightString(W - RM, H - 19 * mm, "SALES QUOTATION")
+        c.setFillColor(colors.black)
+        c.setFont('PublicSans-Bold', 10)
+        c.drawRightString(W - RM, H - 25 * mm, qno_line)
+        if alr_line:
+            c.setFont('PublicSans-Regular', 9)
+            c.drawRightString(W - RM, H - 29.6 * mm, alr_line)
         # footer
         black, g = colors.black, green
         y = 17 * mm
         footer_runs(c, y, [("ALLURA Enterprise", 'PublicSans-Bold', g)], 9)
         offices = []
-        if site.get('head_office'):
-            offices += [("Head Office: ", 'PublicSans-Bold', g), (' '.join(site['head_office'].split()), 'PublicSans-Regular', black)]
-        if site.get('main_office'):
+        head = t.get('footer_head_office') or site.get('head_office')      # Quotation settings, else Site settings
+        main = t.get('footer_main_office') or site.get('main_office')
+        if head:
+            offices += [("Head Office: ", 'PublicSans-Bold', g), (' '.join(head.split()), 'PublicSans-Regular', black)]
+        if main:
             if offices:
                 offices.append(("  |  ", 'PublicSans-Bold', black))
-            offices += [("Main Office: ", 'PublicSans-Bold', g), (' '.join(site['main_office'].split()), 'PublicSans-Regular', black)]
+            offices += [("Main Office: ", 'PublicSans-Bold', g), (' '.join(main.split()), 'PublicSans-Regular', black)]
         if offices:
             footer_runs(c, y - 3.6 * mm, offices, 7)
         contact = [("Contact Details: ", 'PublicSans-Bold', black)]
@@ -247,7 +243,7 @@ def make_pdf(doc, t=None):
 
     # ---------------------------------------------------------------- the offer table
     cw = [14 * mm, 82 * mm, 17 * mm, 28 * mm, 33 * mm]
-    rows = [[Paragraph("Item", cell_c), Paragraph("Descriptions", cell_c), Paragraph("Qty", cell_c),
+    rows = [[Paragraph("Item", cell_c), Paragraph("Description", cell_c), Paragraph("Qty", cell_c),
              Paragraph("Unit Price", cell_c), Paragraph("Total Price", cell_c)]]
     style = [('BOX', (0, 0), (-1, -1), 0.8, colors.black),
              ('LINEAFTER', (0, 0), (3, -1), 0.6, colors.black),
@@ -285,6 +281,14 @@ def make_pdf(doc, t=None):
                              Paragraph(Q.money(b[2]) if b[2] is not None else '', cell_r), ''])
         if len(rows) - 1 > first:
             style.append(('BOTTOMPADDING', (0, first), (-1, first), 4))
+            # Keep an item on one page (no row cut between pages, Dec 17): its rows move to the next page together,
+            # unless the item alone is taller than about one page, which then continues on the next page.
+            tall = 0
+            for r in rows[first:]:
+                cell = r[1]
+                tall += (cell.wrap(cw[1] - 8, H)[1] if hasattr(cell, 'wrap') else 0) + 3.2
+            if tall < 0.75 * (H - 75 * mm):
+                style.append(('NOSPLIT', (0, first), (-1, len(rows) - 1)))
         style.append(('LINEBELOW', (0, len(rows) - 1), (-1, len(rows) - 1), 0.8, colors.black))
         style.append(('BOTTOMPADDING', (0, len(rows) - 1), (-1, len(rows) - 1), 6))
     for label, amount in extra:
