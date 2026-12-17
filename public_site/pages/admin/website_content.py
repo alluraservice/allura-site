@@ -9,8 +9,9 @@ Lets Allura staff change the website's words and photos without editing code:
     About Us       - banner, stats, "Who we are", capabilities, timeline, leaders (with photos)
     Services       - banner, the three service areas (with photos), steps, closing band
     Admin links    - Google Drive folders, Social media files and Brand Library links (admin site only).
-                     Dec 8 item 09: only accounts with "Can edit SOPs, manuals and links" can save this tab;
-                     everyone else sees it read-only, with a note saying whom to ask. Checked again in editor().
+                     Only accounts with "Can edit Drive and Brand Library links" (Dec 17; before that "Can edit
+                     SOPs, manuals and links", item 09) can save this tab; everyone else sees it read-only, with a
+                     note saying whom to ask. Checked again in editor().
     Allura Bot        - greeting and the wording of every question and answer
 
 How the editor works
@@ -38,8 +39,9 @@ dash.register_page(__name__, path='/admin/website')
 
 TABS = [('settings', 'Site settings'), ('admin_links', 'Admin links'), ('home', 'Home'), ('about', 'About Us'),
         ('services', 'Services'), ('allubot', 'Allura Bot')]
-# Item 09: tabs only accounts with "Can edit SOPs, manuals and links" can save (everyone else sees them read-only)
-RESTRICTED = {'admin_links'}
+# Tabs only some accounts can save (everyone else sees them read-only), with the check for each (item 09; the
+# links have their own power, "Can edit Drive and Brand Library links", since Dec 17)
+RESTRICTED = {'admin_links': (admin_docs.may_edit_links, admin_docs.ask_links_text)}
 HIDE = {'display': 'none'}
 TAB_NAMES = dict(TABS)
 VIEW_LINKS = {'settings': '/contact_us', 'admin_links': '/admin/social-media', 'home': '/home', 'about': '/about_us',
@@ -88,7 +90,8 @@ SCHEMA = {
          "Home shows its Latest news row only while the newest post is younger than this many months, so the site "
          "never shows old news on the front page. A whole number from 1 to 36; 6 if left empty."),
     ],
-    # Dec 8 item 09: only accounts with "Can edit SOPs, manuals and links" can save this tab (checked in editor())
+    # Only accounts with "Can edit Drive and Brand Library links" can save this tab (checked in editor()).
+    # The Brand Library links can also be edited on Admin › Social Media & Drive (Edit links).
     'admin_links': [
         ('head', "Google Drive folders",
          "Used by the Social Media & Drive and Guides pages in the admin sidebar; never shown on the public website. "
@@ -519,14 +522,14 @@ def editor(tab, _save, _undo, _restore, _add, _del, _up, uploads, _pdel, filenam
         me = get_account_by_email(email) or {}
         who = me.get('name') or who
 
-    locked = tab in RESTRICTED and not admin_docs.may_edit()       # item 09, checked on the server
+    locked = tab in RESTRICTED and not RESTRICTED[tab][0]()        # item 09, checked on the server
     editing = bool(editing) and trig != 'wc-tabs'
     if trig in ('wc-edit', 'wc-cancel') and not ctx.triggered[0].get('value'):
         raise dash.exceptions.PreventUpdate
     if isinstance(trig, dict) and not editing:                      # list buttons and uploads only while editing
         raise dash.exceptions.PreventUpdate
     if locked and trig in ('wc-save', 'wc-undo', 'wc-restore-yes', 'wc-edit'):
-        feedback = ui.alert(["Not saved. " if trig != 'wc-edit' else "", admin_docs.ask_text("these links")], 'warn')
+        feedback = ui.alert(["Not saved. " if trig != 'wc-edit' else "", RESTRICTED[tab][1]("these links")], 'warn')
         editing = False
     elif trig == 'wc-edit':
         editing = True
@@ -630,11 +633,11 @@ def _restricted_note(locked):
     """Item 09 on-page note for the Admin links tab (when not editing)."""
     if locked:
         return html.Div([ui.icon("info", cls="btn-i note-i"),
-                         html.Div(["You can see these links but not change them. ", admin_docs.ask_text("these links")],
+                         html.Div(["You can see these links but not change them. ", admin_docs.ask_links_text("these links")],
                                   className="grow")], className="edit-note")
     return html.Div([ui.icon("edit", cls="btn-i note-i"),
                      html.Div([html.B("You can edit these links. "), "Choose Edit to change them. Only accounts with "
-                               "“Can edit SOPs, manuals and links” can do this."], className="grow")],
+                               "“Can edit Drive and Brand Library links” can do this."], className="grow")],
                     className="edit-note is-editor")
 
 

@@ -3,7 +3,7 @@ Guides: SOPs, User Manual, Start Here and the Social Media Plan (admin sidebar â
 
     /admin/guides                 index of every guide (SOPs and User Manual tabs)
     /admin/guides/<slug>          one SOP or manual chapter (e.g. sop-03, manual-4), with Print / PDF and Download as Word
-    /admin/guides/<slug>/edit     the editor (accounts with "Can edit SOPs, manuals and links" only)
+    /admin/guides/<slug>/edit     the editor (accounts with "Can edit SOPs and manuals" only)
     /admin/guides/new/sop         a new SOP (or /new/manual: a User Manual chapter), same accounts
 
 The guides are stored in the database (utils/admin_docs.py, tables admin_docs and admin_docs_history), so the

@@ -77,7 +77,7 @@ The individual IDs are in `database/seed/brand_library.json`, `database/seed/soc
 - **Moving or renaming** a file or folder: **nothing to update**; the links keep working.
 - **Replacing** a file (deleting it and uploading a new one, or using a copy in place of the original):
   - a folder, social media file or Brand Library item: paste the new link in **Website Content › Admin links**
-    (needs "Can edit SOPs, manuals and links");
+    (needs "Can edit Drive and Brand Library links"; the Brand Library links can also be edited on Social Media & Drive › Brand Library › Edit links);
   - a post template: on **Social Media & Drive**, delete its card and add the template again with the new Slides link.
 - **Renaming the numbered folders**: update the folder names written in the guides with **Admin › Guides › Edit**:
   *Start Here* (the folder table), *SOP-14* ("08 Org Structure › Access Register") and

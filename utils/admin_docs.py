@@ -12,7 +12,7 @@ Where the guides come from
 - If the database can't be reached, the pages fall back to those files (read-only).
 
 Who can edit
-- Only active accounts with the "Can edit SOPs, manuals and links" power (accounts.can_edit_admin_content).
+- Only active accounts with the "Can edit SOPs and manuals" power (accounts.can_edit_admin_content).
   may_edit() checks the signed-in session on the server, so every save checks it, not just the buttons.
 
 "On this page" and links to a section (/admin/guides/manual-4#s-4-3) use heading ids made by outline(), with
@@ -138,8 +138,9 @@ def link_sops(md, slugs, current=None):
 
 # ---------------------------------------------------------------------------------------------- permission
 def may_edit(email=None):
-    """True if the signed-in account (or the given email) may edit guides and admin links: an active account
-    with can_edit_admin_content. Read fresh from the database on every call, so removing the power takes effect
+    """True if the signed-in account (or the given email) may edit the guides (SOPs, manuals): an active account
+    with can_edit_admin_content. The Drive and Brand Library links have their own power since Dec 17
+    (may_edit_links). Read fresh from the database on every call, so removing the power takes effect
     at once. Without an email it uses the signed session cookie, which the browser can't change."""
     if email is None:
         from utils.auth import current_email
@@ -151,18 +152,42 @@ def may_edit(email=None):
     return bool(row and row['ok'] and row['status'] == 'Active')
 
 
-def editors():
+def may_edit_links(email=None):
+    """Dec 17: True if the signed-in account (or the given email) may edit the Brand Library links, Social media files
+    and Google Drive folder links: an active account with can_edit_drive_links ("Can edit Drive and Brand Library
+    links" on the Accounts page). Read fresh on every call, like may_edit."""
+    if email is None:
+        from utils.auth import current_email
+        email = current_email()
+    if not email:
+        return False
+    row = _run("""SELECT COALESCE(can_edit_drive_links, FALSE) AS ok, COALESCE(status, 'Active') AS status
+                    FROM accounts WHERE LOWER(email) = LOWER(%s) ORDER BY id LIMIT 1;""", [email], fetch='one')
+    return bool(row and row['ok'] and row['status'] == 'Active')
+
+
+def editors(column='can_edit_admin_content'):
     from database.db_handler import get_content_editors
-    return get_content_editors()
+    return get_content_editors(column)
 
 
 def ask_text(what="this guide"):
     """'To change this guide, ask Ana Cruz or Ben Reyes.' for people who can't edit."""
     names = editors()
     if not names:
-        return f"To change {what}, ask an account manager to give someone the “Can edit SOPs, manuals and links” power."
+        return f"To change {what}, ask an account manager to give someone the “Can edit SOPs and manuals” power."
     who = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
-    return f"To change {what}, ask {who} (they can edit SOPs, manuals and links)."
+    return f"To change {what}, ask {who} (they can edit SOPs and manuals)."
+
+
+def ask_links_text(what="these links"):
+    """Dec 17: the same note for the Drive and Brand Library links."""
+    names = editors('can_edit_drive_links')
+    if not names:
+        return (f"To change {what}, ask an account manager to give someone the “Can edit Drive and Brand Library "
+                "links” power.")
+    who = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
+    return f"To change {what}, ask {who} (they can edit the Drive and Brand Library links)."
 
 
 # ---------------------------------------------------------------------------------------------- saving

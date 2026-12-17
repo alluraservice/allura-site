@@ -304,6 +304,10 @@ ADMIN_SCHEMA_STEPS = [
     # can_manage_news: may add, edit, hide and delete news posts (given on the Accounts page). ----------
     """
     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS can_manage_news BOOLEAN DEFAULT FALSE;
+    -- Dec 17: can_edit_drive_links: may edit the Brand Library links, Social media files and Google Drive folder
+    -- links (Admin › Social Media & Drive › Edit links, Website Content › Admin links). Split from
+    -- can_edit_admin_content, which is now for the SOPs and manuals only.
+    ALTER TABLE accounts ADD COLUMN IF NOT EXISTS can_edit_drive_links BOOLEAN DEFAULT FALSE;
     CREATE TABLE IF NOT EXISTS news_articles (
         id            SERIAL PRIMARY KEY,
         slug          VARCHAR(120) NOT NULL UNIQUE,          -- the address: /news/<slug>
@@ -642,6 +646,12 @@ UPDATE site_content
 # Dec 16 A3: the new "Can manage news" power starts with everyone who can grant access (as item 09 did).
 ONE_TIME_UPDATES.append(("2026_12_16_news_permission", """
 UPDATE accounts SET can_manage_news = TRUE WHERE COALESCE(can_grant_access, FALSE);
+"""))
+
+# Dec 17: the links get their own power ("Can edit Drive and Brand Library links"). Everyone who could edit them
+# until now (can_edit_admin_content) keeps that ability, so nobody loses access on the day of the change.
+ONE_TIME_UPDATES.append(("2026_12_17_drive_links_permission", """
+UPDATE accounts SET can_edit_drive_links = TRUE WHERE COALESCE(can_edit_admin_content, FALSE);
 """))
 
 # Dec 8 feedback: the Brand Bible link is called just "Brand Bible" (it was "Brand Bible v2.2 (Slides)").

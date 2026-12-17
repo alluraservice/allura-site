@@ -556,7 +556,8 @@ _ACCOUNT_COLS = """id, name, email, personal_email, contact_number, role, status
                    COALESCE(can_manage_accounts, FALSE) AS can_manage_accounts,
                    COALESCE(can_grant_access, FALSE) AS can_grant_access,
                    COALESCE(can_edit_admin_content, FALSE) AS can_edit_admin_content,
-                   COALESCE(can_manage_news, FALSE) AS can_manage_news"""
+                   COALESCE(can_manage_news, FALSE) AS can_manage_news,
+                   COALESCE(can_edit_drive_links, FALSE) AS can_edit_drive_links"""
 
 
 def get_all_accounts():
@@ -583,16 +584,16 @@ def allura_email_exists(email, exclude_id=None):
 
 def create_account(name, email, personal_email, contact_number, role, status, password_hash,
                    can_manage_accounts=False, can_grant_access=False, can_edit_admin_content=False,
-                   can_manage_news=False, job_title=None):
+                   can_manage_news=False, job_title=None, can_edit_drive_links=False):
     """Creates a login-enabled account flagged to change its temporary password. Returns the new id or None."""
     return _run("""
         INSERT INTO accounts (name, email, personal_email, contact_number, role, status, password_hash,
                               must_change_password, password_changed_at, can_manage_accounts, can_grant_access,
-                              can_edit_admin_content, can_manage_news, job_title)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, TRUE, NOW(), %s, %s, %s, %s, %s) RETURNING id;
+                              can_edit_admin_content, can_manage_news, job_title, can_edit_drive_links)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, TRUE, NOW(), %s, %s, %s, %s, %s, %s) RETURNING id;
     """, [name, email.strip().lower(), personal_email, contact_number, role, status, password_hash,
           bool(can_manage_accounts), bool(can_grant_access), bool(can_edit_admin_content), bool(can_manage_news),
-          _job_title(job_title)],
+          _job_title(job_title), bool(can_edit_drive_links)],
         fetch='scalar', commit=True)
 
 
@@ -612,14 +613,15 @@ def update_account_admin_fields(account_id, role, status, personal_email=None, c
 
 
 def set_account_permissions(account_id, can_manage_accounts, can_grant_access, can_edit_admin_content=None,
-                            can_manage_news=None):
-    """can_edit_admin_content=None / can_manage_news=None leave that power as it is."""
+                            can_manage_news=None, can_edit_drive_links=None):
+    """can_edit_admin_content / can_manage_news / can_edit_drive_links = None leave that power as it is."""
+    opt = lambda v: None if v is None else bool(v)
     return _run("""UPDATE accounts SET can_manage_accounts = %s, can_grant_access = %s,
                            can_edit_admin_content = COALESCE(%s, can_edit_admin_content),
-                           can_manage_news = COALESCE(%s, can_manage_news) WHERE id = %s;""",
-                [bool(can_manage_accounts), bool(can_grant_access),
-                 None if can_edit_admin_content is None else bool(can_edit_admin_content),
-                 None if can_manage_news is None else bool(can_manage_news), account_id],
+                           can_manage_news = COALESCE(%s, can_manage_news),
+                           can_edit_drive_links = COALESCE(%s, can_edit_drive_links) WHERE id = %s;""",
+                [bool(can_manage_accounts), bool(can_grant_access), opt(can_edit_admin_content),
+                 opt(can_manage_news), opt(can_edit_drive_links), account_id],
                 fetch='none', commit=True)
 
 
@@ -643,10 +645,13 @@ def set_report_prefs(email, prefs):
                 [json.dumps(prefs), email], fetch='none', commit=True)
 
 
-def get_content_editors():
-    """Names of the active accounts that can edit SOPs, manuals and admin links (Dec 8 item 09), for the
-    "ask … to change this" note shown to everyone else."""
-    rows = _run("""SELECT name, email FROM accounts WHERE COALESCE(can_edit_admin_content, FALSE)
+def get_content_editors(column='can_edit_admin_content'):
+    """Names of the active accounts that can edit SOPs and manuals (Dec 8 item 09), or with
+    column='can_edit_drive_links' the Drive and Brand Library links (Dec 17), for the "ask … to change this" note
+    shown to everyone else."""
+    if column not in ('can_edit_admin_content', 'can_edit_drive_links'):
+        return []
+    rows = _run(f"""SELECT name, email FROM accounts WHERE COALESCE({column}, FALSE)
                      AND COALESCE(status, 'Active') = 'Active' ORDER BY name;""") or []
     return [r.get('name') or r.get('email') for r in rows]
 
@@ -746,7 +751,7 @@ def authenticate(email, password):
     # If nobody can manage accounts yet (e.g. a database that predates the Accounts page),
     # the first admin who signs in becomes the one who can.
     _run("""UPDATE accounts SET can_manage_accounts = TRUE, can_grant_access = TRUE, can_edit_admin_content = TRUE,
-                   can_manage_news = TRUE,
+                   can_manage_news = TRUE, can_edit_drive_links = TRUE,
                    role = COALESCE(role, 'System Administrator')
             WHERE LOWER(email) = LOWER(%s)
               AND NOT EXISTS (SELECT 1 FROM accounts WHERE COALESCE(can_grant_access, FALSE)

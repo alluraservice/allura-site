@@ -839,3 +839,16 @@ a.attach-chip:hover { background: var(--a-select); }
   .qli-row .c-item { grid-column: 2 / 4; }
 }
 .nw-home-switch .form-check-label { margin-left: 8px; }   /* Dec 17: space between the switch and "Show on Home page" */
+/* Dec 17: Social Media & Drive › Brand Library › Edit links (pages/admin/social_media.py) */
+.bl-list { display: flex; flex-direction: column; gap: 8px; }
+.bl-row { display: grid; grid-template-columns: 24px minmax(120px, .8fr) minmax(150px, 1fr) minmax(180px, 1.3fr) auto;
+          gap: 8px; align-items: end; padding: 8px 0; border-bottom: 1px solid var(--a-line); }
+.bl-row .a-label { font-size: .72rem; margin-bottom: 2px; }
+.bl-row .a-input { width: 100%; }
+.bl-n { font-size: .8rem; color: var(--a-muted); padding-bottom: 9px; text-align: center; }
+.bl-tools { display: flex; gap: 4px; padding-bottom: 2px; }
+.bl-up .btn-i { transform: rotate(180deg); }      /* the icon set has no "up" arrow: chevron_down turned over */
+@media (max-width: 720px) {
+  .bl-row { grid-template-columns: 24px 1fr; }
+  .bl-row > .bl-cell, .bl-row > .bl-tools { grid-column: 2; }
+}

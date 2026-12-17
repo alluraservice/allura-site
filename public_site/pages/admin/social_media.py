@@ -5,7 +5,10 @@ Each tab opens with an icon, a title and a one-line help:
 - Posts and templates (megaphone): "Create post" and "Add template"; the post templates as cards;
   the plan and posting SOPs; the pages to post on;
 - Captions (caption): the caption rules and every template's ready captions with "Copy caption";
-- Brand Library (palette): the Brand Library links from Website Content › Admin links, grouped by section;
+- Brand Library (palette): the Brand Library links from Website Content › Admin links, grouped by section.
+  Dec 17: accounts with "Can edit Drive and Brand Library links" change them right here with Edit links (a window
+  with the folder link and one row per link: section, name, Google Drive link; add, move up/down, remove). Saved to
+  the same place as Website Content › Admin links (site_content 'admin_links', with history and Undo there);
 - Drive folders (folder): the Drive folders and other files, and the Start Here guide.
 
 Templates (C-15) are rows in the social_templates table (database/admin_schema.py), seeded once from
@@ -30,7 +33,7 @@ from utils import admin_docs
 from database.db_handler import (create_social_template, delete_social_template, find_social_template_by_name,
                                  list_social_templates)
 from site_ui import icon
-from utils.site_content import settings as site_settings
+from utils.site_content import get_content, save_content, settings as site_settings
 
 dash.register_page(__name__, path='/admin/social-media')
 
@@ -169,16 +172,94 @@ def _grouped(templates, render):
 LINKS_PAGE = '/admin/website?tab=admin_links'
 
 
-def _links_note(can_edit):
-    """Item 09 on-page note under the Brand Library and Drive folders tabs: the links are edited in Website Content ›
-    Admin links, by accounts with "Can edit SOPs, manuals and links" only."""
+def _links_note(can_edit, here=False):
+    """Item 09 on-page note under the Brand Library and Drive folders tabs. The links can be changed only by accounts
+    with "Can edit Drive and Brand Library links" (Dec 17): the Brand Library ones here (here=True, Edit links at
+    the top of the tab), the Drive folders and Social media files in Website Content › Admin links."""
+    if can_edit and here:
+        return html.Div([icon("edit", cls="btn-i note-i"),
+                         html.Div([html.B("You can edit these links. "), "Choose Edit links at the top of this tab to "
+                                   "add, rename, move or remove them."], className="grow")],
+                        className="edit-note is-editor mt-3")
     if can_edit:
         return html.Div([icon("edit", cls="btn-i note-i"),
                          html.Div([html.B("You can edit these links "), "in Website Content › Admin links."], className="grow"),
                          dcc.Link(ui.ic("Edit links", "edit"), href=LINKS_PAGE, className="a-btn a-btn-primary a-btn-sm")],
                         className="edit-note is-editor mt-3")
-    return html.Div([icon("info", cls="btn-i note-i"), html.Div(admin_docs.ask_text("these links"), className="grow")],
+    return html.Div([icon("info", cls="btn-i note-i"), html.Div(admin_docs.ask_links_text("these links"), className="grow")],
                     className="edit-note mt-3")
+
+
+# ---------------------------------------------------------------------
+# Dec 17: Edit links window for the Brand Library (accounts with "Can edit Drive and Brand Library links")
+# ---------------------------------------------------------------------
+BL_COLS = ('section', 'label', 'url')
+BL_SECTIONS = ["Brand Bible", "Logos", "Icons and fonts", "Document templates", "Presentations and print", "Email",
+               "How to use the templates"]
+
+
+def _bl_row(r, n, last):
+    k = r['key']
+
+    def box(col, label, placeholder, **kw):
+        bid = {'type': 'sm-bl', 'col': col, 'row': k}
+        return html.Div([
+            html.Label(f"{label}", className="a-label", htmlFor=json.dumps(bid, sort_keys=True, separators=(',', ':'))),
+            dcc.Input(id=bid, value=r.get(col) or '', type='text', placeholder=placeholder, className="a-input",
+                      autoComplete='off', debounce=False, **kw),
+        ], className=f"bl-cell bl-{col}")
+
+    def btn(kind, icon_name, name, disabled=False):
+        return html.Button(ui.icon(icon_name), id={'type': f'sm-bl-{kind}', 'row': k}, n_clicks=0, type="button",
+                           disabled=disabled, className=f"a-btn a-btn-outline a-btn-sm a-btn-icon bl-{kind}",
+                           **ui.named(name))
+
+    return html.Div([
+        html.Div(str(n), className="bl-n"),
+        box('section', "Section", "e.g. Logos", list='sm-bl-sections'),
+        box('label', "Name", "e.g. Logo, colour (PNG)"),
+        box('url', "Google Drive link", "https://drive.google.com/…", inputMode='url'),
+        html.Div([btn('up', "chevron_down", f"Move link {n} up", n == 1),
+                  btn('down', "chevron_down", f"Move link {n} down", last),
+                  btn('del', "trash", f"Remove link {n}")], className="bl-tools"),
+    ], className="bl-row")
+
+
+def _bl_window():
+    return dbc.Modal(dbc.ModalBody([
+        html.Div([
+            html.Div([html.H4("Edit Brand Library links"),
+                      html.P("Changes show on this page as soon as you save. Links open in Google Drive, so staff "
+                             "need view access there too.", className="modal-sub mb-0")]),
+            html.Button(type="button", id='sm-bl-x', n_clicks=0, className="btn-close ms-auto", **{"aria-label": "Close"}),
+        ], className="d-flex align-items-start gap-3 mb-3"),
+        html.Label("Brand Library folder (Google Drive link)", className="a-label", htmlFor='sm-bl-folder'),
+        dcc.Input(id='sm-bl-folder', type='text', className="a-input w-100", placeholder="https://drive.google.com/…"),
+        html.Div("The “Open Brand Library folder” button.", className="a-help mb-3"),
+        html.Div("Links", className="a-label"),
+        html.Div("Links are grouped by section on the page, in this order. Use one of the suggested section names to "
+                 "keep its icon.", className="a-help mb-2"),
+        html.Datalist([html.Option(value=s) for s in BL_SECTIONS], id='sm-bl-sections'),
+        dcc.Store(id='sm-bl-rows', data=[]),
+        html.Div(id='sm-bl-list', className="bl-list"),
+        html.Button(ui.ic("Add link", "plus"), id='sm-bl-add', n_clicks=0, type="button",
+                    className="a-btn a-btn-outline a-btn-sm mt-2"),
+        html.Div([
+            html.Button(ui.ic("Cancel", "close"), id='sm-bl-cancel', n_clicks=0, className="a-btn a-btn-outline"),
+            html.Button(ui.ic("Save links", "save"), id='sm-bl-save', n_clicks=0, className="a-btn a-btn-primary"),
+        ], className="modal-actions"),
+    ]), id='sm-bl-modal', is_open=False, size='lg', centered=True, scrollable=True, className="a-modal")
+
+
+def _brand_area(s, can_edit):
+    """The Brand Library tab's folder button and link cards (redrawn after Edit links › Save links)."""
+    brand = _brand_library(s.get('brand_library') or [])
+    empty = (["No Brand Library links yet. Choose Edit links to add them."] if can_edit else
+             ["No Brand Library links yet."])
+    return [
+        html.Div(ui.drive_button(s.get('drive_brand_url'), "Open Brand Library folder"), className="mb-3"),
+        html.Div(brand, className="sm-grid") if brand else html.Div(empty, className="a-card a-card-body text-muted"),
+    ]
 
 
 def _rules_card():
@@ -299,7 +380,8 @@ def layout(*args, **kwargs):
         ("01 SOPs and User Manuals", "Copies of the Guides. The current version is always in Admin › Guides.", 'drive_sops_url'),
         ("Allura Website Files", "The main folder with all of the above.", 'drive_files_url'))]
 
-    links_note = _links_note(admin_docs.may_edit())
+    can_edit_links = admin_docs.may_edit_links()
+    links_note = _links_note(can_edit_links)
 
     def tab(children, label, key):
         return dbc.Tab(html.Div(children, className="pt-3"), label=label, tab_id=key)
@@ -326,15 +408,13 @@ def layout(*args, **kwargs):
         _rules_card(),
         html.Div(id='sm-captions'),
     ]
-    brand = _brand_library(s.get('brand_library') or [])
     brand_tab = [
         _intro("palette", "Brand Library",
-               "Logos, templates and the Brand Bible. These are the editable master files: make a copy before you change one."),
-        html.Div(ui.drive_button(s.get('drive_brand_url'), "Open Brand Library folder"), className="mb-3"),
-        html.Div(brand, className="sm-grid") if brand else
-        html.Div(["No Brand Library links yet. Add them in ", dcc.Link("Website Content › Admin links", href=LINKS_PAGE),
-                  " › Brand Library links."], className="a-card a-card-body text-muted"),
-        links_note,
+               "Logos, templates and the Brand Bible. These are the editable master files: make a copy before you change one.",
+               actions=[html.Button(ui.ic("Edit links", "edit"), id='sm-bl-open', n_clicks=0,
+                                    className="a-btn a-btn-outline")] if can_edit_links else None),
+        html.Div(_brand_area(s, can_edit_links), id='sm-brand-area'),
+        _links_note(can_edit_links, here=True),
     ]
     drive_tab = [
         _intro("folder", "Drive folders", "Where each kind of file lives in Google Drive."),
@@ -378,6 +458,7 @@ def layout(*args, **kwargs):
         ], className="admin-container", style={'maxWidth': '1100px'}),
         _create_window(pages),
         _add_window(),
+        _bl_window(),
         ui.delete_modal('sm', "Delete template?", confirm="Delete template"),
         ui.message_window('sm'),
     ], className="admin-shell")
@@ -556,6 +637,137 @@ def confirm_delete(n, tid, refresh):
 
 
 ui.register_message_close('sm')
+
+
+# ---------------------------------------------------------------------
+# Dec 17: Edit Brand Library links
+# ---------------------------------------------------------------------
+def _bl_current(rows, values):
+    by_col = dict(zip(BL_COLS, values))
+    return [{'key': r['key'], **{c: (by_col[c][i] if i < len(by_col[c] or []) else '') or '' for c in BL_COLS}}
+            for i, r in enumerate(rows or [])]
+
+
+_BL_STATES = [State({'type': 'sm-bl', 'col': c, 'row': ALL}, 'value') for c in BL_COLS]
+
+
+@callback(
+    Output('sm-bl-modal', 'is_open'),
+    Output('sm-bl-rows', 'data'),
+    Output('sm-bl-folder', 'value'),
+    Output('sm-msg-modal', 'is_open', allow_duplicate=True),
+    Output('sm-msg-body', 'children', allow_duplicate=True),
+    Input('sm-bl-open', 'n_clicks'),
+    Input('sm-bl-cancel', 'n_clicks'),
+    Input('sm-bl-x', 'n_clicks'),
+    prevent_initial_call=True,
+)
+def open_brand_links(_o, _c, _x):
+    """Opens the window with the links as saved now (or closes it; nothing is saved)."""
+    if not (ctx.triggered and ctx.triggered[0].get('value')):
+        raise dash.exceptions.PreventUpdate
+    if ctx.triggered_id != 'sm-bl-open':
+        return False, no_update, no_update, no_update, no_update
+    if not admin_docs.may_edit_links():                   # checked on the server, not only by hiding the button
+        return False, no_update, no_update, True, ui.problem_body("You can't edit these links",
+                                                                   intro=admin_docs.ask_links_text("these links"))
+    links = get_content('admin_links')
+    rows = [{'key': i, 'section': r.get('section') or '', 'label': r.get('label') or '', 'url': r.get('url') or ''}
+            for i, r in enumerate(links.get('brand_library') or [], 1)]
+    return True, rows or [{'key': 1, 'section': '', 'label': '', 'url': ''}], links.get('drive_brand_url') or '', \
+        no_update, no_update
+
+
+@callback(Output('sm-bl-list', 'children'), Input('sm-bl-rows', 'data'))
+def draw_brand_links(rows):
+    rows = rows or []
+    return [_bl_row(r, n, n == len(rows)) for n, r in enumerate(rows, 1)]
+
+
+@callback(
+    Output('sm-bl-rows', 'data', allow_duplicate=True),
+    Input('sm-bl-add', 'n_clicks'),
+    Input({'type': 'sm-bl-del', 'row': ALL}, 'n_clicks'),
+    Input({'type': 'sm-bl-up', 'row': ALL}, 'n_clicks'),
+    Input({'type': 'sm-bl-down', 'row': ALL}, 'n_clicks'),
+    State('sm-bl-rows', 'data'),
+    *_BL_STATES,
+    prevent_initial_call=True,
+)
+def change_brand_rows(_a, _d, _u, _dn, rows, *values):
+    """Add, remove or move a link. What was typed is kept (read from the boxes, not from the saved copy)."""
+    if not (ctx.triggered and ctx.triggered[0].get('value')):
+        raise dash.exceptions.PreventUpdate
+    now = _bl_current(rows, values)
+    t = ctx.triggered_id
+    if t == 'sm-bl-add':
+        return now + [{'key': max([r['key'] for r in now] or [0]) + 1, 'section': (now[-1]['section'] if now else ''),
+                       'label': '', 'url': ''}]
+    i = next((j for j, r in enumerate(now) if r['key'] == t.get('row')), None)
+    if i is None:
+        raise dash.exceptions.PreventUpdate
+    if t['type'] == 'sm-bl-del':
+        return now[:i] + now[i + 1:]
+    j = i - 1 if t['type'] == 'sm-bl-up' else i + 1
+    if not 0 <= j < len(now):
+        raise dash.exceptions.PreventUpdate
+    now[i], now[j] = now[j], now[i]
+    return now
+
+
+@callback(
+    Output('sm-bl-modal', 'is_open', allow_duplicate=True),
+    Output('sm-brand-area', 'children'),
+    Output('sm-toast', 'children', allow_duplicate=True),
+    Output('sm-toast', 'is_open', allow_duplicate=True),
+    Output('sm-msg-modal', 'is_open', allow_duplicate=True),
+    Output('sm-msg-body', 'children', allow_duplicate=True),
+    Input('sm-bl-save', 'n_clicks'),
+    State('sm-bl-folder', 'value'),
+    State('sm-bl-rows', 'data'),
+    *_BL_STATES,
+    State('session-admin-email', 'data'),
+    State('session-admin-name', 'data'),
+    prevent_initial_call=True,
+)
+def save_brand_links(n, folder, rows, *rest):
+    """Saves the folder link and the links (Website Content › Admin links keeps the history; Undo last save is
+    there). Every problem is listed in a window and nothing is saved until all are fixed."""
+    if not n:
+        raise dash.exceptions.PreventUpdate
+    *values, email, name = rest
+    keep = (no_update,) * 4
+    if not admin_docs.may_edit_links():
+        return (no_update,) + keep[:3] + (True, ui.problem_body("Not saved", intro=admin_docs.ask_links_text("these links")))
+    problems, links = [], []
+    folder = (folder or '').strip()
+    if folder and not folder.startswith('https://'):
+        problems.append(("Brand Library folder", "the link must start with https://"))
+    for i, r in enumerate(_bl_current(rows, values), 1):
+        section, label, url = (' '.join(r[c].split()) for c in BL_COLS)
+        if not (section or label or url):
+            continue                                      # an empty row is left out
+        if not label:
+            problems.append((f"Link {i}", "type the name shown on the page"))
+        if not url:
+            problems.append((f"Link {i}" + (f" ({label})" if label else ""), "paste the Google Drive link"))
+        elif not url.startswith('https://'):
+            problems.append((f"Link {i}" + (f" ({label})" if label else ""), "the link must start with https://"))
+        links.append({'section': section or 'Other', 'label': label, 'url': url})
+    if problems:
+        return (no_update,) + keep[:3] + (True, ui.problem_body("The links were not saved", problems,
+                                                               "Fix these, then choose Save links again:"))
+    current = get_content('admin_links')
+    current['drive_brand_url'] = folder
+    current['brand_library'] = links
+    from database.db_handler import get_account_by_email
+    who = ((get_account_by_email(email) or {}).get('name') if email else None) or name or email or 'admin'
+    if not save_content('admin_links', current, saved_by=who):
+        return (no_update,) + keep[:3] + (True, ui.problem_body(
+            "The links were not saved", intro="Check the database connection and try again."))
+    s = site_settings()
+    return False, _brand_area(s, True), f"Saved {len(links)} Brand Library link{'s' if len(links) != 1 else ''}.", True, \
+        no_update, no_update
 
 
 # /admin/social-media?tab=brand opens that tab (posts, captions, brand, drive)

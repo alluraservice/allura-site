@@ -7,9 +7,11 @@ and the invite contains a temporary password. They must choose their own passwor
 Account powers (stored per account):
     can_manage_accounts  - may add, edit, reset passwords for and delete accounts
     can_grant_access     - may give or remove these powers for any account
-    can_edit_admin_content - may edit the SOPs, User Manual and admin links (Guides › Edit, Website Content ›
-                           Admin links). Dec 8 item 09. Given or removed only by someone who can grant access.
+    can_edit_admin_content - may edit the SOPs, User Manual and other guides (Guides › Edit). Dec 8 item 09.
+                           Given or removed only by someone who can grant access.
     can_manage_news        - may add, edit, hide and delete News posts (Admin › News). Dec 16 A3. Same rule.
+    can_edit_drive_links   - may edit the Brand Library links, Social media files and Google Drive folder links
+                           (Social Media & Drive › Edit links, Website Content › Admin links). Dec 17. Same rule.
 Everyone else can only view the list. The checks are enforced in the callbacks, not just hidden in
 the page. There must always be at least one active account that can grant access, and nobody can
 delete or deactivate their own account.
@@ -59,9 +61,13 @@ def _perm_switches(prefix):
         html.Div([html.Div([html.B("Can grant access"),
                             html.Span("Give or remove these powers for other accounts.")], className="t"),
                   dbc.Switch(id=f'{prefix}-grant', value=False)], className="switch-row"),
-        html.Div([html.Div([html.B("Can edit SOPs, manuals and links"),
-                            html.Span("Edit SOPs, manuals and document links on the admin site.")], className="t"),
+        html.Div([html.Div([html.B("Can edit SOPs and manuals"),
+                            html.Span("Edit the SOPs, User Manual and other guides on the admin site.")], className="t"),
                   dbc.Switch(id=f'{prefix}-content', value=False)], className="switch-row"),
+        html.Div([html.Div([html.B("Can edit Drive and Brand Library links"),
+                            html.Span("Add, change and remove the Brand Library links, social media files and Google "
+                                      "Drive folder links on Social Media & Drive.")], className="t"),
+                  dbc.Switch(id=f'{prefix}-links', value=False)], className="switch-row"),
         html.Div([html.Div([html.B("Can manage news"),
                             html.Span("Add, edit, hide and delete News posts on the website.")], className="t"),
                   dbc.Switch(id=f'{prefix}-news', value=False)], className="switch-row"),
@@ -274,7 +280,9 @@ def render_accounts(_, search, role, status, me):
         if a.get('can_grant_access'):
             powers.append(html.Span("Grants access", className="chip plain chip-power"))
         if a.get('can_edit_admin_content'):
-            powers.append(html.Span("Edits guides and links", className="chip plain chip-power"))
+            powers.append(html.Span("Edits guides", className="chip plain chip-power"))
+        if a.get('can_edit_drive_links'):
+            powers.append(html.Span("Edits Drive links", className="chip plain chip-power"))
         if a.get('can_manage_news'):
             powers.append(html.Span("Manages news", className="chip plain chip-power"))
         is_me = a['id'] == me.get('id')
@@ -321,6 +329,7 @@ def render_accounts(_, search, role, status, me):
     Output('acc-add-grant', 'value'),
     Output('acc-add-content', 'value'),
     Output('acc-add-news', 'value'),
+    Output('acc-add-links', 'value'),
     Input('acc-add-open', 'n_clicks'),
     Input('acc-add-cancel', 'n_clicks'),
     Input('acc-add-x', 'n_clicks'),
@@ -330,7 +339,7 @@ def render_accounts(_, search, role, status, me):
 )
 def toggle_add_modal(_o, _c, _x, _d, me):
     opening = ctx.triggered_id == 'acc-add-open' and (me or {}).get('manage')
-    return bool(opening), {}, HIDE, None, '', '', '', '', False, False, False, False
+    return bool(opening), {}, HIDE, None, '', '', '', '', False, False, False, False, False
 
 
 @callback(
@@ -352,12 +361,13 @@ def toggle_add_modal(_o, _c, _x, _d, me):
     State('acc-add-grant', 'value'),
     State('acc-add-content', 'value'),
     State('acc-add-news', 'value'),
+    State('acc-add-links', 'value'),
     State('acc-refresh', 'data'),
     State('session-admin-email', 'data'),
     prevent_initial_call=True,
 )
-def create_new_account(n, name, email, contact, job, role, status, can_manage, can_grant, can_content, can_news, refresh,
-                       session_email):
+def create_new_account(n, name, email, contact, job, role, status, can_manage, can_grant, can_content, can_news,
+                       can_links, refresh, session_email):
     if not n:
         raise dash.exceptions.PreventUpdate
     nope = (no_update,) * 6
@@ -381,10 +391,12 @@ def create_new_account(n, name, email, contact, job, role, status, can_manage, c
     give_grant = bool(can_grant) and bool(me.get('can_grant_access'))
     give_content = bool(can_content) and bool(me.get('can_grant_access'))
     give_news = bool(can_news) and bool(me.get('can_grant_access'))
+    give_links = bool(can_links) and bool(me.get('can_grant_access'))
 
     temp_pw = generate_temp_password()
     new_id = create_account(name, email, email, (contact or '').strip() or None, role, status or 'Active',
-                            hash_password(temp_pw), give_manage, give_grant, give_content, give_news, job_title=job)
+                            hash_password(temp_pw), give_manage, give_grant, give_content, give_news, job_title=job,
+                            can_edit_drive_links=give_links)
     if not new_id:
         return (ui.alert("The account couldn't be saved. Check the database connection and try again.", 'err'),) + nope
 
@@ -478,6 +490,7 @@ def retry_invite(n, target, refresh, session_email):
     Output('acc-m-grant', 'value'),
     Output('acc-m-content', 'value'),
     Output('acc-m-news', 'value'),
+    Output('acc-m-links', 'value'),
     Output('acc-m-pw-info', 'children'),
     Output('acc-manage-feedback', 'children'),
     # what this admin is allowed to change
@@ -490,6 +503,7 @@ def retry_invite(n, target, refresh, session_email):
     Output('acc-m-grant', 'disabled'),
     Output('acc-m-content', 'disabled'),
     Output('acc-m-news', 'disabled'),
+    Output('acc-m-links', 'disabled'),
     Output('acc-m-manage-tools', 'style'),
     Output('acc-m-perm-note', 'children'),
     Input({'type': 'acc-manage-open', 'index': ALL}, 'n_clicks'),
@@ -529,10 +543,11 @@ def open_manage(_o, _x, _c, me):
         return (True, a['id'], head, role, [{'label': r, 'value': r} for r in roles], a.get('status') or 'Active',
                 a.get('personal_email') or '', a.get('contact_number') or '', a.get('job_title') or '',
                 bool(a.get('can_manage_accounts')), bool(a.get('can_grant_access')),
-                bool(a.get('can_edit_admin_content')), bool(a.get('can_manage_news')), pw, None,
-                no_manage, no_manage, no_manage, no_manage, no_manage, no_grant, no_grant, no_grant, no_grant,
+                bool(a.get('can_edit_admin_content')), bool(a.get('can_manage_news')),
+                bool(a.get('can_edit_drive_links')), pw, None,
+                no_manage, no_manage, no_manage, no_manage, no_manage, no_grant, no_grant, no_grant, no_grant, no_grant,
                 HIDE if no_manage else {}, note)
-    return (False,) + (no_update,) * 13 + (None,) + (no_update,) * 11
+    return (False,) + (no_update,) * 14 + (None,) + (no_update,) * 12
 
 
 @callback(
@@ -552,12 +567,13 @@ def open_manage(_o, _x, _c, me):
     State('acc-m-grant', 'value'),
     State('acc-m-content', 'value'),
     State('acc-m-news', 'value'),
+    State('acc-m-links', 'value'),
     State('acc-refresh', 'data'),
     State('session-admin-email', 'data'),
     prevent_initial_call=True,
 )
 def save_manage(n, account_id, role, status, personal_email, contact, job, can_manage, can_grant, can_content, can_news,
-                refresh, session_email):
+                can_links, refresh, session_email):
     if not n or not account_id:
         raise dash.exceptions.PreventUpdate
 
@@ -586,14 +602,16 @@ def save_manage(n, account_id, role, status, personal_email, contact, job, can_m
         changes.append("details")
 
     if may_grant:
-        new_manage, new_grant, new_content, new_news = bool(can_manage), bool(can_grant), bool(can_content), bool(can_news)
-        if (new_manage, new_grant, new_content, new_news) != (
+        new_manage, new_grant, new_content, new_news, new_links = (bool(can_manage), bool(can_grant), bool(can_content),
+                                                                   bool(can_news), bool(can_links))
+        if (new_manage, new_grant, new_content, new_news, new_links) != (
                 bool(a.get('can_manage_accounts')), bool(a.get('can_grant_access')),
-                bool(a.get('can_edit_admin_content')), bool(a.get('can_manage_news'))):
+                bool(a.get('can_edit_admin_content')), bool(a.get('can_manage_news')),
+                bool(a.get('can_edit_drive_links'))):
             if a.get('can_grant_access') and not new_grant and count_access_granters(exclude_id=a['id']) == 0:
                 return stop("At least one active account must be able to grant access. Give this power to someone "
                             "else first, then remove it here.")
-            set_account_permissions(account_id, new_manage, new_grant, new_content, new_news)
+            set_account_permissions(account_id, new_manage, new_grant, new_content, new_news, new_links)
             changes.append("account powers")
 
     if not changes:
