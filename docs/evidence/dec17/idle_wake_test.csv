@@ -1,0 +1,4 @@
+label,check,time_manila,idle_minutes_before,http_code,time_to_first_byte_s,total_s,page_bytes,result,notes
+live production,1,2026-12-17 20:32:19,21,200,0.139,0.140,31208,Pass,"No request from this machine for 21 min before (last at 20:11:17). No uptime-check run in the window (last run #65 at 16:55)."
+live production,2,2026-12-17 20:53:19,21,200,0.085,0.086,31208,Pass,"21 min idle from this machine."
+live production,3,2026-12-17 21:14:19,21,200,0.161,0.163,31208,Pass,"21 min idle from this machine."
