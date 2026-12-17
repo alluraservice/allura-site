@@ -49,8 +49,9 @@ The Render web service and PostgreSQL database (live database allura\_db\_2y6q),
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | Run pg\_dump with the External Database URL; upload the file to 06 Codes › Database Backups (restricted). | [11.5 Backups ↗](/admin/guides/manual-11#s-11-5) |
-| 2 | Keep the last 8 weekly backups and one per month for 12 months; record each backup in the upkeep log. |  |
+| 1 | The backup runs by itself every Monday at 02:00 (Manila) on GitHub (Actions › Database backup): it copies the database, encrypts it with the backup passphrase and keeps the file for 90 days. It needs the two GitHub secrets ALLURA\_DATABASE\_URL and BACKUP\_PASSPHRASE (set Dec 17, 2026). If a run fails, GitHub emails the repository owner: check the two secrets, then click **Run workflow** to run it again. | [11.5 Backups ↗](/admin/guides/manual-11#s-11-5) |
+| 2 | Monthly: download the latest encrypted backup from the run's page and upload it to 06 Codes › Database Backups (restricted). Keep one per month for 12 months; record each in the upkeep log. Keep the passphrase in the password manager, never in Drive or chat. |  |
+| 3 | If GitHub is not available: run pg\_dump with the External Database URL (or scripts/backup\_db.sh) and upload the file the same way. | [11.5 Backups ↗](/admin/guides/manual-11#s-11-5) |
 
 ### D. Test a restore
 

@@ -751,6 +751,13 @@ ONE_TIME_UPDATES.append(("2026_12_17_guides_quotations", _guide_refresh(
     {'sop-03': _GUIDE_OLD_VERSIONS['sop-03'] + ['2a38457c73d2b57c4bfc3eb98fc24330'],
      'manual-4': _GUIDE_OLD_VERSIONS['manual-4'] + ['b28e1e520a19d26f417d9f1eba37ede7']})))
 
+# B6 / D16-12 (Dec 17): the weekly backup job is active (GitHub secrets set Dec 17). SOP-11 part C now describes
+# the automatic Monday 02:00 backup, the monthly copy to Drive and the manual fallback.
+ONE_TIME_UPDATES.append(("2026_12_17_guides_backup_active", _guide_refresh(
+    ['sop-11'], "Weekly backup active (D16-12)",
+    {'sop-11': ['12640c525857560cb12b328e1050915c', '4708d832c9a35ef9d5e8967719dc7868',
+                '820d631c371825eea2b404d7b54c9549', 'b5e0c08cbe1c54cf5fc05c27806e20a2']})))
+
 
 # ---------------------------------------------------------------------
 # Dec 17 (developer's request): a first News post, about Allura's official Facebook and LinkedIn pages (purposes as
