@@ -1,11 +1,14 @@
 /* R4-13 (Dec 16 Round 4 UAT): quotation line items (Admin › Inquiries › Print / PDF › Quotation).
-   Enter moves to the next box (Description → Qty → Unit → Unit price → next line). Enter in the last box of the
-   last line adds a new line and puts the cursor in its Description. Shift+Enter moves back.
+   Enter moves to the next box (Title → Qty → Unit → Unit price → next line). Enter in the last box of the
+   last line adds a new line and puts the cursor in its Title. Shift+Enter moves back. Only the one-line boxes
+   (class qli-nav) take part: More title lines and Details keep Enter for a new line, and boxes hidden on a cost
+   line (Qty, Unit) are skipped (Part E, Dec 17).
    Backspace is left alone: these are ordinary text boxes, so it deletes one character (R4-14). */
 (function () {
     function boxes() {
         // Dash 4 draws each box as a wrapper (class "qli") around the real <input>
-        return Array.prototype.slice.call(document.querySelectorAll('#inq-pr-lines .qli-cell input'));
+        return Array.prototype.slice.call(document.querySelectorAll('#inq-pr-lines .qli-nav input'))
+            .filter(function (el) { return el.offsetParent !== null; });
     }
     function focusBox(el) {
         if (!el) return;
@@ -14,7 +17,7 @@
     }
     document.addEventListener('keydown', function (e) {
         var t = e.target;
-        if (e.key !== 'Enter' || !t || t.tagName !== 'INPUT' || !t.closest || !t.closest('#inq-pr-lines .qli-cell')) return;
+        if (e.key !== 'Enter' || !t || t.tagName !== 'INPUT' || !t.closest || !t.closest('#inq-pr-lines .qli-nav')) return;
         e.preventDefault();
         var all = boxes();
         var i = all.indexOf(t);

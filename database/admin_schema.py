@@ -330,6 +330,24 @@ ADMIN_SCHEMA_STEPS = [
     """
     ALTER TABLE news_articles ADD COLUMN IF NOT EXISTS show_on_home BOOLEAN NOT NULL DEFAULT FALSE;
     """,
+    # ---------- R4-12 (Dec 17): quotations of an inquiry. quotation_no is typed by staff (e.g. "2026-026 rev.01") and is
+    # separate from the inquiry's ALR number. Saving under the same number updates that revision; a new number adds
+    # one, so the inquiry keeps its quotation history. doc: everything typed in the form (JSON); the PDF is made from
+    # it whenever it is opened (utils/quotation_pdf.py), so nothing else is stored. ----------
+    """
+    CREATE TABLE IF NOT EXISTS inquiry_quotations (
+        id            SERIAL PRIMARY KEY,
+        inquiry_id    INT NOT NULL,
+        quotation_no  TEXT NOT NULL,
+        doc           JSONB NOT NULL,
+        total         NUMERIC(16, 2),
+        created_at    TIMESTAMP DEFAULT NOW(),
+        created_by    TEXT,
+        updated_at    TIMESTAMP,
+        updated_by    TEXT,
+        UNIQUE (inquiry_id, quotation_no)
+    );
+    """,
     # ---------- Dec 16 A5: product datasheets. Files (PDF) are stored in the database like the photos, so they
     # survive redeploys, and served at /files/<id>/<name>. items.datasheet_file_id: the item's datasheet, if any. ----------
     """

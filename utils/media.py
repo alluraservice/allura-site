@@ -142,6 +142,27 @@ def register_media_routes(server):
         resp.headers['X-Content-Type-Options'] = 'nosniff'
         return resp
 
+    @server.route('/quotation-pdf/<int:quotation_id>/<path:name>')
+    def serve_quotation_pdf(quotation_id, name):
+        """Part E: a saved quotation as a PDF, made when it is opened. Only signed-in admins (customer record)."""
+        from utils.auth import current_email
+        from utils import quotations
+        if not current_email():
+            abort(404)
+        row = quotations.get(quotation_id)
+        if not row:
+            abort(404)
+        from utils.quotation_pdf import make_pdf
+        data = make_pdf(row['doc'])
+        resp = Response(data, mimetype='application/pdf')
+        safe = re.sub(r'[^A-Za-z0-9._ ()-]', '_', name or 'quotation.pdf')
+        resp.headers['Content-Disposition'] = f'inline; filename="{safe}"'
+        resp.headers['Cache-Control'] = 'private, no-store'
+        resp.headers['X-Content-Type-Options'] = 'nosniff'
+        del data
+        release_memory()
+        return resp
+
     @server.route('/media/<int:image_id>')
     def serve_uploaded_image(image_id):
         etag = f'"img-{image_id}"'

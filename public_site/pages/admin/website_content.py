@@ -32,19 +32,23 @@ import admin_ui as ui
 from database.db_handler import get_account_by_email, save_uploaded_image
 from utils.media import process_upload, release_memory, validate_upload
 from utils import admin_docs
+from utils import quotations as Q
 from utils.site_content import (DEFAULTS, get_content, last_saved, restore_defaults, save_content,
                                 undo_last_save)
 
 dash.register_page(__name__, path='/admin/website')
 
-TABS = [('settings', 'Site settings'), ('admin_links', 'Admin links'), ('home', 'Home'), ('about', 'About Us'),
-        ('services', 'Services'), ('allubot', 'Allura Bot')]
-# Tabs only some accounts can save (everyone else sees them read-only), with the check for each (item 09; the
-# links have their own power, "Can edit Drive and Brand Library links", since Dec 17)
-RESTRICTED = {'admin_links': (admin_docs.may_edit_links, admin_docs.ask_links_text)}
+TABS = [('settings', 'Site settings'), ('admin_links', 'Admin links'), ('quotation', 'Quotation settings'),
+        ('home', 'Home'), ('about', 'About Us'), ('services', 'Services'), ('allubot', 'Allura Bot')]
+# Tabs only some accounts can save (everyone else sees them read-only): (check, "ask …" text, power name).
+# Item 09; the links have their own power since Dec 17. Part E (Dec 17): Quotation settings hold the bank details,
+# so only accounts that can grant access save them (utils/quotations.may_edit_settings).
+RESTRICTED = {'admin_links': (admin_docs.may_edit_links, admin_docs.ask_links_text, "Can edit Drive and Brand Library links"),
+              'quotation': (Q.may_edit_settings, Q.ask_settings_text, "Can grant access")}
 HIDE = {'display': 'none'}
 TAB_NAMES = dict(TABS)
-VIEW_LINKS = {'settings': '/contact_us', 'admin_links': '/admin/social-media', 'home': '/home', 'about': '/about_us',
+VIEW_LINKS = {'settings': '/contact_us', 'admin_links': '/admin/social-media', 'quotation': '/admin/inquiries',
+              'home': '/home', 'about': '/about_us',
               'services': '/services', 'allubot': '/home'}
 
 # ---------------------------------------------------------------------------------------------
@@ -113,6 +117,43 @@ SCHEMA = {
          "print, Email, How to use the templates (any other name gets a folder icon).",
          [('text', 'section', 'Section', None), ('text', 'label', 'Name', None), ('text', 'url', 'Google Drive link', None)],
          {'item': 'Link', 'max': 60, 'min': 0}),
+    ],
+    # Part E (R4-11, Dec 17): what is the same on every quotation (Admin › Inquiries › Print / PDF › Quotation).
+    'quotation': [
+        ('head', "Number and DRAFT label", "The quotation number itself is typed on each quotation."),
+        ('text', 'ref_label', "Label before the quotation number",
+         "Top right of every page, e.g. “AlluraEnt.:” gives “AlluraEnt.: 2026-070”."),
+        ('text', 'draft_label', "DRAFT label",
+         "Printed across every page until the Operations Team validates the quotation format (DR-06). "
+         "Empty this box to remove it."),
+        ('head', "Opening", "Pre-filled on every new quotation; staff can change them for one client."),
+        ('text', 'greeting', "Greeting line", "e.g. Warm greetings from Allura Enterprise!"),
+        ('area', 'opening', "Opening paragraph", None),
+        ('head', "Terms and Conditions", "Pre-filled on every new quotation and changeable for one client. "
+                                         "A term left empty is not printed."),
+        ('area', 'scope_of_work', "Scope of Work", None),
+        ('area', 'delivery', "Delivery Leadtime", None),
+        ('area', 'payment', "Payment Terms", None),
+        ('area', 'warranty', "Warranty", None),
+        ('area', 'validity', "Validity", None),
+        ('area', 'installation', "Installation", None),
+        ('area', 'cancellation', "Cancellation", None),
+        ('area', 'preventive_maintenance', "Preventive Maintenance", None),
+        ('head', "Bank Details", "Printed under the terms. Kept only in the database (never in the website's code)."),
+        ('text', 'bank_name', "Bank name", None),
+        ('text', 'account_name', "Account name", None),
+        ('text', 'account_label', "Account number label", "e.g. Checking Account No. or Savings Account No."),
+        ('text', 'account_number', "Account number", None),
+        ('head', "Closing and signatories", "“Prepared by” is the staff member who makes the quotation (their name "
+                                            "and job title in My Account); it can be changed on each quotation."),
+        ('area', 'closing', "Closing paragraph", "{contact_number} is replaced by the number below."),
+        ('text', 'contact_number', "Contact number in the closing paragraph",
+         "Empty: the site's phone number (Site settings)."),
+        ('text', 'reviewed_name', "Reviewed and recommended by: name",
+         "Empty: a blank line for a signature over printed name, and “Designation: ____”."),
+        ('text', 'reviewed_title', "Reviewed and recommended by: designation", None),
+        ('text', 'checked_name', "Checked by: name", None),
+        ('text', 'checked_title', "Checked by: designation", None),
     ],
     'home': [
         ('head', "Top banner and introduction", None),
@@ -529,7 +570,8 @@ def editor(tab, _save, _undo, _restore, _add, _del, _up, uploads, _pdel, filenam
     if isinstance(trig, dict) and not editing:                      # list buttons and uploads only while editing
         raise dash.exceptions.PreventUpdate
     if locked and trig in ('wc-save', 'wc-undo', 'wc-restore-yes', 'wc-edit'):
-        feedback = ui.alert(["Not saved. " if trig != 'wc-edit' else "", RESTRICTED[tab][1]("these links")], 'warn')
+        feedback = ui.alert(["Not saved. " if trig != 'wc-edit' else "",
+                             RESTRICTED[tab][1]("the quotation settings" if tab == 'quotation' else "these links")], 'warn')
         editing = False
     elif trig == 'wc-edit':
         editing = True
@@ -607,7 +649,7 @@ def editor(tab, _save, _undo, _restore, _add, _del, _up, uploads, _pdel, filenam
     if trig == 'wc-tabs':
         feedback = None
     form = _render_form(tab, data)
-    note = _restricted_note(locked) if tab in RESTRICTED and (locked or not editing) else _mode_note(tab, editing)
+    note = _restricted_note(locked, tab) if tab in RESTRICTED and (locked or not editing) else _mode_note(tab, editing)
     # Read-only until "Edit": a disabled fieldset greys out every field and button inside it
     form = [note, html.Div(form) if editing else html.Fieldset(form, disabled=True, className="wc-locked")]
     show = lambda on: {} if on else HIDE
@@ -629,15 +671,16 @@ def _mode_note(tab, editing):
                     className="edit-note")
 
 
-def _restricted_note(locked):
-    """Item 09 on-page note for the Admin links tab (when not editing)."""
+def _restricted_note(locked, tab='admin_links'):
+    """Item 09 on-page note for the Admin links and Quotation settings tabs (when not editing)."""
+    what = "the quotation settings" if tab == 'quotation' else "these links"
     if locked:
         return html.Div([ui.icon("info", cls="btn-i note-i"),
-                         html.Div(["You can see these links but not change them. ", admin_docs.ask_links_text("these links")],
+                         html.Div([f"You can see {what} but not change them. ", RESTRICTED[tab][1](what)],
                                   className="grow")], className="edit-note")
     return html.Div([ui.icon("edit", cls="btn-i note-i"),
-                     html.Div([html.B("You can edit these links. "), "Choose Edit to change them. Only accounts with "
-                               "“Can edit Drive and Brand Library links” can do this."], className="grow")],
+                     html.Div([html.B(f"You can edit {what}. "), "Choose Edit to change them. Only accounts with "
+                               f"“{RESTRICTED[tab][2]}” can do this."], className="grow")],
                     className="edit-note is-editor")
 
 
@@ -677,7 +720,8 @@ def _validate(section, data):
         if not any(str(r.get('name') or '').strip() for r in data.get('leaders') or []):
             problems.append("add at least one leader")
     for entry in SCHEMA[section]:
-        if entry[0] in ('text', 'area') and section != 'allubot' and entry[1] in DEFAULTS.get(section, {}):
+        # (not Quotation settings: its "…_title" boxes are the signatories' designations, which may stay empty)
+        if entry[0] in ('text', 'area') and section not in ('allubot', 'quotation') and entry[1] in DEFAULTS.get(section, {}):
             if entry[1].endswith('_title') and not str(data.get(entry[1]) or '').strip():
                 problems.append(f"fill in “{entry[2]}”")
     return problems

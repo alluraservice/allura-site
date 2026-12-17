@@ -10,7 +10,7 @@ Owner: **Lorenz** = Lorenz Gerolaga, Lead Systems Developer · **Allura IT / Man
 
 **Open Critical: 0 · Open High: 2** (Dec 16, 2026). Both open High items wait on Allura's account holders, not on code: D16-12 (add the two backup secrets on GitHub) and D-17 (website email settings on Render). Every Critical or High defect that needed a code change is fixed and its UAT/security cases re-run.
 
-**Dec 17 (Round 4):** open High: R4-11 (quotation format, Part E). R4-08, R4-14 and R4-15 (High) are fixed on the test copy and wait for the live retest.
+**Dec 17 (Round 4):** R4-10 to R4-12 (quotation, Part E) are fixed on the test copy and wait for the live retest. R4-08, R4-14 and R4-15 (High) are fixed on the test copy and wait for the live retest.
 
 | ID | Found | Area | Problem | Severity | Root cause | Fix | Owner | Deadline | Status | Evidence |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -36,7 +36,7 @@ Owner: **Lorenz** = Lorenz Gerolaga, Lead Systems Developer · **Allura IT / Man
 
 ## Round 4 UAT (Dec 16, 2026 session; fixed Dec 17)
 
-Tested first on the **test copy** (local copy of the database, `evidence/dec16/r4_retest.csv`), then retested on **live production** after the deploy. R4-10 to R4-12 are the quotation format (Part E) and are not started yet.
+Tested first on the **test copy** (local copy of the database, `evidence/dec16/r4_retest.csv`), then retested on **live production** after the deploy. R4-10 to R4-12 are the quotation format (Part E), built Dec 17 (test copy: `evidence/dec17/quotation/`).
 
 | ID | Found | Area | Problem | Severity | Root cause | Fix | Owner | Deadline | Status | Evidence |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -49,9 +49,9 @@ Tested first on the **test copy** (local copy of the database, `evidence/dec16/r
 | R4-07 | Dec 16 | Inquiries | Status colour did not change after a new status was chosen. | Low | Not reproduced on the test copy; the colour waited for the server's answer, so a slow answer looked like no change. | Colour changes at once in the browser (pill, list row and the Status box). | Lorenz | Dec 17 | Fixed (retest on live) | `r4_retest.csv` R4-07 |
 | R4-08 | Dec 16 | Inquiries | Phone, email and walk-in inquiries could not be recorded. | High | Only the website forms created inquiries. | **New inquiry** window (Phone / Email / Walk-in), with an ALR number, assignee and its own channel folders. | Lorenz | Dec 17 | Fixed (retest on live) | `r4_retest.csv` R4-08 |
 | R4-09 | Dec 16 | Inquiries, reply | Files could not be attached to a reply. | Medium | Not built. | **Attach files** (PDF, pictures, DOCX, XLSX; 10 MB total; contents checked); files kept with the reply in the history, staff-only download. "Attach this quotation" comes with Part E. | Lorenz | Dec 17 | Fixed (retest on live) | `r4_retest.csv` R4-09 |
-| R4-10 | Dec 16 | Quotation | No photo per quotation line. | Medium | Not built. | Part E: optional photo per line (from the product or an upload). | Lorenz | Dec 19, 2026 (proposed) | Open | – |
-| R4-11 | Dec 16 | Quotation | Printed quotation is not Allura's own format (sample RFQ 2026-070). | High | Built before the format was shared. | Part E: rebuilt on the Allura format, header/footer on every page, defaults in Admin › Website. | Lorenz | Dec 19, 2026 (proposed) | Open | – |
-| R4-12 | Dec 16 | Quotation | No staff-typed Quotation No. and no revision history. | Medium | Only the ALR inquiry number existed. | Part E: Quotation No. (e.g. "2026-026 rev.01") separate from the ALR ref.; every revision saved with its date. | Lorenz | Dec 19, 2026 (proposed) | Open | – |
+| R4-10 | Dec 16 | Quotation | No photo per quotation line. | Medium | Not built. | Part E: optional photo per line (from the product or an upload). | Lorenz | Dec 17, 2026 | Fixed (test copy) | Live retest |
+| R4-11 | Dec 16 | Quotation | Printed quotation is not Allura's own format (sample RFQ 2026-070). | High | Built before the format was shared. | Part E: rebuilt on the Allura format, header/footer on every page, defaults in Admin › Website. | Lorenz | Dec 17, 2026 | Fixed (test copy) | Live retest |
+| R4-12 | Dec 16 | Quotation | No staff-typed Quotation No. and no revision history. | Medium | Only the ALR inquiry number existed. | Part E: Quotation No. (e.g. "2026-026 rev.01") separate from the ALR ref.; every revision saved with its date. | Lorenz | Dec 17, 2026 | Fixed (test copy) | Live retest |
 | R4-13 | Dec 16 | Quotation lines | Enter moved down instead of to the next cell. | Medium | Spreadsheet-style table (DataTable) behaviour. | Lines are plain boxes: Enter goes to the next box; Enter in the last box adds a line. | Lorenz | Dec 17 | Fixed (retest on live) | `r4_retest.csv` R4-13 |
 | R4-14 | Dec 16 | Quotation lines | Backspace cleared the whole cell. | High | DataTable clears a selected cell on Backspace. | Plain text boxes: Backspace deletes one character. | Lorenz | Dec 17 | Fixed (retest on live) | `r4_retest.csv` R4-14 |
 | R4-15 | Dec 16 | Quotation lines | A price that was not a plain number was dropped silently. | High | Numeric DataTable column discarded text. | Numbers-only Qty and Unit price with a message under the box; printing blocked with a list until fixed; Qty has a Unit (lot / unit / pc…). | Lorenz | Dec 17 | Fixed (retest on live) | `r4_retest.csv` R4-15 |

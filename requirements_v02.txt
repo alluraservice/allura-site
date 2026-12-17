@@ -14,10 +14,12 @@ plotly==6.7.0                       # charts on Reports & Analytics
 psycopg2-binary==2.9.12             # PostgreSQL database
 python-docx==1.2.0                  # Guides: Download as Word
 python-pptx==1.0.2                  # Reports: Download slides
+reportlab==4.2.5                    # quotation PDF (utils/quotation_pdf.py, Part E Dec 17)
 #
 # --- Needed by the packages above ---
 blinker==1.9.0
 certifi==2026.7.22
+chardet==5.2.0                      # reportlab
 charset-normalizer==3.4.9
 click==8.5.1
 idna==3.18

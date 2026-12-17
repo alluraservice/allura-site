@@ -52,7 +52,9 @@ Note: `app.py` only creates the Dash instance — the layout, routes and callbac
 
 **Editable content (`utils/site_content.py`).** Text for settings/admin_links/home/about/services/allubot lives in the `site_content` table, with `DEFAULTS` in code as fallback and history in `site_content_history`. Read with `get_content(section)` / `settings()`; cached for `CACHE_SECONDS`, so edits aren't instantly visible across workers. Hard-coding copy in page files bypasses the Admin › Website Content editor. The editor is read-only until **Edit** (Dec 8 feedback): the form sits in a disabled `<fieldset class="wc-locked">`; while editing, the other tabs are locked and the toolbar shows Undo / Restore / Cancel / Save (`editor()` in `website_content.py`, state in the `wc-editing` store).
 
-**Other shared modules (public_site/).** `commonmodules.py` (public navbar, login/forgot-password modal, footer), `admin_commonmodules.py` (admin navbar), `site_ui.py` / `admin_ui.py` (page headers and shared UI pieces), `inquiry_forms.py` (saves inquiries from the three public forms with a source channel and reference number, sends acknowledgement email in a thread), `print_docs.py` (printable inquiry record / quotation HTML), `allubot.py` (menu-driven chat; question tree in `TREE`, wording editable via site_content).
+**Quotations (Part E, Dec 17; `utils/quotations.py`, `utils/quotation_pdf.py`, `pages/admin/quote_editor.py`).** Allura's own format (sample RFQ 2026-070): a server-made A4 PDF (reportlab, imported lazily) with the logo / "Sales Quotation" / "AlluraEnt.: <no.>" header, the office footer and "Page X of Y" on every page; fonts are fixed-weight TTFs in `assets/fonts/pdf` (OFL). Template parts (ref label, DRAFT label, greeting, opening, eight terms, bank details, closing, Reviewed / Checked signatories) are the `quotation` section of `site_content`, edited in Website Content › Quotation settings by accounts with "Can grant access" only (`quotations.may_edit_settings`). Never put bank details or staff names in code or seeds (public repo). Per-client parts are typed in Inquiries › Print / PDF › Quotation: staff-typed Quotation No. (not the ALR ref), recipient, lines (Item with title lines, details "- part | price" and an optional photo, or Cost line), VAT, terms, signatories. Each save is a row of `inquiry_quotations` (same number = update, new number = new revision, R4-12); the PDF is made from it when opened (`/quotation-pdf/<id>/<name>`, signed-in only) and can be attached to the reply (`inquiry_attachments.source='quotation'`). A saved quotation keeps its ref label and bank details.
+
+**Other shared modules (public_site/).** `commonmodules.py` (public navbar, login/forgot-password modal, footer), `admin_commonmodules.py` (admin navbar), `site_ui.py` / `admin_ui.py` (page headers and shared UI pieces), `inquiry_forms.py` (saves inquiries from the three public forms with a source channel and reference number, sends acknowledgement email in a thread), `print_docs.py` (printable inquiry record HTML; its older quotation HTML is no longer used), `allubot.py` (menu-driven chat; question tree in `TREE`, wording editable via site_content).
 
 **Email (`utils/mailer.py`).** SMTP via `SMTP_*` env vars (or a root `.env`). If unconfigured, messages are written as `.eml` files to `/outbox` instead of sent.
 
@@ -93,7 +95,7 @@ The site must fit Render's 512 MB Starter plan with 1 gunicorn worker (8 threads
 - Call `utils.media.release_memory()` after big jobs (photo processing, generated downloads).
 - `gunicorn.conf.py` replaces the worker after ~2000 requests and warms each new worker up (`post_worker_init`);
   keep both copies of the file identical.
-- `requirements_v02.txt` lists only what the code uses plus their dependencies, all pinned (33 packages).
+- `requirements_v02.txt` lists only what the code uses plus their dependencies, all pinned (35 packages; reportlab and chardet added Dec 17 for the quotation PDF).
   Python is pinned to 3.12 in `.python-version` (a `PYTHON_VERSION` set on Render would override it).
   Measure with the method in docs/memory_baseline.md before and after a big change.
 
@@ -116,7 +118,7 @@ Comments and docstrings are written for non-developer maintainers and often cite
 - Do not push or deploy unless the developer asks.
 - Name the chat helper "Allura Bot" (never "AlluBot") in all user-facing text.
 - Offices: Head office = BGC, Taguig; Main office = Legazpi City. No satellite office (the `satellite_office*` settings exist but are kept empty).
-- The quotation PDF keeps its DRAFT label until the Operations Team validates it (`QUOTATION_VALIDATED`).
+- The quotation PDF keeps its DRAFT label until the Operations Team validates it (empty the DRAFT label in Quotation settings, or `QUOTATION_VALIDATED=1`).
 - Website email is OFF: Render's free plan blocks outgoing email ports. Replies are saved with a "NOT emailed" notice. Do not try to work around this; it waits on the paid-hosting decision.
 - Prefer pop-up windows (same style as the public inquiry forms, see `inquiry_forms.py`) for confirmations and validation errors.
 

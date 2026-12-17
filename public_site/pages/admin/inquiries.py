@@ -43,6 +43,7 @@ import admin_ui as ui
 import email_window as mail
 import public_site.print_docs as print_docs
 from pages.admin import quote_editor          # R4-13 to R4-15: quotation line items
+from utils import quotations as Q               # Part E (Dec 17): Allura quotation format and revisions
 from database.db_handler import (INQUIRY_LABELS, INQUIRY_PRIORITIES, INQUIRY_SOURCES, INQUIRY_STATUSES,
                                  SOURCE_DESCRIPTIONS, add_inquiry_message, bulk_update_inquiries,
                                  get_account_by_email, get_all_accounts, get_inquiries_by_ids, get_inquiry_detail,
@@ -116,9 +117,6 @@ TEMPLATES = {
               "resolved, but please don't hesitate to reply to this email if you need anything else."),
 }
 
-# Quotation defaults (editable in the print window every time)
-QUOTE_DEFAULTS = {'validity': "30 days from the date of this quotation", 'delivery': "", 'warranty': "",
-                  'payment': ""}
 
 
 def _folder_button(key, label, icon):
@@ -159,41 +157,57 @@ def _print_modal():
         ]),
     ], id='inq-pr-record-opts')
 
-    # R4-13 to R4-15: the line items are a row editor of ordinary text boxes (pages/admin/quote_editor.py)
+    # Part E (R4-10 to R4-12, Dec 17): Allura's own quotation format (utils/quotations.py). Template parts come from
+    # Website Content › Quotation settings; everything here is for this client. The lines editor is
+    # pages/admin/quote_editor.py (R4-13 to R4-15: Enter to the next box, numbers-only checks).
+    def area(id_, h=64, **kw):
+        return dbc.Textarea(id=id_, className="a-input", style={'height': f'{h}px'}, **kw)
     quote_opts = html.Div([
+        _field("Saved quotations of this inquiry", ui.select(id='inq-pr-saved', value='new', className="a-input",
+                                                             options=[{'label': "New quotation", 'value': 'new'}]),
+               "Open one to print it again or to make a revision (change the Quotation No., e.g. add rev.01)."),
         html.Div([
-            _field("To", dbc.Textarea(id='inq-pr-to', className="a-input", style={'height': '118px'}),
-                   "Name and title, department, hospital, address — one per line."),
-            html.Div([
-                _field("Date", dbc.Input(id='inq-pr-date', type='date', className="a-input")),
-                _field("Subject", dbc.Input(id='inq-pr-subject', className="a-input")),
-            ], className="pr-stack"),
+            _field("Quotation No. *", dbc.Input(id='inq-pr-qno', className="a-input", placeholder="e.g. 2026-070"),
+                   "Printed top right as “AlluraEnt.: 2026-070”. Not the inquiry's ALR number."),
+            _field("Date", dbc.Input(id='inq-pr-date', type='date', className="a-input")),
+        ], className="pr-grid mt-2"),
+        html.Div("Addressed to", className="pr-sec"),
+        html.Div([
+            _field("Name *", dbc.Input(id='inq-pr-rname', className="a-input", placeholder="e.g. Dr. Juan Dela Cruz"),
+                   "Printed in bold."),
+            _field("Title / position", dbc.Input(id='inq-pr-rtitle', className="a-input",
+                                                 placeholder="e.g. Chief of Hospital")),
+            _field("Hospital or company", dbc.Input(id='inq-pr-rinst', className="a-input")),
+            _field("Address (optional)", dbc.Input(id='inq-pr-raddr', className="a-input")),
         ], className="pr-grid"),
-        html.Div([
-            _field("Greeting", dbc.Input(id='inq-pr-salutation', className="a-input")),
-        ], className="mt-2"),
-        _field("Opening paragraph", dbc.Textarea(id='inq-pr-intro', className="a-input", style={'height': '70px'})),
+        _field("Greeting", dbc.Input(id='inq-pr-salutation', className="a-input", placeholder="e.g. Dear Dr. Dela Cruz,")),
+        _field("Opening", area('inq-pr-intro', 96), "A blank line starts a new paragraph."),
 
-        html.Div("Items", className="a-label mt-3 mb-1"),
+        html.Div("Offer summary", className="pr-sec"),
         quote_editor.editor(),
-        html.Div(id='inq-pr-total', className="pr-total"),
-
         html.Div([
-            _field("VAT", ui.select(id='inq-pr-vat', value='incl', className="a-input",
-                                     options=[{'label': "Prices are VAT inclusive", 'value': 'incl'},
-                                              {'label': "Prices are VAT exclusive (add 12%)", 'value': 'excl'},
-                                              {'label': "VAT exempt", 'value': 'exempt'}])),
-            _field("Validity", dbc.Input(id='inq-pr-validity', className="a-input")),
-            _field("Delivery", dbc.Input(id='inq-pr-delivery', className="a-input",
-                                         placeholder="e.g. 8 to 12 weeks from receipt of PO")),
-            _field("Warranty", dbc.Input(id='inq-pr-warranty', className="a-input",
-                                         placeholder="e.g. 12 months parts and labor")),
-            _field("Payment terms", dbc.Input(id='inq-pr-payment', className="a-input",
-                                              placeholder="e.g. 50% down payment, 50% upon installation")),
-        ], className="pr-grid pr-grid-terms mt-3"),
-        _field("Notes (inclusions, exclusions, site requirements)",
-               dbc.Textarea(id='inq-pr-notes', className="a-input", style={'height': '64px'},
-                            placeholder="Optional")),
+            _field("VAT", ui.select(id='inq-pr-vat', value='none', className="a-input",
+                                     options=[{'label': label, 'value': v} for v, label in Q.VAT_MODES])),
+            html.Div(id='inq-pr-total', className="pr-total"),
+        ], className="pr-grid mt-2"),
+
+        html.Div("Terms and Conditions", className="pr-sec"),
+        html.Div("Filled in from Website Content › Quotation settings; change them for this client if needed. "
+                 "A term left empty is not printed. Bank details come from Quotation settings.", className="pr-hint mb-2"),
+        html.Div([_field(label, area({'type': 'inq-pr-term', 'key': key}, 58)) for key, label in Q.TERMS],
+                 className="pr-grid"),
+        _field("Closing paragraph", area('inq-pr-closing', 70)),
+
+        html.Div("Signatories", className="pr-sec"),
+        html.Div([
+            _field("Prepared by: name", dbc.Input(id='inq-pr-prep-name', className="a-input")),
+            _field("Prepared by: designation", dbc.Input(id='inq-pr-prep-title', className="a-input")),
+            _field("Reviewed and recommended by: name", dbc.Input(id='inq-pr-rev-name', className="a-input"),
+                   "Empty: a signature line and “Designation: ____”."),
+            _field("Reviewed and recommended by: designation", dbc.Input(id='inq-pr-rev-title', className="a-input")),
+            _field("Checked by: name", dbc.Input(id='inq-pr-chk-name', className="a-input")),
+            _field("Checked by: designation", dbc.Input(id='inq-pr-chk-title', className="a-input")),
+        ], className="pr-grid"),
     ], id='inq-pr-quote-opts', style={'display': 'none'})
 
     return dbc.Modal(dbc.ModalBody([
@@ -227,8 +241,24 @@ def _print_modal():
         html.Div([
             html.Button(ui.ic("Cancel", "close"), id='inq-pr-cancel', n_clicks=0, className="a-btn a-btn-outline"),
             html.Button(ui.ic("Print / Save as PDF", "print"), id='inq-pr-go', n_clicks=0, className="a-btn a-btn-primary"),
+            html.Button(ui.ic("Save and make PDF", "save"), id='inq-pr-qsave', n_clicks=0, className="a-btn a-btn-primary",
+                        style={'display': 'none'}),
         ], className="modal-actions"),
-    ]), id='inq-pr-modal', is_open=False, size='lg', centered=True, scrollable=True, className="a-modal")
+    ]), id='inq-pr-modal', is_open=False, size='xl', centered=True, scrollable=True, className="a-modal")
+
+
+def _quote_done_window():
+    """After a quotation is saved: open its PDF (a link, so no pop-up blocker) or attach it to the reply."""
+    return dbc.Modal(dbc.ModalBody([
+        html.Div(id='inq-q-done-body'),
+        html.Div([
+            html.A(ui.ic("Open PDF", "external_link"), id='inq-q-open', href='#', target='_blank', rel='noopener',
+                   className="a-btn a-btn-outline a-btn-lg"),
+            html.Button(ui.ic("Attach to the reply", "upload"), id='inq-q-attach', n_clicks=0,
+                        className="a-btn a-btn-primary a-btn-lg"),
+            html.Button(ui.ic("Close", "close"), id='inq-q-done-x', n_clicks=0, className="a-btn a-btn-outline a-btn-lg"),
+        ], className="modal-actions justify-content-center flex-wrap"),
+    ]), id='inq-q-done', is_open=False, centered=True, className="a-modal inquiry-done-modal")
 
 
 def _new_inquiry_modal(accounts):
@@ -456,6 +486,8 @@ def layout():
                  className="no-print", style={'position': 'absolute', 'width': 0, 'height': 0, 'overflow': 'hidden'}),
         html.Div(id='inq-print-dummy', style={'display': 'none'}),
         _print_modal(),
+        _quote_done_window(),
+        dcc.Store(id='inq-q-last'),              # Part E: the quotation just saved (its id)
         _new_inquiry_modal(accounts),
         ui.message_window('inq-new'),
         ui.message_window('inq-att'),
@@ -542,6 +574,31 @@ def _pane_card(icon_name, title, body, extra=None):
         html.Div([html.Span(ui.icon(icon_name), className="ip-ico"), html.H6(title), extra], className="ip-head"),
         html.Div(body, className="ip-body"),
     ], className="ip-card")
+
+
+def _quotations_card(iq):
+    """R4-12 (Part E): every saved quotation of the inquiry (newest first), each with Open PDF. A new number (e.g.
+    "2026-070 rev.01") is a new revision; the earlier ones stay. None saved: no card."""
+    rows = Q.history(iq['id'])
+    if not rows:
+        return None
+    items = []
+    for h in rows:
+        doc = (Q.get(h['id']) or {}).get('doc') or {}
+        r = doc.get('recipient') or {}
+        name = Q.file_name(h['quotation_no'], r.get('institution') or r.get('name'))
+        when = ui.fmt_date(h['saved_at'], True)
+        who = h.get('updated_by') or h.get('created_by') or ''
+        items.append(html.Li([
+            html.Div([html.B(f"AlluraEnt.: {h['quotation_no']}"),
+                      html.Span(f"PHP {Q.money(float(h['total'] or 0))} · saved {when}" + (f" by {who}" if who else ""),
+                                className="sub")], className="grow"),
+            html.A(ui.ic("Open PDF", "external_link"), href=f"/quotation-pdf/{h['id']}/{name}", target='_blank',
+                   rel='noopener', className="a-btn a-btn-outline a-btn-sm"),
+        ], className="q-hist-row"))
+    note = html.Div("To print one again or make a revision: Print / PDF › Quotation › Saved quotations.",
+                    className="a-help mt-2")
+    return _pane_card("quote", f"Quotations ({len(rows)})", [html.Ul(items, className="q-hist"), note])
 
 
 def _pill(chip, title):
@@ -821,6 +878,7 @@ def render_reader(active_id, _refresh):
     ], className="detail-grid")
     body = [_pane_card("info", "Details", details),
             _pane_card("inquiries", "Message and conversation", _thread(iq, get_inquiry_messages(iq['id']))),
+            _quotations_card(iq),
             _email_card(iq)]
 
     starred = bool(iq.get('is_starred'))
@@ -1308,17 +1366,6 @@ def clear_compose_status(_):
 @callback(
     Output('inq-pr-modal', 'is_open'),
     Output('inq-pr-status', 'children'),
-    Output('inq-pr-to', 'value'),
-    Output('inq-pr-date', 'value'),
-    Output('inq-pr-subject', 'value'),
-    Output('inq-pr-salutation', 'value'),
-    Output('inq-pr-intro', 'value'),
-    Output('inq-pr-rows', 'data'),
-    Output('inq-pr-validity', 'value'),
-    Output('inq-pr-delivery', 'value'),
-    Output('inq-pr-warranty', 'value'),
-    Output('inq-pr-payment', 'value'),
-    Output('inq-pr-notes', 'value'),
     Input('inq-act-print', 'n_clicks'),
     Input('inq-pr-cancel', 'n_clicks'),
     Input('inq-pr-x', 'n_clicks'),
@@ -1326,55 +1373,233 @@ def clear_compose_status(_):
     prevent_initial_call=True,
 )
 def open_print_window(_p, _c, _x, active_id):
-    """Opens the print window, pre-filled from the inquiry (a fresh quotation draft each time)."""
-    keep = (no_update,) * 11
+    """Opens or closes the print window (the quotation boxes are filled by fill_quote_form)."""
     if ctx.triggered_id != 'inq-act-print':
-        return (False, None) + keep
-    iq = get_inquiry_detail(active_id) if active_id else None
-    if not iq or not _clicked():
+        return False, None
+    if not active_id or not _clicked():
         raise dash.exceptions.PreventUpdate
+    return True, None
 
-    topic = _topic(iq)
-    to_block = "\n".join(x for x in [iq.get('contact_person'), iq.get('department'), iq.get('customer_name'),
-                                     iq.get('address')] if (x or '').strip())
+
+# Part E: every box of the quotation, in this order (fill_quote_form and save_quotation use the same list)
+QUOTE_FIELDS = ['inq-pr-qno', 'inq-pr-date', 'inq-pr-rname', 'inq-pr-rtitle', 'inq-pr-rinst', 'inq-pr-raddr',
+                'inq-pr-salutation', 'inq-pr-intro', 'inq-pr-vat', 'inq-pr-closing', 'inq-pr-prep-name',
+                'inq-pr-prep-title', 'inq-pr-rev-name', 'inq-pr-rev-title', 'inq-pr-chk-name', 'inq-pr-chk-title']
+TERM_IDS = {'type': 'inq-pr-term', 'key': ALL}
+
+
+def _new_quote(iq, me, t):
+    """A new quotation for this inquiry: the client from the inquiry, everything else from Quotation settings."""
     contact = (iq.get('contact_person') or '').strip()
-    salutation = f"Dear {contact}," if contact else "Dear Sir or Madam,"
-    intro = (f"Thank you for your inquiry (reference {iq.get('reference_no')}) regarding {topic}. "
-             f"Below is our quotation for {iq.get('customer_name') or 'your facility'}.")
-    first_line = quote_editor.new_row(1, item=iq.get('source_detail') or '')
-    return (True, None, to_block, today_ph().isoformat(), f"Quotation for {topic}", salutation, intro,
-            [first_line], QUOTE_DEFAULTS['validity'], QUOTE_DEFAULTS['delivery'], QUOTE_DEFAULTS['warranty'],
-            QUOTE_DEFAULTS['payment'], '')
+    sig = {'prepared': {'name': me.get('name') or '', 'title': me.get('job_title') or me.get('role') or ''},
+           'reviewed': {'name': t.get('reviewed_name') or '', 'title': t.get('reviewed_title') or ''},
+           'checked': {'name': t.get('checked_name') or '', 'title': t.get('checked_title') or ''}}
+    opening = "\n\n".join(x for x in (t.get('greeting'), t.get('opening')) if (x or '').strip())
+    first = quote_editor.new_row(1, title=iq.get('source_detail') or '')
+    return {'quotation_no': '', 'date': today_ph().isoformat(),
+            'recipient': {'name': contact or iq.get('customer_name') or '', 'title': iq.get('department') or '',
+                          'institution': iq.get('customer_name') if contact else '', 'address': iq.get('address') or ''},
+            'salutation': f"Dear {contact}," if contact else "Dear Sir or Madam,", 'opening': opening,
+            'lines': [first], 'vat': 'none', 'terms': {k: t.get(k) or '' for k, _ in Q.TERMS},
+            'closing': Q.closing_text(t), 'signatories': sig}
+
+
+def _form_values(doc):
+    r, sig = doc.get('recipient') or {}, doc.get('signatories') or {}
+    p = lambda who, k: (sig.get(who) or {}).get(k) or ''
+    return ([doc.get('quotation_no') or '', doc.get('date') or today_ph().isoformat(), r.get('name') or '',
+             r.get('title') or '', r.get('institution') or '', r.get('address') or '', doc.get('salutation') or '',
+             doc.get('opening') or '', doc.get('vat') or 'none', doc.get('closing') or '',
+             p('prepared', 'name'), p('prepared', 'title'), p('reviewed', 'name'), p('reviewed', 'title'),
+             p('checked', 'name'), p('checked', 'title')],
+            [(doc.get('terms') or {}).get(k) or '' for k, _ in Q.TERMS],
+            [{**quote_editor.new_row(i), **{c: ln.get(c) for c in quote_editor.COLS if c in ln}}
+             for i, ln in enumerate(doc.get('lines') or [{}], 1)])
+
+
+def _saved_options(inquiry_id):
+    opts = [{'label': "New quotation", 'value': 'new'}]
+    for h in Q.history(inquiry_id):
+        opts.append({'label': f"{h['quotation_no']} · PHP {Q.money(float(h['total'] or 0))} · saved "
+                              f"{ui.fmt_date(h['saved_at'], True)}", 'value': str(h['id'])})
+    return opts
+
+
+@callback(
+    Output('inq-pr-saved', 'options'),
+    Output('inq-pr-saved', 'value'),
+    *[Output(i, 'value') for i in QUOTE_FIELDS],
+    Output(TERM_IDS, 'value'),
+    Output('inq-pr-rows', 'data'),
+    Input('inq-act-print', 'n_clicks'),
+    Input('inq-pr-saved', 'value'),
+    State('inq-active', 'data'),
+    State('session-admin-email', 'data'),
+    prevent_initial_call=True,
+)
+def fill_quote_form(_p, saved, active_id, s_email):
+    """Opening the window shows the latest saved quotation of the inquiry (or a new one); choosing another saved
+    quotation, or New quotation, fills the boxes with it."""
+    iq = get_inquiry_detail(active_id) if active_id else None
+    if not iq:
+        raise dash.exceptions.PreventUpdate
+    opening = ctx.triggered_id == 'inq-act-print'
+    if opening and not _clicked():
+        raise dash.exceptions.PreventUpdate
+    opts = _saved_options(iq['id'])
+    if opening:
+        saved = opts[1]['value'] if len(opts) > 1 else 'new'
+    doc = None
+    if saved and saved != 'new':
+        row = Q.get(int(saved))
+        doc = row['doc'] if row and row['inquiry_id'] == iq['id'] else None
+    if doc is None:
+        saved, doc = 'new', _new_quote(iq, _me(s_email) or {}, Q.template())
+    fields, terms, rows = _form_values(doc)
+    return (opts, saved, *fields, terms, rows)
 
 
 @callback(
     Output('inq-pr-record-opts', 'style'),
     Output('inq-pr-quote-opts', 'style'),
+    Output('inq-pr-go', 'style'),
+    Output('inq-pr-qsave', 'style'),
     Input('inq-pr-kind', 'value'),
 )
 def print_kind(kind):
-    quote = kind == 'quote'
-    return ({'display': 'none'} if quote else {}), ({} if quote else {'display': 'none'})
+    quote, hide = kind == 'quote', {'display': 'none'}
+    return (hide if quote else {}), ({} if quote else hide), (hide if quote else {}), ({} if quote else hide)
 
 
 @callback(
     Output('inq-pr-total', 'children'),
-    *[Input({'type': 'qli', 'col': c, 'row': ALL}, 'value') for c in quote_editor.COLS],
+    *quote_editor.INPUTS,
     Input('inq-pr-vat', 'value'),
     State('inq-pr-rows', 'data'),
 )
-def quote_total_preview(items, qtys, units, prices, vat_mode, rows):
-    keys = [r['key'] for r in rows or []]
-    lines, problems = quote_editor.check_rows(quote_editor.current_rows(
-        keys, {'item': items, 'qty': qtys, 'unit': units, 'price': prices}))
+def quote_total_preview(*args):
+    *values, vat_mode, rows = args
+    computed, problems = quote_editor.check_rows(quote_editor.rows_from_states(rows, values))
     if problems:
         return html.Span("Fix the boxes marked in red to see the total.", className="text-danger")
-    lines = print_docs.quote_lines(lines)
-    if not lines:
-        return "Add at least one item."
-    extra, total, label = print_docs.quote_totals(lines, vat_mode)
-    bits = [html.Span(f"{k}: {print_docs.money(v)}", className="me-3") for k, v in extra]
-    return [*bits, html.B(f"{label}: PHP {print_docs.money(total)}")]
+    if not computed:
+        return "Add at least one line."
+    extra, total, label = Q.totals(computed, vat_mode)
+    bits = [html.Span(f"{k}: {Q.money(v)}", className="me-3") for k, v in extra]
+    return [*bits, html.B(f"{label}: PHP {Q.money(total)}")]
+
+
+@callback(
+    Output('inq-pr-warn-body', 'children', allow_duplicate=True),
+    Output('inq-pr-warn', 'is_open', allow_duplicate=True),
+    Output('inq-pr-modal', 'is_open', allow_duplicate=True),
+    Output('inq-q-done', 'is_open'),
+    Output('inq-q-done-body', 'children'),
+    Output('inq-q-open', 'href'),
+    Output('inq-q-last', 'data'),
+    Output('inq-refresh', 'data', allow_duplicate=True),
+    Input('inq-pr-qsave', 'n_clicks'),
+    *[State(i, 'value') for i in QUOTE_FIELDS],
+    State(TERM_IDS, 'value'),
+    State('inq-pr-rows', 'data'),
+    *quote_editor.STATES,
+    State('inq-active', 'data'),
+    State('inq-refresh', 'data'),
+    State('session-admin-name', 'data'),
+    State('session-admin-email', 'data'),
+    prevent_initial_call=True,
+)
+def save_quotation(n, *args):
+    """Checks every box (R4-15), saves the quotation as a revision of the inquiry (R4-12) and offers its PDF."""
+    if not n:
+        raise dash.exceptions.PreventUpdate
+    k = len(QUOTE_FIELDS)
+    f = dict(zip(QUOTE_FIELDS, args[:k]))
+    terms, rows = args[k], args[k + 1]
+    line_values = args[k + 2:k + 2 + len(quote_editor.COLS)]
+    active_id, refresh, s_name, s_email = args[k + 2 + len(quote_editor.COLS):]
+    keep = (no_update,) * 6
+    iq = get_inquiry_detail(active_id) if active_id else None
+    if not iq:
+        return "Open an inquiry first.", True, *keep
+    lines = quote_editor.rows_from_states(rows, line_values)
+    computed, problems = quote_editor.check_rows(lines)
+    qno = ' '.join(str(f['inq-pr-qno'] or '').split())
+    if not qno:
+        problems.insert(0, ("Quotation No.", "Type the quotation number, e.g. 2026-070."))
+    if not (f['inq-pr-rname'] or '').strip() and not (f['inq-pr-rinst'] or '').strip():
+        problems.insert(1 if qno == '' else 0, ("Addressed to", "Type the name or the hospital."))
+    if not computed and not problems:
+        problems.append(("Offer summary", "Add at least one line."))
+    if problems:
+        return [html.P("The quotation was not saved. Fix these, then press Save again:", className="mb-2"),
+                html.Ul([html.Li([html.B(w + ": "), why]) for w, why in problems], className="small mb-0")], True, *keep
+
+    me = _me(s_email) or {}
+    author = me.get('name') or s_name or 'Admin'
+    t = Q.template()
+    doc = {'quotation_no': qno, 'date': f['inq-pr-date'],
+           'recipient': {'name': f['inq-pr-rname'] or '', 'title': f['inq-pr-rtitle'] or '',
+                         'institution': f['inq-pr-rinst'] or '', 'address': f['inq-pr-raddr'] or ''},
+           'salutation': f['inq-pr-salutation'] or '', 'opening': f['inq-pr-intro'] or '',
+           'lines': [{c: ln.get(c) for c in quote_editor.COLS} for ln in lines], 'vat': f['inq-pr-vat'] or 'none',
+           'terms': {key: (terms[i] if i < len(terms or []) else '') or '' for i, (key, _) in enumerate(Q.TERMS)},
+           'closing': f['inq-pr-closing'] or '',
+           'signatories': {'prepared': {'name': f['inq-pr-prep-name'] or '', 'title': f['inq-pr-prep-title'] or ''},
+                           'reviewed': {'name': f['inq-pr-rev-name'] or '', 'title': f['inq-pr-rev-title'] or ''},
+                           'checked': {'name': f['inq-pr-chk-name'] or '', 'title': f['inq-pr-chk-title'] or ''}},
+           # kept with the quotation, so printing it again later gives the same document
+           'ref_label': t.get('ref_label') or '',
+           'bank': {key: t.get(key) or '' for key in ('bank_name', 'account_name', 'account_label', 'account_number')}}
+    _, total, label = Q.totals(computed, doc['vat'])
+    qid = Q.save(iq['id'], qno, doc, round(total, 2), author)
+    if not qid:
+        return "The quotation couldn't be saved. Check the database connection and try again.", True, *keep
+    add_inquiry_message(active_id, 'event', f"saved quotation {qno} · {label}: PHP {Q.money(total)}",
+                        author=author, author_email=s_email)
+    name = Q.file_name(qno, doc['recipient']['institution'] or doc['recipient']['name'])
+    body = html.Div([
+        html.Div("✓", className="done-tick"),
+        html.H4(f"Quotation {qno} saved", className="fw-bold mb-2"),
+        html.P([f"{label}: PHP {Q.money(total)}. ", "Open the PDF to check it, or attach it to your reply. "
+                "Saved quotations are listed in the inquiry under Quotations."], className="mb-0"),
+    ], className="inquiry-done text-center")
+    return no_update, False, False, True, body, f"/quotation-pdf/{qid}/{name}", qid, (refresh or 0) + 1
+
+
+@callback(
+    Output('inq-q-done', 'is_open', allow_duplicate=True),
+    Output('inq-attach-ids', 'data', allow_duplicate=True),
+    Output('inq-att-msg-modal', 'is_open', allow_duplicate=True),
+    Output('inq-att-msg-body', 'children', allow_duplicate=True),
+    Input('inq-q-attach', 'n_clicks'),
+    Input('inq-q-done-x', 'n_clicks'),
+    State('inq-q-last', 'data'),
+    State('inq-attach-ids', 'data'),
+    State('inq-active', 'data'),
+    State('session-admin-name', 'data'),
+    prevent_initial_call=True,
+)
+def attach_quotation(_a, _x, qid, ids, active_id, s_name):
+    """Attach to the reply: the PDF is made now and added to the files of the next reply (R4-09)."""
+    if not _clicked():
+        raise dash.exceptions.PreventUpdate
+    if ctx.triggered_id == 'inq-q-done-x':
+        return False, no_update, no_update, no_update
+    row = Q.get(qid) if qid else None
+    if not row or row['inquiry_id'] != active_id:
+        raise dash.exceptions.PreventUpdate
+    from utils.quotation_pdf import make_pdf
+    data = make_pdf(row['doc'])
+    r = row['doc'].get('recipient') or {}
+    name = Q.file_name(row['quotation_no'], r.get('institution') or r.get('name'))
+    att = add_inquiry_attachment(active_id, name, 'application/pdf', data, created_by=s_name, source='quotation')
+    del data
+    release_memory()
+    if not att:
+        return False, no_update, True, ui.problem_body("The quotation wasn't attached",
+                                                       intro="Check the database connection and try again.")
+    return False, (ids or []) + [att], no_update, no_update
 
 
 @callback(
@@ -1393,73 +1618,29 @@ def close_print_warning(n):
     Output('inq-pr-warn-body', 'children'),
     Output('inq-pr-warn', 'is_open', allow_duplicate=True),
     Output('inq-pr-modal', 'is_open', allow_duplicate=True),
-    Output('inq-refresh', 'data', allow_duplicate=True),
     Input('inq-pr-go', 'n_clicks'),
-    State('inq-pr-kind', 'value'),
     State('inq-pr-include', 'value'),
-    State('inq-pr-to', 'value'),
-    State('inq-pr-date', 'value'),
-    State('inq-pr-subject', 'value'),
-    State('inq-pr-salutation', 'value'),
-    State('inq-pr-intro', 'value'),
-    State('inq-pr-rows', 'data'),
-    *[State({'type': 'qli', 'col': c, 'row': ALL}, 'value') for c in quote_editor.COLS],
-    State('inq-pr-vat', 'value'),
-    State('inq-pr-validity', 'value'),
-    State('inq-pr-delivery', 'value'),
-    State('inq-pr-warranty', 'value'),
-    State('inq-pr-payment', 'value'),
-    State('inq-pr-notes', 'value'),
     State('inq-active', 'data'),
-    State('inq-refresh', 'data'),
     State('session-admin-name', 'data'),
     State('session-admin-email', 'data'),
     prevent_initial_call=True,
 )
-def build_print_doc(n, kind, include, to_block, doc_day, subject, salutation, intro, rows, items, qtys, units,
-                    prices, vat_mode, validity,
-                    delivery, warranty, payment, notes, active_id, refresh, s_name, s_email):
+def build_print_doc(n, include, active_id, s_name, s_email):
+    """Inquiry record (browser print window). Quotations are PDFs made on the server since Part E (save_quotation)."""
     if not n:
         raise dash.exceptions.PreventUpdate
     iq = get_inquiry_detail(active_id) if active_id else None
     if not iq:
-        return no_update, "Open an inquiry first.", True, no_update, no_update
+        return no_update, "Open an inquiry first.", True, no_update
     me = _me(s_email) or {}
     author = me.get('name') or s_name or 'Admin'
-    nonce = time.time_ns()                 # so printing the same document twice still triggers the print
-
-    if kind != 'quote':
-        include = include or []
-        page, title = print_docs.inquiry_record_html(
-            iq, get_inquiry_messages(iq['id']), include_thread='thread' in include,
-            include_internal='internal' in include, printed_by=author,
-            source_description=SOURCE_DESCRIPTIONS.get(iq.get('source_v')))
-        return {'html': page, 'title': title, 'n': nonce}, no_update, no_update, False, no_update
-
-    # R4-15: every box is checked; anything that isn't right blocks printing and is listed (nothing is dropped)
-    keys = [r['key'] for r in rows or []]
-    checked, problems = quote_editor.check_rows(quote_editor.current_rows(
-        keys, {'item': items, 'qty': qtys, 'unit': units, 'price': prices}))
-    if problems:
-        warning = [html.P("The quotation was not printed. Fix these, then press Print again:", className="mb-2"),
-                   html.Ul([html.Li([html.B(w + ": "), why]) for w, why in problems], className="small mb-0")]
-        return no_update, warning, True, no_update, no_update
-    rows = checked
-    lines = print_docs.quote_lines(rows)
-    if not lines:
-        return no_update, "Add at least one item to the quotation.", True, no_update, no_update
-    if not (to_block or '').strip():
-        return no_update, "Fill in who the quotation is addressed to (the To box).", True, no_update, no_update
-
-    page, title, total = print_docs.quotation_html(
-        iq, to_block=to_block, subject=subject or f"Quotation for {_topic(iq)}",
-        salutation=salutation or "Dear Sir or Madam,", intro=intro, rows=rows, vat_mode=vat_mode or 'incl',
-        doc_day=doc_day, validity=validity, delivery=delivery, warranty=warranty, payment=payment, notes=notes,
-        prepared_by=author, prepared_role=me.get('role'), prepared_email=me.get('email') or s_email)
-    _, _, label = print_docs.quote_totals(lines, vat_mode)
-    add_inquiry_message(active_id, 'event', f"printed a quotation · {label}: PHP {print_docs.money(total)}",
-                        author=author, author_email=s_email)
-    return {'html': page, 'title': title, 'n': nonce}, no_update, no_update, False, (refresh or 0) + 1
+    include = include or []
+    page, title = print_docs.inquiry_record_html(
+        iq, get_inquiry_messages(iq['id']), include_thread='thread' in include,
+        include_internal='internal' in include, printed_by=author,
+        source_description=SOURCE_DESCRIPTIONS.get(iq.get('source_v')))
+    # time_ns: printing the same document twice still triggers the print
+    return {'html': page, 'title': title, 'n': time.time_ns()}, no_update, no_update, False
 
 
 # R4-06: the reply box grows with its text, also when the text is put in by "Insert template" or cleared after Send.

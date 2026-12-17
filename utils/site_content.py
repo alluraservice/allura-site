@@ -26,7 +26,7 @@ import time
 from database.db_handler import _run
 
 CACHE_SECONDS = 20
-SECTIONS = ['settings', 'admin_links', 'home', 'about', 'services', 'allubot']
+SECTIONS = ['settings', 'admin_links', 'quotation', 'home', 'about', 'services', 'allubot']
 
 DEFAULTS = {
     # ------------------------------------------------------------------ Site settings
@@ -59,6 +59,37 @@ DEFAULTS = {
     # ------------------------------------------------------------------ Admin links (Dec 8 item 09)
     # Never shown on the public website. Only accounts with can_edit_admin_content can save this section
     # (Website Content › Admin links); settings() still returns these keys, so pages read them as before.
+    # ------------------------------------------------------------------ Quotation settings (Part E, R4-11, Dec 17)
+    # The parts of a quotation that are the same for every client (utils/quotations.py). Admin site only; saved by
+    # accounts with "Can edit SOPs, manuals and links". The repository is public: bank details and signatories'
+    # names are typed in Website Content › Quotation settings by Allura, never here.
+    'quotation': {
+        'ref_label': "AlluraEnt.:",
+        'draft_label': "DRAFT",
+        'greeting': "Warm greetings from Allura Enterprise!",
+        'opening': "Please refer to the quotation below.",
+        'scope_of_work': "As described in the Offer Summary above.",
+        'delivery': "Sixty (60) to Ninety (90) days upon receipt of PO.",
+        'payment': "Within thirty (30) calendar days.",
+        'warranty': "Three (3) months or ninety (90) days warranty from date of completion.",
+        'validity': "This quotation shall remain valid for thirty (30) calendar days from the date of issuance.",
+        'installation': "",
+        'cancellation': "",
+        'preventive_maintenance': "",
+        'bank_name': "",
+        'account_name': "",
+        'account_label': "Account No.",
+        'account_number': "",
+        'closing': ("We would like to thank you for giving us the opportunity to serve your needs. Should you have any "
+                    "further clarifications regarding this matter, please feel free to contact us with this mobile "
+                    "number {contact_number}."),
+        'contact_number': "",
+        'reviewed_name': "",
+        'reviewed_title': "",
+        'checked_name': "",
+        'checked_title': "",
+    },
+
     'admin_links': {
         # Google Drive folder links for the admin site (Social Media & Drive and Guides pages). Never shown publicly.
         'drive_files_url': "",
