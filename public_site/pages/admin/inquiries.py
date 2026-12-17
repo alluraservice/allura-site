@@ -105,7 +105,7 @@ TEMPLATES = {
                 "  • Expected patient volume per day\n  • Target delivery date and budget range\n"
                 "  • Room dimensions or site layout, if available"),
     'visit': ("Schedule a site visit",
-              "Dear {contact},\n\nFollowing your inquiry about {topic}, we would like to schedule a site visit at "
+              "Dear {contact},\n\nRegarding {topic}, we would like to schedule a site visit at "
               "{customer} to assess the installation area and power requirements. Please let us know two or three "
               "dates and times that work for your team."),
     'service': ("Service request received",
@@ -534,6 +534,13 @@ def _topic(iq):
     """The product for Contact Sales quotes, otherwise the first sentence of the client's message."""
     first = re.split(r'(?<=[.!?])\s|\n', (iq.get('machine_inquiry') or '').strip(), maxsplit=1)[0]
     return iq.get('source_detail') or _subject_line(first, 80).rstrip('.!?…') or 'your request'
+
+
+def _template_topic(iq):
+    """D17-01: what a reply template says the inquiry is about. The product the client chose on the website (or the
+    one typed by staff) when there is one; otherwise a general phrase. The client's own message is never put into
+    the sentence (it used to read e.g. "Thank you for your interest in Our CT scanner UPS is beeping")."""
+    return (iq.get('source_detail') or '').strip() or "the equipment and services you asked about"
 
 
 def _row(iq, active_id):
@@ -1202,7 +1209,7 @@ def apply_template(key, active_id, s_name, s_email):
     me = _me(s_email) or {}
     text = fill(TEMPLATES[key][1]).format(contact=iq.get('contact_person') or iq.get('customer_name') or 'Sir/Madam',
                                     customer=iq.get('customer_name') or 'your facility',
-                                    topic=_topic(iq), ref=iq.get('reference_no') or '')
+                                    topic=_template_topic(iq), ref=iq.get('reference_no') or '')
     agent = me.get('name') or s_name or 'The Allura Team'
     role = f"{me['role']}\n" if me.get('role') else ""
     text += f"\n\nBest regards,\n{agent}\n{role}{fill(SIGNATURE_TAIL)}"
