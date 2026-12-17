@@ -45,5 +45,5 @@ Colours (Allura Green `#006400` family, light green page background, dark green 
 structure are unchanged between the two versions.
 
 ## Open points
-1. **League Spartan on website headings** (Brand Bible v2.5): not applied. Optional separate change if approved.
+1. **League Spartan on website headings** (Brand Bible v2.5): not applied. Developer decision Dec 17, 2026: website headlines stay Public Sans; League Spartan is used in the quotation PDF only.
 2. B7-01 (top-bar icons in Safari) is fixed on the test copy; check on live after the next deploy.

@@ -157,5 +157,5 @@ after a big change (`docs/code_optimization_report.md`).
 | Content cache of 20 s per worker | A Website Content or News edit can take up to 20 s to show | By design |
 | Website email depends on the SMTP settings and the Render plan | Without them, replies are saved with "NOT emailed" | Email on since Dec 16 (E-01 to E-05 received) |
 | Quotation bank details and signatory names are not in the code | Placeholders print until typed in Quotation settings | By design (public repository) |
-| League Spartan (Brand Bible v2.5 headings) is used in the quotation PDF only | Website headings use Public Sans | Optional change |
+| League Spartan (Brand Bible v2.5 headings) is used in the quotation PDF only | Website headings use Public Sans | Not adopted (Developer decision Dec 17) |
 | Older tables (`site_settings`, `about_sections`, `news_posts`) remain; `admin_users` is only a sign-in fallback | None | Kept for safety |

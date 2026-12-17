@@ -110,7 +110,7 @@ Comments and docstrings are written for non-developer maintainers and often cite
 ## Working rules
 
 - Follow docs/BRAND_RULES.md for all design and UI work, especially buttons.
-- Fonts (Brand Bible v2.5, Dec 17): **League Spartan** for headings and **Public Sans** for body text. Arial only in emails. The website pages still use Public Sans for headlines too (League Spartan is applied in the quotation PDF only, so far).
+- Fonts (Brand Bible v2.5, Dec 17): **League Spartan** for headings and **Public Sans** for body text. Arial only in emails. The website pages still use Public Sans for headlines too (Developer decision Dec 17: League Spartan is used in the quotation PDF only, not on website pages).
 - Every button gets a left icon from the Allura icon set (`assets/icons`; 18 px, 8 px gap). Icon-only buttons need an accessible name.
 - One defect per change. Keep changes small and test locally before committing.
 - Never commit secrets, passwords or database URLs; settings come from environment variables on Render.
