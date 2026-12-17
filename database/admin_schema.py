@@ -707,7 +707,9 @@ _GUIDE_OLD_VERSIONS = {
 }
 
 
-def _guide_refresh(slugs, tag):
+def _guide_refresh(slugs, tag, versions=None):
+    """versions: {slug: [md5 of each shipped text that may be replaced]}; default _GUIDE_OLD_VERSIONS."""
+    versions = _GUIDE_OLD_VERSIONS if versions is None else versions
     root = os.path.join(os.path.dirname(__file__), '..', 'public_site', 'guides', 'content')
 
     def q(v):
@@ -718,7 +720,7 @@ def _guide_refresh(slugs, tag):
             body = open(os.path.join(root, f"{slug}.md"), encoding='utf-8').read()
         except OSError:
             continue
-        old = ", ".join(q(h) for h in _GUIDE_OLD_VERSIONS.get(slug, [])) or "''"
+        old = ", ".join(q(h) for h in versions.get(slug, [])) or "''"
         match = f"slug = {q(slug)} AND md5(body) IN ({old})"
         steps.append(f"""
 INSERT INTO admin_docs_history (slug, action, title, number, owner, often, summary, body, hidden, saved_by)
@@ -734,6 +736,13 @@ SELECT slug, 'edit', title, number, owner, often, summary, body, hidden, {q('sys
 
 ONE_TIME_UPDATES.append(("2026_12_17_guides_round4",
                          _guide_refresh(list(_GUIDE_OLD_VERSIONS), "Round 4 guide update (R4-17)")))
+
+# R4-05 revised (Dec 17): the sign-in pause is 5 minutes. SOP-01 and User Manual chapter 12 get the new wording, again
+# only where the guide still has a text shipped here (the earlier versions plus the Round 4 one).
+ONE_TIME_UPDATES.append(("2026_12_17_guides_lockout_5min", _guide_refresh(
+    ['sop-01', 'manual-12'], "Lockout 5 minutes (R4-05)",
+    {'sop-01': _GUIDE_OLD_VERSIONS['sop-01'] + ['680cf44f2b4abb610fa3da296ab9c980'],
+     'manual-12': _GUIDE_OLD_VERSIONS['manual-12'] + ['f3b82244d56b7c5e4a15980f66adf21e']})))
 
 
 # ---------------------------------------------------------------------
