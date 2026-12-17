@@ -308,6 +308,9 @@ ADMIN_SCHEMA_STEPS = [
     -- links (Admin › Social Media & Drive › Edit links, Website Content › Admin links). Split from
     -- can_edit_admin_content, which is now for the SOPs and manuals only.
     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS can_edit_drive_links BOOLEAN DEFAULT FALSE;
+    -- Dec 17: gets_inquiry_alerts: this account's email gets the "New inquiry" notice (E-05) when a website form
+    -- is sent. Off for everyone at first: while nobody has it, the notice goes to the site email as before.
+    ALTER TABLE accounts ADD COLUMN IF NOT EXISTS gets_inquiry_alerts BOOLEAN DEFAULT FALSE;
     CREATE TABLE IF NOT EXISTS news_articles (
         id            SERIAL PRIMARY KEY,
         slug          VARCHAR(120) NOT NULL UNIQUE,          -- the address: /news/<slug>

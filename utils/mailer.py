@@ -10,8 +10,9 @@ Configure with environment variables, or put them in a `.env` file in the projec
     SMTP_FROM        optional, defaults to SMTP_USER
     SMTP_FROM_NAME   optional, defaults to "Allura Enterprise"
     SITE_URL         the public address of the website, used in links (e.g. https://allura.onrender.com)
-    INQUIRY_NOTIFY_TO optional: who gets the "new inquiry" notice (commas for several); defaults to the
-                     email in Website Content › Site settings (D16-07)
+    INQUIRY_NOTIFY_TO optional: extra addresses for the "new inquiry" notice (commas for several). The notice
+                     goes to every active account with "Gets new-inquiry emails" (Accounts page, Dec 17) plus these;
+                     if there are none, to the email in Website Content › Site settings (D16-07)
 
 If SMTP isn't configured, nothing is sent: the message is saved as an .eml file in /outbox
 so you can open it and see exactly what would have gone out, and the caller is told it was not sent.
@@ -311,16 +312,32 @@ def send_inquiry_acknowledgement(to, contact_name, reference_no, source, summary
 
 
 def inquiry_notice_recipients():
-    """Who hears about a new inquiry (D16-07): INQUIRY_NOTIFY_TO (one address, or several separated by commas),
-    otherwise the email address in Website Content › Site settings (info@alluraenterpriseph.com)."""
-    raw = os.environ.get('INQUIRY_NOTIFY_TO', '').strip()
-    if not raw:
+    """Who hears about a new inquiry (E-05):
+      - every active admin account with "Gets new-inquiry emails" switched on (Accounts › Manage, Dec 17), and
+      - INQUIRY_NOTIFY_TO on Render (one address, or several separated by commas), if set;
+      - if that gives nobody, the email address in Website Content › Site settings (D16-07), as before.
+    Each address once, whatever its capitals."""
+    out, seen = [], set()
+
+    def add(addresses):
+        for a in addresses:
+            a = (a or '').strip()
+            if a and a.lower() not in seen:
+                seen.add(a.lower())
+                out.append(a)
+    try:
+        from database.db_handler import get_inquiry_alert_emails
+        add(get_inquiry_alert_emails())
+    except Exception as e:
+        print(f"[mailer] accounts for the new-inquiry notice not read: {e}")
+    add(os.environ.get('INQUIRY_NOTIFY_TO', '').split(','))
+    if not out:
         try:
             from utils.site_content import settings
-            raw = settings().get('email') or ''
+            add((settings().get('email') or '').split(','))
         except Exception:
-            raw = ''
-    return [a.strip() for a in raw.split(',') if a.strip()]
+            pass
+    return out
 
 
 def send_new_inquiry_notice(reference_no, source, source_detail, customer, person, phone, email, summary,
@@ -329,7 +346,7 @@ def send_new_inquiry_notice(reference_no, source, source_detail, customer, perso
     goes straight to the client; the inquiry itself is handled in Admin › Inquiries (SOP-03)."""
     to = inquiry_notice_recipients()
     if not to:
-        return False, "No address to notify (set INQUIRY_NOTIFY_TO or the site email)."
+        return False, "No address to notify (switch on “Gets new-inquiry emails” for an account, or set the site email)."
     where = source + (f" – {source_detail}" if source_detail else "")
     title = f"New inquiry [{reference_no}] from {customer or person}"
     rows = [("Reference no.", reference_no), ("Came from", where), ("Hospital / company", customer),

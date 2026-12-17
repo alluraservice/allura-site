@@ -101,7 +101,7 @@ The site must fit Render's 512 MB Starter plan with 1 gunicorn worker (8 threads
 
 ## Environment variables
 
-`DATABASE_URL`, `DB_POOL_MAX`, `SECRET_KEY` (else derived from `DATABASE_URL`), `SESSION_COOKIE_SECURE`, `RENDER`, `SITE_URL`, `SMTP_HOST/PORT/USER/PASSWORD/FROM/FROM_NAME`, `QUOTATION_VALIDATED` (removes DRAFT label on quotations), `LEGACY_DEFAULT_PASSWORD`, `WEB_CONCURRENCY`, `GUNICORN_THREADS`, `GUNICORN_MAX_REQUESTS`, `GUNICORN_MAX_REQUESTS_JITTER`.
+`DATABASE_URL`, `DB_POOL_MAX`, `SECRET_KEY` (else derived from `DATABASE_URL`), `SESSION_COOKIE_SECURE`, `RENDER`, `SITE_URL`, `SMTP_HOST/PORT/USER/PASSWORD/FROM/FROM_NAME`, `QUOTATION_VALIDATED` (removes DRAFT label on quotations), `INQUIRY_NOTIFY_TO` (extra addresses for the new-inquiry notice; the notice also goes to every active account with "Gets new-inquiry emails" switched on in Accounts, `accounts.gets_inquiry_alerts`, and falls back to the site email when there are none), `LEGACY_DEFAULT_PASSWORD`, `WEB_CONCURRENCY`, `GUNICORN_THREADS`, `GUNICORN_MAX_REQUESTS`, `GUNICORN_MAX_REQUESTS_JITTER`.
 
 ## Conventions
 

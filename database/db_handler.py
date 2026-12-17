@@ -557,7 +557,8 @@ _ACCOUNT_COLS = """id, name, email, personal_email, contact_number, role, status
                    COALESCE(can_grant_access, FALSE) AS can_grant_access,
                    COALESCE(can_edit_admin_content, FALSE) AS can_edit_admin_content,
                    COALESCE(can_manage_news, FALSE) AS can_manage_news,
-                   COALESCE(can_edit_drive_links, FALSE) AS can_edit_drive_links"""
+                   COALESCE(can_edit_drive_links, FALSE) AS can_edit_drive_links,
+                   COALESCE(gets_inquiry_alerts, FALSE) AS gets_inquiry_alerts"""
 
 
 def get_all_accounts():
@@ -584,16 +585,17 @@ def allura_email_exists(email, exclude_id=None):
 
 def create_account(name, email, personal_email, contact_number, role, status, password_hash,
                    can_manage_accounts=False, can_grant_access=False, can_edit_admin_content=False,
-                   can_manage_news=False, job_title=None, can_edit_drive_links=False):
+                   can_manage_news=False, job_title=None, can_edit_drive_links=False, gets_inquiry_alerts=False):
     """Creates a login-enabled account flagged to change its temporary password. Returns the new id or None."""
     return _run("""
         INSERT INTO accounts (name, email, personal_email, contact_number, role, status, password_hash,
                               must_change_password, password_changed_at, can_manage_accounts, can_grant_access,
-                              can_edit_admin_content, can_manage_news, job_title, can_edit_drive_links)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, TRUE, NOW(), %s, %s, %s, %s, %s, %s) RETURNING id;
+                              can_edit_admin_content, can_manage_news, job_title, can_edit_drive_links,
+                              gets_inquiry_alerts)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, TRUE, NOW(), %s, %s, %s, %s, %s, %s, %s) RETURNING id;
     """, [name, email.strip().lower(), personal_email, contact_number, role, status, password_hash,
           bool(can_manage_accounts), bool(can_grant_access), bool(can_edit_admin_content), bool(can_manage_news),
-          _job_title(job_title), bool(can_edit_drive_links)],
+          _job_title(job_title), bool(can_edit_drive_links), bool(gets_inquiry_alerts)],
         fetch='scalar', commit=True)
 
 
@@ -613,15 +615,17 @@ def update_account_admin_fields(account_id, role, status, personal_email=None, c
 
 
 def set_account_permissions(account_id, can_manage_accounts, can_grant_access, can_edit_admin_content=None,
-                            can_manage_news=None, can_edit_drive_links=None):
-    """can_edit_admin_content / can_manage_news / can_edit_drive_links = None leave that power as it is."""
+                            can_manage_news=None, can_edit_drive_links=None, gets_inquiry_alerts=None):
+    """can_edit_admin_content / can_manage_news / can_edit_drive_links / gets_inquiry_alerts = None leave that
+    setting as it is."""
     opt = lambda v: None if v is None else bool(v)
     return _run("""UPDATE accounts SET can_manage_accounts = %s, can_grant_access = %s,
                            can_edit_admin_content = COALESCE(%s, can_edit_admin_content),
                            can_manage_news = COALESCE(%s, can_manage_news),
-                           can_edit_drive_links = COALESCE(%s, can_edit_drive_links) WHERE id = %s;""",
+                           can_edit_drive_links = COALESCE(%s, can_edit_drive_links),
+                           gets_inquiry_alerts = COALESCE(%s, gets_inquiry_alerts) WHERE id = %s;""",
                 [bool(can_manage_accounts), bool(can_grant_access), opt(can_edit_admin_content),
-                 opt(can_manage_news), opt(can_edit_drive_links), account_id],
+                 opt(can_manage_news), opt(can_edit_drive_links), opt(gets_inquiry_alerts), account_id],
                 fetch='none', commit=True)
 
 
@@ -654,6 +658,13 @@ def get_content_editors(column='can_edit_admin_content'):
     rows = _run(f"""SELECT name, email FROM accounts WHERE COALESCE({column}, FALSE)
                      AND COALESCE(status, 'Active') = 'Active' ORDER BY name;""") or []
     return [r.get('name') or r.get('email') for r in rows]
+
+
+def get_inquiry_alert_emails():
+    """Dec 17 (E-05): sign-in emails of the active accounts with "Gets new-inquiry emails" switched on."""
+    rows = _run("""SELECT email FROM accounts WHERE COALESCE(gets_inquiry_alerts, FALSE)
+                     AND COALESCE(status, 'Active') = 'Active' AND COALESCE(email, '') <> '' ORDER BY id;""") or []
+    return [r['email'] for r in rows]
 
 
 def count_access_granters(exclude_id=None):
