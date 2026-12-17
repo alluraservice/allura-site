@@ -1,0 +1,164 @@
+round,date,environment,case,title,test_case_severity,result,help_needed,defect,evidence
+1,"Nov 17, 2026",live production,F-03,Contact Sales quote: Submit froze; repeated clicks saved copies,Critical,Fail,,,"Round 2 sheet (Overview, Defect Log): Round 1 results carried over"
+1,"Nov 17, 2026",live production,A-04,Delete permanently on the UAT test item could not be completed,High,Fail,,,"Round 2 sheet (Overview, Defect Log): Round 1 results carried over"
+1,"Nov 17, 2026",live production,F-05,Submit a form with the email left empty or invalid.,Medium,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,S-01,Open alluraenterpriseph.com/admin/dashboard without signing in.,Critical,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,S-05,"Sign in, Logout › YES, then press the browser Back button.",Critical,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,S-06,"Close the browser tab, open the admin site in a new tab.",High,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,S-09,Forgot password with an unknown email.,Medium,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,S-10,Try to deactivate your own account.,Medium,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,A-06,"Inquiries: filter by Product Page, search by reference number, star, archive and restore.",High,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,O-03,Reply to an inquiry by email.,Medium,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,O-06,Follow SOP-03 on one inquiry using only the SOP and User Manual (task T5.6).,High,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,A-02,Edit the item's description and replace its photo.,High,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,A-03,"Hide the item, then Show it again.",High,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,A-05,Upload a photo over 8 MB.,Medium,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,A-12,Website Content: Restore original on Allura Bot.,Medium,Not run,,,"Round 2 sheet: ""Not run in Round 1"""
+1,"Nov 17, 2026",live production,S-02,Deferred case (needed email or a second account),Critical,Not run,,,"Round 2 sheet: ""Still deferred"""
+1,"Nov 17, 2026",live production,S-03,Deferred case (needed email or a second account),High,Not run,,,"Round 2 sheet: ""Still deferred"""
+1,"Nov 17, 2026",live production,S-04,Deferred case (needed email or a second account),High,Not run,,,"Round 2 sheet: ""Still deferred"""
+1,"Nov 17, 2026",live production,S-07,Deferred case (needed email or a second account),High,Not run,,,"Round 2 sheet: ""Still deferred"""
+1,"Nov 17, 2026",live production,A-09,Deferred case (needed email or a second account),Critical,Not run,,,"Round 2 sheet: ""Still deferred"""
+1,"Nov 17, 2026",live production,R-01,Deferred case (needed email or a second account),High,Not run,,,"Round 2 sheet: ""Still deferred"""
+2,"Nov 23 – Dec 4, 2026",live production,F-03,Send Contact Sales on a product with all required fields.,Critical,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,F-05,Submit a form with the email left empty or invalid.,Medium,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,N-01,Submit Contact Us with several mistakes at once (Form I).,High,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,N-02,Double-click Submit on the Service Inquiry form.,Critical,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,N-03,Send the same inquiry again within 10 minutes.,High,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,N-04,"Check offices on the top bar, footer, Contact Us and Allura Bot.",Medium,Pass,not recorded per case,D-18,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,N-05,Open the chat and read its name and greeting.,Low,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,N-06,"Open several pages and scroll down each one, on a computer and on a phone.",Low,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,S-01,Open alluraenterpriseph.com/admin/dashboard without signing in.,Critical,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,N-07,"Signed out, open alluraenterpriseph.com/admin/inquiries, then sign in.",High,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,N-08,Open /admin/login and /login.,Medium,Pass,not recorded per case,D-14,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,S-05,"Sign in, Logout › YES, then press the browser Back button.",Critical,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,S-06,"Close the browser tab, open the admin site in a new tab.",High,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,S-09,Forgot password with an unknown email.,Medium,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,S-10,Try to deactivate your own account.,Medium,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,A-06,"Inquiries: filter by Product Page, search by reference number, star, archive and restore.",High,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,O-03,Reply to an inquiry by email.,Medium,Pass,not recorded per case,D-17,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,N-09,Print a quotation with no amount entered.,Medium,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,O-06,Follow SOP-03 on one inquiry using only the SOP and User Manual (task T5.6).,High,Fail,With help,"D-09, D-19","Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,A-02,Edit the item's description and replace its photo.,High,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,A-03,"Hide the item, then Show it again.",High,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,N-10,Double-click Save when adding an item.,High,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,N-11,Add an item with the same name as an existing item in the same modality.,Medium,Fail,not recorded per case,D-12,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,A-04,Delete the UAT test item (Delete permanently).,High,Pass,not recorded per case,D-13,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,A-05,Upload a photo over 8 MB.,Medium,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,A-12,Website Content: Restore original on Allura Bot.,Medium,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,N-12,"Compare the Dashboard ""New today"" counter with the inquiries sent in this session.",Low,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,O-04,Download a post PNG from 02 Social Media and open it at full size.,Low,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,G-01,Open Allura Website Files.,Low,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,G-02,Follow each link or folder name mentioned in 00 Start Here.,Medium,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,G-03,"After T10.6, open the original letterhead template.",Medium,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+2,"Nov 23 – Dec 4, 2026",live production,G-04,"Check the head office address and phone in the Master Database, Social Media Plan and website.",Medium,Pass,not recorded per case,,"Round 2 sheet, Test Cases tab (Google Sheets, Developer)"
+3,"Dec 15–16, 2026",live production,P-01,"Home page loads with the brand, top bar and no script errors",High,Pass,n/a (automated),,dec16/uat3/P-01.png
+3,"Dec 15–16, 2026",live production,P-02,Product catalog lists the products from the database,High,Pass,n/a (automated),,dec16/uat3/P-02.png
+3,"Dec 15–16, 2026",live production,P-03,"Product page shows details, Contact Sales and Related products",High,Pass,n/a (automated),,dec16/uat3/P-03.png
+3,"Dec 15–16, 2026",live production,N-04,"Offices: Head office BGC, Taguig and Main office Legazpi; no satellite office",Medium,Pass,n/a (automated),,dec16/uat3/N-04.png
+3,"Dec 15–16, 2026",live production,N-05,"Chat helper is named ""Allura Bot"" everywhere (never AlluBot)",Low,Pass,n/a (automated),,dec16/uat3/N-05.png
+3,"Dec 15–16, 2026",live production,T3.1,"Ask Allura Bot how to contact the team, then open Contact Us from the bot",Medium,Pass,n/a (automated),,dec16/uat3/T3.1.png
+3,"Dec 15–16, 2026",live production,N-06,Sections fade in on scroll; nothing stays hidden (desktop and phone),Low,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",live production,SR-01,"Search ""ultrasound"" from the top bar: results grouped (Products, Site pages…) with matches highlighted",High,Pass,n/a (automated),,dec16/uat3/SR-01.png
+3,"Dec 15–16, 2026",live production,SR-02,A search with no results suggests browsing products or Contact Us,Medium,Pass,n/a (automated),,dec16/uat3/SR-02.png
+3,"Dec 15–16, 2026",test copy,SR-03,Hidden products and draft/hidden news never appear in search,High,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",live production,MN-01,"Products menu opens on hover, lists categories and modalities from the database, and a click opens the list",High,Pass,n/a (automated),,dec16/uat3/MN-01.png
+3,"Dec 15–16, 2026",live production,MN-02,"Keyboard: Tab to Products, Enter opens the menu, Esc closes it",Medium,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",live production,MN-03,Phone (390 px): menu button opens the panel; Products expands to its list,Medium,Pass,n/a (automated),,dec16/uat3/MN-03.png
+3,"Dec 15–16, 2026",live production,NW-01,With no published posts the News link is hidden and /news shows an empty page (live today),Medium,Pass,n/a (automated),,dec16/uat3/NW-01.png
+3,"Dec 15–16, 2026",live production,A4-01,Favicon files and Open Graph / Twitter tags are served,Low,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",live production,A4-02,"A wrong address shows the branded ""Page not found"" with search and buttons",Low,Pass,n/a (automated),,dec16/uat3/A4-02.png
+3,"Dec 15–16, 2026",live production,D15-01,Green contact bar stays one line at 1440/1280/1024/768/390/320 px,Low,Pass,n/a (automated),,dec16/D15-01_contact_bar_check.csv
+3,"Dec 15–16, 2026",live production,D15-03,Allura Bot robot on Home shows whole on phones (390 and 320 px),Low,Pass,n/a (automated),,dec16/D15-03_robot_home_390px.png
+3,"Dec 15–16, 2026",live production,S-01,"Signed out, /admin/dashboard opens the sign-in page (no admin content)",Critical,Pass,n/a (automated),,dec16/uat3/S-01.png
+3,"Dec 15–16, 2026",live production,N-08,/admin/login and /login show the sign-in page without the public menu,Medium,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",live production,S-09,Forgot password with an unknown email shows the same neutral message,Medium,Pass,n/a (automated),,dec16/uat3/S-09.png
+3,"Dec 15–16, 2026",test copy,F-03,Contact Sales on a product: confirmation window with a reference number; one inquiry saved,Critical,Pass,n/a (automated),,dec16/uat3/F-03.png
+3,"Dec 15–16, 2026",test copy,F-05,"Invalid email: pop-up names the problem, nothing saved, typed text stays",Medium,Pass,n/a (automated),,dec16/uat3/F-05.png
+3,"Dec 15–16, 2026",test copy,N-01,Contact Us with several mistakes: one pop-up lists every problem,High,Pass,n/a (automated),,dec16/uat3/N-01.png
+3,"Dec 15–16, 2026",test copy,N-02,"Double-click Submit on the Service Inquiry form: ""Sending…"", one inquiry saved",Critical,Pass,n/a (automated),,dec16/uat3/N-02.png
+3,"Dec 15–16, 2026",test copy,N-03,"Same inquiry sent again within 10 minutes: same reference shown, no second inquiry",High,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,N-07,"Signed out, open /admin/inquiries, sign in: lands on Inquiries",High,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,D-14,Signing in from /admin/login opens the Dashboard,Medium,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,S-05,"Log out (Yes), then browser Back: admin pages do not reopen",Critical,Pass,n/a (automated),,dec16/uat3/S-05.png
+3,"Dec 15–16, 2026",test copy,S-06,Browser closed and reopened: sign-in required,High,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,S-10,You cannot deactivate your own account,Medium,Pass,n/a (automated),,dec16/uat3/S-10.png
+3,"Dec 15–16, 2026",test copy,S-02,Old default admin password: forced to change it before using the admin site,High,Pass,n/a (automated),,dec16/uat3/S-02.png
+3,"Dec 15–16, 2026",test copy,S-03,Account locks after 5 wrong passwords,High,Pass,n/a (automated),,dec16/uat3/S-03.png
+3,"Dec 15–16, 2026",test copy,S-04,Admin resets a locked account; it signs in with the temporary password,High,Pass,n/a (automated),,dec16/uat3/S-04.png
+3,"Dec 15–16, 2026",test copy,S-07,"Account without powers opening Accounts: view only (no Invite, no Manage tools)",High,Pass,n/a (automated),,dec16/uat3/S-07.png
+3,"Dec 15–16, 2026",test copy,A-09,"Invite a new admin: account created; with email off the temporary password is shown once, with Try again",Medium,Pass,n/a (automated),,dec16/uat3/A-09.png
+3,"Dec 15–16, 2026",test copy,R-01,Set a new password from a /reset-password link; the link then stops working,High,Pass,n/a (automated),,dec16/uat3/R-01.png
+3,"Dec 15–16, 2026",test copy,A-06,"Filter by Product Page, search by reference number, star: each persists after refresh",High,Pass,n/a (automated),,dec16/uat3/A-06.png
+3,"Dec 15–16, 2026",test copy,T5.2,"Assign to me, set In Progress and add an internal note; all still there after refresh",High,Pass,n/a (automated),,dec16/uat3/T5.2.png
+3,"Dec 15–16, 2026",test copy,O-03,"Reply with the ""Acknowledge receipt"" template: ""Sending email…"", then ""Saved, but NOT emailed"" (email off) with Try again",Medium,Pass,n/a (automated),,dec16/uat3/O-03.png
+3,"Dec 15–16, 2026",test copy,N-09,Print a quotation with no amount: a window explains; nothing prints,Medium,Pass,n/a (automated),,dec16/uat3/N-09.png
+3,"Dec 15–16, 2026",test copy,PR-01,Quotation with an amount opens the printable document with the DRAFT label,Medium,Pass,n/a (automated),,dec16/uat3/PR-01.png
+3,"Dec 15–16, 2026",test copy,PR-02,Inquiry record prints (record option) and CSV export downloads,Low,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,N-12,"Dashboard ""New today"" equals inquiries received today (Philippine time)",Low,Pass,n/a (automated),,dec16/uat3/N-12.png
+3,"Dec 15–16, 2026",test copy,T6.1,"Add Item J (hidden) with a double-click on Save: ""Saving…"", one item saved",High,Pass,n/a (automated),,dec16/uat3/T6.1.png
+3,"Dec 15–16, 2026",test copy,N-11,Add an item with an existing name: pop-up names the existing item; nothing saved,Medium,Pass,n/a (automated),,dec16/uat3/N-11.png
+3,"Dec 15–16, 2026",test copy,A-02,Edit the description and turn on Show on website: change visible on the public page,High,Pass,n/a (automated),,dec16/uat3/A-02.png
+3,"Dec 15–16, 2026",test copy,A-03,"Hide the item, then Show it: disappears from and returns to the public site",High,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,A-05,Upload a photo over 8 MB: clear size message; nothing saved,Medium,Pass,n/a (automated),,dec16/uat3/A-05.png
+3,"Dec 15–16, 2026",test copy,DS-01,Attach a PDF datasheet; the product page shows Download datasheet and it downloads,Medium,Pass,n/a (automated),,dec16/uat3/DS-01.png
+3,"Dec 15–16, 2026",test copy,A-04,"Delete Item J from the Edit Item page: confirmation window, success, gone from admin and public site",High,Pass,n/a (automated),,dec16/uat3/A-04.png
+3,"Dec 15–16, 2026",test copy,D-20,"Add a category, rename it, then delete it",Medium,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,T7.1,Change the phone number: shows on Contact Us; Undo brings back the original,Medium,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,WC-02,News months setting rejects 0 with a message (1–36 allowed),Low,Pass,n/a (automated),,dec16/uat3/WC-02.png
+3,"Dec 15–16, 2026",test copy,A-12,Restore original on Allura Bot brings back the original wording,Medium,Pass,n/a (automated),,dec16/uat3/A-12.png
+3,"Dec 15–16, 2026",test copy,NW-02,"Publish a news post: appears on /news, its own page, the top bar News link and Home Latest news",High,Pass,n/a (automated),,dec16/uat3/NW-02.png
+3,"Dec 15–16, 2026",test copy,NW-03,"Hide the post: off the website, nothing deleted; Show puts it back",High,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,NW-04,"Account without ""Can manage news"" cannot add or edit posts",High,Pass,n/a (automated),,dec16/uat3/NW-04.png
+3,"Dec 15–16, 2026",test copy,NW-05,Delete the post with confirmation: gone from admin and website; News link hides again,High,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,RP-01,Report shows figures and sections; Customize switches one off; Download slides gives a .pptx,Medium,Pass,n/a (automated),,dec16/uat3/RP-01.png
+3,"Dec 15–16, 2026",test copy,RP-02,Print report prepares the one-page print copy,Low,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,GD-01,Guides list SOPs and User Manual (incl. SOP-16 and Chapter 13); a guide opens with its outline,Medium,Pass,n/a (automated),,dec16/uat3/GD-01.png
+3,"Dec 15–16, 2026",test copy,GD-02,Guide Print / PDF (paper size) and Download as Word,Medium,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,GD-03,Every admin page has a User guide button,Low,Pass,n/a (automated),,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",test copy,SM-01,Post templates listed; Create post links open Google Slides in a new tab,Low,Pass,n/a (automated),,dec16/uat3/SM-01.png
+3,"Dec 15–16, 2026",manual (not run),T-ALL,Timed usability tasks with ease / time / support ratings and the SUS forms,Medium,Not run,,,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",manual (not run),O-06,Follow SOP-03 on one inquiry using only the SOP and User Manual (now in Admin › Guides),High,Not run,,,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",manual (not run),T8.1,"Tester finds ""New today"" on the Dashboard without help",Low,Not run,,,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",manual (not run),T5.1-3,"Tester finds, assigns and replies to an inquiry without help (grouped controls D-16)",Medium,Not run,,,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",manual (not run),O-04,Download a post PNG from the social media files and open it at full size (1080 × 1080),Low,Not run,,,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",manual (not run),G-01-04,"Google Drive folder order, Start Here links, master template unchanged, details match",Medium,Not run,,,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",manual (not run),NW-06,Wording and photos of a first real news post approved by the Brand Custodian (SOP-16),Medium,Not run,,,dec16/uat_round3_results.csv
+3,"Dec 15–16, 2026",manual (not run),LIVE-ADM,"Sign in on the live site with the real admin account and repeat S-05, A-06 and O-03 once",High,Not run,,,dec16/uat_round3_results.csv
+4,"Dec 16, 2026",live production,P-01,Facilitator confirms website email is switched on (SMTP settings on Render) and sends one test email.,Critical,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,P-02,"Facilitator prepares Round 4 sample inputs (new names, e.g. 'UAT R4 ...') and opens this sheet on a second screen.",Low,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,A-09,Invite service@alluraenterpriseph.com as a new admin with full permissions. Tester opens the invite email in the service@ inbox and sets a p,Critical,Pass,Yes,R4-02,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,S-02,Try to sign in with the old default admin password / try to set it as a new password.,Critical,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,S-07,"Create a view-only test account, sign in as it and try to open Accounts.",High,Pass,Yes,R4-04,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,S-03,"On the test account, enter a wrong password 5 times.",High,Pass,Yes,R4-05,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,S-04 / R-01,Use Forgot password on the test account; open the reset email and set a new password.,High,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T4.1 / N-08,Open the /admin/login bookmark and sign in.,Medium,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T2.1 / F-03,"From a product page, send a quote request (sample input).",Critical,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,E-05,Check the service@ inbox after T2.1.,High,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T5.1,Find the inquiry by its reference number. Check the received time.,Medium,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T5.2,"Assign to self, set In Progress, add internal note 'UAT R4 call logged'.",High,Pass,With help,R4-07,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T5.3 / O-03,Reply using the 'Acknowledge receipt' template.,High,Pass,With help,"R4-06, R4-08, R4-09",dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T5.4,"Print a quotation: first without an amount, then with one line item.",Medium,Pass,Yes,R4-10 to R4-15,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T5.6 / O-06,"Using only SOP-03 in Admin > Guides, handle a Contact Us inquiry until Closed.",High,Fail,With help,R4-17,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T8.1 / N-12,"On the Dashboard, read how many new inquiries came in today.",Low,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T6.1,Add a new hidden item (sample input).,High,Pass,Yes,"R4-03, R4-16",dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T6.4 / N-11,Add an item with the same name again.,Medium,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T6.5,"Upload a PDF datasheet to the test item, show it on the website, and download it from the public page.",Medium,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T6.3 / A-04,Delete the test item permanently from the Edit Item page.,High,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,N-13,"From the Home page, search 'ultrasound', then a service word, then nonsense text.",High,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,N-14,"Use the Products menu to open the Ultrasound category, on computer and phone.",Medium,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,N-15,"In Admin > News, create a test article, publish it, check /news and the menu, then hide it.",Medium,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,N-16,Open any product page.,Low,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,N-17,Open a wrong address (e.g. /abc); look at the browser tab.,Low,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,N-18,Check the top green bar on a phone and a narrow window.,Low,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,N-19,Open Home on a phone and scroll to Allura Bot.,Low,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,N-20,"In Accounts, resend an invite.",Medium,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T10.2,"In Admin > Guides, open SOP-07 and say who must clear a social post.",Low,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T10.3,"In Admin > Guides, open the User Manual and reach the section on adding a product photo.",Low,Pass,Yes,R4-01,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,T9.1,"From the admin site's Social Media link, download the 1:1 Facebook launch post as PNG.",Low,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,N-04,Check the 'Head office' / 'Main office' labels.,Low,Pass,Yes,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,W-01,Tester fills the SUS questions for each area used today.,n/a (facilitator step),Not run,,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,W-02,"Short interview: what was hardest, what is still unclear, anything to change before Dec 18.",n/a (facilitator step),Pass,,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,W-03,"Count: % Critical passed, % all cases passed, open Critical/High defects. Log every Fail in the Defect Register with severity, owner and dea",n/a (facilitator step),Pass,,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,W-04,"Delete all 'UAT R4' inquiries, items, news and test accounts. Deactivate admin@ once service@ works.",n/a (facilitator step),Not run,,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
+4,"Dec 16, 2026",live production,W-05,Tester signs the results of this round (final UAT sign-off goes with the Dec 18 turnover).,n/a (facilitator step),Not run,,,dec16/uat_round4.csv (Developer export of the Round 4 sheet)
