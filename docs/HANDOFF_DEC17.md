@@ -111,7 +111,7 @@ Details: `docs/CHANGELOG_DEC16.md`.
 
 ### Part E – Allura quotation format (R4-10, R4-11, R4-12): not started
 Brief: rebuild Admin › Inquiries › Print / PDF on Allura's own format (sample RFQ 2026-070), Brand Bible v2.4.
-- **Layout:** logo; League Spartan headings, Public Sans body; Allura Green #006400.
+- **Layout:** logo; Public Sans headings and body; Allura Green #006400.
 - **Header on every page:** "Sales Quotation" and "Quotation No.".
 - **Body:** Date; recipient; "Dear …," and an editable opening paragraph; OFFER SUMMARY table (Item | Description |
   Qty | Unit Price | Total Price, with title, model/serial line, optional bullet lists, an optional photo per line,
@@ -129,8 +129,7 @@ Decisions already made:
 - Generate the PDF on the server with **reportlab** (new pinned dependency, imported lazily) to get a real header
   and footer on every page and "Page X of Y".
 - Reuse the new line editor and extend it.
-- League Spartan is used **only on the quotation**, because CLAUDE.md says it was retired in Brand Bible v2.3 and
-  the brief says v2.4 brings it back for headings. Flag this conflict to Management.
+- Fonts: Public Sans only, for headings and body (Developer decision Dec 17).
 
 To do with it: redraw the SOP-03 flowchart picture. It still shows the old flow, with no phone/email/walk-in step.
 

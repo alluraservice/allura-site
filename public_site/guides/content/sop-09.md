@@ -27,7 +27,7 @@ Social posts, presentations, letters and documents, datasheets, print, emails, a
 
 * Access to 03 Brand Library.
 
-* The League Spartan font ([User Manual 10.4 ↗](/admin/guides/manual-10#s-10-4)).
+* The Public Sans font ([User Manual 10.4 ↗](/admin/guides/manual-10#s-10-4)).
 
 ## 5\. Procedure
 
@@ -43,7 +43,7 @@ Social posts, presentations, letters and documents, datasheets, print, emails, a
 | :---- | :---- | :---- |
 | 1 | Logo: official files from 06 Brand Assets only; don't recolor, stretch or redraw; on photos or green, place it on a white panel. |  |
 | 2 | Colors: Allura Green \#006400 (main), Dark Green \#084008, Light Green \#EEF3E4, White \#FFFFFF, Off-White \#F2F2F2, Muted Green \#99A899; headers use the Dark Green → Allura Green gradient. Not the retired \#0B6E0B or \#004000. |  |
-| 3 | Font: League Spartan only (Arial only in email). Size and weight for hierarchy; no extra fonts or italics. |  |
+| 3 | Font: Public Sans only, for headings and text (Arial only in email). Size and weight for hierarchy; no extra fonts or italics. |  |
 | 4 | Icons: the Allura Icon Set only, one color. |  |
 | 5 | Photos: real products, rooms and team, with written consent; no patients. Stock photos only as backgrounds: strong blur (about 2.5% of the width), color reduced to about 25%, Allura Green overlay (Brand Bible pages 31–32). No AI-generated people, rooms or equipment presented as real Allura work. |  |
 | 6 | Website photos: JPG or WEBP, about 1,600 px on the longest side, under 500 KB where possible, lowercase file name with underscores. | [7.3 Photos ↗](/admin/guides/manual-7#s-7-3) |
@@ -59,7 +59,7 @@ Social posts, presentations, letters and documents, datasheets, print, emails, a
 
 * Made from an approved template.
 
-* Official logo, Allura colors, League Spartan and Allura icons only.
+* Official logo, Allura colors, Public Sans and Allura icons only.
 
 * Photos real and consented; stock backgrounds blurred and green.
 
@@ -69,7 +69,7 @@ Social posts, presentations, letters and documents, datasheets, print, emails, a
 
 | Problem | What to do |
 | :---- | :---- |
-| League Spartan is missing | Add it via More fonts or install it from Google Fonts; embed fonts in PDFs. |
+| Public Sans is missing | Add it via More fonts or install it from Google Fonts; embed fonts in PDFs. |
 | The Bible doesn't cover a case | Ask the Brand Custodian; record the decision so the Bible can be updated. |
 
 ## 8\. Records

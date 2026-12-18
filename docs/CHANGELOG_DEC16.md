@@ -51,7 +51,7 @@ under "Found, not changed").
 |---|---|
 | **Download datasheet** button on a product page when the item has a PDF. Admin › Items › Edit has a **Datasheet** card (PDF only, up to 10 MB; wrong files get a window). The item details page shows which file is attached. PDFs are stored in the database (`uploaded_files`) and served at `/files/<id>/<name>`, only while the item is on the website (signed-in admins can always open them). Unsaved uploads are cleared after a day. | Done |
 | **Related products** (up to 4: same modality first, then same category; hidden items left out). | Done |
-| League Spartan headlines | **Not done**: kept Public Sans as decided on Dec 15 (Brand Bible v2.3). Listed for Management. |
+| Headline font | Public Sans kept, as decided on Dec 15 (Brand Bible v2.3). |
 | Home redesign | Not changed, as asked. |
 
 ## A6 · Guides

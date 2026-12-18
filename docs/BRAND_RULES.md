@@ -1,7 +1,7 @@
 # Allura brand rules for the website code (from Brand Bible v2.3)
 
 Source: Allura Brand Bible v2.3 (Google Slides, updated Nov 27 2026) and the Brand Bible
-quick-reference sheet. v2.3 changes the brand font from League Spartan to **Public Sans**, and
+quick-reference sheet. v2.3 makes **Public Sans** the only brand font, and
 (from the Nov 27 change list) asks for an icon on every button. Page numbers below are Bible pages.
 
 The website's design tokens live in `assets/css/00_base.css`. The Bible (p. 69) says the site
@@ -26,7 +26,7 @@ new colours, fonts, radii or shadows.** If a needed value has no token, add one 
 
 ## 2. Typography (pp. 29–30)
 
-- One family: **Public Sans** (`--font-brand`, self-hosted variable font in assets/fonts, fallback system-ui). No other fonts, except Arial in emails. League Spartan, Glacial Indifference and Didact Gothic are retired; the logo artwork itself is unchanged.
+- One family: **Public Sans** (`--font-brand`, self-hosted variable font in assets/fonts, fallback system-ui). No other fonts, except Arial in emails. Older display fonts are retired; the logo artwork itself is unchanged.
 - Weights: Bold 700 for headings, Semi-bold 600 for buttons, labels and navigation, Regular 400 for body text. Large headings (H2 and up) may use letter-spacing −0.01em.
 - Public Sans has normal line metrics: no special padding or metric overrides for buttons and pills.
 - Scale: Display 44–56 px Bold · H1 35 px Bold (`--title-size: 2.2rem`) · H2 26–28 px Bold (section heads) · H3 20–22 px Bold (card/table headings) · Body 16 px Regular, line-height 1.5 (`--body-size: 1rem`) · Caption 12–14 px.

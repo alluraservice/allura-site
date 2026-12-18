@@ -905,3 +905,13 @@ _D18_EARLIER = {'sop-01': ['680cf44f2b4abb610fa3da296ab9c980'], 'sop-03': ['2a38
 ONE_TIME_UPDATES.append(("2026_12_18_guides_team_and_d18", _guide_refresh(
     list(_D18_SHIPPED), "Website team SOP-00 and Dec 18 changes (D18-09)",
     {slug: _GUIDE_OLD_VERSIONS.get(slug, []) + _D18_EARLIER.get(slug, []) + [h] for slug, h in _D18_SHIPPED.items()})))
+
+# Dec 18 (developer's decision): Public Sans is the only font in every material. SOP-07, SOP-09, User Manual 10.4
+# and the User Manual contents now name Public Sans (10.4 "Adding the Public Sans font"). Same rule as above: replaced
+# only where the guide still has a shipped text; the old text stays in History.
+_FONT_SHIPPED = {'sop-07': ['1a9f3370a0f1668028f4bfafa4b97515'], 'sop-09': ['4dba5b9fda94d184853e991f1f7f3b17'],
+                 'manual-10': ['7efddd4f05abd85fae3edf404b75d604'], 'manual-about': ['24615a3c3c5b04d984e431e4ab6d3274']}
+ONE_TIME_UPDATES.append(("2026_12_18_guides_public_sans_only", _guide_refresh(
+    list(_FONT_SHIPPED), "Public Sans the only font (Dec 18)",
+    {slug: _GUIDE_OLD_VERSIONS.get(slug, []) + ([_D18_SHIPPED[slug]] if slug in _D18_SHIPPED else []) + h
+     for slug, h in _FONT_SHIPPED.items()})))

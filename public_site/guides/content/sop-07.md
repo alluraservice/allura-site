@@ -74,7 +74,7 @@ Allura's official [Facebook](https://www.facebook.com/profile.php?id=61589813960
 
 * Caption pasted exactly; links open the right page.
 
-* Only Allura colors, League Spartan and Allura icons.
+* Only Allura colors, Public Sans and Allura icons.
 
 * No prices, reply-time promises or patient information in posts or comments.
 

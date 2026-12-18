@@ -157,5 +157,5 @@ after a big change (`docs/code_optimization_report.md`).
 | Content cache of 20 s per worker | A Website Content or News edit can take up to 20 s to show | By design |
 | Website email depends on the SMTP settings and the Render plan | Without them, replies are saved with "NOT emailed" | Email on since Dec 16 (E-01 to E-05 received) |
 | Quotation bank details and signatory names are not in the code | Placeholders print until typed in Quotation settings | By design (public repository) |
-| Brand Bible v2.5 lists League Spartan for headings | Website, admin and quotation PDF use Public Sans only | Not adopted anywhere (Developer decision Dec 17, 2026: Public Sans everywhere, no League Spartan) |
+| Brand font | Website, admin, quotation PDF and Word files use Public Sans only | Developer decision Dec 17, 2026: Public Sans everywhere |
 | Older tables (`site_settings`, `about_sections`, `news_posts`) remain; `admin_users` is only a sign-in fallback | None | Kept for safety |

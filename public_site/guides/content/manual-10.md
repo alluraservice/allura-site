@@ -33,6 +33,6 @@
 | 3 | Replace every \[bracketed\] text; replace a photo with right-click › Replace image. |
 | 4 | Run the checklist in Allura Brand Bible (Sheets) › Governance tab, then send the link to the Brand Custodian. |
 
-## 10.4 Adding the League Spartan font
+## 10.4 Adding the Public Sans font
 
-In Google Docs or Slides: Font menu › **More fonts** › search “League Spartan” › tick it › OK. On a computer: install it free from Google Fonts. Embed fonts when saving a PDF.
+Public Sans is the only Allura font, for headings and text. In Google Docs or Slides: Font menu › **More fonts** › search “Public Sans” › tick it › OK. On a computer: install it free from Google Fonts. Embed fonts when saving a PDF.

@@ -28,7 +28,7 @@ The screenshots were taken from a test copy of the website with sample data (sam
 | [7\. Website Content](/admin/guides/manual-7) | Site settings, Home, About Us, Services and Allura Bot wording; undo and restore | [SOP-06](/admin/guides/sop-06), [SOP-12](/admin/guides/sop-12) |
 | [8\. Allura Bot on the website](/admin/guides/manual-8) | What visitors see and how Allura Bot uses the saved contact details | [SOP-12](/admin/guides/sop-12) |
 | [9\. Facebook and LinkedIn pages](/admin/guides/manual-9) | Posting, scheduling, pinning, covers, comments and page roles | [SOP-07](/admin/guides/sop-07), [SOP-15](/admin/guides/sop-15) |
-| [10\. Google Drive and brand templates](/admin/guides/manual-10) | Folder map, file names, copying templates, the League Spartan font | [SOP-08](/admin/guides/sop-08), [SOP-09](/admin/guides/sop-09) |
+| [10\. Google Drive and brand templates](/admin/guides/manual-10) | Folder map, file names, copying templates, the Public Sans font | [SOP-08](/admin/guides/sop-08), [SOP-09](/admin/guides/sop-09) |
 | [11\. Technical reference](/admin/guides/manual-11) | Code structure, running locally, publishing, rollback, backups, settings | [SOP-10](/admin/guides/sop-10), [SOP-11](/admin/guides/sop-11), [SOP-13](/admin/guides/sop-13) |
 | [12\. On-screen messages and what to do](/admin/guides/manual-12) | Every common message in one table | All |
 

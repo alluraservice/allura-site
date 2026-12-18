@@ -7,7 +7,7 @@ same header (logo top-left; "SALES QUOTATION", the Quotation No. typed by staff 
 right) and footer (ALLURA Enterprise, Head Office | Main Office, contact details, "Page X of Y"), the table's column titles
 repeat on each page, and a row that doesn't fit moves to the next page instead of being cut.
 
-Public Sans for every heading and text (Developer decision Dec 17: no League Spartan), Allura Green #006400. The fonts
+Public Sans for every heading and text (Developer decision Dec 17: the only brand font), Allura Green #006400. The fonts
 are fixed-weight copies (assets/fonts/pdf, SIL Open Font License) because a PDF can't use the website's .woff2 files.
 reportlab is imported inside make_pdf only (512 MB memory limit, see CLAUDE.md).
 """
