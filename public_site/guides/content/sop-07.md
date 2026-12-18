@@ -3,7 +3,7 @@
 | SOP no. | SOP-07 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Social Media Point Person (Allura) |
+| **Owner** | Social Media Point Person (Allura) (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Social Media Point Person; Brand Custodian; Management (clearance) |
 | **How often** | Each post (plan in [SOP-15](/admin/guides/sop-15)); comments every working day |
 | **Related** | [SOP-09](/admin/guides/sop-09) (materials), [SOP-15](/admin/guides/sop-15) (calendar and captions), [SOP-03](/admin/guides/sop-03) (inquiries) |

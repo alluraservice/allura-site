@@ -3,7 +3,7 @@
 | SOP no. | SOP-04 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Website Administrator (Allura) |
+| **Owner** | Website Administrator (Allura) (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Admins; Management |
 | **How often** | Dashboard daily; report on the first working day of the month |
 | **Related** | [SOP-03](/admin/guides/sop-03) (inquiries) |

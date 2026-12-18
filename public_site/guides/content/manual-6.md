@@ -44,8 +44,10 @@ Admin › Accounts lists everyone who can sign in to the admin site. Two account
 | 1 | The account being managed. |
 | 2 | Role, contact details and **Job title** (free text, e.g. Sales Officer; a label only). |
 | 3 | Status: **Inactive** stops the person signing in (use this on their last working day). |
-| 4 | **Reset password**: emails a new temporary password, and their current password stops working. If the email can't be sent, the temporary password is shown on screen; give it privately. |
+| 4 | **Reset password**: emails a new temporary password, and their current password stops working. After the email is sent the button reads **Send another recovery email**, with “Recovery email sent at <time>” under it (back to Reset password when the window is closed). If the email can't be sent, the temporary password is shown on screen; give it privately. |
 | 5 | **Delete account**: permanent; their inquiries become unassigned. |
 | 6 | **Save changes**. The page confirms what was saved. |
+
+Who should have an account and which powers depends on their position in the website team: see [SOP-00 Website Team, Roles and SOP Owners](/admin/guides/sop-00). The **Job title** can show that position (a label only).
 
 You can't deactivate or delete your own account, and the last active account that can grant access can't be deactivated: first give “Can grant access” to someone else.

@@ -3,7 +3,7 @@
 | SOP no. | SOP-06 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Brand Custodian (Allura) |
+| **Owner** | Brand Custodian (Allura) (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Brand Custodian; Website Administrator; Technical Maintainer for code changes |
 | **How often** | As needed; all pages reviewed every quarter |
 | **Related** | [SOP-09](/admin/guides/sop-09) (photos and wording), [SOP-12](/admin/guides/sop-12) (Allura Bot), [SOP-15](/admin/guides/sop-15) (announce changes) |

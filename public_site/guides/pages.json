@@ -70,6 +70,61 @@
   ]
  },
  {
+  "slug": "sop-00",
+  "group": "sop",
+  "title": "Website Team, Roles and SOP Owners",
+  "number": "SOP-00",
+  "owner": "Allura Management",
+  "often": "When the staffing tier or people change; quarterly",
+  "summary": "Who runs the website, inquiries, quotations, social media and Allura Bot: the three staffing tiers, responsibilities, SOP roles and SOP owners.",
+  "position": 15,
+  "sections": [
+   {
+    "id": "s-1",
+    "title": "1. Purpose"
+   },
+   {
+    "id": "s-2",
+    "title": "2. Scope"
+   },
+   {
+    "id": "s-3",
+    "title": "3. Staffing tiers"
+   },
+   {
+    "id": "s-4",
+    "title": "4. Responsibilities matrix"
+   },
+   {
+    "id": "s-5",
+    "title": "5. SOP roles and the positions that hold them"
+   },
+   {
+    "id": "s-6",
+    "title": "6. SOP owners"
+   },
+   {
+    "id": "s-7",
+    "title": "7. Procedure"
+   },
+   {
+    "id": "s-8",
+    "title": "8. Checks and records"
+   }
+  ],
+  "anchors": [
+   "h-sop-00-website-team-roles-and-sop-owners",
+   "s-1",
+   "s-2",
+   "s-3",
+   "s-4",
+   "s-5",
+   "s-6",
+   "s-7",
+   "s-8"
+  ]
+ },
+ {
   "slug": "sop-01",
   "group": "sop",
   "title": "Admin Site: Signing In and Account Security",

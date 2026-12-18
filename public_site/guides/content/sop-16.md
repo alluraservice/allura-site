@@ -3,7 +3,7 @@
 | SOP no. | SOP-16 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Brand Custodian (Allura) |
+| **Owner** | Brand Custodian (Allura) (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Accounts with “Can manage news”; Social Media Point Person |
 | **How often** | Per news item; review monthly |
 | **Related** | [SOP-07](/admin/guides/sop-07), [SOP-09](/admin/guides/sop-09), [SOP-15](/admin/guides/sop-15), [User Manual chapter 13](/admin/guides/manual-13) |

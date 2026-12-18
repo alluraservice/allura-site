@@ -3,7 +3,7 @@
 | SOP no. | SOP-15 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Brand Custodian (Allura) |
+| **Owner** | Brand Custodian (Allura) (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Brand Custodian; Social Media Point Person; Website Administrator |
 | **How often** | Monthly plan; whenever the website changes in a way clients should know |
 | **Related** | [SOP-02](/admin/guides/sop-02), [SOP-06](/admin/guides/sop-06), [SOP-07](/admin/guides/sop-07), [SOP-09](/admin/guides/sop-09) |

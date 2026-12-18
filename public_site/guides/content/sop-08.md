@@ -3,7 +3,7 @@
 | SOP no. | SOP-08 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Brand Custodian (Allura) |
+| **Owner** | Brand Custodian (Allura) (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Everyone who saves website, brand or social media files |
 | **How often** | Every time a file is saved; folder review every quarter |
 | **Related** | [SOP-09](/admin/guides/sop-09), [SOP-14](/admin/guides/sop-14) (folder ownership) |

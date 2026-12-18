@@ -3,7 +3,7 @@
 | SOP no. | SOP-01 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Website Administrator (Allura) |
+| **Owner** | Website Administrator (Allura) (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Everyone with an admin account |
 | **How often** | Every sign-in; password change at least every 6 months |
 | **Related** | [SOP-05](/admin/guides/sop-05) (accounts), [SOP-14](/admin/guides/sop-14) (access register) |
@@ -61,7 +61,7 @@ The Login pop-up, My Account, password rules, password recovery and logging out.
 
 | Step | Action | How (User Manual) |
 | :---- | :---- | :---- |
-| 1 | Login pop-up › **Forgot password?** › enter your login or personal email › **Send recovery email**. | [2.3 Forgot password ↗](/admin/guides/manual-2#s-2-3) |
+| 1 | Login pop-up › **Forgot password?** › enter your login or personal email › **Send recovery email**. When it has gone, the button reads **Send another recovery email** with “Recovery email sent at <time>” under it; use it only if the first email doesn't arrive within a few minutes (each new link cancels the previous one). | [2.3 Forgot password ↗](/admin/guides/manual-2#s-2-3) |
 | 2 | Open the link within 60 minutes, set and confirm a new password, **Set new password**. | [2.3 Forgot password ↗](/admin/guides/manual-2#s-2-3) |
 | 3 | If the email can't be sent, ask an admin with “Can manage accounts” to reset it ([SOP-05](/admin/guides/sop-05) D). | [6.3 Manage account ↗](/admin/guides/manual-6#s-6-3) |
 

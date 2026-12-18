@@ -3,7 +3,7 @@
 | SOP no. | SOP-10 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Technical Maintainer |
+| **Owner** | Technical Maintainer (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Technical Maintainer |
 | **How often** | As needed; dependency and security check every quarter |
 | **Related** | [SOP-11](/admin/guides/sop-11), [SOP-12](/admin/guides/sop-12), [SOP-13](/admin/guides/sop-13) |

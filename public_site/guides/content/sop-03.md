@@ -3,7 +3,7 @@
 | SOP no. | SOP-03 |
 | :---- | :---- |
 | **Version** | 2.0 (December 2026): step by step from New to closed; phone, email and walk-in inquiries; attachments (Round 4 UAT, R4-17) |
-| **Owner** | Website Administrator (Allura) |
+| **Owner** | Website Administrator (Allura) (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Admins who answer clients; Sales; Operations |
 | **How often** | Every working day (check the Inbox at least once) |
 | **Related** | [SOP-04](/admin/guides/sop-04) (reports), [SOP-07](/admin/guides/sop-07) (inquiries from social media) |
@@ -89,8 +89,8 @@ An inquiry moves through these statuses: **New** → **In Progress** (or **Urgen
 | 1 | In the **Summary** card, click **Print / PDF**, then choose **Quotation**. The latest saved quotation of the inquiry opens; for a new one choose **New quotation** under Saved quotations. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
 | 2 | Type the **Quotation No.** (e.g. 2026-026; for a change to a sent quotation keep the number and add rev.01). Check the **Date**, **Addressed to**, **Greeting** and **Opening**. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
 | 3 | Under **Offer summary**, add one card per item: Title, Qty, Unit, Unit price, More title lines (model, serial no., location), Details (headings, - bullets, - part | price) and a Photo if useful. Add travel and other costs as **Cost line**. Numbers only in Qty and prices. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
-| 4 | Choose **VAT**, check the total, and check the **Terms and Conditions**, **Closing paragraph** and **Signatories** (filled in from Quotation settings). | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
-| 5 | Click **Save and make PDF**, then **Open PDF** and check every page. The quotation is saved in the inquiry's **Quotations** card and logged in the conversation. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
+| 4 | Choose **VAT**, check the total, and check the **Terms and Conditions**, **Closing paragraph** and **Signatories** (filled in from Quotation settings). Optional: add a **signature image** for a signatory (**Use my saved signature** for Prepared by); only with that person's agreement. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
+| 5 | Click **Save and make PDF**, then **Open PDF** and check every page. If a window lists missing or wrong boxes, click **OK, I'll fix it** and correct the boxes shown in red. The quotation is saved in the inquiry's **Quotations** card and logged in the conversation. If a Word copy is needed, use **Save as Word (.docx)** (or **Word (.docx)** in the Quotations card); the download is logged too. | [4.4 Print / PDF ↗](/admin/guides/manual-4#s-4-4) |
 | 6 | Send it: click **Attach to the reply** (or, from the Quotations card, open the PDF and use **Attach files**), choose the **Quotation to follow** template or write the message, and click **Send reply**. Add the label **Quotation Sent**. | [4.3 Replies ↗](/admin/guides/manual-4#s-4-3) |
 
 | Important  Check the figures and terms of every quotation before it is sent to a client; quotations follow the format and terms approved by the Operations Team. |

@@ -3,7 +3,7 @@
 | SOP no. | SOP-11 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Render & Domain Account Holder (Allura employee) |
+| **Owner** | Render & Domain Account Holder (Allura employee) (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Account holder; Technical Maintainer |
 | **How often** | Daily alert check; weekly backup; restore test monthly at first, then quarterly; domain renewal yearly |
 | **Related** | [SOP-10](/admin/guides/sop-10), [SOP-13](/admin/guides/sop-13), [SOP-14](/admin/guides/sop-14) |

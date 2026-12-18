@@ -11,7 +11,7 @@
 | 01 SOPs and User Manuals | The SOPs and this manual |
 | 06 Codes | Code-related files, database backups, change log, upkeep log (restricted) |
 | 02 Social Media | Captions sheet, post and cover files, mockups |
-| 08 Org Structure | Who manages the website, brand and social media; access register |
+| 05 Website Team (Org Structure) | Who manages the website, brand and social media ([SOP-00](/admin/guides/sop-00)); access register |
 | 03 Brand Library | Brand Bible (Slides), Quick Reference (Sheets), Templates (01 Social Media, 02 Presentations, 03 Documents, 04 Print, 05 Email, 06 Brand Assets) |
 
 ## 10.2 Naming files

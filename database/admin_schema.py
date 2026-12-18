@@ -462,7 +462,7 @@ def _admin_docs_seed():
         except OSError:
             continue
         values.append(f"({q(p['slug'])}, {q(p['group'])}, {q(p['title'])}, {q(p.get('number'))}, {q(p.get('owner'))}, "
-                      f"{q(p.get('often'))}, {q(p.get('summary'))}, {q(body)}, {(n + 1) * 10}, 'system')")
+                      f"{q(p.get('often'))}, {q(p.get('summary'))}, {q(body)}, {p.get('position') or (n + 1) * 10}, 'system')")
     if not values:
         return "SELECT 1;"
     return ("INSERT INTO admin_docs (slug, grp, title, number, owner, often, summary, body, position, updated_by)\n"
@@ -874,3 +874,34 @@ def ensure_admin_schema():
         return ok
     finally:
         db.close()
+
+# D18-09 and the Dec 18 guide update (D18-01 to D18-08). New guide SOP-00 "Website Team, Roles and SOP Owners" (added
+# by the guide seed above, placed before SOP-01): the three staffing tiers, the responsibilities matrix, which position
+# holds each SOP role and owns each SOP; no staff names (Management records them in the Access Register, SOP-14).
+# Replaced only where a guide still has a text shipped here (old text kept in History):
+# - About these SOPs: SOP-00 and SOP-16 in the table of contents, 16 SOPs, revision 1.1;
+# - every SOP's Owner row points to SOP-00; SOP-14 links SOP-00 and names the folder 05 Website Team (Org Structure)
+#   (as in Start Here and Drive; it said 08 Org Structure), as does User Manual 10.1;
+# - User Manual 6 links SOP-00 and 6.3 the "Send another recovery email" wording (D18-08);
+# - User Manual 2.3 and SOP-01 D: the recovery button wording (D18-08); 2.4: the saved signature (D18-06);
+# - User Manual 4.4 and SOP-03 F: signature images, Save as Word (.docx), boxes to fix shown in red (D18-02/06/07).
+_D18_SHIPPED = {
+    'manual-10': 'e77db2ea57c6809b1cfdfd1aa9c9d65c', 'manual-2': '4edd435da0ebd05590a82925bf2b4275',
+    'manual-4': '5b37b67098b6fa8a97606d56aad41940', 'manual-6': 'b4db04089477f5a81f21bd9849d478a1',
+    'sop-01': '4008c2208d01b6894eae7ce271ee58c5', 'sop-02': 'b840b14a01cc1b74a57b597a0cdece23',
+    'sop-03': 'be3d1fd01e6d948149f68c88954a9493', 'sop-04': 'e93984ff55da447ba3fc621c1d701733',
+    'sop-05': '64d8064baf0f67622c21bb89c8a90f70', 'sop-06': '791b1397788342fc2f8e16cca3ba5800',
+    'sop-07': '8df9f5cbb45e40bbe42f7914216952e6', 'sop-08': '96e6b32f57313554d8842273a012603c',
+    'sop-09': 'aed958aee34391c7176a52bf5293e50f', 'sop-10': '12e96f2b3ea0257428292c4872e1946c',
+    'sop-11': 'c163958613eb2a1c63a5b5364b8c556f', 'sop-12': '2bc6b3e63e162628b8d2c1801158843a',
+    'sop-13': '6b0b594ea4f5d39228209879c2c78fc3', 'sop-14': '3391f27e10ef1a37d54a9cf771cedb10',
+    'sop-15': 'ec5ca91427e700da72163ea9b174862d', 'sop-16': '46897c7f907ec520128ffcc71e9677e7',
+    'sops-about': 'da3a5de220b88776b927f80495a55e57',
+}
+_D18_EARLIER = {'sop-01': ['680cf44f2b4abb610fa3da296ab9c980'], 'sop-03': ['2a38457c73d2b57c4bfc3eb98fc24330'],
+                'manual-4': ['b28e1e520a19d26f417d9f1eba37ede7'],
+                'sop-11': ['12640c525857560cb12b328e1050915c', '4708d832c9a35ef9d5e8967719dc7868',
+                           '820d631c371825eea2b404d7b54c9549', 'b5e0c08cbe1c54cf5fc05c27806e20a2']}
+ONE_TIME_UPDATES.append(("2026_12_18_guides_team_and_d18", _guide_refresh(
+    list(_D18_SHIPPED), "Website team SOP-00 and Dec 18 changes (D18-09)",
+    {slug: _GUIDE_OLD_VERSIONS.get(slug, []) + _D18_EARLIER.get(slug, []) + [h] for slug, h in _D18_SHIPPED.items()})))

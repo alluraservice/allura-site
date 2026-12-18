@@ -3,7 +3,7 @@
 | SOP no. | SOP-14 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Allura Management |
+| **Owner** | Allura Management (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Management; Render & Domain Account Holder; Brand Custodian; Social Media Point Person |
 | **How often** | When someone joins or leaves; quarterly review |
 | **Related** | [SOP-05](/admin/guides/sop-05) (admin site accounts), [SOP-08](/admin/guides/sop-08), [SOP-11](/admin/guides/sop-11) |
@@ -25,7 +25,8 @@ Admin site, Google Drive (Allura Website Files), GitHub repository, Render, doma
 
 ## 4\. Before you start
 
-* The access register: 08 Org Structure › Access Register (Sheets), restricted to Management.
+* The access register: 05 Website Team (Org Structure) › Access Register (Sheets), restricted to Management.
+* [SOP-00](/admin/guides/sop-00): the staffing tier Management chose, the positions in it and which position owns each SOP. Record the person holding each position in the register.
 
 ## 5\. Procedure
 

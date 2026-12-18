@@ -3,7 +3,7 @@
 | SOP no. | SOP-13 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Technical Maintainer |
+| **Owner** | Technical Maintainer (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Any Allura staff (reporting); Technical Maintainer (fixing) |
 | **How often** | Whenever something on the website or admin site is wrong |
 | **Related** | [SOP-10](/admin/guides/sop-10), [SOP-11](/admin/guides/sop-11) |

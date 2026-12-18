@@ -11,12 +11,13 @@ Standard operating procedures for the website, admin site, website content, soci
 
 ## Summary
 
-These 15 SOPs say **what** Allura staff do to run the website, **who** does it and **when**. The how-to for each screen is in the User Manual; wherever a step needs it, the SOP links to the right section (marked ↗). Flowcharts show the decisions in the longer procedures. Everyday text, contact details and photos are changed in Admin › Website Content ([SOP-06](/admin/guides/sop-06) and [SOP-12](/admin/guides/sop-12)), with no code changes.
+These 16 SOPs say **what** Allura staff do to run the website, **who** does it and **when**. The how-to for each screen is in the User Manual; wherever a step needs it, the SOP links to the right section (marked ↗). Flowcharts show the decisions in the longer procedures. Everyday text, contact details and photos are changed in Admin › Website Content ([SOP-06](/admin/guides/sop-06) and [SOP-12](/admin/guides/sop-12)), with no code changes.
 
 ## Table of contents
 
 | SOP | Title | Owner | How often |
 | :---- | :---- | :---- | :---- |
+| [SOP-00](/admin/guides/sop-00) | [Website Team, Roles and SOP Owners](/admin/guides/sop-00) | Allura Management | When the staffing tier or people change; quarterly |
 | [SOP-01](/admin/guides/sop-01) | [Admin Site: Signing In and Account Security](/admin/guides/sop-01) | Website Administrator | Every sign-in |
 | [SOP-02](/admin/guides/sop-02) | [Admin Site: Managing Products (Items)](/admin/guides/sop-02) | Website Administrator | As needed; quarterly catalog review |
 | [SOP-03](/admin/guides/sop-03) | [Admin Site: Handling Inquiries and Quotations](/admin/guides/sop-03) | Website Administrator | Every working day |
@@ -32,6 +33,7 @@ These 15 SOPs say **what** Allura staff do to run the website, **who** does it a
 | [SOP-13](/admin/guides/sop-13) | [Reporting and Fixing Website Problems](/admin/guides/sop-13) | Technical Maintainer | Whenever something is wrong |
 | [SOP-14](/admin/guides/sop-14) | [Access Register and Account Handover](/admin/guides/sop-14) | Allura Management | When people change; quarterly |
 | [SOP-15](/admin/guides/sop-15) | [Content Planning and Website–Social Media Sync](/admin/guides/sop-15) | Brand Custodian | Monthly plan; per website change |
+| [SOP-16](/admin/guides/sop-16) | [Posting News on the Website](/admin/guides/sop-16) | Brand Custodian | Per news item; review monthly |
 
 Also in this document: [About these SOPs](/admin/guides/sops-about#h-about-these-sops) · [Roles](/admin/guides/sops-about#h-roles-used-in-these-sops) · [Key links](/admin/guides/sops-about#h-key-links) · [How the SOPs fit together](/admin/guides/sops-about#h-how-the-sops-fit-together) · [Revision history](/admin/guides/sops-about#h-revision-history)
 
@@ -48,7 +50,7 @@ Also in this document: [About these SOPs](/admin/guides/sops-about#h-about-these
 
 ## Roles used in these SOPs
 
-Each SOP refers to roles. Allura Management assigns a person to each role and records it in the access register ([SOP-14](/admin/guides/sop-14)).
+Each SOP refers to roles. Allura Management assigns a person to each role and records it in the access register ([SOP-14](/admin/guides/sop-14)). Which position holds each role in each staffing tier, and which position owns each SOP, is in [SOP-00 Website Team, Roles and SOP Owners](/admin/guides/sop-00).
 
 | Role | Responsibility |
 | :---- | :---- |
@@ -82,6 +84,7 @@ Each SOP refers to roles. Allura Management assigns a person to each role and re
 | Version | Date | Changes | By |
 | :---- | :---- | :---- | :---- |
 | 1.0 | December 2026 | First edition: SOP-01 to SOP-15 | Lorenz Miguel Gerolaga |
+| 1.1 | December 18, 2026 | Added SOP-00 (website team, staffing tiers and SOP owners) and SOP-16 (News) to this index; each SOP's Owner points to SOP-00 | Lorenz Miguel Gerolaga |
 
 # **Comprehensive guide: Allura Website SOPs**
 
@@ -102,19 +105,21 @@ Read these first. Each link opens the exact SOP or User Manual section that appl
 
 ## **About this file**
 
-The SOPs say what Allura staff do to run the website, who does it and when. There are 15 SOPs covering the admin site, website content, social media, Google Drive, the Brand Bible, code, hosting, Allura Bot, problem reports, access and content planning.
+The SOPs say what Allura staff do to run the website, who does it and when. There are 16 SOPs covering the admin site, website content, social media, Google Drive, the Brand Bible, code, hosting, Allura Bot, problem reports, access, content planning and News, plus SOP-00, which says who does what in each staffing tier.
 
 Each SOP follows the same eight headings (purpose, scope, roles, before you start, procedure, checks, troubleshooting, records). The how-to for each screen is in the User Manual; every step that needs it links to the right section.
 
 ## **What it contains**
 
 * **About these SOPs**: how to use an SOP, roles, key links and how the SOPs fit together  
+* **[SOP-00](/admin/guides/sop-00)**: the website team: staffing tiers, positions and SOP owners  
 * **[SOP-01](/admin/guides/sop-01) to [SOP-05](/admin/guides/sop-05)**: admin site: sign-in, items, inquiries, dashboard and report, admin accounts  
 * **[SOP-06](/admin/guides/sop-06) and [SOP-12](/admin/guides/sop-12)**: website content and Allura Bot wording  
 * **[SOP-07](/admin/guides/sop-07) and [SOP-15](/admin/guides/sop-15)**: social media posting and content planning  
 * **[SOP-08](/admin/guides/sop-08) and [SOP-09](/admin/guides/sop-09)**: Google Drive folders and the Brand Bible  
 * **[SOP-10](/admin/guides/sop-10), [SOP-11](/admin/guides/sop-11) and [SOP-13](/admin/guides/sop-13)**: code, hosting and database, problem reports  
 * **[SOP-14](/admin/guides/sop-14)**: access register and account handover  
+* **[SOP-16](/admin/guides/sop-16)**: posting News on the website  
 * **Revision history**: versions and changes
 
 ## **How to use it**

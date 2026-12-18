@@ -3,7 +3,7 @@
 | SOP no. | SOP-05 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Admin(s) with “Can manage accounts” |
+| **Owner** | Admin(s) with “Can manage accounts” (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Admins with “Can manage accounts” or “Can grant access” |
 | **How often** | When someone joins, changes role or leaves; access review every quarter |
 | **Related** | [SOP-01](/admin/guides/sop-01) (sign-in), [SOP-14](/admin/guides/sop-14) (access register for all systems) |

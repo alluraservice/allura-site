@@ -33,10 +33,21 @@
 | No. | What it is and what to do |
 | :---- | :---- |
 | 1 | Type your login email or your personal email. |
-| 2 | **Send recovery email**. The email has a link that works once and expires after 60 minutes; requesting a new link cancels the old one. |
+| 2 | **Send recovery email**. The email has a link that works once and expires after 60 minutes; requesting a new link cancels the old one. Once it is sent the button reads **Send another recovery email**, with “Recovery email sent at <time>” under it; it goes back to Send recovery email when the window is closed. |
 | 3 | “Back to sign-in” returns to the Login view. |
 
 Open the link, enter and confirm a new password on the “Reset your password” page, then click **Set new password**.
 
 | Note  If the recovery email can't be sent, you see “We couldn't send the recovery email right now.” Ask an admin with “Can manage accounts” to reset your password instead (section 6.3). |
 | :---- |
+
+## 2.4 Your signature for quotations (optional)
+
+You can save a picture of your signature once, so it prints above your **Prepared by** line on the quotations you make (section 4.4).
+
+| Step | Action |
+| :---- | :---- |
+| 1 | In My Account, card **Signature for quotations (optional)**, click **Upload signature** and choose a PNG or JPG of up to 1 MB. A dark signature on a white or see-through background prints best. You should see “Signature saved.” and the picture. |
+| 2 | To change it, upload another one. To take it away, click **Remove** and confirm. Quotations already saved keep the signature they were saved with. |
+
+Only signed-in staff can see the picture; it is kept in the website's database, not in Google Drive. Never upload someone else's signature.

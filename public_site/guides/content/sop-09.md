@@ -3,7 +3,7 @@
 | SOP no. | SOP-09 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Brand Custodian (Allura) |
+| **Owner** | Brand Custodian (Allura) (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Anyone creating posts, presentations, documents, print, email or website photos |
 | **How often** | Every new material |
 | **Related** | [SOP-06](/admin/guides/sop-06), [SOP-07](/admin/guides/sop-07), [SOP-08](/admin/guides/sop-08) |

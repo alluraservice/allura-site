@@ -3,7 +3,7 @@
 | SOP no. | SOP-12 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Brand Custodian (wording); Technical Maintainer (new questions) |
+| **Owner** | Brand Custodian (wording); Technical Maintainer (new questions) (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Brand Custodian; Website Administrator; Technical Maintainer |
 | **How often** | Whenever products, services or contact details change; review every quarter |
 | **Related** | [SOP-06](/admin/guides/sop-06), [SOP-10](/admin/guides/sop-10) |

@@ -3,7 +3,7 @@
 | SOP no. | SOP-02 |
 | :---- | :---- |
 | **Version** | 1.0 (December 2026) |
-| **Owner** | Website Administrator (Allura) |
+| **Owner** | Website Administrator (Allura) (see [SOP-00](/admin/guides/sop-00) for the position in each tier) |
 | **Used by** | Admins who maintain the catalog |
 | **How often** | As needed (new, changed or discontinued product); full catalog review every quarter |
 | **Related** | [SOP-09](/admin/guides/sop-09) (photos), [SOP-12](/admin/guides/sop-12) (Allura Bot), [SOP-15](/admin/guides/sop-15) (announce new products) |
