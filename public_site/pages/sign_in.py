@@ -15,7 +15,8 @@ import dash_bootstrap_components as dbc
 from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 
 from app import app
-from commonmodules import attempt_sign_in, recovery_message, retry_button, send_button_content, sending_running
+from commonmodules import (attempt_sign_in, recovery_message, retry_button, send_button_content, sending_running,
+                           sent_note)
 from site_ui import ic, password_field   # button icons (C-19); eye button on password boxes
 
 
@@ -64,6 +65,7 @@ def layout(search=None):
                 retry_button('signin-send-recovery-retry'),
                 html.Button(send_button_content('signin-send-recovery'), id='signin-send-recovery', n_clicks=0, type='button',
                             className="a-btn a-btn-primary a-btn-lg w-100 mt-2"),
+                html.Div(sent_note('signin-send-recovery'), className="text-center"),       # D18-08
                 html.Div(html.Button(ic("Back to sign-in", "arrow_left"), id='signin-show-login', n_clicks=0, type='button',
                                      className="a-link small"), className="text-center mt-3"),
             ], id='signin-forgot-view', style={'display': 'none'}),
@@ -112,6 +114,8 @@ def sign_in_page(_clicks, _enter, email, password, nxt):
 @callback(
     Output('signin-forgot-feedback', 'children'),
     Output('signin-send-recovery-retry', 'style'),
+    Output('signin-send-recovery-label', 'children'),
+    Output('signin-send-recovery-sent', 'children'),
     Input('signin-send-recovery', 'n_clicks'),
     Input('signin-forgot-email', 'n_submit'),
     Input('signin-send-recovery-retry', 'n_clicks'),

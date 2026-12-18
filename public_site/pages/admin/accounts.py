@@ -22,7 +22,7 @@ import re
 
 import dash
 import dash_bootstrap_components as dbc
-from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
+from dash import ALL, Input, Output, State, callback, clientside_callback, ctx, dcc, html, no_update
 
 import admin_ui as ui
 import email_window as mail
@@ -30,6 +30,7 @@ from database.db_handler import (ACCOUNT_ROLES, allura_email_exists, count_acces
                                  delete_account, get_account_by_email, get_account_by_id, get_all_accounts,
                                  set_account_password, set_account_permissions, update_account_admin_fields)
 from database.db_handler import email_history
+from commonmodules import sent_at_text            # D18-08: "Recovery email sent at 7:58 PM"
 from utils.mailer import send_account_credentials, send_admin_invite
 from utils.security import generate_temp_password, hash_password
 
@@ -148,7 +149,11 @@ def layout():
             html.Div("Password", className="a-section-title mt-4"),
             html.Div([
                 html.Div(id='acc-m-pw-info', className="text-muted", style={'fontSize': '.84rem'}),
-                html.Button(ui.ic("Reset password", "key"), id='acc-m-reset', n_clicks=0, className="a-btn a-btn-outline a-btn-sm"),
+                html.Div([
+                    html.Button(ui.ic("Reset password", "key", label_id='acc-m-reset-label'), id='acc-m-reset', n_clicks=0,
+                                className="a-btn a-btn-outline a-btn-sm"),
+                    html.Div(id='acc-m-reset-sent', className="sent-note"),          # D18-08
+                ], className="text-end"),
             ], className="d-flex justify-content-between align-items-center gap-3 flex-wrap"),
             html.Div("Delete account", className="a-section-title mt-4"),
             html.Div([
@@ -675,6 +680,8 @@ def ask_delete_account(_open, _cancel, account_id):
     Output('acc-refresh', 'data', allow_duplicate=True),
     *mail.result_outputs('acc'),
     Output('acc-mail-target', 'data', allow_duplicate=True),
+    Output('acc-m-reset-label', 'children', allow_duplicate=True),
+    Output('acc-m-reset-sent', 'children', allow_duplicate=True),
     Input('acc-reset-delete-confirm', 'n_clicks'),
     Input('acc-mail-retry', 'n_clicks'),
     State('acc-manage-id', 'data'),
@@ -696,20 +703,32 @@ def reset_password(n, retry, account_id, target, refresh, session_email):
         raise dash.exceptions.PreventUpdate
     me = _me(session_email)
     if not me or not me.get('can_manage_accounts'):
-        return (False, ui.alert("You don't have permission to reset passwords.", 'err')) + (no_update,) * 5
+        return (False, ui.alert("You don't have permission to reset passwords.", 'err')) + (no_update,) * 7
     sent, info, a, to, temp_pw = _send_new_credentials(account_id, me, 'reset')
     if not a:
         raise dash.exceptions.PreventUpdate
     if sent:
         return (False, ui.alert(f"Password reset. A temporary password was emailed to {to}.", 'ok'), (refresh or 0) + 1) \
-            + mail.result(True, to, extra="They choose their own password the first time they sign in.") + (None,)
+            + mail.result(True, to, extra="They choose their own password the first time they sign in.") + (None,) \
+            + ("Send another recovery email", sent_at_text())     # D18-08
     shown = html.Div([html.Div(["Temporary password: ", html.Code(temp_pw)]),
                       html.Div("Share it with them securely; it is shown only once. Try again sets a new one and "
                                "emails it.", className="mt-1 text-muted small")], className="cred-box")
     return (False, ui.alert([f"Password reset, but the email failed. Temporary password: ", html.Code(temp_pw),
                              " (shown once)."], 'err'), (refresh or 0) + 1) \
         + mail.result(False, to, info, saved="The password was reset.", extra=shown) \
-        + ({'account_id': account_id, 'kind': 'reset'},)
+        + ({'account_id': account_id, 'kind': 'reset'},) + (no_update, no_update)
+
+
+# D18-08: the Reset password button reads "Send another recovery email" after a send, with the time under it; it goes
+# back to "Reset password" whenever the Manage window opens or closes.
+clientside_callback(
+    "function(open) { return ['Reset password', '']; }",
+    Output('acc-m-reset-label', 'children', allow_duplicate=True),
+    Output('acc-m-reset-sent', 'children', allow_duplicate=True),
+    Input('acc-manage-modal', 'is_open'),
+    prevent_initial_call=True,
+)
 
 
 mail.register_close('acc')

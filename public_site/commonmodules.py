@@ -4,7 +4,7 @@ from urllib.parse import quote
 
 import dash
 import dash_bootstrap_components as dbc
-from dash import Input, Output, State, callback, ctx, dcc, html, no_update
+from dash import Input, Output, State, callback, clientside_callback, ctx, dcc, html, no_update
 
 from app import app
 from database.db_handler import authenticate, create_password_reset, find_account_for_recovery
@@ -21,11 +21,22 @@ NAV_LINKS = [('Home', '/home'), ('About Us', '/about_us'), ('Products', '/produc
 
 # "Sending email…" on the Send button itself (D15-02): the form is already inside a pop-up, so the button shows a
 # spinner and is disabled while the email goes out (no double sends); a failure offers Try again under the form.
-def send_button_content(button_id, label="Send recovery email"):
+# D18-08: the label and the "Sending email…" text are two spans, so that after a send the label can stay
+# "Send another recovery email" (a callback sets it; "running" only swaps which span is shown).
+SEND_LABEL, SEND_AGAIN = "Send recovery email", "Send another recovery email"
+
+
+def send_button_content(button_id, label=SEND_LABEL):
     return [html.Span(className="spinner-border spinner-border-sm me-2", id=f'{button_id}-spin',
                       style={'display': 'none'}, **{'aria-hidden': 'true'}),
             html.Span(icon("send"), id=f'{button_id}-icon'),
+            html.Span("Sending email…", id=f'{button_id}-busy', className="btn-t", style={'display': 'none'}),
             html.Span(label, id=f'{button_id}-label', className="btn-t")]
+
+
+def sent_note(button_id):
+    """D18-08: "Recovery email sent at 7:58 PM" under the button, after a send."""
+    return html.Div(id=f'{button_id}-sent', className="sent-note")
 
 
 def retry_button(button_id):
@@ -34,9 +45,10 @@ def retry_button(button_id):
                        className="a-btn a-btn-outline a-btn-sm mb-2", style={'display': 'none'})
 
 
-def sending_running(button_id, label="Send recovery email"):
+def sending_running(button_id):
     return [(Output(button_id, 'disabled'), True, False),
-            (Output(f'{button_id}-label', 'children'), "Sending email…", label),
+            (Output(f'{button_id}-busy', 'style'), {}, {'display': 'none'}),
+            (Output(f'{button_id}-label', 'style'), {'display': 'none'}, {}),
             (Output(f'{button_id}-spin', 'style'), {'display': 'inline-block'}, {'display': 'none'}),
             (Output(f'{button_id}-icon', 'style'), {'display': 'none'}, {})]
 
@@ -274,6 +286,7 @@ navbar = [
                     dbc.Button(send_button_content('btn-send-recovery'), id="btn-send-recovery", n_clicks=0,
                                className="a-btn a-btn-primary a-btn-lg"),
                 ], className="d-flex justify-content-between align-items-center mt-4"),
+                html.Div(sent_note('btn-send-recovery'), className="text-end"),
             ], id='forgot-view', className="px-3 py-2", style={'display': 'none'}),
         ]),
     ], id='login-modal', is_open=False, centered=True, backdrop=True, className="a-modal"),
@@ -313,6 +326,17 @@ def switch_login_views(_open, _close, _forgot, _back):
     if t == 'login-forgot-password':
         return True, hide, show, "Forgot password", None, None
     return True, show, hide, "Account Login", None, None
+
+
+# D18-08: whenever the window opens or closes (X, Esc or a click outside), the button goes back to
+# "Send recovery email" and the "sent at" line is cleared
+clientside_callback(
+    "function(open) { return ['%s', '']; }" % SEND_LABEL,
+    Output('btn-send-recovery-label', 'children', allow_duplicate=True),
+    Output('btn-send-recovery-sent', 'children', allow_duplicate=True),
+    Input('login-modal', 'is_open'),
+    prevent_initial_call=True,
+)
 
 
 # ==========================================
@@ -370,6 +394,8 @@ def attempt_sign_in(email, password, next_path=None):
 @callback(
     Output('forgot-feedback', 'children', allow_duplicate=True),
     Output('btn-send-recovery-retry', 'style'),
+    Output('btn-send-recovery-label', 'children'),
+    Output('btn-send-recovery-sent', 'children'),
     Input('btn-send-recovery', 'n_clicks'),
     Input('forgot-email-input', 'n_submit'),
     Input('btn-send-recovery-retry', 'n_clicks'),
@@ -388,11 +414,13 @@ _RECENT_RECOVERY = {}         # email -> time of the last reset email, so a doub
 
 def recovery_message(email):
     """Emails a one-time reset link if the address belongs to an admin account (pop-up and /admin/login).
-    Returns (message, style of the Try again button)."""
+    Returns (message, style of the Try again button, button label, "sent at" note) (D18-08: after a send the button
+    reads "Send another recovery email"; shown the same whether or not the address has an account)."""
     import time
     email = (email or '').strip()
     if '@' not in email or '.' not in email.split('@')[-1]:
-        return html.Div("Please enter a valid email address.", className="a-alert a-alert-warn"), {'display': 'none'}
+        return (html.Div("Please enter a valid email address.", className="a-alert a-alert-warn"), {'display': 'none'},
+                no_update, no_update)
 
     account = find_account_for_recovery(email)
     recent = time.time() - _RECENT_RECOVERY.get(email.lower(), 0) < 20
@@ -406,13 +434,19 @@ def recovery_message(email):
         if not sent:
             print(f"[recovery] {info}")
             return html.Div([html.B("Email not sent. "), "We couldn't send the recovery email right now. Try again, "
-                              "or contact your administrator."], className="a-alert a-alert-err"), {}
+                              "or contact your administrator."], className="a-alert a-alert-err"), {}, no_update, no_update
         _RECENT_RECOVERY[email.lower()] = time.time()
     # Same answer whether or not the email exists, so the form can't be used to discover accounts
     return html.Div([html.B("Check your inbox. "),
                      f"If {email} belongs to an admin account, a password reset link is on its way. "
                      f"The link works once and expires in {RESET_MINUTES} minutes."],
-                    className="a-alert a-alert-ok"), {'display': 'none'}
+                    className="a-alert a-alert-ok"), {'display': 'none'}, SEND_AGAIN, sent_at_text()
+
+
+def sent_at_text():
+    """"Recovery email sent at 7:58 PM" (Philippine time, D-15)."""
+    from utils.ph_time import now_ph
+    return f"Recovery email sent at {now_ph().strftime('%I:%M %p').lstrip('0')}"
 
 
 # --- FOOTER COMPONENT ---

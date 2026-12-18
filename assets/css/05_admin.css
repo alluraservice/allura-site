@@ -371,6 +371,8 @@
 .signin-logo { height: 52px; display: block; margin: 0 auto 22px; }
 .signin-title { font-size: 1.6rem; font-weight: 700; color: var(--dark-green); text-align: center; margin-bottom: 6px; }
 .signin-lead { font-size: .92rem; color: #5b6660; text-align: center; margin-bottom: 22px; }
+.sent-note { font-size: .8rem; color: var(--a-muted); margin-top: 6px; }   /* D18-08: "Recovery email sent at …" */
+.sent-note:empty { display: none; }
 .signin-form .a-label { margin-bottom: 4px; }
 .signin-back { text-align: center; margin-top: 22px; padding-top: 16px; border-top: 1px solid #eef2ea; font-size: .9rem; }
 .signin-back a { color: var(--dark-green); text-decoration: none; }
