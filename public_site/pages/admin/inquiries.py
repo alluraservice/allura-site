@@ -47,7 +47,7 @@ from utils import quotations as Q               # Part E (Dec 17): Allura quotat
 from database.db_handler import (INQUIRY_LABELS, INQUIRY_PRIORITIES, INQUIRY_SOURCES, INQUIRY_STATUSES,
                                  SOURCE_DESCRIPTIONS, add_inquiry_message, bulk_update_inquiries,
                                  get_account_by_email, get_all_accounts, get_inquiries_by_ids, get_inquiry_detail,
-                                 get_inquiry_folder_counts, get_inquiry_messages, search_inquiries,
+                                 count_inquiry_folders, get_inquiry_messages, search_inquiries,
                                  update_inquiry_fields)
 from database.db_handler import EMAIL_KINDS, email_history, get_inquiry_message, mark_reply_sent
 from database.db_handler import OFFLINE_SOURCES, create_staff_inquiry
@@ -470,6 +470,7 @@ def layout():
         dcc.Store(id='inq-folder', data='inbox'),
         dcc.Store(id='inq-active', data=None),
         dcc.Store(id='inq-refresh', data=0),
+        dcc.Interval(id='inq-count-tick', interval=60_000),   # D18-04: sidebar counts refresh every minute
         dcc.Store(id='inq-visible-ids', data=[]),
         dcc.Store(id='inq-nav-ids', data=None),
         dcc.Store(id='inq-anim-done'),
@@ -738,13 +739,7 @@ def render_list(folder, search, source, priority, assignee, period, sort, _refre
     me_id = me['id'] if me else None
     rows = search_inquiries(folder or 'inbox', search, _v(source), _v(priority), _v(assignee),
                             _v(period), _v(sort) or 'newest', me_id)
-    counts = get_inquiry_folder_counts(me_id)
-
-    count_out = []
-    for out in ctx.outputs_list[3]:
-        n = counts.get(out['id']['folder'])
-        # Inbox/Unread show unread; channels, status folders and others show totals; labels show nothing
-        count_out.append(str(n) if n else "")
+    count_out = _sidebar_counts(ctx.outputs_list[3], search, source, priority, assignee, period, me_id)
 
     title = FOLDER_TITLES.get(folder, folder.replace('label:', 'Label: ') if folder else 'Inbox')
     if rows:
@@ -757,6 +752,33 @@ def render_list(folder, search, source, priority, assignee, period, sort, _refre
     count_txt = f"{len(rows)} {'inquiry' if len(rows) == 1 else 'inquiries'}"
     return (body, title, count_txt, count_out, [r['id'] for r in rows], False,
             ui.ic("Move to inbox", "restore") if folder == 'archived' else ui.ic("Archive", "archive"))
+
+
+def _sidebar_counts(outputs, search, source, priority, assignee, period, me_id):
+    """D18-04: each folder's count is the length of the list that folder opens, with the same filters (one shared
+    query, db_handler._inquiry_where). Before, Inbox showed the unread number, "Assigned to me" left out Resolved
+    inquiries, and no count followed the search or the filters. 0 shows as nothing."""
+    folders = [o['id']['folder'] for o in outputs]
+    counts = count_inquiry_folders(folders, search, _v(source), _v(priority), _v(assignee), _v(period), me_id)
+    return [str(counts[f]) if counts.get(f) else "" for f in folders]
+
+
+@callback(
+    Output({'type': 'inq-count', 'folder': ALL}, 'children', allow_duplicate=True),
+    Input('inq-count-tick', 'n_intervals'),
+    State('inq-search', 'value'),
+    State('inq-f-source', 'value'),
+    State('inq-f-priority', 'value'),
+    State('inq-f-assignee', 'value'),
+    State('inq-f-period', 'value'),
+    State('session-admin-email', 'data'),
+    prevent_initial_call=True,
+)
+def refresh_counts(_n, search, source, priority, assignee, period, session_email):
+    """D18-04: the counts also refresh every minute, so inquiries that arrive from the website (or changes made by
+    other staff) show without reloading the page. Only the counts change; the list and any ticked boxes stay."""
+    me = _me(session_email)
+    return _sidebar_counts(ctx.outputs_list, search, source, priority, assignee, period, me['id'] if me else None)
 
 
 # ---------------------------------------------------------------------

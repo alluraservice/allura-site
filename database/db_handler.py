@@ -307,12 +307,9 @@ def _folder_clause(folder, me_id):
     return _NOT_ARCHIVED, []   # inbox
 
 
-def search_inquiries(folder='inbox', search=None, source=None, priority=None, assignee=None,
-                     period=None, sort='newest', me_id=None, limit=500):
-    """Inbox list query. All filters are optional. Search also matches the reference number.
-    The rows only carry the first 300 characters of the client's message (the list and the Dashboard show its first
-    line) and no remarks; the open inquiry reads the full text with get_inquiry_detail. Search still looks through
-    the whole text. (Code optimization, Dec 9: less data held per list refresh.)"""
+def _inquiry_where(folder='inbox', search=None, source=None, priority=None, assignee=None, period=None, me_id=None):
+    """The WHERE clause of an inquiry folder with the list's filters. D18-04: the folder list and its count in the
+    sidebar are both built from this one function, so a count always equals the length of the list it opens."""
     where, params = _folder_clause(folder, me_id)
     where = [where]
 
@@ -335,6 +332,31 @@ def search_inquiries(folder='inbox', search=None, source=None, priority=None, as
         params.append(int(assignee))
     if period in _PERIOD_SQL:
         where.append(_PERIOD_SQL[period])
+    return '(' + ' AND '.join(where) + ')', params
+
+
+def count_inquiry_folders(folders, search=None, source=None, priority=None, assignee=None, period=None, me_id=None):
+    """{folder: number of inquiries its list shows} for the Inquiries sidebar, with the same filters as the list
+    (D18-04). One query; every count uses _inquiry_where, exactly like search_inquiries."""
+    folders = [f for f in folders if f]
+    if not folders:
+        return {}
+    parts, params = [], []
+    for n, f in enumerate(folders):
+        w, p = _inquiry_where(f, search, source, priority, assignee, period, me_id)
+        parts.append(f"COUNT(*) FILTER (WHERE {w}) AS c{n}")
+        params += p
+    row = _run(f"SELECT {', '.join(parts)} FROM inquiries i;", params, fetch='one') or {}
+    return {f: int(row.get(f"c{n}") or 0) for n, f in enumerate(folders)}
+
+
+def search_inquiries(folder='inbox', search=None, source=None, priority=None, assignee=None,
+                     period=None, sort='newest', me_id=None, limit=500):
+    """Inbox list query. All filters are optional. Search also matches the reference number.
+    The rows only carry the first 300 characters of the client's message (the list and the Dashboard show its first
+    line) and no remarks; the open inquiry reads the full text with get_inquiry_detail. Search still looks through
+    the whole text. (Code optimization, Dec 9: less data held per list refresh.)"""
+    where, params = _inquiry_where(folder, search, source, priority, assignee, period, me_id)
 
     sql = f"""
         SELECT i.id, i.reference_no, i.customer_name, i.contact_person, i.email, i.phone,
@@ -348,7 +370,7 @@ def search_inquiries(folder='inbox', search=None, source=None, priority=None, as
                (SELECT COUNT(*) FROM inquiry_messages m WHERE m.inquiry_id = i.id AND m.kind = 'note') AS note_count
         FROM inquiries i
         LEFT JOIN accounts a ON a.id = i.assigned_to
-        WHERE {' AND '.join(where)}
+        WHERE {where}
         ORDER BY {_SORT_SQL.get(sort, _SORT_SQL['newest'])}
         LIMIT {int(limit)};
     """
