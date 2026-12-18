@@ -27,9 +27,10 @@ after, wrapper plain and inner box `#EEF5EA`, border `#B9CDB2`, radius 8 px.
 | Placeholder #5F6F5F on field #EEF5EA | 4.81:1 | 4.5 | Pass |
 | Read-only text #4A5A4D on #F2F2F2 | 6.56:1 | 4.5 | Pass (the grey #66766A first tried was 4.30:1, so the darker label ink is used) |
 | Focus border #006400 on white | 7.44:1 | 3 | Pass |
-| **Field border #B9CDB2 on white** | **1.69:1** | 3 (non-text, 1.4.11) | **Below 3:1** |
-| Field border #B9CDB2 on the admin page #F5F7F1 | 1.56:1 | 3 | Below 3:1 |
+| Field border #B9CDB2 on white (first requested) | 1.69:1 | 3 (non-text, 1.4.11) | Below 3:1, replaced |
+| **Field border #6B8A62 on white** (used) | **3.86:1** | 3 | **Pass** |
+| Field border #6B8A62 on the field fill #EEF5EA | 3.47:1 | 3 | Pass |
 
-The border colour is as requested. WCAG 1.4.11 asks 3:1 for the edge of a control; the boxes are still easy to
-find (light-green fill, label above each), but to meet 1.4.11 the `--field-border` token can be set to **#7A9572**
-(3.30:1 on white, 3.05:1 on the admin page): one line in `assets/css/05_admin.css`. Decision for the Allura administrator.
+The requested #B9CDB2 was too light (1.69:1). The developer asked for a border that is easy to see (Dec 18), so
+`--field-border` is **#6B8A62** (passes WCAG 1.4.11 on white and on the field fill; still clearly different from the
+white box with the 2 px #006400 border while typing). Screenshot: `test_copy_D18-01_after_border_6B8A62.png`.

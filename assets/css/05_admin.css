@@ -12,11 +12,11 @@
    The base rule uses :where() (low specificity), so the focus, read-only and error rules below always win.
    In Dash 4 a dcc.Input's className sits on a wrapper (.dash-input-container), so the wrapper is made plain and
    the box inside it is styled. Checkboxes, radios, switches and file pickers are left as they are.
-   Contrast (WCAG AA): typed text 12.9:1 on the field, 14.3:1 when focused; placeholder 4.8:1; read-only text 6.6:1.
+   Contrast (WCAG AA): typed text 12.9:1 on the field, 14.3:1 when focused; placeholder 4.8:1; read-only text 6.6:1; border 3.9:1.
    ===================================================================== */
 :root {
     --field-bg: #EEF5EA;
-    --field-border: #B9CDB2;
+    --field-border: #6B8A62;          /* easy to see: 3.9:1 on white, 3.5:1 on the field (developer, Dec 18) */
     --field-radius: 8px;
     --field-ink: var(--a-ink);
     --field-focus-bg: #FFFFFF;
