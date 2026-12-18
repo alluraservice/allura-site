@@ -4,6 +4,67 @@
    ===================================================================== */
 
 /* =====================================================================
+   FORM FIELDS (D18-01, Dec 18): every admin form field is light green with a soft border, so the boxes stand out
+   from the white cards and windows; white with a 2px Allura Green border while typing. Set once here through the
+   --field-* tokens. Covers text boxes, text areas, date and number boxes, dropdowns (dcc.Dropdown is a button),
+   on admin pages and in admin windows (dbc.Modal is drawn at the end of the page, outside .admin-shell, so a
+   window counts as an admin window while an admin page is shown). Public forms and windows are not changed.
+   The base rule uses :where() (low specificity), so the focus, read-only and error rules below always win.
+   In Dash 4 a dcc.Input's className sits on a wrapper (.dash-input-container), so the wrapper is made plain and
+   the box inside it is styled. Checkboxes, radios, switches and file pickers are left as they are.
+   Contrast (WCAG AA): typed text 12.9:1 on the field, 14.3:1 when focused; placeholder 4.8:1; read-only text 6.6:1.
+   ===================================================================== */
+:root {
+    --field-bg: #EEF5EA;
+    --field-border: #B9CDB2;
+    --field-radius: 8px;
+    --field-ink: var(--a-ink);
+    --field-focus-bg: #FFFFFF;
+    --field-focus-border: #006400;
+    --field-placeholder: #5F6F5F;
+    --field-disabled-bg: #F2F2F2;
+    --field-disabled-border: #DDDDDD;
+    --field-disabled-ink: var(--a-label-ink);
+    --field-error-bg: #FDECEC;        /* D18-02 */
+    --field-error-border: #C62828;    /* D18-02 */
+}
+:is(.admin-shell, body:has(.admin-shell) .a-modal) :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not(.dash-dropdown-focus-target):not(.dash-input-hidden),
+    textarea, select, .dash-dropdown) {
+    background-color: var(--field-bg) !important;
+    border: 1px solid var(--field-border) !important;
+    border-radius: var(--field-radius) !important;
+    color: var(--field-ink);
+    box-shadow: none;
+}
+/* the dcc.Input wrapper itself is plain; its inner box gets the style above */
+:is(.admin-shell, body:has(.admin-shell) .a-modal) .dash-input-container {
+    background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+}
+:is(.admin-shell, body:has(.admin-shell) .a-modal) .dash-input-container > input { width: 100%; padding: 8px 12px; font: inherit; }
+:is(.admin-shell, body:has(.admin-shell) .a-modal) .qli-cell .dash-input-container > input { padding: 6px 8px; }
+/* the search inside an open dropdown list keeps its own look */
+:is(.admin-shell, body:has(.admin-shell) .a-modal) .dash-dropdown input { background: none !important; border: 0 !important; }
+:is(.admin-shell, body:has(.admin-shell) .a-modal) :is(input, textarea)::placeholder { color: var(--field-placeholder); opacity: 1; }
+:is(.admin-shell, body:has(.admin-shell) .a-modal) .dash-dropdown-placeholder { color: var(--field-placeholder); }
+/* focus: white, 2px green (1px border + 1px ring outside it, so nothing moves) */
+:is(.admin-shell, body:has(.admin-shell) .a-modal) :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+:is(.admin-shell, body:has(.admin-shell) .a-modal) .dash-dropdown:is(:focus, :focus-visible, [data-state="open"]) {
+    background-color: var(--field-focus-bg) !important;
+    border-color: var(--field-focus-border) !important;
+    box-shadow: 0 0 0 1px var(--field-focus-border) !important;
+    outline: none;
+}
+/* disabled and read-only */
+:is(.admin-shell, body:has(.admin-shell) .a-modal) :is(input, textarea, select):is(:disabled, [readonly]):not([type="checkbox"]):not([type="radio"]),
+:is(.admin-shell, body:has(.admin-shell) .a-modal) .dash-dropdown:disabled {
+    background-color: var(--field-disabled-bg) !important;
+    border-color: var(--field-disabled-border) !important;
+    color: var(--field-disabled-ink) !important; -webkit-text-fill-color: var(--field-disabled-ink);
+    box-shadow: none !important; opacity: 1;
+}
+
+/* =====================================================================
    INQUIRIES INBOX
    ===================================================================== */
 /* Dec 8 item 08: Gmail-style, two columns. Folders on the left; the right column shows the list OR the open
@@ -728,7 +789,7 @@ body:has(.signin-page) .allubot-panel { display: none; }
    text boxes; the list and photo buttons appear only while editing. While editing, the other tabs are locked. */
 .wc-locked { border: 0; margin: 0; padding: 0; min-width: 0; }
 .wc-locked .a-input:disabled, .wc-locked textarea:disabled, .wc-locked input:disabled {
-    background: var(--a-bg); color: var(--a-ink); opacity: 1; cursor: default; -webkit-text-fill-color: var(--a-ink);
+    opacity: 1; cursor: default;   /* colours: the --field-disabled tokens (D18-01) */
 }
 .wc-locked button, .wc-locked .wc-photo-tools > div:first-child, .wc-locked .wc-photo-tools .a-help { display: none !important; }
 .wc-tabs.is-editing .nav-link:not(.active) { opacity: .45; pointer-events: none; }
