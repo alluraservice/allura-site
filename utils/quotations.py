@@ -89,12 +89,16 @@ def parse_details(text):
     return out
 
 
-def compute(lines):
+def compute(lines, with_fields=False):
     """Checks and works out every line. Returns (computed, problems).
     computed: [{'kind', 'no', 'title', 'sub', 'blocks', 'qty', 'unit', 'unit_price', 'line_price', 'total', 'photo'}]
     blocks: [('head', text) | ('bullet', text, price or None) | ('gap',)]
-    problems: [(where, what)], one for every box that isn't right; a line with a problem is still listed."""
+    problems: [(where, what)], one for every box that isn't right; a line with a problem is still listed.
+    with_fields=True (D18-02): each problem is (where, what, column, line key), so the box can be highlighted."""
     computed, problems = [], []
+
+    def bad(where, what, col, ln):
+        problems.append((where, what, col, ln.get('key')) if with_fields else (where, what))
     n_item = 0
     for i, ln in enumerate(lines or [], 1):
         kind = 'cost' if ln.get('kind') == 'cost' else 'item'
@@ -106,18 +110,18 @@ def compute(lines):
             continue                                          # an empty line is left out
         where = f"Line {i}" + (f" ({title[:40]})" if title else "")
         if not title:
-            problems.append((where, "Title is empty."))
+            bad(where, "Title is empty.", 'title', ln)
         try:
             qty = parse_number(raw_q)
         except ValueError:
-            problems.append((where, f"Qty “{raw_q}” is not a number. {NUMBER_HELP}."))
+            bad(where, f"Qty “{raw_q}” is not a number. {NUMBER_HELP}.", 'qty', ln)
             qty = None
         if qty is not None and qty <= 0:
-            problems.append((where, "Qty must be more than 0."))
+            bad(where, "Qty must be more than 0.", 'qty', ln)
         try:
             price = parse_number(raw_p)
         except ValueError:
-            problems.append((where, f"Unit price “{raw_p}” is not a number. {NUMBER_HELP}."))
+            bad(where, f"Unit price “{raw_p}” is not a number. {NUMBER_HELP}.", 'price', ln)
             price = None
         blocks, part_sum, any_part = [], 0.0, False
         for b in details:
@@ -131,11 +135,11 @@ def compute(lines):
                     part_sum += p
                     any_part = True
                 except ValueError:
-                    problems.append((where, f"The price of “{b[1][:40]}” (“{b[2]}”) is not a number. {NUMBER_HELP}."))
+                    bad(where, f"The price of “{b[1][:40]}” (“{b[2]}”) is not a number. {NUMBER_HELP}.", 'details', ln)
             blocks.append(('bullet', b[1], p))
         if price is None and not any_part and str(raw_p or '').strip() == '':
-            problems.append((where, "Unit price is empty. Type the price (0 if free of charge)"
-                                    + (", or add prices to the parts, e.g. “- Flow Sensor | 59,670.00”." if kind == 'item' else ".")))
+            bad(where, "Unit price is empty. Type the price (0 if free of charge)"
+                + (", or add prices to the parts, e.g. “- Flow Sensor | 59,670.00”." if kind == 'item' else "."), 'price', ln)
         unit_price = price if price is not None else (part_sum if any_part else None)
         q = qty if qty is not None else 1
         total = q * unit_price if unit_price is not None else None

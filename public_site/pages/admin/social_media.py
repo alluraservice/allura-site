@@ -572,14 +572,15 @@ def save_template(n, name, url, size, kind, fb, li, grp, channels, refresh, s_em
     url = (url or '').strip()
     problems = []
     if not name:
-        problems.append(("Name", "enter a name for the template."))
+        problems.append(("Name", "enter a name for the template.", 'sm-add-name'))
     elif find_social_template_by_name(name):
-        problems.append(("Name", f"a template called “{find_social_template_by_name(name)['name']}” already exists."))
+        problems.append(("Name", f"a template called “{find_social_template_by_name(name)['name']}” already exists.",
+                         'sm-add-name'))
     if not url:
-        problems.append(("Google Slides link", "paste the link to the Slides file."))
+        problems.append(("Google Slides link", "paste the link to the Slides file.", 'sm-add-url'))
     elif not url.startswith(DRIVE_LINK_START):
         problems.append(("Google Slides link", "it must be a Google Drive or Google Slides link (https://docs.google.com/… "
-                                               "or https://drive.google.com/…)."))
+                                               "or https://drive.google.com/…).", 'sm-add-url'))
     if problems:
         return keep + (True, ui.problem_body("Not added yet", problems, "Fix the following, then press Add template again:"))
 
@@ -742,17 +743,19 @@ def save_brand_links(n, folder, rows, *rest):
     problems, links = [], []
     folder = (folder or '').strip()
     if folder and not folder.startswith('https://'):
-        problems.append(("Brand Library folder", "the link must start with https://"))
+        problems.append(("Brand Library folder", "the link must start with https://", 'sm-bl-folder'))
     for i, r in enumerate(_bl_current(rows, values), 1):
         section, label, url = (' '.join(r[c].split()) for c in BL_COLS)
         if not (section or label or url):
             continue                                      # an empty row is left out
         if not label:
-            problems.append((f"Link {i}", "type the name shown on the page"))
+            problems.append((f"Link {i}", "type the name shown on the page", {'type': 'sm-bl', 'col': 'label', 'row': r['key']}))
         if not url:
-            problems.append((f"Link {i}" + (f" ({label})" if label else ""), "paste the Google Drive link"))
+            problems.append((f"Link {i}" + (f" ({label})" if label else ""), "paste the Google Drive link",
+                             {'type': 'sm-bl', 'col': 'url', 'row': r['key']}))
         elif not url.startswith('https://'):
-            problems.append((f"Link {i}" + (f" ({label})" if label else ""), "the link must start with https://"))
+            problems.append((f"Link {i}" + (f" ({label})" if label else ""), "the link must start with https://",
+                             {'type': 'sm-bl', 'col': 'url', 'row': r['key']}))
         links.append({'section': section or 'Other', 'label': label, 'url': url})
     if problems:
         return (no_update,) + keep[:3] + (True, ui.problem_body("The links were not saved", problems,

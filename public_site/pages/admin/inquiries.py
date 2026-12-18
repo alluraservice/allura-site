@@ -1552,17 +1552,22 @@ def save_quotation(n, *args):
     if not iq:
         return "Open an inquiry first.", True, *keep
     lines = quote_editor.rows_from_states(rows, line_values)
-    computed, problems = quote_editor.check_rows(lines)
+    # D18-02: every problem names its box, which is highlighted in red with the message under it
+    computed, problems = quote_editor.check_rows(lines, with_fields=True)
     qno = ' '.join(str(f['inq-pr-qno'] or '').split())
     if not qno:
-        problems.insert(0, ("Quotation No.", "Type the quotation number, e.g. 2026-070."))
+        problems.insert(0, ("Quotation No.", "Type the quotation number, e.g. 2026-070.", 'inq-pr-qno'))
     if not (f['inq-pr-rname'] or '').strip() and not (f['inq-pr-rinst'] or '').strip():
-        problems.insert(1 if qno == '' else 0, ("Addressed to", "Type the name or the hospital."))
+        problems.insert(1 if qno == '' else 0, ("Addressed to", "Type the name or the hospital.", 'inq-pr-rname'))
+        problems.insert(2 if qno == '' else 1, ("", "Or type the hospital.", 'inq-pr-rinst'))
     if not computed and not problems:
-        problems.append(("Offer summary", "Add at least one line."))
+        problems.append(("Offer summary", "Add at least one line.", {'type': 'qli', 'col': 'title', 'row': (rows or [{}])[0].get('key')}))
     if problems:
+        shown = [(w, why) for w, why, _ in problems if w]
+        marks = [(fid, why, 'addr' if fid in ('inq-pr-rname', 'inq-pr-rinst') else None) for _, why, fid in problems]
         return [html.P("The quotation was not saved. Fix these, then press Save again:", className="mb-2"),
-                html.Ul([html.Li([html.B(w + ": "), why]) for w, why in problems], className="small mb-0")], True, *keep
+                html.Ul([html.Li([html.B(w + ": "), why]) for w, why in shown], className="small mb-0"),
+                ui.field_marks(marks)], True, *keep
 
     me = _me(s_email) or {}
     author = me.get('name') or s_name or 'Admin'
@@ -1909,15 +1914,16 @@ def save_new_inquiry(n, source, customer, person, dept, phone, email, address, d
     inquiry, remarks = (inquiry or '').strip() or None, (remarks or '').strip() or None
     problems = []
     if source not in OFFLINE_SOURCES:
-        problems.append(("Received by", "choose Phone, Email or Walk-in."))
+        problems.append(("Received by", "choose Phone, Email or Walk-in.", 'inq-new-source'))
     if not customer:
-        problems.append(("Customer / hospital name", "is required."))
+        problems.append(("Customer / hospital name", "is required.", 'inq-new-customer'))
     if not inquiry:
-        problems.append(("What they need", "is required."))
+        problems.append(("What they need", "is required.", 'inq-new-inquiry'))
     if not phone and not email:
-        problems.append(("Contact no. or Email", "enter at least one, so Allura can get back to them."))
+        problems += [("Contact no. or Email", "enter at least one, so Allura can get back to them.", 'inq-new-phone', 'contact'),
+                     ("", "or an email.", 'inq-new-email', 'contact')]
     if email and not EMAIL_RE.match(email):
-        problems.append(("Email", "doesn't look like an email address."))
+        problems.append(("Email", "doesn't look like an email address.", 'inq-new-email'))
     if problems:
         return (no_update,) * 4 + (True, ui.problem_body("Please check the inquiry", problems,
                                                        "Nothing was saved yet. Fix the following, then press Save inquiry:"))

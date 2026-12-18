@@ -48,7 +48,7 @@
 :is(.admin-shell, body:has(.admin-shell) .a-modal) :is(input, textarea)::placeholder { color: var(--field-placeholder); opacity: 1; }
 :is(.admin-shell, body:has(.admin-shell) .a-modal) .dash-dropdown-placeholder { color: var(--field-placeholder); }
 /* focus: white, 2px green (1px border + 1px ring outside it, so nothing moves) */
-:is(.admin-shell, body:has(.admin-shell) .a-modal) :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+:is(.admin-shell, body:has(.admin-shell) .a-modal) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select):focus,
 :is(.admin-shell, body:has(.admin-shell) .a-modal) .dash-dropdown:is(:focus, :focus-visible, [data-state="open"]) {
     background-color: var(--field-focus-bg) !important;
     border-color: var(--field-focus-border) !important;
@@ -56,13 +56,27 @@
     outline: none;
 }
 /* disabled and read-only */
-:is(.admin-shell, body:has(.admin-shell) .a-modal) :is(input, textarea, select):is(:disabled, [readonly]):not([type="checkbox"]):not([type="radio"]),
+:is(.admin-shell, body:has(.admin-shell) .a-modal) :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select):is(:disabled, [readonly]),
 :is(.admin-shell, body:has(.admin-shell) .a-modal) .dash-dropdown:disabled {
     background-color: var(--field-disabled-bg) !important;
     border-color: var(--field-disabled-border) !important;
     color: var(--field-disabled-ink) !important; -webkit-text-fill-color: var(--field-disabled-ink);
     box-shadow: none !important; opacity: 1;
 }
+
+/* D18-02: a field the last Save / Print / PDF found missing or wrong (assets/js/field_marks.js adds the class; the
+   quotation line boxes are also red while their own live message shows). Wins over focus, so it stays visible. */
+:is(.admin-shell, body:has(.admin-shell) .a-modal) .field-missing,
+:is(.admin-shell, body:has(.admin-shell) .a-modal) .field-missing:focus,
+:is(.admin-shell, body:has(.admin-shell) .a-modal) .qli-cell:has(.qli-err:not(:empty)) input,
+:is(.admin-shell, body:has(.admin-shell) .a-modal) .qli-cell:has(.qli-err:not(:empty)) textarea {
+    background-color: var(--field-error-bg) !important;
+    border: 1px solid var(--field-error-border) !important;
+    box-shadow: 0 0 0 1px var(--field-error-border) !important;   /* 2px red in all, without moving anything */
+}
+/* a group of choices (e.g. Received by: Phone / Email / Walk-in) */
+.field-missing:not(input):not(textarea):not(.dash-dropdown):not([contenteditable]) { border-radius: var(--field-radius); padding: 4px 8px; }
+.field-missing-msg { font-size: .76rem; line-height: 1.3; color: var(--st-urgent); margin-top: 4px; font-weight: 500; }
 
 /* =====================================================================
    INQUIRIES INBOX
@@ -893,7 +907,7 @@ a.attach-chip:hover { background: var(--a-select); }
 .qli-qty input, .qli-price input { text-align: right; }
 .qli-err { font-size: .72rem; line-height: 1.25; color: var(--st-urgent); margin-top: 2px; }
 .qli-err:empty { display: none; }
-.qli-cell:has(.qli-err:not(:empty)) .a-input { border-color: var(--st-urgent); background: #fdecea; }
+/* .qli-cell with a message: red, see D18-02 (FORM FIELDS) */
 .qli-amount { font-size: .9rem; font-weight: 600; text-align: right; padding-top: 7px; font-variant-numeric: tabular-nums; }
 .c-amount .qli-lbl { text-align: right; }
 .qli-more { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; margin-top: 8px; }

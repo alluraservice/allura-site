@@ -358,6 +358,7 @@ def render_preview(name, desc, category, modality, new_photo, current, cat_opts,
     State('item-f-name', 'value'),
     State('item-f-modality', 'value'),
     State('item-f-desc', 'value'),
+    State('item-f-category', 'value'),
     State('item-photo-new', 'data'),
     State('item-photo-current', 'data'),
     State('item-f-active', 'value'),
@@ -367,15 +368,16 @@ def render_preview(name, desc, category, modality, new_photo, current, cat_opts,
              (Output('item-f-save-label', 'children'), "Saving…", "Save item")],
     prevent_initial_call=True,
 )
-def save_item(n, item_id, name, modality, desc, new_photo, current, active, featured, datasheet_id):
+def save_item(n, item_id, name, modality, desc, category, new_photo, current, active, featured, datasheet_id):
     if not n:
         raise dash.exceptions.PreventUpdate
     name = (name or '').strip()
     problems = []
     if not name:
-        problems.append(("Item name", "is required."))
+        problems.append(("Item name", "is required.", 'item-f-name'))
     if not modality or modality == NONE:
-        problems.append(("Category and modality", "choose a category, then a modality."))
+        problems.append(("Category and modality", "choose a category, then a modality.",
+                         'item-f-modality' if category and category != NONE else 'item-f-category'))
     if problems:
         return True, ui.problem_body("Please check the item", problems,
                                      "The item has not been saved yet. Fix the following, then press Save item again:"), no_update
@@ -389,8 +391,9 @@ def save_item(n, item_id, name, modality, desc, new_photo, current, active, feat
             intro=[html.Span(["An item named ", html.B(f"“{same['name']}”"),
                               " is already in this modality, so nothing was saved. Use a different name, "
                               "or open the existing item."])],
-            extra=dcc.Link(ui.ic("Open existing item", "eye"), href=f"/admin/item-details?id={same['id']}",
-                           className="a-btn a-btn-outline")), no_update
+            extra=[dcc.Link(ui.ic("Open existing item", "eye"), href=f"/admin/item-details?id={same['id']}",
+                            className="a-btn a-btn-outline"),
+                   ui.field_marks([('item-f-name', "An item with this name is already in this modality.")])]), no_update
 
     image_url = current or DEFAULT_ITEM_IMAGE
     if new_photo:

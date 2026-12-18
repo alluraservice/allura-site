@@ -684,9 +684,9 @@ def save_guide(n, slug, grp, title, number, owner, often, summary, body, advance
         body = html_to_md(edited_html)
     problems = []
     if not (title or '').strip():
-        problems.append(("Title", "fill it in (under “Guide details”)."))
+        problems.append(("Title", "fill it in (under “Guide details”).", 'gd-title'))
     if len((body or '').strip()) < 10:
-        problems.append(("Guide text", "write the guide's text (it is empty)."))
+        problems.append(("Guide text", "write the guide's text (it is empty).", 'gd-body' if advanced else 'gd-visual'))
     if problems:
         return (no_update, no_update, no_update, True,
                 ui.problem_body("Not saved", problems, "Please fix the following, then save again:"), no_update) + keep

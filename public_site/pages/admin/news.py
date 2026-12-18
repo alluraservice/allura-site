@@ -454,18 +454,18 @@ def save_post(n, post_id, title, category, pub_date, status, show_on_home, summa
     problems = []
     title = ' '.join((title or '').split())
     if not title:
-        problems.append(("Title", "fill it in."))
+        problems.append(("Title", "fill it in.", 'nw-title'))
     if category not in news.CATEGORIES:
-        problems.append(("Category", "choose one."))
+        problems.append(("Category", "choose one.", 'nw-category'))
     try:
         d = date.fromisoformat(str(pub_date or '').strip())
     except ValueError:
         d = None
-        problems.append(("Publish date", "choose a date."))
+        problems.append(("Publish date", "choose a date.", 'nw-date'))
     if status not in news.STATUS_LABEL:
-        problems.append(("Status", "choose Draft, Published or Hidden."))
+        problems.append(("Status", "choose Draft, Published or Hidden.", 'nw-status'))
     if len(re.sub(r'\s+', '', news.plain(body))) < 20:
-        problems.append(("Text", "write the post (at least a sentence)."))
+        problems.append(("Text", "write the post (at least a sentence).", 'nw-visual'))
     if problems:
         return True, ui.problem_body("Not saved", problems, "Please fix the following, then save again:"), no_update, \
             no_update, no_update

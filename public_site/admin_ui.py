@@ -1,4 +1,5 @@
 """Shared building blocks for the admin pages (styles: assets/css/*.css, mainly 50_admin.css)."""
+import json
 from datetime import datetime, date
 
 from utils.ph_time import now_ph, to_ph
@@ -196,16 +197,42 @@ def message_window(prefix):
     ]), id=f'{prefix}-msg-modal', is_open=False, centered=True, className="a-modal inquiry-done-modal")
 
 
+def field_marks(fields):
+    """D18-02: hidden marker read by assets/js/field_marks.js. fields: [(element id or pattern-matching id dict,
+    message, group or None)]. The script highlights those fields, puts the message under each, and after the window
+    closes scrolls to the first one and focuses it."""
+    marks = []
+    for f in fields or []:
+        fid, msg, group = (list(f) + [None, None])[:3]
+        if fid is None:
+            continue
+        if isinstance(fid, dict):     # Dash writes a pattern-matching id as JSON with sorted keys
+            fid = json.dumps(fid, sort_keys=True, separators=(',', ':'))
+        marks.append({'id': fid, 'msg': msg or '', 'group': group})
+    return html.Div(className="field-marks", hidden=True, **{'data-fields': json.dumps(marks)}) if marks else None
+
+
 def problem_body(title, problems=None, intro=None, extra=None):
-    """problems: [(field, reason), ...] shown as a list; extra: anything under it (e.g. a link)."""
+    """problems: [(field, reason), ...] shown as a list; extra: anything under it (e.g. a link).
+    D18-02: a problem may also name its box, (field, reason, element id[, group]); those boxes are highlighted in red
+    with the reason under them (field_marks)."""
+    problems = problems or []
     return html.Div([
         html.Div("!", className="done-tick done-tick-warn"),
         html.H4(title, className="fw-bold mb-2"),
         html.P(intro, className="mb-3") if intro else None,
-        html.Ul([html.Li([html.B(field + ": "), reason]) for field, reason in problems],
+        html.Ul([html.Li([html.B(p[0] + ": "), p[1]]) for p in problems],
                 className="problem-list text-start") if problems else None,
         html.Div(extra, className="mt-3") if extra else None,
+        field_marks([(p[2], _sentence(p[1]), p[3] if len(p) > 3 else None) for p in problems if len(p) > 2]),
     ], className="inquiry-done text-center")
+
+
+def _sentence(reason):
+    """"is required." → "Required.", "fill it in." → "Fill it in." (the reason as a message under the box)."""
+    r = str(reason or '').strip()
+    r = r[3:] if r.startswith('is ') else r
+    return (r[:1].upper() + r[1:]) if r else r
 
 
 def register_message_close(prefix):

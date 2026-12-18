@@ -147,9 +147,13 @@ def rows_from_states(rows, values):
     return current_rows([r['key'] for r in rows or []], dict(zip(COLS, values)))
 
 
-def check_rows(rows):
-    """Returns (computed lines, problems): see quotations.compute. Nothing is dropped silently (R4-15)."""
-    return Q.compute(rows)
+def check_rows(rows, with_fields=False):
+    """Returns (computed lines, problems): see quotations.compute. Nothing is dropped silently (R4-15).
+    with_fields=True: problems are (where, what, element id of the box) for the D18-02 highlight."""
+    computed, problems = Q.compute(rows, with_fields=with_fields)
+    if with_fields:
+        problems = [(w, why, {'type': 'qli', 'col': col, 'row': key}) for w, why, col, key in problems]
+    return computed, problems
 
 
 STATES = [State({'type': 'qli', 'col': c, 'row': ALL}, 'value') for c in COLS]

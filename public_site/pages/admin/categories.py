@@ -27,6 +27,13 @@ from database.db_handler import (create_category, create_modality, delete_catego
 dash.register_page(__name__, path='/admin/categories')
 
 
+def _problem_field(target, msg):
+    """D18-02: the box a save problem is about: the category chosen for a modality, otherwise the name."""
+    if (target or {}).get('kind') != 'category' and str(msg or '').startswith("Choose a category"):
+        return 'cat-ed-category'
+    return 'cat-ed-name'
+
+
 def _clicked():
     return bool(ctx.triggered and ctx.triggered[0].get('value'))
 
@@ -296,7 +303,7 @@ def save_editor(n, target, name, desc, category, refresh, icon):
         ok, msg = (update_modality(target['id'], name, desc, cat_id, icon) if target['id']
                    else create_modality(cat_id, name, desc, icon))
     if not ok:   # window stays open so the typed text is kept
-        return no_update, True, ui.problem_body("Not saved yet", [("Problem", msg)], "Fix this, then press Save again."), \
+        return no_update, True, ui.problem_body("Not saved yet", [("Problem", msg, _problem_field(target, msg))], "Fix this, then press Save again."), \
             no_update, no_update, no_update
     clear_menu_cache()          # R4-03: the Products menu shows the change on the next page load
     return False, no_update, no_update, (refresh or 0) + 1, msg, True

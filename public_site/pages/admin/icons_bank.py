@@ -164,9 +164,9 @@ def add_icon(n, name, file, refresh, s_email):
     name = ' '.join((name or '').split())
     problems = []
     if not name:
-        problems.append(("Name", "enter a name for the icon."))
+        problems.append(("Name", "enter a name for the icon.", 'icons-name'))
     if not file:
-        problems.append(("File", "choose an SVG file."))
+        problems.append(("File", "choose an SVG file.", 'icons-upload'))
     if problems:
         return (no_update, no_update, no_update, True,
                 ui.problem_body("Not added yet", problems, "Fix the following, then press Add to bank again:")) + keep
