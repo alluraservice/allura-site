@@ -878,7 +878,7 @@ def render_reader(active_id, _refresh):
     if iq.get('email'):
         contact_bits += [html.A(iq['email'], href=f"mailto:{iq['email']}")]
     if iq.get('phone'):
-        contact_bits += ["  ·  ", html.A(iq['phone'], href=f"tel:{iq['phone']}")]
+        contact_bits += (["  ·  "] if contact_bits else []) + [html.A(iq['phone'], href=f"tel:{iq['phone']}")]
     source = iq.get('source_v') or 'Contact Us'
     source_label = f"{source}: {iq['source_detail']}" if iq.get('source_detail') else source
     head = [

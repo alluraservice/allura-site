@@ -88,6 +88,9 @@ ADMIN_SCHEMA_STEPS = [
     ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS first_response_at  TIMESTAMP;
     ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS resolved_at        TIMESTAMP;
     """,
+    # D18-10: a phone or walk-in inquiry may have no email (New inquiry asks for a contact no. OR an email); the
+    # original table required one, so such an inquiry couldn't be saved. Safe to run again.
+    "ALTER TABLE inquiries ALTER COLUMN email DROP NOT NULL;",
 
     # ---------- Inquiry channels: one name per website form ----------
     #   Product Page = "Contact Sales" on a product · Service Page = Services page form · Contact Us = Contact Us page
