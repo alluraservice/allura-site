@@ -163,6 +163,30 @@ def register_media_routes(server):
         release_memory()
         return resp
 
+    @server.route('/quotation-docx/<int:quotation_id>/<path:name>')
+    def serve_quotation_docx(quotation_id, name):
+        """D18-07: a saved quotation as a Word file, made when it is downloaded. Signed-in admins only; each download
+        is recorded in the inquiry's history."""
+        from utils.auth import current_email
+        from utils import quotations
+        email = current_email()
+        if not email:
+            abort(404)
+        row = quotations.get(quotation_id)
+        if not row:
+            abort(404)
+        from utils.quotation_docx import make_docx, record_download
+        data = make_docx(row['doc'])
+        record_download(row, email)
+        resp = Response(data, mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+        safe = re.sub(r'[^A-Za-z0-9._ ()-]', '_', name or 'quotation.docx')
+        resp.headers['Content-Disposition'] = f'attachment; filename="{safe}"'
+        resp.headers['Cache-Control'] = 'private, no-store'
+        resp.headers['X-Content-Type-Options'] = 'nosniff'
+        del data
+        release_memory()
+        return resp
+
     @server.route('/signature-img/<int:image_id>')
     def serve_signature_image(image_id):
         """D18-06: a signature image (quotation or My Account). Staff-only: 404 unless signed in; never cached."""

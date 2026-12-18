@@ -268,6 +268,9 @@ def _print_modal():
         html.Div([
             html.Button(ui.ic("Cancel", "close"), id='inq-pr-cancel', n_clicks=0, className="a-btn a-btn-outline"),
             html.Button(ui.ic("Print / Save as PDF", "print"), id='inq-pr-go', n_clicks=0, className="a-btn a-btn-primary"),
+            # D18-07: saves the quotation with the same checks, then downloads it as a Word file
+            html.Button(ui.ic("Save as Word (.docx)", "download"), id='inq-pr-qdocx', n_clicks=0,
+                        className="a-btn a-btn-outline", style={'display': 'none'}),
             html.Button(ui.ic("Save and make PDF", "save"), id='inq-pr-qsave', n_clicks=0, className="a-btn a-btn-primary",
                         style={'display': 'none'}),
         ], className="modal-actions"),
@@ -281,10 +284,13 @@ def _quote_done_window():
         html.Div([
             html.A(ui.ic("Open PDF", "external_link"), id='inq-q-open', href='#', target='_blank', rel='noopener',
                    className="a-btn a-btn-outline a-btn-lg"),
+            html.A(ui.ic("Word (.docx)", "download"), id='inq-q-word', href='#', className="a-btn a-btn-outline a-btn-lg"),
             html.Button(ui.ic("Attach to the reply", "upload"), id='inq-q-attach', n_clicks=0,
                         className="a-btn a-btn-primary a-btn-lg"),
             html.Button(ui.ic("Close", "close"), id='inq-q-done-x', n_clicks=0, className="a-btn a-btn-outline a-btn-lg"),
         ], className="modal-actions justify-content-center flex-wrap"),
+        dcc.Store(id='inq-q-docx-go'),
+        dcc.Download(id='inq-q-docx-dl'),
     ]), id='inq-q-done', is_open=False, centered=True, className="a-modal inquiry-done-modal")
 
 
@@ -630,6 +636,9 @@ def _quotations_card(iq):
                                 className="sub")], className="grow"),
             html.A(ui.ic("Open PDF", "external_link"), href=f"/quotation-pdf/{h['id']}/{name}", target='_blank',
                    rel='noopener', className="a-btn a-btn-outline a-btn-sm"),
+            # D18-07: the same quotation as a Word file (the download is recorded in the history)
+            html.A(ui.ic("Word (.docx)", "download"), href=f"/quotation-docx/{h['id']}/{name[:-4]}.docx",
+                   className="a-btn a-btn-outline a-btn-sm"),
         ], className="q-hist-row"))
     note = html.Div("To print one again or make a revision: Print / PDF › Quotation › Saved quotations.",
                     className="a-help mt-2")
@@ -1592,11 +1601,13 @@ clientside_callback(
     Output('inq-pr-quote-opts', 'style'),
     Output('inq-pr-go', 'style'),
     Output('inq-pr-qsave', 'style'),
+    Output('inq-pr-qdocx', 'style'),
     Input('inq-pr-kind', 'value'),
 )
 def print_kind(kind):
     quote, hide = kind == 'quote', {'display': 'none'}
-    return (hide if quote else {}), ({} if quote else hide), (hide if quote else {}), ({} if quote else hide)
+    return ((hide if quote else {}), ({} if quote else hide), (hide if quote else {}), ({} if quote else hide),
+            ({} if quote else hide))
 
 
 @callback(
@@ -1626,7 +1637,10 @@ def quote_total_preview(*args):
     Output('inq-q-open', 'href'),
     Output('inq-q-last', 'data'),
     Output('inq-refresh', 'data', allow_duplicate=True),
+    Output('inq-q-word', 'href'),
+    Output('inq-q-docx-go', 'data'),
     Input('inq-pr-qsave', 'n_clicks'),
+    Input('inq-pr-qdocx', 'n_clicks'),
     *[State(i, 'value') for i in QUOTE_FIELDS],
     State(TERM_IDS, 'value'),
     State('inq-pr-rows', 'data'),
@@ -1638,17 +1652,19 @@ def quote_total_preview(*args):
     *[State({'type': 'inq-pr-sig', 'who': who}, 'data') for who, _ in SIGNATURES.WHO],
     prevent_initial_call=True,
 )
-def save_quotation(n, *args):
-    """Checks every box (R4-15), saves the quotation as a revision of the inquiry (R4-12) and offers its PDF."""
-    if not n:
+def save_quotation(n, n_docx, *args):
+    """Checks every box (R4-15), saves the quotation as a revision of the inquiry (R4-12) and offers its PDF.
+    D18-07: "Save as Word (.docx)" runs the same checks and save, then downloads the Word file (download_docx)."""
+    if not _clicked():
         raise dash.exceptions.PreventUpdate
+    want_docx = ctx.triggered_id == 'inq-pr-qdocx'
     k = len(QUOTE_FIELDS)
     f = dict(zip(QUOTE_FIELDS, args[:k]))
     terms, rows = args[k], args[k + 1]
     line_values = args[k + 2:k + 2 + len(quote_editor.COLS)]
     active_id, refresh, s_name, s_email = args[k + 2 + len(quote_editor.COLS):k + 6 + len(quote_editor.COLS)]
     sig_ids = list(args[k + 6 + len(quote_editor.COLS):]) + [None, None, None]
-    keep = (no_update,) * 6
+    keep = (no_update,) * 8
     iq = get_inquiry_detail(active_id) if active_id else None
     if not iq:
         return "Open an inquiry first.", True, *keep
@@ -1702,10 +1718,36 @@ def save_quotation(n, *args):
     body = html.Div([
         html.Div("✓", className="done-tick"),
         html.H4(f"Quotation {qno} saved", className="fw-bold mb-2"),
-        html.P([f"{label}: PHP {Q.money(total)}. ", "Open the PDF to check it, or attach it to your reply. "
+        html.P([f"{label}: PHP {Q.money(total)}. ",
+                "The Word file is downloading. " if want_docx else "",
+                "Open the PDF to check it, or attach it to your reply. "
                 "Saved quotations are listed in the inquiry under Quotations."], className="mb-0"),
     ], className="inquiry-done text-center")
-    return no_update, False, False, True, body, f"/quotation-pdf/{qid}/{name}", qid, (refresh or 0) + 1
+    return (no_update, False, False, True, body, f"/quotation-pdf/{qid}/{name}", qid, (refresh or 0) + 1,
+            f"/quotation-docx/{qid}/{name[:-4]}.docx", qid if want_docx else no_update)
+
+
+@callback(
+    Output('inq-q-docx-dl', 'data'),
+    Input('inq-q-docx-go', 'data'),
+    State('inq-active', 'data'),
+    State('session-admin-email', 'data'),
+    prevent_initial_call=True,
+)
+def download_docx(qid, active_id, s_email):
+    """D18-07: the Word file of the quotation just saved with "Save as Word (.docx)"; recorded in the history."""
+    row = Q.get(qid) if qid else None
+    if not row or row['inquiry_id'] != active_id:
+        raise dash.exceptions.PreventUpdate
+    from utils.quotation_docx import make_docx, record_download
+    data = make_docx(row['doc'])
+    record_download(row, s_email)
+    r = row['doc'].get('recipient') or {}
+    name = Q.file_name(row['quotation_no'], r.get('institution') or r.get('name'))[:-4] + ".docx"
+    out = dcc.send_bytes(data, name)
+    del data
+    release_memory()
+    return out
 
 
 @callback(
