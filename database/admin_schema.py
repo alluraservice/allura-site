@@ -418,6 +418,28 @@ ADMIN_SCHEMA_STEPS = [
     CREATE INDEX IF NOT EXISTS idx_inquiry_attachments_message ON inquiry_attachments(message_id);
     DELETE FROM inquiry_attachments WHERE message_id IS NULL AND created_at < NOW() - INTERVAL '1 day';
     """,
+    # ---------- D18-06 (Dec 18): optional signature images on quotations (utils/signatures.py). Staff-only: served at
+    # /signature-img/<id> to signed-in admins only, never from the repository. account_id set = that person's saved
+    # signature from My Account (one per account; deleted with the account or when they remove it). account_id empty =
+    # an image used in a quotation: kept while a saved quotation (any revision) names it in doc.signatories.*.image_id;
+    # one that no saved quotation uses is removed a day later, on the next app start. ----------
+    """
+    CREATE TABLE IF NOT EXISTS signature_images (
+        id          SERIAL PRIMARY KEY,
+        account_id  INTEGER REFERENCES accounts(id) ON DELETE CASCADE,
+        mime_type   TEXT NOT NULL,
+        data        BYTEA NOT NULL,
+        width       INTEGER,
+        height      INTEGER,
+        created_at  TIMESTAMP DEFAULT NOW(),
+        created_by  TEXT
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_signature_images_account ON signature_images(account_id)
+        WHERE account_id IS NOT NULL;
+    DELETE FROM signature_images s WHERE s.account_id IS NULL AND s.created_at < NOW() - INTERVAL '1 day'
+       AND NOT EXISTS (SELECT 1 FROM inquiry_quotations q, jsonb_each(COALESCE(q.doc->'signatories', '{}'::jsonb)) p
+                       WHERE p.value->>'image_id' = s.id::text);
+    """,
 ]
 
 

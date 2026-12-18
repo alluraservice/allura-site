@@ -163,6 +163,21 @@ def register_media_routes(server):
         release_memory()
         return resp
 
+    @server.route('/signature-img/<int:image_id>')
+    def serve_signature_image(image_id):
+        """D18-06: a signature image (quotation or My Account). Staff-only: 404 unless signed in; never cached."""
+        from utils.auth import current_email
+        from utils import signatures
+        if not current_email():
+            abort(404)
+        img = signatures.get(image_id)
+        if not img:
+            abort(404)
+        resp = Response(bytes(img['data']), mimetype=img['mime_type'] or 'image/png')
+        resp.headers['Cache-Control'] = 'private, no-store'
+        resp.headers['X-Content-Type-Options'] = 'nosniff'
+        return resp
+
     @server.route('/media/<int:image_id>')
     def serve_uploaded_image(image_id):
         etag = f'"img-{image_id}"'

@@ -37,13 +37,14 @@ from utils.ph_time import now_ph, to_ph, today_ph
 
 import dash
 import dash_bootstrap_components as dbc
-from dash import ALL, Input, Output, State, callback, clientside_callback, ctx, dcc, html, no_update
+from dash import ALL, MATCH, Input, Output, State, callback, clientside_callback, ctx, dcc, html, no_update
 
 import admin_ui as ui
 import email_window as mail
 import public_site.print_docs as print_docs
 from pages.admin import quote_editor          # R4-13 to R4-15: quotation line items
 from utils import quotations as Q               # Part E (Dec 17): Allura quotation format and revisions
+from utils import signatures as SIGNATURES      # D18-06: optional signature images on quotations
 from database.db_handler import (INQUIRY_LABELS, INQUIRY_PRIORITIES, INQUIRY_SOURCES, INQUIRY_STATUSES,
                                  SOURCE_DESCRIPTIONS, add_inquiry_message, bulk_update_inquiries,
                                  get_account_by_email, get_all_accounts, get_inquiries_by_ids, get_inquiry_detail,
@@ -147,6 +148,29 @@ def _field(label, component, hint=None):
                      html.Div(hint, className="pr-hint") if hint else None])
 
 
+def _sig_box(who, mine=False):
+    """D18-06: optional signature image for one signatory (utils/signatures.py). The id of the image is kept in the
+    store and saved with the quotation; the PDF prints it above the line."""
+    key = lambda t: {'type': t, 'who': who}
+    return html.Div([
+        html.Label("Signature image (optional)", className="a-label"),
+        html.Div([
+            html.Div(html.Img(id=key('inq-pr-sig-img'), alt="Signature image", className="sig-thumb"),
+                     id=key('inq-pr-sig-show'), className="sig-thumb-box", style={'display': 'none'}),
+            dcc.Upload(html.Button(ui.ic("Upload image", "upload"), type="button", className="a-btn a-btn-outline a-btn-sm"),
+                       id=key('inq-pr-sig-up')),
+            html.Button(ui.ic("Use my saved signature", "edit"), id='inq-pr-sig-mine', n_clicks=0, type="button",
+                        className="a-btn a-btn-outline a-btn-sm") if mine else None,
+            html.Button(ui.ic("Remove", "trash"), id=key('inq-pr-sig-rm'), n_clicks=0, type="button",
+                        className="a-btn a-btn-outline a-btn-sm", style={'display': 'none'}),
+        ], className="sig-row"),
+        html.Div(id=key('inq-pr-sig-msg'), className="qli-err"),
+        html.Div("PNG or JPG, up to 1 MB. Printed above the line; without one, the line stays blank to sign by hand."
+                 + (" Save yours once in My Account." if mine else ""), className="pr-hint"),
+        dcc.Store(id=key('inq-pr-sig')),
+    ], className="sig-box")
+
+
 def _print_modal():
     """Print / PDF window: choose the document, adjust it, then print."""
     record_opts = html.Div([
@@ -202,11 +226,14 @@ def _print_modal():
         html.Div([
             _field("Prepared by: name", dbc.Input(id='inq-pr-prep-name', className="a-input")),
             _field("Prepared by: designation", dbc.Input(id='inq-pr-prep-title', className="a-input")),
+            _sig_box('prepared', mine=True),
             _field("Reviewed and recommended by: name", dbc.Input(id='inq-pr-rev-name', className="a-input"),
-                   "Empty: a signature line and “Designation: ____”."),
+                   "Empty: a blank signature line and Designation line."),
             _field("Reviewed and recommended by: designation", dbc.Input(id='inq-pr-rev-title', className="a-input")),
+            _sig_box('reviewed'),
             _field("Checked by: name", dbc.Input(id='inq-pr-chk-name', className="a-input")),
             _field("Checked by: designation", dbc.Input(id='inq-pr-chk-title', className="a-input")),
+            _sig_box('checked'),
         ], className="pr-grid"),
     ], id='inq-pr-quote-opts', style={'display': 'none'})
 
@@ -1460,6 +1487,7 @@ def _saved_options(inquiry_id):
     *[Output(i, 'value') for i in QUOTE_FIELDS],
     Output(TERM_IDS, 'value'),
     Output('inq-pr-rows', 'data'),
+    *[Output({'type': 'inq-pr-sig', 'who': who}, 'data') for who, _ in SIGNATURES.WHO],
     Input('inq-act-print', 'n_clicks'),
     Input('inq-pr-saved', 'value'),
     State('inq-active', 'data'),
@@ -1485,7 +1513,78 @@ def fill_quote_form(_p, saved, active_id, s_email):
     if doc is None:
         saved, doc = 'new', _new_quote(iq, _me(s_email) or {}, Q.template())
     fields, terms, rows = _form_values(doc)
-    return (opts, saved, *fields, terms, rows)
+    sig = doc.get('signatories') or {}
+    images = [(sig.get(who) or {}).get('image_id') for who, _ in SIGNATURES.WHO]
+    return (opts, saved, *fields, terms, rows, *images)
+
+
+@callback(
+    Output({'type': 'inq-pr-sig', 'who': MATCH}, 'data', allow_duplicate=True),
+    Output({'type': 'inq-pr-sig-msg', 'who': MATCH}, 'children'),
+    Output({'type': 'inq-pr-sig-up', 'who': MATCH}, 'contents'),
+    Input({'type': 'inq-pr-sig-up', 'who': MATCH}, 'contents'),
+    Input({'type': 'inq-pr-sig-rm', 'who': MATCH}, 'n_clicks'),
+    State({'type': 'inq-pr-sig-up', 'who': MATCH}, 'filename'),
+    State({'type': 'inq-pr-sig', 'who': MATCH}, 'data'),
+    State('session-admin-email', 'data'),
+    prevent_initial_call=True,
+)
+def signature_image(contents, _rm, filename, current, s_email):
+    """D18-06: Upload image / Remove for one signatory. An image not yet in a saved quotation is deleted when it is
+    replaced or removed; one a saved revision uses stays with that revision."""
+    rm = isinstance(ctx.triggered_id, dict) and ctx.triggered_id.get('type') == 'inq-pr-sig-rm'
+    if rm:
+        if not _clicked():
+            raise dash.exceptions.PreventUpdate
+        if current:
+            SIGNATURES.discard(current)
+        return None, "", None
+    if not contents:
+        raise dash.exceptions.PreventUpdate
+    data, w, h, problem = SIGNATURES.check(contents, filename)
+    if problem:
+        return no_update, problem, None
+    new_id = SIGNATURES.save(data, w, h, s_email)
+    del data
+    release_memory()
+    if not new_id:
+        return no_update, "The image couldn't be saved. Check the database connection and try again.", None
+    if current:
+        SIGNATURES.discard(current)
+    return new_id, "", None
+
+
+@callback(
+    Output({'type': 'inq-pr-sig', 'who': 'prepared'}, 'data', allow_duplicate=True),
+    Output({'type': 'inq-pr-sig-msg', 'who': 'prepared'}, 'children', allow_duplicate=True),
+    Input('inq-pr-sig-mine', 'n_clicks'),
+    State({'type': 'inq-pr-sig', 'who': 'prepared'}, 'data'),
+    State('session-admin-email', 'data'),
+    prevent_initial_call=True,
+)
+def use_my_signature(n, current, s_email):
+    """D18-06: "Use my saved signature" puts a copy of the signature saved in My Account above Prepared by."""
+    if not n or not _clicked():
+        raise dash.exceptions.PreventUpdate
+    me = _me(s_email) or {}
+    new_id = SIGNATURES.copy_saved(me.get('id'), s_email)
+    if not new_id:
+        return no_update, "You have no saved signature yet. Add one in My Account, or upload an image here."
+    if current:
+        SIGNATURES.discard(current)
+    return new_id, ""
+
+
+clientside_callback(
+    """function(id) {
+        var shown = id ? {} : {display: 'none'};
+        return [id ? '/signature-img/' + id : '', shown, shown];
+    }""",
+    Output({'type': 'inq-pr-sig-img', 'who': MATCH}, 'src'),
+    Output({'type': 'inq-pr-sig-show', 'who': MATCH}, 'style'),
+    Output({'type': 'inq-pr-sig-rm', 'who': MATCH}, 'style'),
+    Input({'type': 'inq-pr-sig', 'who': MATCH}, 'data'),
+)
 
 
 @callback(
@@ -1536,6 +1635,7 @@ def quote_total_preview(*args):
     State('inq-refresh', 'data'),
     State('session-admin-name', 'data'),
     State('session-admin-email', 'data'),
+    *[State({'type': 'inq-pr-sig', 'who': who}, 'data') for who, _ in SIGNATURES.WHO],
     prevent_initial_call=True,
 )
 def save_quotation(n, *args):
@@ -1546,7 +1646,8 @@ def save_quotation(n, *args):
     f = dict(zip(QUOTE_FIELDS, args[:k]))
     terms, rows = args[k], args[k + 1]
     line_values = args[k + 2:k + 2 + len(quote_editor.COLS)]
-    active_id, refresh, s_name, s_email = args[k + 2 + len(quote_editor.COLS):]
+    active_id, refresh, s_name, s_email = args[k + 2 + len(quote_editor.COLS):k + 6 + len(quote_editor.COLS)]
+    sig_ids = list(args[k + 6 + len(quote_editor.COLS):]) + [None, None, None]
     keep = (no_update,) * 6
     iq = get_inquiry_detail(active_id) if active_id else None
     if not iq:
@@ -1579,9 +1680,14 @@ def save_quotation(n, *args):
            'lines': [{c: ln.get(c) for c in quote_editor.COLS} for ln in lines], 'vat': f['inq-pr-vat'] or 'none',
            'terms': {key: (terms[i] if i < len(terms or []) else '') or '' for i, (key, _) in enumerate(Q.TERMS)},
            'closing': f['inq-pr-closing'] or '',
-           'signatories': {'prepared': {'name': f['inq-pr-prep-name'] or '', 'title': f['inq-pr-prep-title'] or ''},
-                           'reviewed': {'name': f['inq-pr-rev-name'] or '', 'title': f['inq-pr-rev-title'] or ''},
-                           'checked': {'name': f['inq-pr-chk-name'] or '', 'title': f['inq-pr-chk-title'] or ''}},
+           # D18-06: image_id = the signature image printed above the line (None: blank line). Each revision keeps
+           # the ids it was saved with, so it prints the same later.
+           'signatories': {'prepared': {'name': f['inq-pr-prep-name'] or '', 'title': f['inq-pr-prep-title'] or '',
+                                        'image_id': sig_ids[0]},
+                           'reviewed': {'name': f['inq-pr-rev-name'] or '', 'title': f['inq-pr-rev-title'] or '',
+                                        'image_id': sig_ids[1]},
+                           'checked': {'name': f['inq-pr-chk-name'] or '', 'title': f['inq-pr-chk-title'] or '',
+                                       'image_id': sig_ids[2]}},
            'inquiry_ref': iq.get('reference_no') or '',
            # kept with the quotation, so printing it again later gives the same document
            'ref_label': t.get('ref_label') or '',

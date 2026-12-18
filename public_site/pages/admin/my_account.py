@@ -7,6 +7,8 @@ Password: change it by confirming the current one (standard practice), with a li
 and rule checklist. People signing in with a temporary password are sent here first: a banner at the
 top says why, and once the new password is saved they continue to the Dashboard, or to the admin page
 they originally opened (?next=...). UAT D-14.
+Signature (D18-06): an optional picture of your signature, saved once; in a quotation, "Use my saved signature" puts
+a copy above your Prepared by line. Stored in the database (utils/signatures.py), seen only by signed-in staff.
 """
 import re
 from urllib.parse import parse_qs
@@ -19,7 +21,9 @@ import admin_ui as ui
 from utils.auth import safe_admin_next
 from database.db_handler import get_account_by_email, set_account_password, update_account_profile
 from utils.mailer import send_password_changed_notice
+from utils.media import release_memory
 from utils.security import check_password, hash_password, password_rules, password_strength
+from utils import signatures as SIGNATURES
 
 dash.register_page(__name__, path='/admin/my-account')
 
@@ -53,6 +57,28 @@ def layout():
             html.Div(html.Button(ui.ic("Save changes", "save"), id='me-save-profile', n_clicks=0, className="a-btn a-btn-primary"),
                      className="d-flex justify-content-end mt-3"),
         ], className="a-card-body"),
+    ], className="a-card mb-3")
+
+    signature_card = html.Div([
+        html.Div(html.H6("Signature for quotations (optional)"), className="a-card-head"),
+        html.Div([
+            html.P(["Save a picture of your signature once. In a quotation, ", html.B("Use my saved signature"),
+                    " prints it above your Prepared by line. PNG or JPG, up to 1 MB; a dark signature on a white or "
+                    "see-through background prints best. Only signed-in staff can see it."], className="a-help mb-2"),
+            html.Div([
+                html.Div(html.Img(id='me-sig-img', alt="Your saved signature", className="sig-thumb"),
+                         id='me-sig-show', className="sig-thumb-box", style={'display': 'none'}),
+                html.Span("No signature saved.", id='me-sig-none', className="text-muted small"),
+            ], className="sig-row mb-2"),
+            html.Div(id='me-sig-feedback', className="mb-2"),
+            html.Div([
+                dcc.Upload(html.Button(ui.ic("Upload signature", "upload", label_id='me-sig-up-label'), type="button",
+                                       className="a-btn a-btn-primary"), id='me-sig-up'),
+                html.Button(ui.ic("Remove", "trash"), id='me-sig-rm', n_clicks=0, type="button",
+                            className="a-btn a-btn-outline", style={'display': 'none'}),
+            ], className="d-flex justify-content-end gap-2"),
+        ], className="a-card-body"),
+        ui.delete_modal('me-sig', title="Remove your saved signature?", confirm="Remove signature"),
     ], className="a-card mb-3")
 
     password_form = html.Div([
@@ -95,7 +121,7 @@ def layout():
             ], id='me-signed-out', className="a-card a-card-body text-center", style={'display': 'none'}),
             html.Div([
                 html.Div(id='me-profile', className="a-card profile-card"),
-                html.Div([profile_form, password_form]),
+                html.Div([profile_form, signature_card, password_form]),
             ], id='me-content', className="acc-grid", style={'display': 'none'}),
         ], className="admin-container"),
     ], className="admin-shell")
@@ -194,6 +220,57 @@ def save_profile(n, name, personal_email, contact, job, session_email, refresh):
         return ui.alert("That personal email doesn't look right.", 'warn'), no_update, no_update
     update_account_profile(a['id'], name, personal_email or None, (contact or '').strip() or None, job_title=job)
     return ui.alert("Profile saved.", 'ok'), (refresh or 0) + 1, name.split(' ')[0]
+
+
+# ---------------------------------------------------------------------
+# Signature (D18-06)
+# ---------------------------------------------------------------------
+@callback(
+    Output('me-sig-img', 'src'),
+    Output('me-sig-show', 'style'),
+    Output('me-sig-none', 'style'),
+    Output('me-sig-rm', 'style'),
+    Output('me-sig-feedback', 'children'),
+    Output('me-sig-up', 'contents'),
+    Output('me-sig-delete-modal', 'is_open'),
+    Output('me-sig-delete-text', 'children'),
+    Input('session-admin-email', 'data'),
+    Input('me-sig-up', 'contents'),
+    Input('me-sig-rm', 'n_clicks'),
+    Input('me-sig-delete-confirm', 'n_clicks'),
+    Input('me-sig-delete-cancel', 'n_clicks'),
+    State('me-sig-up', 'filename'),
+)
+def my_signature(session_email, contents, _rm, _ok, _cancel, filename):
+    a = get_account_by_email(session_email) if session_email else None
+    if not a:
+        raise dash.exceptions.PreventUpdate
+    trig, feedback, ask = ctx.triggered_id, None, False
+    if trig == 'me-sig-rm':
+        return (no_update,) * 6 + (True, "Quotations already saved with it keep it. New quotations print a blank "
+                                         "line until you upload a signature again.")
+    if trig == 'me-sig-delete-cancel':
+        return (no_update,) * 6 + (False, no_update)
+    if trig == 'me-sig-delete-confirm':
+        SIGNATURES.remove_saved(a['id'])
+        feedback = ui.alert("Signature removed.", 'ok')
+    elif trig == 'me-sig-up':
+        if not contents:
+            raise dash.exceptions.PreventUpdate
+        data, w, h, problem = SIGNATURES.check(contents, filename)
+        if problem:
+            feedback = ui.alert(problem, 'warn')
+        elif SIGNATURES.save(data, w, h, session_email, account_id=a['id']):
+            feedback = ui.alert("Signature saved. Use it in a quotation with “Use my saved signature”.", 'ok')
+        else:
+            feedback = ui.alert("The signature couldn't be saved. Check the database connection and try again.", 'warn')
+        data = None
+        release_memory()
+    sid = SIGNATURES.saved_id(a['id'])
+    shown, hidden = {}, {'display': 'none'}
+    # ?v= makes the browser load a replaced picture (the route is never cached anyway)
+    return (f"{SIGNATURES.url(sid)}?v={sid}" if sid else "", shown if sid else hidden, hidden if sid else shown,
+            shown if sid else hidden, feedback, None, False, no_update)
 
 
 # ---------------------------------------------------------------------

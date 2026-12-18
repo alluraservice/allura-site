@@ -336,6 +336,7 @@ def make_pdf(doc, t=None):
         def __init__(self, caption, caption_bold, p):
             super().__init__()
             self.caption, self.caption_bold, self.p = caption, caption_bold, p or {}
+            self.img = _sig_image(self.p.get('image_id'))
             self.width, self.height = SIG_W + 4 * mm, 9 * mm + SIG_SPACE + 16 * mm
 
         def wrap(self, aw, ah):
@@ -349,6 +350,10 @@ def make_pdf(doc, t=None):
             c.setFont('PublicSans-Bold' if self.caption_bold else 'PublicSans-Regular', 9.5)
             c.drawString(0, y, self.caption)
             line_y = y - 5 * mm - SIG_SPACE
+            if self.img is not None:                                         # D18-06: the signature, on the line
+                iw, ih = self.img.getSize()
+                scale = min(SIG_SPACE / ih, SIG_W / iw)
+                c.drawImage(self.img, 2 * mm, line_y + 0.5 * mm, iw * scale, ih * scale, mask='auto')
             c.setStrokeColor(colors.black)
             c.setLineWidth(0.8)
             c.line(0, line_y, SIG_W, line_y)                                  # signature line
@@ -363,6 +368,17 @@ def make_pdf(doc, t=None):
             if title:
                 c.setFont('PublicSans-Regular', 9.5)
                 c.drawString(x0 + 1 * mm, d_y, title[:60])
+
+    def _sig_image(image_id):
+        """D18-06: the signatory's image (signature_images), or None: then the line stays blank to sign by hand."""
+        if not image_id:
+            return None
+        try:
+            from utils import signatures
+            row = signatures.get(image_id)
+            return ImageReader(io.BytesIO(bytes(row['data']))) if row else None
+        except Exception:
+            return None
 
     def person(caption, who, caption_bold=False):
         return SigBlock(caption, caption_bold, sig.get(who))

@@ -22,6 +22,11 @@
 .pr-grid-terms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pr-stack { display: grid; gap: 10px; align-content: start; }
 .pr-hint { font-size: .74rem; color: var(--a-faint); margin-top: 3px; }
+/* D18-06: optional signature image per signatory (quotation form) and in My Account */
+.sig-box { grid-column: 1 / -1; margin-top: -4px; padding-bottom: 6px; border-bottom: 1px solid var(--a-line); }
+.sig-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sig-thumb-box { height: 60px; padding: 4px 10px; border: 1px solid var(--a-line); border-radius: 8px; background: #fff; display: flex; align-items: center; }
+.sig-thumb { height: 100%; width: auto; max-width: 240px; object-fit: contain; }
 #inq-pr-quote-opts > div { margin-bottom: 10px; }
 .pr-total {
     display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px;
