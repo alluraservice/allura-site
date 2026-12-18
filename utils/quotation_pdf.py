@@ -323,27 +323,55 @@ def make_pdf(doc, t=None):
     if (doc.get('closing') or '').strip():
         story += [Spacer(1, 6 * mm), Paragraph(_e(doc['closing']), base)]
 
-    # ---------------------------------------------------------------- signatories (names only, no signatures)
+    # ---------------------------------------------------------------- signatories
     sig = doc.get('signatories') or {}
 
+    # D18-05: each signatory is one fixed-size block with real drawn lines (not underscores): the signature line and
+    # the Designation line are the same length and end at the same point, so the three blocks line up exactly.
+    from reportlab.platypus import Flowable
+
+    SIG_W, SIG_SPACE = 64 * mm, 18 * mm             # line length; room above the line to sign (or for D18-06's image)
+
+    class SigBlock(Flowable):
+        def __init__(self, caption, caption_bold, p):
+            super().__init__()
+            self.caption, self.caption_bold, self.p = caption, caption_bold, p or {}
+            self.width, self.height = SIG_W + 4 * mm, 9 * mm + SIG_SPACE + 16 * mm
+
+        def wrap(self, aw, ah):
+            return self.width, self.height
+
+        def draw(self):
+            c, p = self.canv, self.p
+            name, title = (p.get('name') or '').strip(), (p.get('title') or '').strip()
+            y = self.height - 4 * mm
+            c.setFillColor(colors.black)
+            c.setFont('PublicSans-Bold' if self.caption_bold else 'PublicSans-Regular', 9.5)
+            c.drawString(0, y, self.caption)
+            line_y = y - 5 * mm - SIG_SPACE
+            c.setStrokeColor(colors.black)
+            c.setLineWidth(0.8)
+            c.line(0, line_y, SIG_W, line_y)                                  # signature line
+            c.setFont('PublicSans-Bold', 9.5)
+            c.drawString(0, line_y - 4.2 * mm, name or "Signature Over Printed Name/Date")
+            d_y = line_y - 11 * mm
+            c.setFont('PublicSans-Bold', 9.5)
+            label = "Designation:"
+            c.drawString(0, d_y, label)
+            x0 = c.stringWidth(label, 'PublicSans-Bold', 9.5) + 2 * mm
+            c.line(x0, d_y - 1.2 * mm, SIG_W, d_y - 1.2 * mm)                 # designation line, same end point
+            if title:
+                c.setFont('PublicSans-Regular', 9.5)
+                c.drawString(x0 + 1 * mm, d_y, title[:60])
+
     def person(caption, who, caption_bold=False):
-        p = sig.get(who) or {}
-        out = [Paragraph(f"<b>{_e(caption)}</b>" if caption_bold else _e(caption), base), Spacer(1, 13 * mm)]
-        if (p.get('name') or '').strip():
-            out += [Paragraph(_e(p['name']), bold), Paragraph(_e(p.get('title')), base)]
-        else:
-            line = Table([['']], colWidths=[62 * mm], rowHeights=[1])
-            line.setStyle(TableStyle([PS, ('LINEABOVE', (0, 0), (-1, -1), 0.8, colors.black)]))
-            line.hAlign = 'LEFT'
-            out += [line, Paragraph("<b>Signature Over Printed Name/Date</b>", base), Spacer(1, 2 * mm),
-                    Paragraph("<b>Designation</b>: ____________________", base)]
-        return out
+        return SigBlock(caption, caption_bold, sig.get(who))
 
     sig_table = Table([[person("Prepared by,", 'prepared'), person("Reviewed and recommended by:", 'reviewed', True)],
                        [person("Checked by,", 'checked'), '']],
                       colWidths=[(W - LM - RM) / 2] * 2)
     sig_table.setStyle(TableStyle([PS, ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0),
-                                   ('BOTTOMPADDING', (0, 0), (-1, -1), 9 * mm)]))
+                                   ('BOTTOMPADDING', (0, 0), (-1, -1), 8 * mm)]))
     story += [Spacer(1, 10 * mm), KeepTogether(sig_table)]
 
     # ---------------------------------------------------------------- build
