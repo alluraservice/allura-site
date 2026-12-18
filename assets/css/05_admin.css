@@ -347,7 +347,7 @@
 
 /* Print window: pop-up for missing quotation details (UAT T5.4) */
 .pr-warn-modal { z-index: 1065; }
-.pr-warn-modal .modal-content { border-radius: 14px; border-top: 4px solid #d97706; }
+.pr-warn-modal .modal-content { border-radius: 14px; }   /* D18-03: no orange strip on top; the "!" badge says it is a warning */
 .pr-warn-modal .warn-badge {
     width: 28px; height: 28px; border-radius: 50%; background: #d97706; color: #fff; font-weight: 700;
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -537,7 +537,7 @@ body:has(.signin-page) .allubot-panel { display: none; }
 .guide-doc tr:nth-child(even) td { background: #fbfcf9; }
 .guide-doc code { background: #f3f5f1; padding: 1px 5px; border-radius: 5px; font-size: .86em; }
 .guide-doc pre { background: #f3f5f1; padding: 12px 14px; border-radius: 10px; overflow-x: auto; }
-.guide-doc blockquote { border-left: 4px solid var(--a-line); margin: 0 0 12px; padding: 4px 14px; color: var(--a-muted); }
+.guide-doc blockquote { background: var(--a-bg); border-radius: var(--a-radius-sm); margin: 0 0 12px; padding: 8px 14px; color: var(--a-muted); }   /* D18-03: no left strip */
 .guide-pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--a-line); }
 .guide-pg { font-weight: 600; color: var(--green); text-decoration: none; max-width: 48%; display: inline-flex; align-items: center; gap: 8px; }
 .guide-pg.next { text-align: right; margin-left: auto; }
@@ -874,11 +874,15 @@ body:has(.signin-page) .allubot-panel { display: none; }
 /* R4-06: Inquiries reply box, about 10 lines, grows with the text (assets/js/auto_grow.js) */
 .reply-box { min-height: 220px; resize: vertical; line-height: 1.5; transition: height .08s ease-out; }
 /* R4-07: the Status box shows the status colour on its left edge, updated the moment a status is chosen */
-#inq-ctl-status[data-status] { border-left-width: 5px; }
-#inq-ctl-status[data-status="New"] { border-left-color: var(--st-new); }
-#inq-ctl-status[data-status="Urgent"] { border-left-color: var(--st-urgent); }
-#inq-ctl-status[data-status="In Progress"] { border-left-color: var(--st-progress); }
-#inq-ctl-status[data-status="Resolved"] { border-left-color: var(--st-resolved); }
+/* D18-03: the status colour is a small dot before the value (it was a coloured strip on the box's left edge) */
+#inq-ctl-status[data-status] .dash-dropdown-value::before {
+    content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px;
+    vertical-align: 1px; background: var(--st-neutral);
+}
+#inq-ctl-status[data-status="New"] .dash-dropdown-value::before { background: var(--st-new); }
+#inq-ctl-status[data-status="Urgent"] .dash-dropdown-value::before { background: var(--st-urgent); }
+#inq-ctl-status[data-status="In Progress"] .dash-dropdown-value::before { background: var(--st-progress); }
+#inq-ctl-status[data-status="Resolved"] .dash-dropdown-value::before { background: var(--st-resolved); }
 /* R4-08: channels for inquiries typed in by staff (phone, email, walk-in) */
 .dot-phone { background: #6d3fa0; } .dot-email { background: #0f766e; } .dot-walkin { background: #9a3412; }
 .inq-new-source .form-check { margin-right: 18px; }

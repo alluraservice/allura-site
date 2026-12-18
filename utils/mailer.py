@@ -306,7 +306,7 @@ def send_inquiry_acknowledgement(to, contact_name, reference_no, source, summary
             f"<p>Thank you for contacting Allura Enterprise. We received your inquiry and our team will get back to you "
             f"as soon as possible.</p>{_ref_box(reference_no)}"
             f"<p style='color:#5b6b5b;font-size:13px;margin-bottom:4px;'>Your message</p>"
-            f"<div style='border-left:3px solid #d6e3c6;padding-left:12px;'>{text_to_html(summary)}</div>"
+            f"<div style='background:#f4f6f1;border-radius:8px;padding:10px 12px;'>{text_to_html(summary)}</div>"
             f"<p style='margin-top:18px;'>Please mention the reference number if you call or email us about this request.</p>")
     return send_email(to, title, text, _branded_html(title, body, f"Inquiry received via {source}."), log=log)
 
@@ -358,7 +358,7 @@ def send_new_inquiry_notice(reference_no, source, source_detail, customer, perso
                     f"<td style='padding:4px 0;'><b>{_html.escape(str(v or '-'))}</b></td></tr>" for k, v in rows)
     body = (f"<p>A new inquiry came in from the website.</p><table style='font-size:14px;'>{table}</table>"
             f"<p style='color:#5b6b5b;font-size:13px;margin:16px 0 4px;'>Message</p>"
-            f"<div style='border-left:3px solid #d6e3c6;padding-left:12px;'>{text_to_html(summary)}</div>"
+            f"<div style='background:#f4f6f1;border-radius:8px;padding:10px 12px;'>{text_to_html(summary)}</div>"
             + (_button('Open in Admin › Inquiries', admin_link) if admin_link else "")
             + "<p style='color:#5b6b5b;font-size:13px;'>Handle it in Admin › Inquiries (SOP-03). "
               "Replying to this email writes to the client directly.</p>")

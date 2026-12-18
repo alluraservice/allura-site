@@ -1696,7 +1696,7 @@ clientside_callback(
 # R4-07 (Dec 16 Round 4 UAT): the status colour changes the moment a status is chosen. Before, the colour only changed
 # after the server had saved the status and redrawn the inquiry (two trips to the server), so on the live site the old
 # colour stayed for a while and looked stuck. Now the browser recolours at once: the Status pill in the Summary, the
-# inquiry's row in the list, and a coloured edge on the Status box itself. The server still saves and redraws as before.
+# inquiry's row in the list, and the coloured dot in the Status box (D18-03; was a coloured edge). The server still saves and redraws.
 clientside_callback(
     """
     function(status, activeId) {
