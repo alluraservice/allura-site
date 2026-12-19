@@ -268,9 +268,13 @@ def needed(doc):
 
 
 def stage(row):
-    """('sent', None) · ('ready', None) · ('sign', who): who signs next."""
+    """('sent', None) · ('ready', None) · ('sign', who): who signs next · ('old', None): saved before signing moved
+    into the admin site (Dec 19), signed by hand."""
     if row.get('sent_at'):
         return 'sent', None
+    sig = row['doc'].get('signatories') or {}
+    if not any('account_id' in (p or {}) for p in sig.values()):
+        return 'old', None
     for who, p in needed(row['doc']):
         if not p.get('signed_at'):
             return 'sign', who

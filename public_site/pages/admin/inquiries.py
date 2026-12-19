@@ -664,6 +664,9 @@ def _quote_stage(h, me_id):
     doc = row.get('doc') or {}
     st, who = Q.stage(row) if row else ('ready', None)
     btn = None
+    if st == 'old':
+        return html.Div(html.Span("Saved before signing in the admin site (Dec 19): sign the printed copy by hand",
+                                  className="q-stage sent"), className="q-stage-row")
     if st == 'sent':
         text = f"Sent to the customer {ui.fmt_date(row['sent_at'], True)}" + (f" by {row['sent_by']}" if row.get('sent_by') else "")
         cls = "q-stage sent"
