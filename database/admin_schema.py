@@ -957,3 +957,10 @@ ONE_TIME_UPDATES.append(("2026_12_19_guides_quotation_signing", _guide_refresh(
     list(_D19_SHIPPED), "Quotation signing, notifications and Dashboard (Dec 19)",
     {slug: _GUIDE_OLD_VERSIONS.get(slug, []) + ([_D18_SHIPPED[slug]] if slug in _D18_SHIPPED else [])
      + _FONT_SHIPPED.get(slug, []) + h for slug, h in _D19_SHIPPED.items()})))
+
+# D19-10 / D19-11 (Dec 19): User Manual 4.4 and SOP-03 part F describe the equipment quotation (Principal, Name of the
+# offer, Main photo, Summary layout, Offer details, terms order and bold) and that quotations are PDF only (no Word).
+# Replaced only where the guide still has the text shipped by D19-09; the old text stays in History.
+_D1910_SHIPPED = {'manual-4': ['820d71fc07ca8902e67ab868cf07991a'], 'sop-03': ['86d3fd01a1126f387839bbbc517f4549']}
+ONE_TIME_UPDATES.append(("2026_12_19_guides_quotation_offer", _guide_refresh(
+    list(_D1910_SHIPPED), "Equipment quotation and PDF only (Dec 19)", _D1910_SHIPPED)))

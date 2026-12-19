@@ -66,6 +66,7 @@ HTML quotation in `print_docs.py`, and the `QUOTATION_VALIDATED` setting.
 | `pages/admin/analytics.py` | Reports & Analytics (registries `FIGURES` and `SECTIONS`, Customize report, Print report, Download slides) |
 | `pages/admin/inquiries.py` | Inquiries: inbox, reader, status / assignee / internal note, replies with templates and attachments, Print / PDF (inquiry record; quotation form and saved quotations), CSV export, New inquiry |
 | `pages/admin/quote_editor.py` | The quotation's Offer summary editor (item and cost lines, details, photos) used by Inquiries |
+| `pages/admin/offer_editor.py` | The quotation's Offer details (D19-10): one card per component (Qty, Free item, Included, Offer overview beside Offer description), Paste rows, Copy from another quotation |
 | `pages/admin/items/items.py` · `add_item.py` · `item_details.py` | Item list, add/edit item (photo, datasheet, duplicate-name check), delete with confirmation |
 | `pages/admin/categories.py` | Categories & Modalities (create, edit, delete, icon picker) |
 | `pages/admin/icons_bank.py` | Icons bank (built-in and uploaded SVG icons) |
@@ -94,8 +95,8 @@ HTML quotation in `print_docs.py`, and the `QUOTATION_VALIDATED` setting.
 | `utils/news.py` | News posts (published, scheduled, drafts) |
 | `utils/site_search.py` | What the website search finds |
 | `utils/ph_time.py` | Philippine time for everything people read (database stores UTC) |
-| `utils/quotations.py` | Quotation numbers, lines, totals and VAT, template text, saving revisions, settings permission |
-| `utils/quotation_pdf.py` | The quotation PDF (Sales Quotation template v2.5; reportlab, loaded only when needed) |
+| `utils/quotations.py` | Quotation numbers, lines, totals and VAT, template text, saving revisions, settings permission, signing; D19-10 rules: terms order and labels, **bold**, Offer details (Pos. numbers, description cells), default opening |
+| `utils/quotation_pdf.py` | The quotation PDF (Sales Quotation template v2.5; reportlab, loaded only when needed): Detailed or Price summary, main photo, terms, signatories, then the Offer Overview and Offer Descriptions pages. Quotations are PDF only (the Word copy was removed, D19-11) |
 | `utils/report_slides.py` | Reports "Download slides" (.pptx with native charts) |
 
 ## 5. Stylesheets, scripts and fonts (`assets/`)
@@ -118,7 +119,7 @@ HTML quotation in `print_docs.py`, and the `QUOTATION_VALIDATED` setting.
 | `js/auto_grow.js` | Reply box grows as you type |
 | `js/guide_editor.js` | Guide word-processor editor (buttons, Undo/Redo) |
 | `js/quote_editor.js` | Quotation lines: Enter moves to the next box and adds a line |
-| `fonts/` | Public Sans web fonts (`OFL-PublicSans.txt`); `fonts/pdf/` fixed-weight Public Sans TTFs for the quotation PDF (OFL licence file beside them) |
+| `fonts/` | Public Sans web fonts (`OFL-PublicSans.txt`); `fonts/pdf/` fixed-weight Public Sans TTFs for the quotation PDF, Regular, SemiBold, Bold and Italic (Italic added for "Free Items:", D19-10; OFL licence file beside them) |
 
 ## 6. Scripts and workflows
 
@@ -127,6 +128,8 @@ HTML quotation in `print_docs.py`, and the `QUOTATION_VALIDATED` setting.
 | `scripts/backup_db.sh` | Backup of the Render database and a restore test into a local database (row counts compared) |
 | `scripts/build_guides.py` | Brings a new guide in from a Google Drive export into `public_site/guides/` (never overwrites guides already in the database) |
 | `scripts/flowchart_svg.py` | Draws SOP flowcharts from draw.io files as SVG |
+| `tests/test_inquiry_counts.py` | Inquiries sidebar counts equal the lists they open (local test copy only) |
+| `tests/test_quotations.py` | Quotation rules and PDF (D19-10): Pos. numbers with free items, description and bold rules, terms order and old labels, old quotations unchanged; no database needed |
 | `.github/workflows/uptime-check.yml` | Checks Home, Contact Us and admin sign-in; opens a "Website down" issue on failure |
 | `.github/workflows/database-backup.yml` | Weekly (Monday 02:00 Manila) encrypted database backup, kept 90 days |
 
