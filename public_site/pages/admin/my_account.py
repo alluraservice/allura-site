@@ -7,8 +7,8 @@ Password: change it by confirming the current one (standard practice), with a li
 and rule checklist. People signing in with a temporary password are sent here first: a banner at the
 top says why, and once the new password is saved they continue to the Dashboard, or to the admin page
 they originally opened (?next=...). UAT D-14.
-Signature (D18-06): an optional picture of your signature, saved once; in a quotation, "Use my saved signature" puts
-a copy above your Prepared by line. Stored in the database (utils/signatures.py), seen only by signed-in staff.
+Signature (D18-06, D19-02): a picture of your signature, saved once; when you sign a quotation (Prepared by or
+Checked by), a copy is printed above your line. Stored in the database (utils/signatures.py), seen only by signed-in staff.
 """
 import re
 from urllib.parse import parse_qs
@@ -60,10 +60,10 @@ def layout():
     ], className="a-card mb-3")
 
     signature_card = html.Div([
-        html.Div(html.H6("Signature for quotations (optional)"), className="a-card-head"),
+        html.Div(html.H6("Signature for quotations"), className="a-card-head"),
         html.Div([
-            html.P(["Save a picture of your signature once. In a quotation, ", html.B("Use my saved signature"),
-                    " prints it above your Prepared by line. PNG or JPG, up to 1 MB; a dark signature on a white or "
+            html.P(["Save a picture of your signature once. You need it to sign quotations as Prepared by or ",
+                    "Checked by: it is printed above your name. PNG or JPG, up to 1 MB; a dark signature on a white or "
                     "see-through background prints best. Only signed-in staff can see it."], className="a-help mb-2"),
             html.Div([
                 html.Div(html.Img(id='me-sig-img', alt="Your saved signature", className="sig-thumb"),
@@ -261,7 +261,7 @@ def my_signature(session_email, contents, _rm, _ok, _cancel, filename):
         if problem:
             feedback = ui.alert(problem, 'warn')
         elif SIGNATURES.save(data, w, h, session_email, account_id=a['id']):
-            feedback = ui.alert("Signature saved. Use it in a quotation with “Use my saved signature”.", 'ok')
+            feedback = ui.alert("Signature saved. It is used when you sign a quotation.", 'ok')
         else:
             feedback = ui.alert("The signature couldn't be saved. Check the database connection and try again.", 'warn')
         data = None

@@ -387,8 +387,12 @@ def make_pdf(doc, t=None):
     def client_block():
         return SigBlock("Reviewed and recommended by:", True, {})
 
-    sig_table = Table([[person("Prepared by,", 'prepared'), client_block()],
-                       [person("Checked by,", 'checked'), '']],
+    # D19-02: only the signatories switched on are printed (a house account has no Checked by)
+    from utils.quotations import signer_on
+    ours = [person(cap, who) for cap, who in (("Prepared by,", 'prepared'), ("Checked by,", 'checked'))
+            if signer_on(doc, who)]
+    grid = [[ours[0] if ours else '', client_block()]] + ([[ours[1], '']] if len(ours) > 1 else [])
+    sig_table = Table(grid,
                       colWidths=[(W - LM - RM) / 2] * 2)
     sig_table.setStyle(TableStyle([PS, ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0),
                                    ('BOTTOMPADDING', (0, 0), (-1, -1), 8 * mm)]))

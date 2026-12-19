@@ -220,14 +220,15 @@ def save(inquiry_id, quotation_no, doc, total, who):
 
 
 def history(inquiry_id):
-    return _run("""SELECT id, quotation_no, total, created_at, created_by, updated_at, updated_by,
+    return _run("""SELECT id, quotation_no, total, created_at, created_by, updated_at, updated_by, sent_at, sent_by,
                           COALESCE(updated_at, created_at) AS saved_at
                      FROM inquiry_quotations WHERE inquiry_id = %s
                     ORDER BY COALESCE(updated_at, created_at) DESC, id DESC;""", [inquiry_id]) or []
 
 
 def get(quotation_id):
-    row = _run("SELECT id, inquiry_id, quotation_no, doc, total, created_at, updated_at FROM inquiry_quotations "
+    row = _run("SELECT id, inquiry_id, quotation_no, doc, total, created_at, updated_at, sent_at, sent_by "
+               "FROM inquiry_quotations "
                "WHERE id = %s;", [quotation_id], fetch='one')
     if row and isinstance(row.get('doc'), str):
         row['doc'] = json.loads(row['doc'])
@@ -243,3 +244,92 @@ def file_name(quotation_no, institution=''):
     """e.g. 'Quotation 2026-070 - Example Hospital.pdf' (safe characters only)."""
     base = f"Quotation {quotation_no}" + (f" - {institution}" if institution else "")
     return re.sub(r'[^A-Za-z0-9._ ()-]+', '_', base)[:120].strip() + ".pdf"
+
+
+# ---------------------------------------------------------------------------------------------- signing (D19-02)
+# Allura's flow (Dec 19): the preparer (Sales or Service) signs "Prepared by", then the checker signs "Checked by",
+# then the preparer sends it to the customer with both signatures. Either signatory can be switched off on a
+# quotation (a house account has no Checked by); with only one, that person signs and sends.
+# doc.signatories.<who> = {on, account_id, name, title, image_id, signed_at}
+SIGNERS = (('prepared', "Prepared by"), ('checked', "Checked by"))
+
+
+def signer_on(doc, who):
+    p = (doc.get('signatories') or {}).get(who) or {}
+    if who == 'checked' and doc.get('house_account'):
+        return False
+    return p.get('on', True) is not False
+
+
+def needed(doc):
+    """The signatories switched on, in signing order: [('prepared', {...}), ('checked', {...})]."""
+    sig = doc.get('signatories') or {}
+    return [(who, sig.get(who) or {}) for who, _ in SIGNERS if signer_on(doc, who)]
+
+
+def stage(row):
+    """('sent', None) · ('ready', None) · ('sign', who): who signs next."""
+    if row.get('sent_at'):
+        return 'sent', None
+    for who, p in needed(row['doc']):
+        if not p.get('signed_at'):
+            return 'sign', who
+    return 'ready', None
+
+
+def sender_id(doc):
+    """Who sends it: the preparer; with Prepared by switched off, the checker."""
+    n = needed(doc)
+    return n[0][1].get('account_id') if n else None
+
+
+def label(who):
+    return dict(SIGNERS).get(who, who)
+
+
+def sign(quotation_id, who, account, image_id, when_iso):
+    """Puts the signer's name, signature image and time on the quotation (only that signatory's part changes)."""
+    entry = {'account_id': account['id'], 'name': account.get('name') or '', 'image_id': image_id,
+             'signed_at': when_iso}
+    return _run("""UPDATE inquiry_quotations
+                      SET doc = jsonb_set(doc, ARRAY['signatories', %s],
+                                          COALESCE(doc->'signatories'->%s, '{}'::jsonb) || %s::jsonb)
+                    WHERE id = %s AND sent_at IS NULL RETURNING id;""",
+                [who, who, json.dumps(entry), quotation_id], fetch='scalar', commit=True)
+
+
+def is_sent(inquiry_id, quotation_no):
+    return bool(_run("SELECT 1 FROM inquiry_quotations WHERE inquiry_id = %s AND quotation_no = %s AND sent_at IS NOT NULL;",
+                     [inquiry_id, quotation_no], fetch='scalar'))
+
+
+def mark_sent(quotation_ids, who):
+    """After the reply with the quotation PDF went out by email. Returns the rows newly marked."""
+    if not quotation_ids:
+        return []
+    return _run("""UPDATE inquiry_quotations SET sent_at = NOW(), sent_by = %s
+                    WHERE id = ANY(%s) AND sent_at IS NULL RETURNING id, inquiry_id, quotation_no, doc;""",
+                [who, list(quotation_ids)], commit=True) or []
+
+
+def waiting_for(account_id):
+    """Quotations not yet sent where this person has something to do (sign, or send): for the Dashboard."""
+    if not account_id:
+        return []
+    rows = _run("""SELECT q.id, q.inquiry_id, q.quotation_no, q.doc, q.sent_at, q.total,
+                          COALESCE(q.updated_at, q.created_at) AS saved_at, i.reference_no, i.customer_name
+                     FROM inquiry_quotations q JOIN inquiries i ON i.id = q.inquiry_id
+                    WHERE q.sent_at IS NULL AND (q.doc->'signatories'->'prepared'->>'account_id' = %s
+                                                 OR q.doc->'signatories'->'checked'->>'account_id' = %s)
+                    ORDER BY COALESCE(q.updated_at, q.created_at) DESC LIMIT 50;""",
+                [str(account_id), str(account_id)]) or []
+    out = []
+    for r in rows:
+        if isinstance(r.get('doc'), str):
+            r['doc'] = json.loads(r['doc'])
+        st, who = stage(r)
+        if st == 'sign' and str((r['doc']['signatories'].get(who) or {}).get('account_id')) == str(account_id):
+            out.append({**r, 'todo': f"Sign as {label(who)}"})
+        elif st == 'ready' and str(sender_id(r['doc'])) == str(account_id):
+            out.append({**r, 'todo': "Send to the customer"})
+    return out

@@ -925,3 +925,13 @@ UPDATE accounts SET role = 'Quotation Preparer' WHERE role = 'Project Manager';
 UPDATE accounts SET role = 'Administrator'
  WHERE role IS NULL OR role NOT IN ('Administrator', 'Quotation Preparer', 'Quotation Checker');
 """))
+
+# D19-02 (Dec 19): quotation signing. Who signs is kept in the quotation itself (doc.signatories.<who>: on,
+# account_id, name, title, image_id, signed_at); the time it was sent to the customer is kept here so lists and the
+# Dashboard can find quotations still waiting. inquiry_attachments.quotation_id: the PDF attached to a reply is that
+# quotation, so sending the reply marks the quotation as sent.
+ADMIN_SCHEMA_STEPS.append("""
+ALTER TABLE inquiry_quotations ADD COLUMN IF NOT EXISTS sent_at  TIMESTAMP;
+ALTER TABLE inquiry_quotations ADD COLUMN IF NOT EXISTS sent_by  TEXT;
+ALTER TABLE inquiry_attachments ADD COLUMN IF NOT EXISTS quotation_id INT;
+""")

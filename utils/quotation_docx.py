@@ -422,7 +422,9 @@ def make_docx(doc, t=None):
     # ---------------------------------------------------------------- signatories (D18-05 lines, D18-06 images)
     sig = doc.get('signatories') or {}
     para(body, before=20, keep=True)
-    st = body.add_table(rows=2, cols=4)
+    from utils.quotations import signer_on
+    ours = [(cap, who) for cap, who in (("Prepared by,", 'prepared'), ("Checked by,", 'checked')) if signer_on(doc, who)]
+    st = body.add_table(rows=2 if len(ours) > 1 else 1, cols=4)     # D19-02: only the signatories switched on
     tbl_props(st)
     SIG_W = 64
 
@@ -473,9 +475,11 @@ def make_docx(doc, t=None):
         widths(dt, [24, SIG_W - 24])
         para(cell, after=0).paragraph_format.space_before = Pt(18)     # room under the block
 
-    block(st.cell(0, 0), "Prepared by,", 'prepared')
+    if ours:
+        block(st.cell(0, 0), *ours[0])
     block(st.cell(0, 2), "Reviewed and recommended by:", None, True)    # D19-01: filled in and signed by the client
-    block(st.cell(1, 0), "Checked by,", 'checked')
+    if len(ours) > 1:
+        block(st.cell(1, 0), *ours[1])
     for row in st.rows:
         row_flags(row)
     widths(st, [SIG_W, 23, SIG_W, 23])

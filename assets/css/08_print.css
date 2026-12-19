@@ -35,3 +35,15 @@
 }
 .pr-total b { color: var(--dark-green); font-size: .95rem; }
 @media (max-width: 700px) { .pr-kind, .pr-grid, .pr-grid-terms { grid-template-columns: 1fr; } }
+
+/* D19-02: quotation signatories (switches) and where each saved quotation is in the flow */
+.pr-house { margin: 4px 0 10px; font-weight: 600; }
+.pr-sig-col { display: flex; flex-direction: column; gap: 6px; }
+.pr-sig-switch { margin-bottom: 2px; }
+.q-hist-stage { list-style: none; padding: 0 0 10px; border-bottom: 1px solid var(--a-line, #e3e9da); margin-bottom: 8px; }
+.q-stage-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .82rem; }
+.q-stage { padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+.q-stage.wait { background: #FFF4D6; color: #6B4E00; }
+.q-stage.ready { background: #E3F1DC; color: #1F4D1F; }
+.q-stage.sent { background: #EEF3E4; color: #3D5A3D; }
+.pr-sig-switch .form-check-label { margin-left: 8px; }

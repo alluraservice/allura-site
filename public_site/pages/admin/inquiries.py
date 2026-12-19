@@ -55,6 +55,7 @@ from database.db_handler import OFFLINE_SOURCES, create_staff_inquiry
 from database.db_handler import (add_inquiry_attachment, attach_to_message, delete_pending_attachment,
                                  get_inquiry_attachment_data, get_inquiry_attachments)
 from utils.mailer import NOT_SET_UP, send_inquiry_reply
+from database.db_handler import CHECKER_ROLES, PREPARER_ROLES
 from utils.media import release_memory
 from utils.site_content import fill
 
@@ -148,30 +149,7 @@ def _field(label, component, hint=None):
                      html.Div(hint, className="pr-hint") if hint else None])
 
 
-def _sig_box(who, mine=False):
-    """D18-06: optional signature image for one signatory (utils/signatures.py). The id of the image is kept in the
-    store and saved with the quotation; the PDF prints it above the line."""
-    key = lambda t: {'type': t, 'who': who}
-    return html.Div([
-        html.Label("Signature image (optional)", className="a-label"),
-        html.Div([
-            html.Div(html.Img(id=key('inq-pr-sig-img'), alt="Signature image", className="sig-thumb"),
-                     id=key('inq-pr-sig-show'), className="sig-thumb-box", style={'display': 'none'}),
-            dcc.Upload(html.Button(ui.ic("Upload image", "upload"), type="button", className="a-btn a-btn-outline a-btn-sm"),
-                       id=key('inq-pr-sig-up')),
-            html.Button(ui.ic("Use my saved signature", "edit"), id='inq-pr-sig-mine', n_clicks=0, type="button",
-                        className="a-btn a-btn-outline a-btn-sm") if mine else None,
-            html.Button(ui.ic("Remove", "trash"), id=key('inq-pr-sig-rm'), n_clicks=0, type="button",
-                        className="a-btn a-btn-outline a-btn-sm", style={'display': 'none'}),
-        ], className="sig-row"),
-        html.Div(id=key('inq-pr-sig-msg'), className="qli-err"),
-        html.Div("PNG or JPG, up to 1 MB. Printed above the line; without one, the line stays blank to sign by hand."
-                 + (" Save yours once in My Account." if mine else ""), className="pr-hint"),
-        dcc.Store(id=key('inq-pr-sig')),
-    ], className="sig-box")
-
-
-def _print_modal():
+def _print_modal(accounts=()):
     """Print / PDF window: choose the document, adjust it, then print."""
     record_opts = html.Div([
         html.Div("Include", className="a-label"),
@@ -226,14 +204,34 @@ def _print_modal():
         # D19-01: the client fills in and signs "Reviewed and recommended by" on the printed copy
         html.Div("“Reviewed and recommended by” is printed blank for the client to fill in and sign.",
                  className="pr-hint mb-2"),
+        # D19-02: who signs is chosen from the accounts by Admin role; they sign in the admin site after saving
+        # (Prepared by first, then Checked by), then the preparer sends it. Either can be switched off.
+        dbc.Checkbox(id='inq-pr-house', value=False, className="pr-house",
+                     label="House account (no Checked by)"),
         html.Div([
-            _field("Prepared by: name", dbc.Input(id='inq-pr-prep-name', className="a-input")),
-            _field("Prepared by: designation", dbc.Input(id='inq-pr-prep-title', className="a-input")),
-            _sig_box('prepared', mine=True),
-            _field("Checked by: name", dbc.Input(id='inq-pr-chk-name', className="a-input")),
-            _field("Checked by: designation", dbc.Input(id='inq-pr-chk-title', className="a-input")),
-            _sig_box('checked'),
+            html.Div([
+                dbc.Switch(id='inq-pr-prep-on', value=True, label=html.B("Prepared by"), className="pr-sig-switch"),
+                html.Div([
+                    _field("Name", ui.select(id='inq-pr-prep-acc', className="a-input", placeholder="Choose…",
+                                             options=_signer_options(accounts, PREPARER_ROLES)),
+                           "Admin role Quotation Preparer or Quotation Checker (Sales or Service)."),
+                    _field("Designation", dbc.Input(id='inq-pr-prep-title', className="a-input"),
+                           "Their job title; change it here if needed."),
+                ], id='inq-pr-prep-box'),
+            ], className="pr-sig-col"),
+            html.Div([
+                dbc.Switch(id='inq-pr-chk-on', value=True, label=html.B("Checked by"), className="pr-sig-switch"),
+                html.Div([
+                    _field("Name", ui.select(id='inq-pr-chk-acc', className="a-input", placeholder="Choose…",
+                                             options=_signer_options(accounts, CHECKER_ROLES)),
+                           "Admin role Quotation Checker."),
+                    _field("Designation", dbc.Input(id='inq-pr-chk-title', className="a-input")),
+                ], id='inq-pr-chk-box'),
+            ], className="pr-sig-col"),
         ], className="pr-grid"),
+        html.Div("After saving, the signatories sign it in the inquiry's Quotations list with the signature saved in "
+                 "My Account: Prepared by first, then Checked by. Then the preparer sends it to the customer. "
+                 "Each step is emailed to the next person.", className="pr-hint mt-1"),
     ], id='inq-pr-quote-opts', style={'display': 'none'})
 
     return dbc.Modal(dbc.ModalBody([
@@ -276,21 +274,60 @@ def _print_modal():
     ]), id='inq-pr-modal', is_open=False, size='xl', centered=True, scrollable=True, className="a-modal")
 
 
+def _signer_options(accounts, roles):
+    """D19-02: active accounts whose Admin role may sign this block."""
+    return [{'label': a['name'] + (f" · {a['job_title']}" if a.get('job_title') else ''), 'value': a['id']}
+            for a in accounts if a.get('role') in roles]
+
+
 def _quote_done_window():
-    """After a quotation is saved: open its PDF (a link, so no pop-up blocker) or attach it to the reply."""
+    """After a quotation is saved: open its PDF (a link, so no pop-up blocker); sign it if you sign first (D19-02)."""
     return dbc.Modal(dbc.ModalBody([
         html.Div(id='inq-q-done-body'),
         html.Div([
             html.A(ui.ic("Open PDF", "external_link"), id='inq-q-open', href='#', target='_blank', rel='noopener',
                    className="a-btn a-btn-outline a-btn-lg"),
             html.A(ui.ic("Word (.docx)", "download"), id='inq-q-word', href='#', className="a-btn a-btn-outline a-btn-lg"),
-            html.Button(ui.ic("Attach to the reply", "upload"), id='inq-q-attach', n_clicks=0,
-                        className="a-btn a-btn-primary a-btn-lg"),
             html.Button(ui.ic("Close", "close"), id='inq-q-done-x', n_clicks=0, className="a-btn a-btn-outline a-btn-lg"),
         ], className="modal-actions justify-content-center flex-wrap"),
         dcc.Store(id='inq-q-docx-go'),
         dcc.Download(id='inq-q-docx-dl'),
     ]), id='inq-q-done', is_open=False, centered=True, className="a-modal inquiry-done-modal")
+
+
+def _sign_window():
+    """D19-02: "Sign quotation …?" confirmation, then the result in a window (same style as the inquiry forms)."""
+    return html.Div([
+        dbc.Modal(dbc.ModalBody([
+            html.H4("Sign this quotation?", id='inq-sign-title'),
+            html.Div(id='inq-sign-text', className="modal-sub"),
+            html.Div([
+                html.Button(ui.ic("Cancel", "close"), id='inq-sign-cancel', n_clicks=0, className="a-btn a-btn-outline"),
+                html.Button(ui.ic("Sign", "edit"), id='inq-sign-ok', n_clicks=0, className="a-btn a-btn-primary"),
+            ], className="modal-actions"),
+        ]), id='inq-sign-modal', is_open=False, centered=True, className="a-modal"),
+        dcc.Store(id='inq-sign-pending'),
+        ui.message_window('inq-sign'),
+    ])
+
+
+def quotations_sent(iq, files, author, s_email):
+    """D19-02: a reply that went out with a signed quotation's PDF marks that quotation as sent."""
+    qids = [f['quotation_id'] for f in files or [] if f and f.get('quotation_id')]
+    for r in Q.mark_sent(qids, author):
+        add_inquiry_message(iq['id'], 'event', f"sent quotation {r['quotation_no']} to the customer by email",
+                            author=author, author_email=s_email)
+        notify_sent(r, iq, author)
+
+
+def notify_sent(row, iq, actor):
+    """Emails the other signatories that the quotation went to the customer (D19-04)."""
+    return False
+
+
+def notify_signer(qid, who, actor):
+    """Emails the person who signs next (D19-04). Returns True if an email went out."""
+    return False
 
 
 def _new_inquiry_modal(accounts):
@@ -518,8 +555,9 @@ def layout():
                                     'border': 0}),
                  className="no-print", style={'position': 'absolute', 'width': 0, 'height': 0, 'overflow': 'hidden'}),
         html.Div(id='inq-print-dummy', style={'display': 'none'}),
-        _print_modal(),
+        _print_modal(accounts),
         _quote_done_window(),
+        _sign_window(),
         dcc.Store(id='inq-q-last'),              # Part E: the quotation just saved (its id)
         _new_inquiry_modal(accounts),
         ui.message_window('inq-new'),
@@ -616,7 +654,36 @@ def _pane_card(icon_name, title, body, extra=None):
     ], className="ip-card")
 
 
-def _quotations_card(iq):
+def _quote_stage(h, me_id):
+    """D19-02: where a quotation is in the flow (sign → check → send), with the button for the person whose turn
+    it is."""
+    row = Q.get(h['id']) or {}
+    doc = row.get('doc') or {}
+    st, who = Q.stage(row) if row else ('ready', None)
+    btn = None
+    if st == 'sent':
+        text = f"Sent to the customer {ui.fmt_date(row['sent_at'], True)}" + (f" by {row['sent_by']}" if row.get('sent_by') else "")
+        cls = "q-stage sent"
+    elif st == 'sign':
+        p = (doc.get('signatories') or {}).get(who) or {}
+        done = [Q.label(w) for w, x in Q.needed(doc) if x.get('signed_at')]
+        text = (f"Signed: {', '.join(done)}. " if done else "") + \
+            f"Waiting for {p.get('name') or 'someone to be chosen'} to sign as {Q.label(who)}"
+        cls = "q-stage wait"
+        if p.get('account_id') and p.get('account_id') == me_id:
+            btn = html.Button(ui.ic(f"Sign as {Q.label(who)}", "edit"), id={'type': 'inq-q-sign', 'qid': h['id'], 'who': who},
+                              n_clicks=0, className="a-btn a-btn-primary a-btn-sm")
+    else:
+        sender = next((p for _, p in Q.needed(doc)), {})
+        text = f"Signed. Ready for {sender.get('name') or 'the preparer'} to send to the customer"
+        cls = "q-stage ready"
+        if sender.get('account_id') == me_id:
+            btn = html.Button(ui.ic("Send to customer", "send"), id={'type': 'inq-q-send', 'qid': h['id']}, n_clicks=0,
+                              className="a-btn a-btn-primary a-btn-sm")
+    return html.Div([html.Span(text, className=cls), btn], className="q-stage-row")
+
+
+def _quotations_card(iq, me_id=None):
     """R4-12 (Part E): every saved quotation of the inquiry (newest first), each with Open PDF. A new number (e.g.
     "2026-070 rev.01") is a new revision; the earlier ones stay. None saved: no card."""
     rows = Q.history(iq['id'])
@@ -639,6 +706,7 @@ def _quotations_card(iq):
             html.A(ui.ic("Word (.docx)", "download"), href=f"/quotation-docx/{h['id']}/{name[:-4]}.docx",
                    className="a-btn a-btn-outline a-btn-sm"),
         ], className="q-hist-row"))
+        items.append(html.Li(_quote_stage(h, me_id), className="q-hist-stage"))
     note = html.Div("To print one again or make a revision: Print / PDF › Quotation › Saved quotations.",
                     className="a-help mt-2")
     return _pane_card("quote", f"Quotations ({len(rows)})", [html.Ul(items, className="q-hist"), note])
@@ -900,8 +968,9 @@ def star_from_list(_, refresh):
     Output('inq-reply-subject', 'value'),
     Input('inq-active', 'data'),
     Input('inq-refresh', 'data'),
+    State('session-admin-email', 'data'),
 )
-def render_reader(active_id, _refresh):
+def render_reader(active_id, _refresh, s_email=None):
     hidden = {'display': 'none'}
     shown = {'display': 'flex', 'height': '100%', 'minHeight': 0}
     iq = get_inquiry_detail(active_id) if active_id else None
@@ -942,7 +1011,7 @@ def render_reader(active_id, _refresh):
     ], className="detail-grid")
     body = [_pane_card("info", "Details", details),
             _pane_card("inquiries", "Message and conversation", _thread(iq, get_inquiry_messages(iq['id']))),
-            _quotations_card(iq),
+            _quotations_card(iq, (_me(s_email) or {}).get('id')),
             _email_card(iq)]
 
     starred = bool(iq.get('is_starred'))
@@ -1323,6 +1392,8 @@ def send_reply(_, attach_ids, body, subject, then_status, active_id, refresh, s_
                                  sent_ok=ok)
     if msg_id and files:
         attach_to_message([f['id'] for f in files], msg_id, active_id)     # kept with the reply in the history
+    if ok:
+        quotations_sent(iq, files, author, s_email)
     files = None
     release_memory()
 
@@ -1371,6 +1442,7 @@ def retry_reply(n, target, refresh, s_name, s_email):
     me = _me(s_email) or {}
     author = me.get('name') or s_name or 'Admin'
     files = [get_inquiry_attachment_data(a['id']) for a in get_inquiry_attachments(message_ids=[m['id']])]  # R4-09
+    sent_files = [{'quotation_id': f.get('quotation_id')} for f in files if f]
     ok, info = send_inquiry_reply(iq['email'], m.get('subject') or "Re: Your inquiry with Allura Enterprise", m['body'],
                                   agent_name=m.get('author') or author, reply_to=me.get('email'),
                                   reference_no=iq.get('reference_no'),
@@ -1381,6 +1453,7 @@ def retry_reply(n, target, refresh, s_name, s_email):
     release_memory()
     if ok:
         mark_reply_sent(m['id'])
+        quotations_sent(iq, sent_files, author, s_email)
         add_inquiry_message(iq['id'], 'event', "sent the saved reply by email (Try again)", author=author,
                             author_email=s_email)
     status = ui.alert(f"Reply sent to {iq['email']}.", 'ok') if ok else no_update
@@ -1447,16 +1520,24 @@ def open_print_window(_p, _c, _x, active_id):
 
 # Part E: every box of the quotation, in this order (fill_quote_form and save_quotation use the same list)
 QUOTE_FIELDS = ['inq-pr-qno', 'inq-pr-date', 'inq-pr-rname', 'inq-pr-rtitle', 'inq-pr-rinst', 'inq-pr-raddr',
-                'inq-pr-salutation', 'inq-pr-intro', 'inq-pr-vat', 'inq-pr-closing', 'inq-pr-prep-name',
-                'inq-pr-prep-title', 'inq-pr-chk-name', 'inq-pr-chk-title']
+                'inq-pr-salutation', 'inq-pr-intro', 'inq-pr-vat', 'inq-pr-closing', 'inq-pr-prep-acc',
+                'inq-pr-prep-title', 'inq-pr-chk-acc', 'inq-pr-chk-title', 'inq-pr-prep-on', 'inq-pr-chk-on',
+                'inq-pr-house']
 TERM_IDS = {'type': 'inq-pr-term', 'key': ALL}
 
 
 def _new_quote(iq, me, t):
     """A new quotation for this inquiry: the client from the inquiry, everything else from Quotation settings."""
     contact = (iq.get('contact_person') or '').strip()
-    sig = {'prepared': {'name': me.get('name') or '', 'title': me.get('job_title') or me.get('role') or ''},
-           'checked': {'name': t.get('checked_name') or '', 'title': t.get('checked_title') or ''}}
+    # D19-02: Prepared by = you, if your Admin role prepares quotations; Checked by = the checker, if there is one
+    accounts = [a for a in get_all_accounts() if (a.get('status') or 'Active') == 'Active']
+    checkers = [a for a in accounts if a.get('role') in CHECKER_ROLES and a['id'] != me.get('id')]
+    prep = me if me.get('role') in PREPARER_ROLES else {}
+    chk = checkers[0] if len(checkers) == 1 else {}
+    sig = {'prepared': {'on': True, 'account_id': prep.get('id'), 'name': prep.get('name') or '',
+                        'title': prep.get('job_title') or ''},
+           'checked': {'on': True, 'account_id': chk.get('id'), 'name': chk.get('name') or '',
+                       'title': chk.get('job_title') or ''}}
     opening = "\n\n".join(x for x in (t.get('greeting'), t.get('opening')) if (x or '').strip())
     first = quote_editor.new_row(1, title=iq.get('source_detail') or '')
     return {'quotation_no': '', 'date': today_ph().isoformat(),
@@ -1464,7 +1545,7 @@ def _new_quote(iq, me, t):
                           'institution': iq.get('customer_name') if contact else '', 'address': iq.get('address') or ''},
             'salutation': f"Dear {contact}," if contact else "Dear Sir or Madam,", 'opening': opening,
             'lines': [first], 'vat': 'none', 'terms': {k: t.get(k) or '' for k, _ in Q.TERMS},
-            'closing': Q.closing_text(t), 'signatories': sig}
+            'closing': Q.closing_text(t), 'signatories': sig, 'house_account': False}
 
 
 def _form_values(doc):
@@ -1473,7 +1554,10 @@ def _form_values(doc):
     return ([doc.get('quotation_no') or '', doc.get('date') or today_ph().isoformat(), r.get('name') or '',
              r.get('title') or '', r.get('institution') or '', r.get('address') or '', doc.get('salutation') or '',
              doc.get('opening') or '', doc.get('vat') or 'none', doc.get('closing') or '',
-             p('prepared', 'name'), p('prepared', 'title'), p('checked', 'name'), p('checked', 'title')],
+             (sig.get('prepared') or {}).get('account_id'), p('prepared', 'title'),
+             (sig.get('checked') or {}).get('account_id'), p('checked', 'title'),
+             (sig.get('prepared') or {}).get('on', True) is not False,
+             (sig.get('checked') or {}).get('on', True) is not False, bool(doc.get('house_account'))],
             [(doc.get('terms') or {}).get(k) or '' for k, _ in Q.TERMS],
             [{**quote_editor.new_row(i), **{c: ln.get(c) for c in quote_editor.COLS if c in ln}}
              for i, ln in enumerate(doc.get('lines') or [{}], 1)])
@@ -1493,7 +1577,6 @@ def _saved_options(inquiry_id):
     *[Output(i, 'value') for i in QUOTE_FIELDS],
     Output(TERM_IDS, 'value'),
     Output('inq-pr-rows', 'data'),
-    *[Output({'type': 'inq-pr-sig', 'who': who}, 'data') for who, _ in SIGNATURES.WHO],
     Input('inq-act-print', 'n_clicks'),
     Input('inq-pr-saved', 'value'),
     State('inq-active', 'data'),
@@ -1519,77 +1602,50 @@ def fill_quote_form(_p, saved, active_id, s_email):
     if doc is None:
         saved, doc = 'new', _new_quote(iq, _me(s_email) or {}, Q.template())
     fields, terms, rows = _form_values(doc)
-    sig = doc.get('signatories') or {}
-    images = [(sig.get(who) or {}).get('image_id') for who, _ in SIGNATURES.WHO]
-    return (opts, saved, *fields, terms, rows, *images)
+    return (opts, saved, *fields, terms, rows)
 
 
 @callback(
-    Output({'type': 'inq-pr-sig', 'who': MATCH}, 'data', allow_duplicate=True),
-    Output({'type': 'inq-pr-sig-msg', 'who': MATCH}, 'children'),
-    Output({'type': 'inq-pr-sig-up', 'who': MATCH}, 'contents'),
-    Input({'type': 'inq-pr-sig-up', 'who': MATCH}, 'contents'),
-    Input({'type': 'inq-pr-sig-rm', 'who': MATCH}, 'n_clicks'),
-    State({'type': 'inq-pr-sig-up', 'who': MATCH}, 'filename'),
-    State({'type': 'inq-pr-sig', 'who': MATCH}, 'data'),
-    State('session-admin-email', 'data'),
+    Output('inq-pr-prep-title', 'value', allow_duplicate=True),
+    Input('inq-pr-prep-acc', 'value'),
     prevent_initial_call=True,
 )
-def signature_image(contents, _rm, filename, current, s_email):
-    """D18-06: Upload image / Remove for one signatory. An image not yet in a saved quotation is deleted when it is
-    replaced or removed; one a saved revision uses stays with that revision."""
-    rm = isinstance(ctx.triggered_id, dict) and ctx.triggered_id.get('type') == 'inq-pr-sig-rm'
-    if rm:
-        if not _clicked():
-            raise dash.exceptions.PreventUpdate
-        if current:
-            SIGNATURES.discard(current)
-        return None, "", None
-    if not contents:
+def preparer_title(acc):
+    """D19-02: choosing the person fills in their job title (it can still be changed)."""
+    if not _clicked() or not acc:
         raise dash.exceptions.PreventUpdate
-    data, w, h, problem = SIGNATURES.check(contents, filename)
-    if problem:
-        return no_update, problem, None
-    new_id = SIGNATURES.save(data, w, h, s_email)
-    del data
-    release_memory()
-    if not new_id:
-        return no_update, "The image couldn't be saved. Check the database connection and try again.", None
-    if current:
-        SIGNATURES.discard(current)
-    return new_id, "", None
+    a = next((x for x in get_all_accounts() if str(x['id']) == str(acc)), None)
+    return (a or {}).get('job_title') or ''
 
 
 @callback(
-    Output({'type': 'inq-pr-sig', 'who': 'prepared'}, 'data', allow_duplicate=True),
-    Output({'type': 'inq-pr-sig-msg', 'who': 'prepared'}, 'children', allow_duplicate=True),
-    Input('inq-pr-sig-mine', 'n_clicks'),
-    State({'type': 'inq-pr-sig', 'who': 'prepared'}, 'data'),
-    State('session-admin-email', 'data'),
+    Output('inq-pr-chk-title', 'value', allow_duplicate=True),
+    Input('inq-pr-chk-acc', 'value'),
     prevent_initial_call=True,
 )
-def use_my_signature(n, current, s_email):
-    """D18-06: "Use my saved signature" puts a copy of the signature saved in My Account above Prepared by."""
-    if not n or not _clicked():
+def checker_title(acc):
+    if not _clicked() or not acc:
         raise dash.exceptions.PreventUpdate
-    me = _me(s_email) or {}
-    new_id = SIGNATURES.copy_saved(me.get('id'), s_email)
-    if not new_id:
-        return no_update, "You have no saved signature yet. Add one in My Account, or upload an image here."
-    if current:
-        SIGNATURES.discard(current)
-    return new_id, ""
+    a = next((x for x in get_all_accounts() if str(x['id']) == str(acc)), None)
+    return (a or {}).get('job_title') or ''
 
 
+# D19-02: a switched-off signatory hides its boxes; House account switches Checked by off and locks it
 clientside_callback(
-    """function(id) {
-        var shown = id ? {} : {display: 'none'};
-        return [id ? '/signature-img/' + id : '', shown, shown];
+    """function(prepOn, chkOn, house) {
+        var hide = {display: 'none'};
+        var t = (window.dash_clientside.callback_context.triggered || []).map(function(x) { return x.prop_id; });
+        if (t.indexOf('inq-pr-house.value') >= 0) { chkOn = !house; }     // unticking switches Checked by back on
+        return [prepOn ? {} : hide, (chkOn && !house) ? {} : hide, house ? false : chkOn, !!house];
     }""",
-    Output({'type': 'inq-pr-sig-img', 'who': MATCH}, 'src'),
-    Output({'type': 'inq-pr-sig-show', 'who': MATCH}, 'style'),
-    Output({'type': 'inq-pr-sig-rm', 'who': MATCH}, 'style'),
-    Input({'type': 'inq-pr-sig', 'who': MATCH}, 'data'),
+    Output('inq-pr-prep-box', 'style'),
+    Output('inq-pr-chk-box', 'style'),
+    Output('inq-pr-chk-on', 'value', allow_duplicate=True),
+    Output('inq-pr-chk-on', 'disabled'),
+    Input('inq-pr-prep-on', 'value'),
+    Input('inq-pr-chk-on', 'value'),
+    Input('inq-pr-house', 'value'),
+    prevent_initial_call='initial_duplicate',
 )
 
 
@@ -1646,7 +1702,6 @@ def quote_total_preview(*args):
     State('inq-refresh', 'data'),
     State('session-admin-name', 'data'),
     State('session-admin-email', 'data'),
-    *[State({'type': 'inq-pr-sig', 'who': who}, 'data') for who, _ in SIGNATURES.WHO],
     prevent_initial_call=True,
 )
 def save_quotation(n, n_docx, *args):
@@ -1660,7 +1715,6 @@ def save_quotation(n, n_docx, *args):
     terms, rows = args[k], args[k + 1]
     line_values = args[k + 2:k + 2 + len(quote_editor.COLS)]
     active_id, refresh, s_name, s_email = args[k + 2 + len(quote_editor.COLS):k + 6 + len(quote_editor.COLS)]
-    sig_ids = list(args[k + 6 + len(quote_editor.COLS):]) + [None, None]
     keep = (no_update,) * 8
     iq = get_inquiry_detail(active_id) if active_id else None
     if not iq:
@@ -1674,6 +1728,20 @@ def save_quotation(n, n_docx, *args):
     if not (f['inq-pr-rname'] or '').strip() and not (f['inq-pr-rinst'] or '').strip():
         problems.insert(1 if qno == '' else 0, ("Addressed to", "Type the name or the hospital.", 'inq-pr-rname'))
         problems.insert(2 if qno == '' else 1, ("", "Or type the hospital.", 'inq-pr-rinst'))
+    # D19-02: at least one signatory; each one switched on needs a person; the checker is someone else
+    prep_on, house = bool(f['inq-pr-prep-on']), bool(f['inq-pr-house'])
+    chk_on = bool(f['inq-pr-chk-on']) and not house
+    if not prep_on and not chk_on:
+        problems.append(("Signatories", "Switch on Prepared by or Checked by.", 'inq-pr-prep-on'))
+    if prep_on and not f['inq-pr-prep-acc']:
+        problems.append(("Prepared by", "Choose who prepares it.", 'inq-pr-prep-acc'))
+    if chk_on and not f['inq-pr-chk-acc']:
+        problems.append(("Checked by", "Choose who checks it, or tick House account.", 'inq-pr-chk-acc'))
+    if prep_on and chk_on and f['inq-pr-prep-acc'] and str(f['inq-pr-prep-acc']) == str(f['inq-pr-chk-acc']):
+        problems.append(("Checked by", "Choose someone other than the preparer.", 'inq-pr-chk-acc'))
+    if qno and Q.is_sent(iq['id'], qno):
+        problems.append(("Quotation No.", f"Quotation {qno} was already sent to the customer. Give the changed one "
+                                          "a new number, e.g. add rev.01.", 'inq-pr-qno'))
     if not computed and not problems:
         problems.append(("Offer summary", "Add at least one line.", {'type': 'qli', 'col': 'title', 'row': (rows or [{}])[0].get('key')}))
     if problems:
@@ -1686,6 +1754,15 @@ def save_quotation(n, n_docx, *args):
     me = _me(s_email) or {}
     author = me.get('name') or s_name or 'Admin'
     t = Q.template()
+    people = {a['id']: a for a in get_all_accounts()}
+
+    def person(on, acc, title):
+        a = people.get(int(acc)) if on and acc else None
+        return {'on': on, 'account_id': a['id'] if a else None, 'name': (a or {}).get('name') or '',
+                'title': (title or '').strip(), 'image_id': None, 'signed_at': None}
+
+    earlier = next((h for h in Q.history(iq['id']) if h['quotation_no'] == qno), None)
+    was_signed = bool(earlier and any(p.get('signed_at') for _, p in Q.needed((Q.get(earlier['id']) or {}).get('doc') or {})))
     doc = {'quotation_no': qno, 'date': f['inq-pr-date'],
            'recipient': {'name': f['inq-pr-rname'] or '', 'title': f['inq-pr-rtitle'] or '',
                          'institution': f['inq-pr-rinst'] or '', 'address': f['inq-pr-raddr'] or ''},
@@ -1693,12 +1770,11 @@ def save_quotation(n, n_docx, *args):
            'lines': [{c: ln.get(c) for c in quote_editor.COLS} for ln in lines], 'vat': f['inq-pr-vat'] or 'none',
            'terms': {key: (terms[i] if i < len(terms or []) else '') or '' for i, (key, _) in enumerate(Q.TERMS)},
            'closing': f['inq-pr-closing'] or '',
-           # D18-06: image_id = the signature image printed above the line (None: blank line). Each revision keeps
-           # the ids it was saved with, so it prints the same later.
-           'signatories': {'prepared': {'name': f['inq-pr-prep-name'] or '', 'title': f['inq-pr-prep-title'] or '',
-                                        'image_id': sig_ids[0]},
-                           'checked': {'name': f['inq-pr-chk-name'] or '', 'title': f['inq-pr-chk-title'] or '',
-                                       'image_id': sig_ids[1]}},
+           # D19-02: saved unsigned; each person signs it afterwards (image_id and signed_at are filled in then).
+           # Saving again under the same number clears the signatures, because the quotation changed.
+           'signatories': {'prepared': person(prep_on, f['inq-pr-prep-acc'], f['inq-pr-prep-title']),
+                           'checked': person(chk_on, f['inq-pr-chk-acc'], f['inq-pr-chk-title'])},
+           'house_account': house,
            'inquiry_ref': iq.get('reference_no') or '',
            # kept with the quotation, so printing it again later gives the same document
            'ref_label': t.get('ref_label') or '',
@@ -1710,13 +1786,26 @@ def save_quotation(n, n_docx, *args):
     add_inquiry_message(active_id, 'event', f"saved quotation {qno} · {label}: PHP {Q.money(total)}",
                         author=author, author_email=s_email)
     name = Q.file_name(qno, doc['recipient']['institution'] or doc['recipient']['name'])
+    # D19-02: what happens next. The first signatory signs now (if that is you) or gets an email.
+    first_who, first = Q.needed(doc)[0]
+    mine = first.get('account_id') == me.get('id')
+    if mine:
+        nxt = [html.P("Check the PDF, then sign it:", className="mb-2"),
+               html.Button(ui.ic(f"Sign as {Q.label(first_who)}", "edit"),
+                           id={'type': 'inq-q-sign', 'qid': qid, 'who': first_who}, n_clicks=0,
+                           className="a-btn a-btn-primary a-btn-lg")]
+    else:
+        notified = notify_signer(qid, first_who, author)
+        nxt = [html.P(f"{first.get('name') or 'The signatory'} signs it next as {Q.label(first_who)}"
+                      + (" (an email was sent to them)." if notified else "."), className="mb-0")]
     body = html.Div([
         html.Div("✓", className="done-tick"),
         html.H4(f"Quotation {qno} saved", className="fw-bold mb-2"),
         html.P([f"{label}: PHP {Q.money(total)}. ",
                 "The Word file is downloading. " if want_docx else "",
-                "Open the PDF to check it, or attach it to your reply. "
-                "Saved quotations are listed in the inquiry under Quotations."], className="mb-0"),
+                "The signatures were cleared because the quotation changed. " if was_signed else "",
+                "It is listed in the inquiry under Quotations."], className="mb-2"),
+        *nxt,
     ], className="inquiry-done text-center")
     return (no_update, False, False, True, body, f"/quotation-pdf/{qid}/{name}", qid, (refresh or 0) + 1,
             f"/quotation-docx/{qid}/{name[:-4]}.docx", qid if want_docx else no_update)
@@ -1747,37 +1836,152 @@ def download_docx(qid, active_id, s_email):
 
 @callback(
     Output('inq-q-done', 'is_open', allow_duplicate=True),
+    Input('inq-q-done-x', 'n_clicks'),
+    prevent_initial_call=True,
+)
+def close_quote_done(_):
+    if not _clicked():
+        raise dash.exceptions.PreventUpdate
+    return False
+
+
+@callback(
+    Output('inq-sign-modal', 'is_open'),
+    Output('inq-sign-text', 'children'),
+    Output('inq-sign-pending', 'data'),
+    Output('inq-q-done', 'is_open', allow_duplicate=True),
+    Input({'type': 'inq-q-sign', 'qid': ALL, 'who': ALL}, 'n_clicks'),
+    Input('inq-sign-cancel', 'n_clicks'),
+    State('session-admin-email', 'data'),
+    prevent_initial_call=True,
+)
+def ask_to_sign(_n, _c, s_email):
+    """D19-02: Sign as … asks first, and says which signature will be printed."""
+    if not _clicked():
+        raise dash.exceptions.PreventUpdate
+    if ctx.triggered_id == 'inq-sign-cancel':
+        return False, no_update, None, no_update
+    qid, who = ctx.triggered_id['qid'], ctx.triggered_id['who']
+    row = Q.get(qid)
+    if not row:
+        raise dash.exceptions.PreventUpdate
+    me = _me(s_email) or {}
+    has = bool(SIGNATURES.saved_id(me.get('id')))
+    text = [html.P(f"Quotation {row['quotation_no']}, as {Q.label(who)}. Your signature saved in My Account is printed "
+                   "above your name.")]
+    if not has:
+        text = [html.P(["You have no saved signature yet. Add one in ", html.A("My Account", href="/admin/my-account"),
+                        ", then sign."])]
+    return True, text, {'qid': qid, 'who': who} if has else None, False
+
+
+@callback(
+    Output('inq-sign-modal', 'is_open', allow_duplicate=True),
+    Output('inq-sign-msg-modal', 'is_open'),
+    Output('inq-sign-msg-body', 'children'),
+    Output('inq-refresh', 'data', allow_duplicate=True),
+    Input('inq-sign-ok', 'n_clicks'),
+    State('inq-sign-pending', 'data'),
+    State('inq-refresh', 'data'),
+    State('session-admin-name', 'data'),
+    State('session-admin-email', 'data'),
+    prevent_initial_call=True,
+)
+def sign_quotation(_, pending, refresh, s_name, s_email):
+    """D19-02: signs for the signed-in person only, in order (Prepared by before Checked by), never after sending.
+    The signature saved in My Account is copied onto the quotation, so it prints the same later."""
+    if not _clicked():
+        raise dash.exceptions.PreventUpdate
+    if not pending:
+        return False, no_update, no_update, no_update
+    row = Q.get(pending['qid'])
+    me = _me(s_email) or {}
+    who = pending.get('who')
+    fail = lambda why: (False, True, ui.problem_body("Not signed", intro=why), no_update)
+    if not row:
+        return fail("The quotation was not found. It may have been deleted.")
+    st, turn = Q.stage(row)
+    p = (row['doc'].get('signatories') or {}).get(who) or {}
+    if st == 'sent':
+        return fail("This quotation was already sent to the customer.")
+    if turn != who:
+        return fail(f"It isn't time to sign as {Q.label(who)} yet: {Q.label(turn)} signs first." if turn
+                    else "It is already signed.")
+    if p.get('account_id') != me.get('id'):
+        return fail(f"Only {p.get('name') or 'the chosen person'} can sign as {Q.label(who)}.")
+    image_id = SIGNATURES.copy_saved(me.get('id'), s_email)
+    if not image_id:
+        return fail("You have no saved signature yet. Add one in My Account, then sign.")
+    if not Q.sign(row['id'], who, me, image_id, now_ph().isoformat(timespec='minutes')):
+        SIGNATURES.discard(image_id)
+        return fail("The quotation couldn't be signed. Check the database connection and try again.")
+    author = me.get('name') or s_name or 'Admin'
+    add_inquiry_message(row['inquiry_id'], 'event', f"signed quotation {row['quotation_no']} as {Q.label(who)}",
+                        author=author, author_email=s_email)
+    row = Q.get(row['id'])
+    st, nxt = Q.stage(row)
+    if st == 'sign':
+        np = row['doc']['signatories'].get(nxt) or {}
+        sent = notify_signer(row['id'], nxt, author)
+        after = f"{np.get('name') or 'The checker'} signs next as {Q.label(nxt)}" + \
+            (" (an email was sent to them)." if sent else ".")
+    else:
+        sender = next((x for _, x in Q.needed(row['doc'])), {})
+        if sender.get('account_id') == me.get('id'):
+            after = "It is ready: press Send to customer in the Quotations list."
+        else:
+            sent = notify_signer(row['id'], None, author)
+            after = f"It is ready for {sender.get('name')} to send to the customer" + \
+                (" (an email was sent to them)." if sent else ".")
+    body = html.Div([html.Div("✓", className="done-tick"),
+                     html.H4(f"Quotation {row['quotation_no']} signed", className="fw-bold mb-2"),
+                     html.P(after, className="mb-0")], className="inquiry-done text-center")
+    return False, True, body, (refresh or 0) + 1
+
+
+ui.register_message_close('inq-sign')
+
+
+@callback(
     Output('inq-attach-ids', 'data', allow_duplicate=True),
     Output('inq-att-msg-modal', 'is_open', allow_duplicate=True),
     Output('inq-att-msg-body', 'children', allow_duplicate=True),
-    Input('inq-q-attach', 'n_clicks'),
-    Input('inq-q-done-x', 'n_clicks'),
-    State('inq-q-last', 'data'),
+    Input({'type': 'inq-q-send', 'qid': ALL}, 'n_clicks'),
     State('inq-attach-ids', 'data'),
     State('inq-active', 'data'),
     State('session-admin-name', 'data'),
+    State('session-admin-email', 'data'),
     prevent_initial_call=True,
 )
-def attach_quotation(_a, _x, qid, ids, active_id, s_name):
-    """Attach to the reply: the PDF is made now and added to the files of the next reply (R4-09)."""
+def send_quotation(_, ids, active_id, s_name, s_email):
+    """D19-02 Send to customer: only when every signatory has signed, by the preparer (or the checker if there is no
+    Prepared by). The signed PDF is attached to the reply; sending the reply marks the quotation as sent."""
     if not _clicked():
         raise dash.exceptions.PreventUpdate
-    if ctx.triggered_id == 'inq-q-done-x':
-        return False, no_update, no_update, no_update
-    row = Q.get(qid) if qid else None
+    row = Q.get(ctx.triggered_id['qid'])
     if not row or row['inquiry_id'] != active_id:
         raise dash.exceptions.PreventUpdate
+    me = _me(s_email) or {}
+    st, _who = Q.stage(row)
+    if st != 'ready' or Q.sender_id(row['doc']) != me.get('id'):
+        return no_update, True, ui.problem_body("Not attached", intro="Only the preparer sends it, after every "
+                                                "signatory has signed.")
     from utils.quotation_pdf import make_pdf
     data = make_pdf(row['doc'])
     r = row['doc'].get('recipient') or {}
     name = Q.file_name(row['quotation_no'], r.get('institution') or r.get('name'))
-    att = add_inquiry_attachment(active_id, name, 'application/pdf', data, created_by=s_name, source='quotation')
+    att = add_inquiry_attachment(active_id, name, 'application/pdf', data, created_by=s_name, source='quotation',
+                                 quotation_id=row['id'])
     del data
     release_memory()
     if not att:
-        return False, no_update, True, ui.problem_body("The quotation wasn't attached",
-                                                       intro="Check the database connection and try again.")
-    return False, (ids or []) + [att], no_update, no_update
+        return no_update, True, ui.problem_body("The quotation wasn't attached",
+                                                intro="Check the database connection and try again.")
+    body = html.Div([html.Div("✓", className="done-tick"),
+                     html.H4("Signed quotation attached", className="fw-bold mb-2"),
+                     html.P("Write your message in the reply box and press Send. The quotation is marked as sent "
+                            "once the email goes out.", className="mb-0")], className="inquiry-done text-center")
+    return [a for a in (ids or []) if a != att] + [att], True, body
 
 
 @callback(

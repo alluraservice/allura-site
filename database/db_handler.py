@@ -494,15 +494,17 @@ def get_inquiry_message(message_id):
 
 
 # R4-09: files attached to email replies
-ATTACHMENT_COLS = "id, inquiry_id, message_id, filename, mime_type, size_bytes, source, created_at, created_by"
+ATTACHMENT_COLS = "id, inquiry_id, message_id, filename, mime_type, size_bytes, source, created_at, created_by, quotation_id"
 
 
-def add_inquiry_attachment(inquiry_id, filename, mime_type, data, created_by=None, source='upload'):
-    """Saves a file chosen for a reply (not sent yet). Returns its id or None."""
+def add_inquiry_attachment(inquiry_id, filename, mime_type, data, created_by=None, source='upload', quotation_id=None):
+    """Saves a file chosen for a reply (not sent yet). Returns its id or None.
+    quotation_id (D19-02): the file is that quotation's PDF, so sending the reply marks the quotation as sent."""
     import psycopg2
-    return _run("""INSERT INTO inquiry_attachments (inquiry_id, filename, mime_type, size_bytes, data, source, created_by)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id;""",
-                [inquiry_id, filename, mime_type, len(data), psycopg2.Binary(data), source, created_by],
+    return _run("""INSERT INTO inquiry_attachments (inquiry_id, filename, mime_type, size_bytes, data, source, created_by,
+                                                     quotation_id)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id;""",
+                [inquiry_id, filename, mime_type, len(data), psycopg2.Binary(data), source, created_by, quotation_id],
                 fetch='scalar', commit=True)
 
 

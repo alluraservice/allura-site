@@ -144,13 +144,11 @@ SCHEMA = {
         ('text', 'account_name', "Account name", None),
         ('text', 'account_label', "Account number label", "e.g. Checking Account No. or Savings Account No."),
         ('text', 'account_number', "Account number", None),
-        ('head', "Closing and signatories", "“Prepared by” is the staff member who makes the quotation (their name "
-                                            "and job title in My Account); it can be changed on each quotation."),
+        ('head', "Closing", "Signatories are chosen on each quotation from the accounts (Admin role Quotation "
+                            "Preparer or Quotation Checker) and sign it in the admin site."),
         ('area', 'closing', "Closing paragraph", "{contact_number} is replaced by the number below."),
         ('text', 'contact_number', "Contact number in the closing paragraph",
          "Empty: the site's phone number (Site settings)."),
-        ('text', 'checked_name', "Checked by: name", None),
-        ('text', 'checked_title', "Checked by: designation", None),
     ],
     'home': [
         ('head', "Top banner and introduction", None),
