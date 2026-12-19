@@ -71,30 +71,59 @@ def site_url(fallback=None):
     return url.rstrip('/')
 
 
-def _contact_line():
-    """Email and phone from Admin › Website Content › Site settings."""
+def _site():
+    """Company details for the email footer (Admin › Website Content › Site settings)."""
     try:
         from utils.site_content import settings
         s = settings()
-        return f"{s['email']} · {s['phone']}"
     except Exception:
-        return "info@alluraenterpriseph.com · +63 917 770 1820"
+        s = {}
+    return {'company': s.get('company_name') or "Allura Enterprise", 'email': s.get('email') or "",
+            'phone': s.get('phone') or "",
+            'head': s.get('footer_head_office') or s.get('head_office') or "",
+            'main': s.get('footer_main_office') or s.get('main_office') or "",
+            'facebook': s.get('facebook_url') or "", 'linkedin': s.get('linkedin_url') or ""}
 
 
 def _branded_html(title, body_html, footer_note="This message was sent by Allura Enterprise."):
+    """D19-08 (Dec 19): one look for every Allura email. Header: the logo on white with an Allura Green band;
+    footer: both offices, phone, email, website and social links, then why the person got this email.
+    Tables and inline styles only (what email programs show reliably); Arial is the email font."""
+    c = _site()
+    base = site_url()
+    e = _html.escape
+    link = f"color:{BRAND_GREEN};text-decoration:none;font-weight:bold;"
+    contact = " · ".join(x for x in (
+        f'<a href="tel:{e(c["phone"].replace(" ", ""))}" style="{link}">{e(c["phone"])}</a>' if c['phone'] else "",
+        f'<a href="mailto:{e(c["email"])}" style="{link}">{e(c["email"])}</a>' if c['email'] else "",
+        f'<a href="{e(base)}" style="{link}">{e(base.split("://")[-1])}</a>') if x)
+    social = " · ".join(x for x in (
+        f'<a href="{e(c["facebook"])}" style="{link}">Facebook</a>' if c['facebook'] else "",
+        f'<a href="{e(c["linkedin"])}" style="{link}">LinkedIn</a>' if c['linkedin'] else "") if x)
+    offices = "".join(
+        f'<td valign="top" style="padding:0 12px 0 0;width:50%;font-size:12px;line-height:1.5;color:#3d4d3d;">'
+        f'<b style="color:{BRAND_DARK};">{label}</b><br>{e(addr)}</td>'
+        for label, addr in (("Head Office", c['head']), ("Main Office", c['main'])) if addr)
     return f"""<!doctype html>
-<html><body style="margin:0;padding:0;background:#f4f6f1;font-family:Arial,Helvetica,sans-serif;color:{BRAND_DARK};">
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f4f6f1;font-family:Arial,Helvetica,sans-serif;color:{BRAND_DARK};">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f1;padding:24px 0;">
-    <tr><td align="center">
+    <tr><td align="center" style="padding:0 12px;">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e3e9da;">
-        <tr><td style="background:{BRAND_GREEN};padding:18px 28px;color:#ffffff;font-size:18px;font-weight:bold;letter-spacing:.5px;">ALLURA ENTERPRISE</td></tr>
-        <tr><td style="padding:28px;">
-          <h2 style="margin:0 0 16px 0;font-size:20px;color:{BRAND_DARK};">{_html.escape(title)}</h2>
+        <tr><td style="padding:20px 28px 16px;background:#ffffff;">
+          <a href="{e(base)}"><img src="{e(base)}/assets/logos/email_logo.png" width="180" height="56" alt="{e(c['company'])}" style="display:block;border:0;width:180px;height:auto;"></a>
+        </td></tr>
+        <tr><td style="height:6px;line-height:6px;font-size:0;background:{BRAND_DARK};background-image:linear-gradient(90deg,{BRAND_DARK},{BRAND_GREEN});">&nbsp;</td></tr>
+        <tr><td style="padding:28px 28px 8px;">
+          <h2 style="margin:0 0 16px 0;font-size:20px;line-height:1.3;color:{BRAND_DARK};">{e(title)}</h2>
           <div style="font-size:15px;line-height:1.6;color:#2b3a2b;">{body_html}</div>
         </td></tr>
-        <tr><td style="background:{BRAND_LIGHT};padding:14px 28px;font-size:12px;color:#5b6b5b;">
-          {_html.escape(footer_note)}<br>{_html.escape(_contact_line())}
+        <tr><td style="padding:20px 28px 8px;">
+          <div style="border-top:1px solid #e3e9da;padding-top:16px;font-size:13px;font-weight:bold;color:{BRAND_DARK};">{e(c['company'])}</div>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;"><tr>{offices}</tr></table>
+          <div style="font-size:12px;line-height:1.7;margin-top:10px;color:#3d4d3d;">{contact}{'<br>' + social if social else ''}</div>
         </td></tr>
+        <tr><td style="background:{BRAND_LIGHT};padding:12px 28px;font-size:11px;line-height:1.5;color:#5b6b5b;">{e(footer_note)}</td></tr>
       </table>
     </td></tr>
   </table>
