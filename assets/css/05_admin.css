@@ -950,3 +950,19 @@ a.attach-chip:hover { background: var(--a-select); }
 .thread-scroll { max-height: min(60vh, 640px); overflow-y: auto; overscroll-behavior: contain; padding-right: 6px;
                  scrollbar-gutter: stable; }
 .thread-scroll:focus-visible { outline: 2px solid var(--a-green, #006400); outline-offset: 2px; border-radius: 8px; }
+
+/* D19-07: Dashboard notifications (right column) */
+.notif-count { margin-left: auto; min-width: 22px; padding: 1px 8px; border-radius: 999px; background: var(--green, #006400);
+               color: #fff; font-size: .74rem; font-weight: 700; text-align: center; }
+.notif-list .notif-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+    padding: 11px 18px; border-bottom: 1px solid var(--a-line-soft); text-decoration: none; color: inherit;
+    transition: background .15s ease; }
+.notif-list .notif-row:last-child { border-bottom: 0; }
+.notif-list .notif-row:hover { background: var(--a-hover, #f4f8f0); }
+.notif-row .n { font-weight: 600; font-size: .86rem; }
+.notif-row .s { font-size: .78rem; color: var(--a-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notif-row .w { font-size: .74rem; color: var(--a-faint); }
+.notif-ico { width: 32px; height: 32px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+             background: #EEF3E4; color: var(--green, #006400); }
+.notif-ico.notif-sign { background: #FFF4D6; color: #6B4E00; }
+.notif-ico.notif-customer { background: #E3F1DC; color: #1F4D1F; }

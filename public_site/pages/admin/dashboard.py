@@ -1,7 +1,8 @@
 """
 Admin home. Same admin branding as the other pages, keeping the dashboard's neutral grey header.
-Shows what needs attention (unread / urgent / unassigned inquiries), quick links to every section,
-and the latest inquiries (each opens straight into the inbox).
+Shows what needs attention (unread / urgent / unassigned inquiries), the latest inquiries on the left (each opens
+straight into the inbox) and, on the right, your notifications (D19-07: quotations to sign or send, customer replies,
+notes on your inquiries). Quick access cards were removed on Dec 19 (the sidebar lists every page).
 Signed-out visitors are sent back to /home, as before.
 """
 from utils.ph_time import now_ph
@@ -10,7 +11,6 @@ import dash
 from dash import Input, Output, State, callback, dcc, html
 
 import admin_ui as ui
-from admin_commonmodules import ADMIN_NAV
 from database.db_handler import (get_account_by_email, get_all_accounts, get_inquiry_folder_counts,
                                  get_item_counts, search_inquiries)
 
@@ -63,21 +63,34 @@ def _today_card(n, latest):
     ], className="today-card mb-3" + (" has-new" if n else ""))
 
 
-def _quick_cards(captions):
-    """C-12: one Quick access card per sidebar page (except the Dashboard itself), in the sidebar's order and with
-    its icon. Built from ADMIN_NAV (admin_commonmodules.py), so a page added to the sidebar appears here too."""
-    cards = []
-    for _group, links in ADMIN_NAV:
-        for label, href, icon_file, _soon in links:
-            if href == '/admin/dashboard':
+def _notifications(me):
+    """D19-07: what is waiting for you: quotations to sign or send (D19-02), customer replies by email (D19-05) and
+    colleagues' internal notes on inquiries you are involved in (last 7 days), newest first."""
+    from database.db_handler import _run
+    from utils import notify
+    from utils import quotations as Q
+    out = []
+    for q in Q.waiting_for((me or {}).get('id')):
+        out.append((q['saved_at'], "sign", q['todo'],
+                    f"Quotation {q['quotation_no']} · {q.get('customer_name') or q.get('reference_no')}", q['inquiry_id']))
+    rows = _run("""SELECT m.inquiry_id, m.kind, m.author, m.author_email, m.body, m.created_at, i.customer_name, i.reference_no
+                     FROM inquiry_messages m JOIN inquiries i ON i.id = m.inquiry_id
+                    WHERE m.kind IN ('customer', 'note') AND m.created_at > NOW() - INTERVAL '7 days'
+                      AND LOWER(COALESCE(m.author_email, '')) <> LOWER(%s)
+                    ORDER BY m.created_at DESC LIMIT 30;""", [(me or {}).get('email') or '']) or []
+    mine = {}
+    for r in rows:
+        if r['kind'] == 'note':
+            if r['inquiry_id'] not in mine:
+                mine[r['inquiry_id']] = (me or {}).get('id') in notify.involved(r['inquiry_id'])
+            if not mine[r['inquiry_id']]:
                 continue
-            cards.append(dcc.Link([
-                html.Span(ui.icon(icon_file.rsplit('.', 1)[0]), className="qa-ico"),
-                html.Div([html.Div(label, className="qa-title"),
-                          html.Div(captions.get(href, ""), className="qa-sub") if captions.get(href) else None],
-                         style={'minWidth': 0}),
-            ], href=href, className="qa-card"))
-    return html.Div(cards, className="qa-grid")
+        first = (r.get('body') or '').strip().split('\n')[0][:90]
+        what = "Customer replied" if r['kind'] == 'customer' else f"Note from {r.get('author') or 'a colleague'}"
+        out.append((r['created_at'], r['kind'], what, f"{r.get('customer_name') or r.get('reference_no')}: {first}",
+                    r['inquiry_id']))
+    out.sort(key=lambda x: x[0], reverse=True)
+    return out[:12]
 
 
 @callback(
@@ -100,7 +113,7 @@ def protect_and_render_dashboard(first_name, session_email):
     active_accounts = sum(1 for a in accounts if (a.get('status') or 'Active') == 'Active')
     pending = sum(1 for a in accounts if a.get('must_change_password'))
     open_count = counts.get('New', 0) + counts.get('Urgent', 0) + counts.get('In Progress', 0)
-    recent = search_inquiries('inbox', sort='newest', limit=6)
+    recent = search_inquiries('inbox', sort='newest', limit=10)
 
     header = ui.page_header(
         f"{_greeting()}, {first_name}!",
@@ -126,19 +139,20 @@ def protect_and_render_dashboard(first_name, session_email):
               f"{pending} awaiting first login" if pending else "Admin users", icon='accounts'),
     ], className="stat-row mb-3")
 
-    quick = html.Div([
-        html.Div(html.H6("Quick access"), className="a-card-head"),
-        html.Div(_quick_cards({
-            '/admin/analytics': "Print a one-page report",
-            '/admin/inquiries': f"{counts.get('unread', 0)} unread",
-            '/admin/items': f"{int(items.get('total') or 0)} products",
-            '/admin/categories': "How the catalog is organised",
-            '/admin/icons': "Icons for the catalog and buttons",
-            '/admin/website': "Text, contacts & photos",
-            '/admin/social-media': "Posts, captions & brand files",
-            '/admin/guides': "SOPs and the User Manual",
-            '/admin/accounts': f"{active_accounts} active",
-        }), className="a-card-body"),
+    # D19-07: Quick access was removed (the sidebar has every page); the right column is for notifications
+    icons = {'sign': 'edit', 'customer': 'email', 'note': 'file_text'}
+    notes = _notifications(me)
+    notif_card = html.Div([
+        html.Div([html.H6("Notifications"), html.Span(f"{len(notes)}", className="notif-count") if notes else None],
+                 className="a-card-head"),
+        html.Div([dcc.Link([
+            html.Span(ui.icon(icons.get(kind, 'bell')), className=f"notif-ico notif-{kind}"),
+            html.Div([html.Div(what, className="n"), html.Div(text, className="s")], style={'minWidth': 0}),
+            html.Div(ui.short_when(when), className="w"),
+        ], href=f"/admin/inquiries?open={iid}", className="notif-row") for when, kind, what, text, iid in notes]
+            or [html.Div("Nothing waiting for you: no quotations to sign or send, and no new customer replies or "
+                         "notes on your inquiries this week.", className="a-card-body text-muted")],
+            className="notif-list"),
     ], className="a-card mb-3")
 
     attention = []
@@ -180,8 +194,8 @@ def protect_and_render_dashboard(first_name, session_email):
             today,
             stats,
             html.Div([
-                html.Div([quick, attention_card]),
-                html.Div([recent_card]),
+                html.Div([recent_card]),                            # D19-07: latest inquiries on the left
+                html.Div([notif_card, attention_card]),
             ], className="dash-grid"),
         ], className="admin-container"),
     ], className="admin-shell")
