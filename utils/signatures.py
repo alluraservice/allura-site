@@ -1,7 +1,7 @@
 """
 Signature images on quotations (D18-06, Dec 18).
 
-Optional, per signatory (Prepared by, Reviewed and recommended by, Checked by): a PNG or JPG of up to 1 MB, printed
+Optional, per signatory (Prepared by, Checked by): a PNG or JPG of up to 1 MB, printed
 above that person's line on the quotation (at most about 18 mm high). With no image the blank line stays.
 
 Where they are kept: the `signature_images` table (database/admin_schema.py), never in the project folder or the
@@ -25,7 +25,8 @@ from database.db_handler import _run
 MAX_BYTES = 1024 * 1024                 # 1 MB, as uploaded
 MAX_SIDE = 900                          # stored at most 900 px wide (enough for 64 mm at about 350 dpi)
 ALLOWED = {'image/png': 'PNG', 'image/jpeg': 'JPEG', 'image/jpg': 'JPEG'}
-WHO = (('prepared', "Prepared by"), ('reviewed', "Reviewed and recommended by"), ('checked', "Checked by"))
+# D19-01: "Reviewed and recommended by" is signed by the client on paper, so it has no image here
+WHO = (('prepared', "Prepared by"), ('checked', "Checked by"))
 
 
 def check(contents, filename):

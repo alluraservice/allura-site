@@ -87,8 +87,6 @@ DEFAULTS = {
                     "further clarifications regarding this matter, please feel free to contact us with this mobile "
                     "number {contact_number}."),
         'contact_number': "",
-        'reviewed_name': "",
-        'reviewed_title': "",
         'checked_name': "",
         'checked_title': "",
     },

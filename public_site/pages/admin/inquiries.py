@@ -223,14 +223,13 @@ def _print_modal():
         _field("Closing paragraph", area('inq-pr-closing', 70)),
 
         html.Div("Signatories", className="pr-sec"),
+        # D19-01: the client fills in and signs "Reviewed and recommended by" on the printed copy
+        html.Div("“Reviewed and recommended by” is printed blank for the client to fill in and sign.",
+                 className="pr-hint mb-2"),
         html.Div([
             _field("Prepared by: name", dbc.Input(id='inq-pr-prep-name', className="a-input")),
             _field("Prepared by: designation", dbc.Input(id='inq-pr-prep-title', className="a-input")),
             _sig_box('prepared', mine=True),
-            _field("Reviewed and recommended by: name", dbc.Input(id='inq-pr-rev-name', className="a-input"),
-                   "Empty: a blank signature line and Designation line."),
-            _field("Reviewed and recommended by: designation", dbc.Input(id='inq-pr-rev-title', className="a-input")),
-            _sig_box('reviewed'),
             _field("Checked by: name", dbc.Input(id='inq-pr-chk-name', className="a-input")),
             _field("Checked by: designation", dbc.Input(id='inq-pr-chk-title', className="a-input")),
             _sig_box('checked'),
@@ -1449,7 +1448,7 @@ def open_print_window(_p, _c, _x, active_id):
 # Part E: every box of the quotation, in this order (fill_quote_form and save_quotation use the same list)
 QUOTE_FIELDS = ['inq-pr-qno', 'inq-pr-date', 'inq-pr-rname', 'inq-pr-rtitle', 'inq-pr-rinst', 'inq-pr-raddr',
                 'inq-pr-salutation', 'inq-pr-intro', 'inq-pr-vat', 'inq-pr-closing', 'inq-pr-prep-name',
-                'inq-pr-prep-title', 'inq-pr-rev-name', 'inq-pr-rev-title', 'inq-pr-chk-name', 'inq-pr-chk-title']
+                'inq-pr-prep-title', 'inq-pr-chk-name', 'inq-pr-chk-title']
 TERM_IDS = {'type': 'inq-pr-term', 'key': ALL}
 
 
@@ -1457,7 +1456,6 @@ def _new_quote(iq, me, t):
     """A new quotation for this inquiry: the client from the inquiry, everything else from Quotation settings."""
     contact = (iq.get('contact_person') or '').strip()
     sig = {'prepared': {'name': me.get('name') or '', 'title': me.get('job_title') or me.get('role') or ''},
-           'reviewed': {'name': t.get('reviewed_name') or '', 'title': t.get('reviewed_title') or ''},
            'checked': {'name': t.get('checked_name') or '', 'title': t.get('checked_title') or ''}}
     opening = "\n\n".join(x for x in (t.get('greeting'), t.get('opening')) if (x or '').strip())
     first = quote_editor.new_row(1, title=iq.get('source_detail') or '')
@@ -1475,8 +1473,7 @@ def _form_values(doc):
     return ([doc.get('quotation_no') or '', doc.get('date') or today_ph().isoformat(), r.get('name') or '',
              r.get('title') or '', r.get('institution') or '', r.get('address') or '', doc.get('salutation') or '',
              doc.get('opening') or '', doc.get('vat') or 'none', doc.get('closing') or '',
-             p('prepared', 'name'), p('prepared', 'title'), p('reviewed', 'name'), p('reviewed', 'title'),
-             p('checked', 'name'), p('checked', 'title')],
+             p('prepared', 'name'), p('prepared', 'title'), p('checked', 'name'), p('checked', 'title')],
             [(doc.get('terms') or {}).get(k) or '' for k, _ in Q.TERMS],
             [{**quote_editor.new_row(i), **{c: ln.get(c) for c in quote_editor.COLS if c in ln}}
              for i, ln in enumerate(doc.get('lines') or [{}], 1)])
@@ -1663,7 +1660,7 @@ def save_quotation(n, n_docx, *args):
     terms, rows = args[k], args[k + 1]
     line_values = args[k + 2:k + 2 + len(quote_editor.COLS)]
     active_id, refresh, s_name, s_email = args[k + 2 + len(quote_editor.COLS):k + 6 + len(quote_editor.COLS)]
-    sig_ids = list(args[k + 6 + len(quote_editor.COLS):]) + [None, None, None]
+    sig_ids = list(args[k + 6 + len(quote_editor.COLS):]) + [None, None]
     keep = (no_update,) * 8
     iq = get_inquiry_detail(active_id) if active_id else None
     if not iq:
@@ -1700,10 +1697,8 @@ def save_quotation(n, n_docx, *args):
            # the ids it was saved with, so it prints the same later.
            'signatories': {'prepared': {'name': f['inq-pr-prep-name'] or '', 'title': f['inq-pr-prep-title'] or '',
                                         'image_id': sig_ids[0]},
-                           'reviewed': {'name': f['inq-pr-rev-name'] or '', 'title': f['inq-pr-rev-title'] or '',
-                                        'image_id': sig_ids[1]},
                            'checked': {'name': f['inq-pr-chk-name'] or '', 'title': f['inq-pr-chk-title'] or '',
-                                       'image_id': sig_ids[2]}},
+                                       'image_id': sig_ids[1]}},
            'inquiry_ref': iq.get('reference_no') or '',
            # kept with the quotation, so printing it again later gives the same document
            'ref_label': t.get('ref_label') or '',

@@ -430,7 +430,7 @@ def make_docx(doc, t=None):
         p = first_para(cell)
         run(p, caption, caption_bold)
         p.paragraph_format.keep_with_next = True
-        person = sig.get(who) or {}
+        person = (sig.get(who) or {}) if who else {}       # D19-01: who=None, the client's blank block
         # the room to sign: one line of fixed height (18 mm image + a little), with the signature line under it
         sp = para(cell, keep=True)
         sp.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
@@ -474,7 +474,7 @@ def make_docx(doc, t=None):
         para(cell, after=0).paragraph_format.space_before = Pt(18)     # room under the block
 
     block(st.cell(0, 0), "Prepared by,", 'prepared')
-    block(st.cell(0, 2), "Reviewed and recommended by:", 'reviewed', True)
+    block(st.cell(0, 2), "Reviewed and recommended by:", None, True)    # D19-01: filled in and signed by the client
     block(st.cell(1, 0), "Checked by,", 'checked')
     for row in st.rows:
         row_flags(row)

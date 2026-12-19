@@ -7,11 +7,12 @@ The format follows Allura's own quotation (sample RFQ 2026-070):
   date · recipient (name, title, institution) · "Dear …," · opening paragraph
   OFFER SUMMARY: Item | Descriptions | Qty | Unit Price | Total Price
   Terms and Conditions · Bank Details · closing paragraph · Prepared by / Reviewed and recommended by / Checked by
+  ("Reviewed and recommended by" is always printed blank: the client fills it in and signs it, D19-01)
   footer on every page: ALLURA Enterprise · Head Office | Main Office · contact details · Page X of Y
 
 TEMPLATE (the same on every quotation) lives in Admin › Website Content › Quotation settings (site_content section
 'quotation'): the label before the number, greeting, default opening, the eight terms, bank details, closing
-paragraph and contact number, the Reviewed / Checked signatories and the two office addresses in the footer.
+paragraph and contact number, the Checked by signatory and the two office addresses in the footer.
 No DRAFT label or watermark (Developer decision Dec 17; QUOTATION_VALIDATED is no longer read). Bank details and names are
 typed there by Allura: this repository is public, so they are never written in code or seed files.
 

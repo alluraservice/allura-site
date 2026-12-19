@@ -383,7 +383,11 @@ def make_pdf(doc, t=None):
     def person(caption, who, caption_bold=False):
         return SigBlock(caption, caption_bold, sig.get(who))
 
-    sig_table = Table([[person("Prepared by,", 'prepared'), person("Reviewed and recommended by:", 'reviewed', True)],
+    # D19-01: "Reviewed and recommended by" is for the client to fill in and sign, so it is always printed blank
+    def client_block():
+        return SigBlock("Reviewed and recommended by:", True, {})
+
+    sig_table = Table([[person("Prepared by,", 'prepared'), client_block()],
                        [person("Checked by,", 'checked'), '']],
                       colWidths=[(W - LM - RM) / 2] * 2)
     sig_table.setStyle(TableStyle([PS, ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0),
