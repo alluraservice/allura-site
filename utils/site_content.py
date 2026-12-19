@@ -78,6 +78,7 @@ DEFAULTS = {
         'installation': "",
         'cancellation': "",
         'preventive_maintenance': "",
+        'machine_origin': "",            # D19-10: e.g. the country the machine is made in (equipment quotations)
         # Placeholders only (public repository): Allura types the real details in Quotation settings after deploy
         'bank_name': "[Bank name]",
         'account_name': "[Account name]",

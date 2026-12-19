@@ -28,6 +28,12 @@ Details are written one per line:
     - Flow Sensor | 59,670.00             -> a bullet with its own price (shown in the Unit Price column)
 An item's total is Qty × Unit price; if the Unit price box is empty, the unit price is the sum of the bullet prices
 (as in the sample: the parts' prices add up to the line's total).
+
+EQUIPMENT QUOTATION (D19-10, Dec 19, Allura's second sample; the sample itself is never put in this public repository).
+Optional parts of a quotation, all inside its doc, so a quotation saved before has none and prints as before:
+  principal, product (the Name of the offer) · main_photo · summary_layout ('detailed' | 'price')
+  term_order, term_labels (labels it was printed with) · offer = {'items': [{qty, name, desc, free, included}]}
+printed after the signatories as OFFER OVERVIEW and OFFER DESCRIPTIONS (utils/quotation_pdf._offer_pages).
 """
 import json
 import re
@@ -35,9 +41,22 @@ import re
 from database.db_handler import _run
 
 UNITS = ['lot', 'unit', 'units', 'pc', 'pcs', 'set', 'box', 'pack', 'roll', 'year', 'month', 'visit', 'service']
-TERMS = [('scope_of_work', "Scope of Work"), ('delivery', "Delivery Leadtime"), ('payment', "Payment Terms"),
-         ('warranty', "Warranty"), ('validity', "Validity"), ('installation', "Installation"),
-         ('cancellation', "Cancellation"), ('preventive_maintenance', "Preventive Maintenance")]
+# D19-10: labels as printed on Allura's equipment quotation ("Delivery Lead Time", "Price Validity") and a ninth term,
+# Machine Origin. The default order is the order below (service quotations print as before); staff can change the
+# order on each quotation (doc['term_order']). Each quotation saved from Dec 19 keeps the labels it was printed with
+# (doc['term_labels']); one saved before has none and keeps its old labels (OLD_TERM_LABELS).
+TERMS = [('scope_of_work', "Scope of Work"), ('delivery', "Delivery Lead Time"), ('payment', "Payment Terms"),
+         ('warranty', "Warranty"), ('validity', "Price Validity"), ('installation', "Installation"),
+         ('cancellation', "Cancellation"), ('preventive_maintenance', "Preventive Maintenance"),
+         ('machine_origin', "Machine Origin")]
+OLD_TERM_LABELS = {'delivery': "Delivery Leadtime", 'validity': "Validity"}
+TERM_KEYS = [k for k, _ in TERMS]
+# D19-10: the first table of the quotation. 'detailed' = Item | Descriptions | Qty | Unit Price | Total Price (the
+# service quotation, default); 'price' = Price Summary: Description | Unit Price (the equipment quotation).
+SUMMARY_LAYOUTS = [('detailed', "Detailed (Item, Descriptions, Qty, Unit Price, Total Price)"),
+                   ('price', "Price summary (Description, Unit Price)")]
+OPENING_SENTENCE = ("On behalf of our principal, {principal}, we are pleased to submit our price offer for the {product} "
+                    "for your perusal.")
 VAT_MODES = [('none', "Show the total only (no VAT lines)"), ('incl', "Prices are VAT inclusive (show VAT)"),
              ('excl', "Prices are VAT exclusive (add 12% VAT)"), ('exempt', "VAT exempt")]
 VAT_RATE = 0.12
@@ -166,6 +185,175 @@ def totals(computed, vat_mode):
     if vat_mode == 'exempt':
         return [], subtotal, "TOTAL (VAT exempt)"
     return [], subtotal, "TOTAL"
+
+
+# ---------------------------------------------------------------------------------------------- D19-10 text rules
+_BOLD_RE = re.compile(r"\*\*(.+?)\*\*", re.S)
+
+
+def segments(text):
+    """'Balance **of 50%** due' -> [('Balance ', False), ('of 50%', True), (' due', False)] (**two stars** = bold)."""
+    out, pos = [], 0
+    s = str(text or '')
+    for m in _BOLD_RE.finditer(s):
+        if m.start() > pos:
+            out.append((s[pos:m.start()], False))
+        out.append((m.group(1), True))
+        pos = m.end()
+    if pos < len(s):
+        out.append((s[pos:], False))
+    return out
+
+
+def term_rows(doc):
+    """[(label, text)] of the terms to print, in this quotation's order; empty terms are left out (D19-10).
+    A quotation saved before Dec 19 has no term_labels and keeps its old labels and order."""
+    terms = doc.get('terms') or {}
+    labels = dict(TERMS)
+    if 'term_labels' in doc:
+        labels.update(doc.get('term_labels') or {})
+    else:
+        labels.update(OLD_TERM_LABELS)
+    order = [k for k in (doc.get('term_order') or []) if k in labels]
+    order += [k for k in TERM_KEYS if k not in order]
+    return [(labels[k], terms[k]) for k in order if (terms.get(k) or '').strip()]
+
+
+def parse_description(text):
+    """An Offer details description (B3) -> [('text', [lines]) | ('bullet', text) | ('gap',)].
+    A blank line starts a new paragraph; a line starting with "- " is a bullet; lines next to each other stay one
+    paragraph with line breaks. **text** is printed bold (segments)."""
+    out = []
+    for raw in str(text or '').replace('\r\n', '\n').split('\n'):
+        line = raw.rstrip()
+        if not line.strip():
+            if out and out[-1][0] != 'gap':
+                out.append(('gap',))
+        elif re.match(r"^\s*[-•]\s+", line):
+            out.append(('bullet', re.sub(r"^\s*[-•]\s+", '', line, count=1)))
+        elif out and out[-1][0] == 'text':
+            out[-1][1].append(line.strip())
+        else:
+            out.append(('text', [line.strip()]))
+    while out and out[-1][0] == 'gap':
+        out.pop()
+    return out
+
+
+OFFER_COLS = ('qty', 'name', 'desc', 'free', 'included')
+_ART_RE = re.compile(r"^\s*\**\s*art\.?\s*n(?:r|o)\.?\s*[:.]", re.I)
+
+
+def offer_items(doc):
+    """(paid, free): the Offer details components to print, each with its Pos. number. Paid components come first
+    (1, 2, 3 …) and the free items continue the numbering. Empty rows are left out."""
+    rows = [r for r in ((doc.get('offer') or {}).get('items') or [])
+            if str(r.get('name') or '').strip() or str(r.get('desc') or '').strip()]
+    paid = [dict(r) for r in rows if not r.get('free')]
+    free = [dict(r) for r in rows if r.get('free')]
+    for n, r in enumerate(paid + free, 1):
+        r['pos'] = n
+        r['qty_text'] = qty_display(r.get('qty'))
+        r['included'] = r.get('included', True) is not False
+    return paid, free
+
+
+def description_cell(item):
+    """What one component's cell in the Offer Descriptions table holds: (bold lines, blocks).
+    Bold lines: the Offer overview text (the part's name), then a first description line starting with "Art.Nr".
+    The description is printed as pasted; if it starts with the part's name again, that line isn't repeated."""
+    name_lines = [x.strip() for x in str(item.get('name') or '').replace('\r\n', '\n').split('\n') if x.strip()]
+    lines = str(item.get('desc') or '').replace('\r\n', '\n').split('\n')
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    if lines and name_lines and lines[0].strip().strip('*').strip().lower() == name_lines[0].lower():
+        lines.pop(0)
+    bold = list(name_lines)
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    if lines and _ART_RE.match(lines[0]):
+        bold.append(lines.pop(0).strip().strip('*').strip())
+    return bold, parse_description("\n".join(lines))
+
+
+def qty_display(raw):
+    try:
+        q = parse_number(raw)
+    except ValueError:
+        return str(raw or '').strip()
+    return qty_text(q) if q is not None else '1'
+
+
+def check_offer(rows):
+    """Problems in the Offer details rows: [(where, what, column, row key)] (numbers only in Qty, a name on each row)."""
+    problems = []
+    for i, r in enumerate(rows or [], 1):
+        name = ' '.join(str(r.get('name') or '').split())
+        if not name and not str(r.get('desc') or '').strip():
+            continue
+        where = f"Offer details, component {i}" + (f" ({name[:40]})" if name else "")
+        if not name:
+            problems.append((where, "Offer overview is empty: type the part's name.", 'name', r.get('key')))
+        try:
+            q = parse_number(r.get('qty'))
+            if q is not None and q <= 0:
+                problems.append((where, "Qty must be more than 0.", 'qty', r.get('key')))
+        except ValueError:
+            problems.append((where, f"Qty “{r.get('qty')}” is not a number. {NUMBER_HELP}.", 'qty', r.get('key')))
+    return problems
+
+
+def paste_rows(text):
+    """Rows copied from Excel or Word (Qty, Name, Art. Nr separated by tabs) -> [{'qty', 'name', 'art'}].
+    A row whose first cell isn't a number is read as Name (and Art. Nr); a header row (Qty / Name) is skipped."""
+    out = []
+    for raw in str(text or '').replace('\r\n', '\n').split('\n'):
+        cells = [c.strip() for c in raw.split('\t')]
+        if not any(cells):
+            continue
+        if cells[0].lower().rstrip('.') in ('qty', 'quantity', 'pos', 'no') or \
+                (len(cells) > 1 and cells[1].lower() in ('name', 'description')):
+            continue
+        try:
+            num = parse_number(cells[0]) if len(cells) > 1 else None
+        except ValueError:
+            num = None
+        if num is not None:
+            qty, rest = cells[0], cells[1:]
+        else:
+            qty, rest = '1', cells
+        rest = [c for c in rest if c] + ['', '']
+        out.append({'qty': qty, 'name': rest[0], 'art': rest[1]})
+    return [r for r in out if r['name'] or r['art']]
+
+
+def product_name(doc):
+    """The heading of the Offer pages: Product / system name, else the first line's title."""
+    p = ' '.join(str(doc.get('product') or '').split())
+    if p:
+        return p
+    first = next((ln for ln in doc.get('lines') or [] if str(ln.get('title') or '').strip()), None)
+    return ' '.join(str((first or {}).get('title') or '').split())
+
+
+def default_opening(t, principal='', product=''):
+    """The opening of a new quotation: the greeting, then the default opening, or (with Principal and Product)
+    "On behalf of our principal, … for your perusal." (D19-10 A3)."""
+    principal, product = ' '.join(str(principal or '').split()), ' '.join(str(product or '').split())
+    second = OPENING_SENTENCE.format(principal=principal, product=product) if principal and product \
+        else (t.get('opening') or '')
+    return "\n\n".join(x for x in (t.get('greeting'), second) if (x or '').strip())
+
+
+def is_default_opening(text, t):
+    """True while the opening is still one the form wrote (the template one or an "On behalf of …" one)."""
+    s = str(text or '').replace('\r\n', '\n').strip()
+    if not s or s == default_opening(t).strip():
+        return True
+    greeting = (t.get('greeting') or '').strip()
+    body = s[len(greeting):].strip() if greeting and s.startswith(greeting) else s
+    return bool(re.fullmatch(r"On behalf of our principal, .+, we are pleased to submit our price offer for the .+ "
+                             r"for your perusal\.", body, re.S))
 
 
 # ---------------------------------------------------------------------------------------------- template

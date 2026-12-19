@@ -29,6 +29,12 @@ def _e(text):
     return escape(str(text or '')).replace('\n', '<br/>')
 
 
+def _rich(text):
+    """Text for a Paragraph with **two stars** printed bold and line breaks kept (D19-10). Text without stars gives
+    exactly what _e gives, so quotations saved before print the same."""
+    return ''.join(f"<b>{_e(t)}</b>" if b else _e(t) for t, b in Q.segments(text))
+
+
 def _fonts():
     global _fonts_ready
     if _fonts_ready:
@@ -36,11 +42,11 @@ def _fonts():
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.lib.fonts import addMapping
-    for name in ('PublicSans-Regular', 'PublicSans-Bold', 'PublicSans-SemiBold'):
+    for name in ('PublicSans-Regular', 'PublicSans-Bold', 'PublicSans-SemiBold', 'PublicSans-Italic'):
         pdfmetrics.registerFont(TTFont(name, os.path.join(FONT_DIR, name + '.ttf')))
     addMapping('PublicSans', 0, 0, 'PublicSans-Regular')
     addMapping('PublicSans', 1, 0, 'PublicSans-Bold')
-    addMapping('PublicSans', 0, 1, 'PublicSans-Regular')
+    addMapping('PublicSans', 0, 1, 'PublicSans-Italic')       # D19-10: "Free Items:" 
     addMapping('PublicSans', 1, 1, 'PublicSans-Bold')
     _fonts_ready = True
 
@@ -238,9 +244,46 @@ def make_pdf(doc, t=None):
         if para.strip():
             story.append(Paragraph(_e(para.strip()), base))
             story.append(Spacer(1, 3.5 * mm))
+    # D19-10 A2: the main photo, centred under the opening (about 6.3 cm wide, its own proportions)
+    main_photo = _photo_bytes(doc.get('main_photo')) if doc.get('main_photo') else None
+    if main_photo:
+        try:
+            img = ImageReader(io.BytesIO(main_photo))
+            iw, ih = img.getSize()
+            scale = min(63 * mm / iw, 95 * mm / ih)
+            story += [Spacer(1, 2 * mm), Image(io.BytesIO(main_photo), iw * scale, ih * scale, hAlign='CENTER'),
+                      Spacer(1, 4 * mm)]
+        except Exception as e:                           # an unreadable photo is left out, the quotation still prints
+            print(f"[quotation_pdf] main photo skipped: {e}")
     story.append(Spacer(1, 4 * mm))
-    story.append(Paragraph("<u>OFFER SUMMARY:</u>", head))
-    story.append(Spacer(1, 2.5 * mm))
+    if doc.get('summary_layout') == 'price':
+        story += _price_summary(doc, computed, extra, grand, grand_label, W - LM - RM, head, cell_b, cell_c, cell_r,
+                                cell_rb, bullet, PS)
+    else:
+        story += _detailed_summary(computed, extra, grand, grand_label, H, head, cell, cell_b, cell_c, cell_r, cell_rb,
+                                   bullet, PS)
+    _after_summary(story, doc, t, bank_src, W, LM, RM, H, mm, colors, green, base, head, PS, ImageReader,
+                   Paragraph, Spacer, Table, TableStyle, KeepTogether)
+
+    # ---------------------------------------------------------------- build
+    buf = io.BytesIO()
+    pdf = BaseDocTemplate(buf, pagesize=A4, initialFontName='PublicSans-Regular', leftMargin=LM, rightMargin=RM, topMargin=TOP, bottomMargin=BOTTOM,
+                          title=f"Sales Quotation {doc.get('quotation_no') or ''}".strip(),
+                          author=site.get('company_name') or "Allura Enterprise")
+    frame = Frame(LM, BOTTOM, W - LM - RM, H - TOP - BOTTOM, id='body', leftPadding=0, rightPadding=0,
+                  topPadding=0, bottomPadding=0)
+    pdf.addPageTemplates([PageTemplate(id='q', frames=[frame], onPage=on_page)])
+    pdf.build(story, canvasmaker=NumberedCanvas)
+    return buf.getvalue()
+
+
+def _detailed_summary(computed, extra, grand, grand_label, H, head, cell, cell_b, cell_c, cell_r, cell_rb, bullet, PS):
+    """OFFER SUMMARY: Item | Description | Qty | Unit Price | Total Price (the service quotation, unchanged)."""
+    from reportlab.lib import colors
+    from reportlab.lib.units import mm
+    from reportlab.lib.utils import ImageReader
+    from reportlab.platypus import Image, Paragraph, Spacer, Table, TableStyle
+    story = [Paragraph("<u>OFFER SUMMARY:</u>", head), Spacer(1, 2.5 * mm)]
 
     # ---------------------------------------------------------------- the offer table
     cw = [14 * mm, 82 * mm, 17 * mm, 28 * mm, 33 * mm]
@@ -302,11 +345,65 @@ def make_pdf(doc, t=None):
     table = Table(rows, colWidths=cw, repeatRows=1, splitByRow=1)
     table.setStyle(TableStyle([PS] + style))
     story.append(table)
+    return story
 
+
+def _price_summary(doc, computed, extra, grand, grand_label, width, head, cell_b, cell_c, cell_r, cell_rb, bullet, PS):
+    """D19-10 A1: Price Summary: Description | Unit Price (the equipment quotation). The column title says
+    "Unit Price (VAT Inc)" when the prices are VAT inclusive; VAT and total rows follow the same rules as today."""
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
+    price_w = 58 * mm
+    cw = [width - price_w, price_w]
+    plain = ParagraphStyle('pl', parent=cell_r, alignment=0, fontName='PublicSans-Regular')
+    cell_cb = ParagraphStyle('ccb', parent=cell_c, fontName='PublicSans-Bold', alignment=TA_CENTER)
+    shade = colors.HexColor('#EEF4EA')
+    col = "Unit Price (VAT Inc)" if doc.get('vat') == 'incl' else "Unit Price"
+    rows = [[Paragraph("Description", cell_c), Paragraph(col, cell_c)]]
+    style = [('BOX', (0, 0), (-1, -1), 0.8, colors.black), ('LINEAFTER', (0, 0), (0, -1), 0.6, colors.black),
+             ('LINEBELOW', (0, 0), (-1, 0), 0.8, colors.black), ('BACKGROUND', (0, 0), (-1, 0), shade),
+             ('VALIGN', (0, 0), (-1, 0), 'MIDDLE'), ('VALIGN', (0, 1), (-1, -1), 'MIDDLE'),
+             ('TOPPADDING', (0, 0), (-1, -1), 4), ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+             ('LEFTPADDING', (0, 0), (-1, -1), 8), ('RIGHTPADDING', (0, 0), (-1, -1), 8)]
+    offer_name = ' '.join(str(doc.get('product') or '').split())
+    first_item = next((c for c in computed if c['kind'] == 'item'), None)
+    for c in computed:
+        # the name of the offer (D19-10) is the Description of the first item; other lines keep their titles
+        top = [offer_name] if (offer_name and c is first_item) else [c['title']] + c['sub']
+        cell = [Paragraph("<br/>".join(_e(x) for x in top if x), cell_b)]
+        if c['kind'] == 'item' and c['qty'] not in (None, 1):
+            cell.append(Paragraph(_e(f"Qty: {Q.qty_text(c['qty'])}" + (f" {c['unit']}" if c['unit'] else '')), plain))
+        for b in c['blocks']:
+            if b[0] == 'gap':
+                cell.append(Spacer(1, 2 * mm))
+            elif b[0] == 'head':
+                cell.append(Paragraph(_e(b[1]), cell_b))
+            else:
+                cell.append(Paragraph(_e(b[1]), bullet, bulletText='•'))
+        rows.append([cell, Paragraph(Q.money(c['unit_price']) if c['unit_price'] is not None else '', cell_cb)])
+        style.append(('LINEBELOW', (0, len(rows) - 1), (-1, len(rows) - 1), 0.6, colors.black))
+        style.append(('TOPPADDING', (0, len(rows) - 1), (-1, len(rows) - 1), 7))
+        style.append(('BOTTOMPADDING', (0, len(rows) - 1), (-1, len(rows) - 1), 9))
+    for label, amount in extra:
+        rows.append([Paragraph(_e(label), cell_r), Paragraph(Q.money(amount), cell_cb)])
+    rows.append([Paragraph(_e(grand_label), cell_rb), Paragraph(f"Php {Q.money(grand)}", cell_cb)])
+    style += [('LINEABOVE', (0, len(rows) - 1), (-1, len(rows) - 1), 0.8, colors.black),
+              ('BACKGROUND', (0, len(rows) - 1), (-1, len(rows) - 1), shade)]
+    table = Table(rows, colWidths=cw, repeatRows=1, splitByRow=1)
+    table.setStyle(TableStyle([PS] + style))
+    return [Paragraph("<u>Price Summary:</u>", head), Spacer(1, 3 * mm), table]
+
+
+def _after_summary(story, doc, t, bank_src, W, LM, RM, H, mm, colors, green, base, head, PS, ImageReader,
+                   Paragraph, Spacer, Table, TableStyle, KeepTogether):
+    """Terms and Conditions, bank details, closing, signatories, then the Offer pages (D19-10 B4) if there are any."""
     # ---------------------------------------------------------------- terms, bank, closing
-    terms = doc.get('terms') or {}
-    term_rows = [[Paragraph(f"<b>{_e(label)}:</b>", base), Paragraph(_e(terms[key]), base)]
-                 for key, label in Q.TERMS if (terms.get(key) or '').strip()]
+    # D19-10 A4: this quotation's order and labels; line breaks kept; **two stars** print bold
+    term_rows = [[Paragraph(f"<b>{_e(label)}:</b>", base), Paragraph(_rich(text), base)]
+                 for label, text in Q.term_rows(doc)]
     b = bank_src
     bank = [x for x in (f"Bank Name: {b.get('bank_name')}" if b.get('bank_name') else '',
                         f"Account Name: {b.get('account_name')}" if b.get('account_name') else '',
@@ -397,14 +494,132 @@ def make_pdf(doc, t=None):
     sig_table.setStyle(TableStyle([PS, ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0),
                                    ('BOTTOMPADDING', (0, 0), (-1, -1), 8 * mm)]))
     story += [Spacer(1, 10 * mm), KeepTogether(sig_table)]
+    story += _offer_pages(doc, W - LM - RM, H - 40 * mm - 27 * mm, base, PS)
 
-    # ---------------------------------------------------------------- build
-    buf = io.BytesIO()
-    pdf = BaseDocTemplate(buf, pagesize=A4, initialFontName='PublicSans-Regular', leftMargin=LM, rightMargin=RM, topMargin=TOP, bottomMargin=BOTTOM,
-                          title=f"Sales Quotation {doc.get('quotation_no') or ''}".strip(),
-                          author=site.get('company_name') or "Allura Enterprise")
-    frame = Frame(LM, BOTTOM, W - LM - RM, H - TOP - BOTTOM, id='body', leftPadding=0, rightPadding=0,
-                  topPadding=0, bottomPadding=0)
-    pdf.addPageTemplates([PageTemplate(id='q', frames=[frame], onPage=on_page)])
-    pdf.build(story, canvasmaker=NumberedCanvas)
-    return buf.getvalue()
+
+def _offer_pages(doc, width, body_h, base, PS):
+    """D19-10 B4: after the signatories, on new pages: the Product / system name, OFFER OVERVIEW (Pos. | Qty. |
+    Description | Included, then Free Items) and OFFER DESCRIPTIONS (Pos. | Qty. | Descriptions). Nothing at all when
+    the quotation has no Offer details, so older quotations print as before."""
+    paid, free = Q.offer_items(doc)
+    if not paid and not free:
+        return []
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Flowable, PageBreak, Paragraph, Spacer, Table, TableStyle
+    green, white, shade = colors.HexColor(GREEN), colors.white, colors.HexColor('#EEF4EA')
+    title = ParagraphStyle('ot', parent=base, fontName='PublicSans-Bold', fontSize=14, leading=18, textColor=green,
+                           alignment=TA_CENTER)
+    sec_c = ParagraphStyle('osc', parent=base, fontName='PublicSans-Bold', fontSize=10.5, leading=14, alignment=TA_CENTER)
+    sec_l = ParagraphStyle('osl', parent=sec_c, alignment=0)
+    free_st = ParagraphStyle('of', parent=base, fontName='PublicSans-Italic', fontSize=10, leading=13, textColor=green)
+    cell = ParagraphStyle('oc', parent=base, fontSize=9, leading=12)
+    cell_b = ParagraphStyle('ocb', parent=cell, fontName='PublicSans-Bold')
+    cell_cb = ParagraphStyle('occb', parent=cell_b, alignment=TA_CENTER)
+    hdr = ParagraphStyle('oh', parent=cell_cb, textColor=white)
+    bul = ParagraphStyle('obul', parent=cell, leftIndent=14, bulletIndent=4, bulletFontName='PublicSans-Regular')
+    heading = Q.product_name(doc)
+
+    class Dot(Flowable):
+        """The green ● of the Included column (Public Sans has no ● character, so it is drawn)."""
+        def wrap(self, aw, ah):
+            self._w = aw
+            return aw, 3.2 * mm
+
+        def draw(self):
+            self.canv.setFillColor(green)
+            self.canv.circle(self._w / 2, 1.5 * mm, 1.25 * mm, stroke=0, fill=1)
+
+    def grid_style(n_rows, header):
+        st = [PS, ('BOX', (0, 0), (-1, -1), 0.7, colors.black), ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.black),
+              ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('TOPPADDING', (0, 0), (-1, -1), 2.2),
+              ('BOTTOMPADDING', (0, 0), (-1, -1), 2.6), ('LEFTPADDING', (0, 0), (-1, -1), 4),
+              ('RIGHTPADDING', (0, 0), (-1, -1), 4)]
+        if header:
+            st.append(('BACKGROUND', (0, 0), (-1, 0), green))
+        return st
+
+    def page_head():
+        return [PageBreak(), Paragraph(_e(heading), title), Spacer(1, 5 * mm)] if heading else [PageBreak()]
+
+    # ---------------------------------------------------------------- OFFER OVERVIEW
+    ow = [14 * mm, 14 * mm, width - 28 * mm - 34 * mm, 34 * mm]
+
+    def overview(items, header):
+        rows = [[Paragraph(x, hdr) for x in ("Pos.", "Qty.", "Description", "Included")]] if header else []
+        for r in items:
+            rows.append([Paragraph(f"{r['pos']}.", cell), Paragraph(_e(r['qty_text']), cell_cb.clone('q', fontName='PublicSans-Regular')),
+                         Paragraph(_rich(str(r.get('name') or '').strip()), cell), Dot() if r['included'] else ''])
+        tb = Table(rows, colWidths=ow, repeatRows=1 if header else 0, splitByRow=1)
+        tb.setStyle(TableStyle(grid_style(len(rows), header)))
+        return tb
+
+    out = page_head() + [Paragraph("<u>OFFER OVERVIEW:</u>", sec_c), Spacer(1, 4 * mm)]
+    if paid:
+        out.append(overview(paid, True))
+    if free:
+        out += [Spacer(1, 5 * mm), Paragraph("Free Items:", free_st), Spacer(1, 1.5 * mm), overview(free, not paid)]
+
+    # ---------------------------------------------------------------- OFFER DESCRIPTIONS
+    dw = [14 * mm, 14 * mm, width - 28 * mm]
+
+    def descriptions(items, header):
+        rows = [[Paragraph(x, hdr) for x in ("Pos.", "Qty.", "Descriptions")]] if header else []
+        st = [PS, ('BOX', (0, 0), (-1, -1), 0.7, colors.black), ('LINEAFTER', (0, 0), (1, -1), 0.5, colors.black),
+              ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('TOPPADDING', (0, 0), (-1, -1), 0.6),
+              ('BOTTOMPADDING', (0, 0), (-1, -1), 0.6), ('LEFTPADDING', (0, 0), (-1, -1), 4),
+              ('RIGHTPADDING', (0, 0), (-1, -1), 4),
+              # a component that continues on the next page gets a line at the cut and the column titles again
+              ('LINEBELOW', (0, 'splitlast'), (-1, 'splitlast'), 0.7, colors.black),
+              ('LINEABOVE', (0, 'splitfirst'), (-1, 'splitfirst'), 0.7, colors.black)]
+        if header:
+            st += [('BACKGROUND', (0, 0), (-1, 0), green), ('VALIGN', (0, 0), (-1, 0), 'MIDDLE'),
+                   ('TOPPADDING', (0, 0), (-1, 0), 2.2), ('BOTTOMPADDING', (0, 0), (-1, 0), 2.6),
+                   ('LINEBELOW', (0, 0), (-1, 0), 0.7, colors.black)]
+        for r in items:
+            first = len(rows)
+            bold, blocks = Q.description_cell(r)
+            name = "<br/>".join(f"<b>{_e(x)}</b>" for x in bold)
+            rows.append([Paragraph(f"{r['pos']}.", cell_b), Paragraph(_e(r['qty_text']), cell_cb), Paragraph(name, cell)])
+            if blocks:
+                rows.append(['', '', Spacer(1, 3 * mm)])
+            for b in blocks:
+                if b[0] == 'gap':
+                    rows.append(['', '', Spacer(1, 3 * mm)])
+                elif b[0] == 'bullet':
+                    rows.append(['', '', Paragraph(_rich(b[1]), bul, bulletText='•')])
+                else:                                            # one row per line, so any length can go over pages
+                    for ln in b[1]:
+                        rows.append(['', '', Paragraph(_rich(ln), cell)])
+            last = len(rows) - 1
+            st += [('TOPPADDING', (0, first), (-1, first), 2.4), ('BOTTOMPADDING', (0, last), (-1, last), 6),
+                   ('LINEBELOW', (0, last), (-1, last), 0.7, colors.black)]
+            # B4: a short component (under about a third of a page) stays on one page; a longer one may continue
+            tall = sum((row[2].wrap(dw[2] - 8, body_h)[1] if hasattr(row[2], 'wrap') else 0) + 1.2
+                       for row in rows[first:])
+            if tall < body_h / 3:
+                st.append(('NOSPLIT', (0, first), (-1, last)))
+        tb = CutTable(rows, colWidths=dw, repeatRows=1 if header else 0, splitByRow=1)
+        tb.setStyle(TableStyle(st))
+        return tb
+
+    class CutTable(Table):
+        """A table that may go over several pages: every cut gets a closing line, also on the second and later
+        pages (reportlab keeps 'splitlast' only for the first cut)."""
+        def split(self, aW, aH):
+            parts = super().split(aW, aH)
+            if len(parts) == 2:
+                last, top, nc = parts[0]._nrows - 1, parts[1].repeatRows or 0, parts[0]._ncols - 1
+                parts[0]._addCommand(('LINEBELOW', (0, last), (nc, last), 0.7, colors.black))
+                parts[1]._addCommand(('LINEABOVE', (0, top), (nc, top), 0.7, colors.black))
+            return parts
+
+    out += page_head() + [Paragraph("OFFER DESCRIPTIONS:", sec_l), Spacer(1, 3 * mm)]
+    if paid:
+        out.append(descriptions(paid, True))
+    if free:
+        out += [Spacer(1, 6 * mm), Paragraph("Free Items:", free_st), Spacer(1, 2 * mm), descriptions(free, not paid)]
+    del shade
+    return out

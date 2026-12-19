@@ -940,6 +940,15 @@ a.attach-chip:hover { background: var(--a-select); }
 .bl-n { font-size: .8rem; color: var(--a-muted); padding-bottom: 9px; text-align: center; }
 .bl-tools { display: flex; gap: 4px; padding-bottom: 2px; }
 .bl-up .btn-i { transform: rotate(180deg); }      /* the icon set has no "up" arrow: chevron_down turned over */
+/* D19-10: quotation Offer details components and the movable terms */
+.mv-up .btn-i { transform: rotate(180deg); }      /* Move up: chevron_down turned over, as in the Brand Library */
+/* each component: the Offer overview text and the Offer description side by side (separate tables in the PDF) */
+.qoi-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; align-items: start; }
+.qoi-qtycell .a-input, .qoi-qtycell input { width: 72px; text-align: right; }
+.qoi-tick { font-size: .84rem; margin: 0; }
+.qoi-tick .form-check-input { margin-top: .2em; }
+.pr-terms > div { min-width: 0; }
+@media (max-width: 700px) { .qoi-pair { grid-template-columns: 1fr; } }
 @media (max-width: 720px) {
   .bl-row { grid-template-columns: 24px 1fr; }
   .bl-row > .bl-cell, .bl-row > .bl-tools { grid-column: 2; }

@@ -28,6 +28,7 @@ dialog; choose "Save as PDF" there to get the PDF. Printing a quotation is logge
 """
 import csv
 import io
+import json
 import re
 import time
 from datetime import date, datetime
@@ -43,6 +44,7 @@ import admin_ui as ui
 import email_window as mail
 import public_site.print_docs as print_docs
 from pages.admin import quote_editor          # R4-13 to R4-15: quotation line items
+from pages.admin import offer_editor          # D19-10: Offer details (equipment quotation)
 from utils import quotations as Q               # Part E (Dec 17): Allura quotation format and revisions
 from utils import signatures as SIGNATURES      # D18-06: optional signature images on quotations
 from database.db_handler import (INQUIRY_LABELS, INQUIRY_PRIORITIES, INQUIRY_SOURCES, INQUIRY_STATUSES,
@@ -183,9 +185,33 @@ def _print_modal(accounts=()):
             _field("Address (optional)", dbc.Input(id='inq-pr-raddr', className="a-input")),
         ], className="pr-grid"),
         _field("Greeting", dbc.Input(id='inq-pr-salutation', className="a-input", placeholder="e.g. Dear Dr. Dela Cruz,")),
-        _field("Opening", area('inq-pr-intro', 96), "A blank line starts a new paragraph."),
+        # D19-10 A3: for an equipment quotation; with both filled, the default opening names them. The name of the
+        # offer (doc['product']) is also the Price Summary's description and the Offer pages' heading (Dec 19).
+        html.Div([
+            _field("Principal (optional)", dbc.Input(id='inq-pr-principal', className="a-input",
+                                                     placeholder="e.g. the manufacturer we represent")),
+            _field("Name of the offer (optional)", dbc.Input(id='inq-pr-product', className="a-input",
+                                                             placeholder="e.g. Sample Imaging System"),
+                   "Printed in the Price Summary (first line) and as the heading of the Offer pages."),
+        ], className="pr-grid"),
+        _field("Opening", area('inq-pr-intro', 96),
+               "A blank line starts a new paragraph. With Principal and Name of the offer filled, the default "
+               "opening reads “On behalf of our principal, …, we are pleased to submit our price offer for the … "
+               "for your perusal.” You can still type your own."),
+        # D19-10 A2: one picture printed centred under the opening
+        _field("Main photo (optional)", html.Div([
+            dcc.Dropdown(id='inq-pr-mainphoto', options=[], clearable=True, searchable=True,
+                         placeholder="Choose a product photo…", className="qli-photo"),
+            dcc.Upload(html.Button(ui.ic("Upload", "upload"), type="button", className="a-btn a-btn-outline a-btn-sm"),
+                       id='inq-pr-mainphoto-up', accept="image/*", multiple=False),
+        ], className="qli-photo-row"), "Printed centred under the opening, about 6.3 cm wide."),
+        html.Div(id='inq-pr-mainphoto-msg', className="qli-err"),
 
         html.Div("Offer summary", className="pr-sec"),
+        _field("Summary layout", ui.select(id='inq-pr-layout', value='detailed', className="a-input",
+                                           options=[{'label': lb, 'value': v} for v, lb in Q.SUMMARY_LAYOUTS]),
+               "Price summary prints “Price Summary:” with Description | Unit Price (VAT Inc when VAT inclusive)."),
+        html.Div(className="mt-2"),
         quote_editor.editor(),
         html.Div([
             _field("VAT", ui.select(id='inq-pr-vat', value='none', className="a-input",
@@ -193,11 +219,17 @@ def _print_modal(accounts=()):
             html.Div(id='inq-pr-total', className="pr-total"),
         ], className="pr-grid mt-2"),
 
+        html.Div("Offer details (optional)", className="pr-sec"),
+        offer_editor.editor(),
+
         html.Div("Terms and Conditions", className="pr-sec"),
         html.Div("Filled in from Website Content › Quotation settings; change them for this client if needed. "
-                 "A term left empty is not printed. Bank details come from Quotation settings.", className="pr-hint mb-2"),
-        html.Div([_field(label, area({'type': 'inq-pr-term', 'key': key}, 58)) for key, label in Q.TERMS],
-                 className="pr-grid"),
+                 "A term left empty is not printed. Bank details come from Quotation settings. Use the arrows to "
+                 "change the order they are printed in.", className="pr-hint mb-2"),
+        dcc.Store(id='inq-pr-term-order', data=Q.TERM_KEYS),
+        html.Div([_term_box(key, label) for key, label in Q.TERMS], className="pr-grid pr-terms"),
+        html.Div(["Line breaks are kept. Put ", html.B("**two stars**"), " around words to make them bold."],
+                 className="pr-hint mt-1"),
         _field("Closing paragraph", area('inq-pr-closing', 70)),
 
         html.Div("Signatories", className="pr-sec"),
@@ -269,6 +301,24 @@ def _print_modal(accounts=()):
                         style={'display': 'none'}),
         ], className="modal-actions"),
     ]), id='inq-pr-modal', is_open=False, size='xl', centered=True, scrollable=True, className="a-modal")
+
+
+def _term_box(key, label):
+    """D19-10 A4: one term with Move up / Move down (the order is kept per quotation in doc['term_order'])."""
+    btn = "a-btn a-btn-outline a-btn-sm a-btn-icon"
+    return html.Div([
+        html.Div([
+            html.Label(label, className="a-label mb-0", htmlFor=json.dumps({'key': key, 'type': 'inq-pr-term'},
+                                                                           sort_keys=True, separators=(',', ':'))),
+            html.Div([
+                html.Button(ui.icon("chevron_down"), id={'type': 'inq-pr-term-mv', 'key': key, 'dir': 'up'}, n_clicks=0,
+                            type="button", className=btn + " mv-up", **ui.named(f"Move {label} up")),
+                html.Button(ui.icon("chevron_down"), id={'type': 'inq-pr-term-mv', 'key': key, 'dir': 'down'},
+                            n_clicks=0, type="button", className=btn, **ui.named(f"Move {label} down")),
+            ], className="ms-auto d-flex gap-1"),
+        ], className="d-flex align-items-center gap-2 mb-1"),
+        dbc.Textarea(id={'type': 'inq-pr-term', 'key': key}, className="a-input", style={'height': '58px'}),
+    ], id={'type': 'inq-pr-term-box', 'key': key})
 
 
 def _signer_options(accounts, roles):
@@ -1549,7 +1599,9 @@ def open_print_window(_p, _c, _x, active_id):
 QUOTE_FIELDS = ['inq-pr-qno', 'inq-pr-date', 'inq-pr-rname', 'inq-pr-rtitle', 'inq-pr-rinst', 'inq-pr-raddr',
                 'inq-pr-salutation', 'inq-pr-intro', 'inq-pr-vat', 'inq-pr-closing', 'inq-pr-prep-acc',
                 'inq-pr-prep-title', 'inq-pr-chk-acc', 'inq-pr-chk-title', 'inq-pr-prep-on', 'inq-pr-chk-on',
-                'inq-pr-house']
+                'inq-pr-house',
+                # D19-10: Summary layout, Main photo, Principal, Product / system name
+                'inq-pr-layout', 'inq-pr-mainphoto', 'inq-pr-principal', 'inq-pr-product']
 TERM_IDS = {'type': 'inq-pr-term', 'key': ALL}
 
 
@@ -1577,7 +1629,10 @@ def _new_quote(iq, me, t):
                           'institution': iq.get('customer_name') if contact else '', 'address': iq.get('address') or ''},
             'salutation': f"Dear {contact}," if contact else "Dear Sir or Madam,", 'opening': opening,
             'lines': [first], 'vat': 'none', 'terms': {k: t.get(k) or '' for k, _ in Q.TERMS},
-            'closing': Q.closing_text(t), 'signatories': sig, 'house_account': False}
+            'closing': Q.closing_text(t), 'signatories': sig, 'house_account': False,
+            # D19-10: a new quotation starts as a service quotation; the equipment parts are optional
+            'summary_layout': 'detailed', 'main_photo': None, 'principal': '', 'product': '',
+            'term_order': list(Q.TERM_KEYS), 'offer': None}
 
 
 def _form_values(doc):
@@ -1589,7 +1644,9 @@ def _form_values(doc):
              (sig.get('prepared') or {}).get('account_id'), p('prepared', 'title'),
              (sig.get('checked') or {}).get('account_id'), p('checked', 'title'),
              (sig.get('prepared') or {}).get('on', True) is not False,
-             (sig.get('checked') or {}).get('on', True) is not False, bool(doc.get('house_account'))],
+             (sig.get('checked') or {}).get('on', True) is not False, bool(doc.get('house_account')),
+             doc.get('summary_layout') or 'detailed', doc.get('main_photo') or None, doc.get('principal') or '',
+             doc.get('product') or ''],
             [(doc.get('terms') or {}).get(k) or '' for k, _ in Q.TERMS],
             [{**quote_editor.new_row(i), **{c: ln.get(c) for c in quote_editor.COLS if c in ln}}
              for i, ln in enumerate(doc.get('lines') or [{}], 1)])
@@ -1609,6 +1666,11 @@ def _saved_options(inquiry_id):
     *[Output(i, 'value') for i in QUOTE_FIELDS],
     Output(TERM_IDS, 'value'),
     Output('inq-pr-rows', 'data'),
+    Output('inq-pr-mainphoto', 'options'),
+    Output('inq-pr-term-order', 'data'),
+    Output('inq-pr-offer', 'data'),
+    Output('inq-pr-offer-src', 'options'),
+    Output('inq-pr-offer-msg', 'children', allow_duplicate=True),
     Input('inq-act-print', 'n_clicks'),
     Input('inq-pr-saved', 'value'),
     State('inq-active', 'data'),
@@ -1634,7 +1696,98 @@ def fill_quote_form(_p, saved, active_id, s_email):
     if doc is None:
         saved, doc = 'new', _new_quote(iq, _me(s_email) or {}, Q.template())
     fields, terms, rows = _form_values(doc)
-    return (opts, saved, *fields, terms, rows)
+    # D19-10: Main photo choices (product photos, plus this quotation's uploaded one), term order, Offer details
+    photos = quote_editor._photo_options()
+    if doc.get('main_photo') and not any(o['value'] == doc['main_photo'] for o in photos):
+        photos = [{'label': "Uploaded picture", 'value': doc['main_photo']}] + photos
+    order = [k for k in (doc.get('term_order') or []) if k in Q.TERM_KEYS]
+    order += [k for k in Q.TERM_KEYS if k not in order]
+    src = offer_editor.sources(int(saved) if saved != 'new' else None)
+    return (opts, saved, *fields, terms, rows, photos, order, offer_editor.from_doc(doc), src, "")
+
+
+@callback(
+    Output('inq-pr-intro', 'value', allow_duplicate=True),
+    Input('inq-pr-principal', 'value'),
+    Input('inq-pr-product', 'value'),
+    State('inq-pr-intro', 'value'),
+    prevent_initial_call=True,
+)
+def opening_from_principal(principal, product, opening):
+    """D19-10 A3: while the opening is still the default one, it follows Principal and Product / system name
+    ("On behalf of our principal, …"). An opening staff typed themselves is never changed."""
+    t = Q.template()
+    if not Q.is_default_opening(opening, t):
+        raise dash.exceptions.PreventUpdate
+    new = Q.default_opening(t, principal, product)
+    if new == (opening or ''):
+        raise dash.exceptions.PreventUpdate
+    return new
+
+
+@callback(
+    Output('inq-pr-term-order', 'data', allow_duplicate=True),
+    Input({'type': 'inq-pr-term-mv', 'key': ALL, 'dir': ALL}, 'n_clicks'),
+    State('inq-pr-term-order', 'data'),
+    prevent_initial_call=True,
+)
+def move_term(_n, order):
+    """D19-10 A4: Move up / Move down changes the order the terms are printed in (this quotation only)."""
+    if not _clicked():
+        raise dash.exceptions.PreventUpdate
+    key, up = ctx.triggered_id['key'], ctx.triggered_id['dir'] == 'up'
+    order = [k for k in (order or []) if k in Q.TERM_KEYS] + [k for k in Q.TERM_KEYS if k not in (order or [])]
+    i = order.index(key)
+    j = i - 1 if up else i + 1
+    if j < 0 or j >= len(order):
+        raise dash.exceptions.PreventUpdate
+    order[i], order[j] = order[j], order[i]
+    return order
+
+
+@callback(
+    Output({'type': 'inq-pr-term-box', 'key': ALL}, 'style'),
+    Output({'type': 'inq-pr-term-mv', 'key': ALL, 'dir': ALL}, 'disabled'),
+    Input('inq-pr-term-order', 'data'),
+    State({'type': 'inq-pr-term-box', 'key': ALL}, 'id'),
+    State({'type': 'inq-pr-term-mv', 'key': ALL, 'dir': ALL}, 'id'),
+)
+def show_term_order(order, boxes, buttons):
+    """The terms are shown in their print order (CSS order, so what was typed is kept)."""
+    order = [k for k in (order or []) if k in Q.TERM_KEYS] + [k for k in Q.TERM_KEYS if k not in (order or [])]
+    pos = {k: i for i, k in enumerate(order)}
+    return ([{'order': pos[b['key']]} for b in boxes],
+            [(b['dir'] == 'up' and pos[b['key']] == 0) or (b['dir'] == 'down' and pos[b['key']] == len(order) - 1)
+             for b in buttons])
+
+
+@callback(
+    Output('inq-pr-mainphoto', 'options', allow_duplicate=True),
+    Output('inq-pr-mainphoto', 'value', allow_duplicate=True),
+    Output('inq-pr-mainphoto-msg', 'children'),
+    Output('inq-pr-mainphoto-up', 'contents'),
+    Input('inq-pr-mainphoto-up', 'contents'),
+    State('inq-pr-mainphoto-up', 'filename'),
+    State('inq-pr-mainphoto', 'options'),
+    prevent_initial_call=True,
+)
+def upload_main_photo(contents, filename, options):
+    """D19-10 A2: a picture for the top of the quotation, made smaller and kept like the line photos (R4-10)."""
+    if not contents:
+        raise dash.exceptions.PreventUpdate
+    from database.db_handler import save_uploaded_image
+    from utils.media import process_upload, validate_upload
+    problem = validate_upload(contents, filename or 'picture')
+    if problem:
+        return no_update, no_update, problem, None
+    mime, data, w, h = process_upload(contents)
+    image_id = save_uploaded_image(filename or 'quotation-photo', mime, data, w, h)
+    del data
+    release_memory()
+    if not image_id:
+        return no_update, no_update, "The picture couldn't be saved. Please try again.", None
+    value = f"media/{image_id}"
+    return [{'label': f"Uploaded: {filename or 'picture'}", 'value': value}] + (options or []), value, "", None
 
 
 @callback(
@@ -1729,6 +1882,9 @@ def quote_total_preview(*args):
     State('inq-refresh', 'data'),
     State('session-admin-name', 'data'),
     State('session-admin-email', 'data'),
+    State('inq-pr-term-order', 'data'),
+    State('inq-pr-offer', 'data'),
+    *offer_editor.STATES,
     prevent_initial_call=True,
 )
 def save_quotation(n, *args):
@@ -1741,6 +1897,8 @@ def save_quotation(n, *args):
     terms, rows = args[k], args[k + 1]
     line_values = args[k + 2:k + 2 + len(quote_editor.COLS)]
     active_id, refresh, s_name, s_email = args[k + 2 + len(quote_editor.COLS):k + 6 + len(quote_editor.COLS)]
+    rest = args[k + 6 + len(quote_editor.COLS):]
+    term_order, offer_rows = rest[0], offer_editor.rows_from_states(rest[1], rest[2:2 + len(offer_editor.COLS)])
     keep = (no_update,) * 6
     iq = get_inquiry_detail(active_id) if active_id else None
     if not iq:
@@ -1768,6 +1926,8 @@ def save_quotation(n, *args):
     if qno and Q.is_sent(iq['id'], qno):
         problems.append(("Quotation No.", f"Quotation {qno} was already sent to the customer. Give the changed one "
                                           "a new number, e.g. add rev.01.", 'inq-pr-qno'))
+    # D19-10: Offer details: numbers only in Qty, a name on every component
+    problems += [(w, why, {'type': 'qoi', 'col': col, 'row': key}) for w, why, col, key in Q.check_offer(offer_rows)]
     if not computed and not problems:
         problems.append(("Offer summary", "Add at least one line.", {'type': 'qli', 'col': 'title', 'row': (rows or [{}])[0].get('key')}))
     if problems:
@@ -1801,6 +1961,15 @@ def save_quotation(n, *args):
            'signatories': {'prepared': person(prep_on, f['inq-pr-prep-acc'], f['inq-pr-prep-title']),
                            'checked': person(chk_on, f['inq-pr-chk-acc'], f['inq-pr-chk-title'])},
            'house_account': house,
+           # D19-10: the equipment quotation's parts (all optional; a quotation without them prints as before)
+           'summary_layout': 'price' if f['inq-pr-layout'] == 'price' else 'detailed',
+           'main_photo': f['inq-pr-mainphoto'] or None,
+           'principal': ' '.join(str(f['inq-pr-principal'] or '').split()),
+           'product': ' '.join(str(f['inq-pr-product'] or '').split()),
+           'term_order': [x for x in (term_order or []) if x in Q.TERM_KEYS] +
+                         [x for x in Q.TERM_KEYS if x not in (term_order or [])],
+           'term_labels': dict(Q.TERMS),            # the labels it is printed with, kept with the quotation
+           'offer': offer_editor.to_doc(offer_rows),
            'inquiry_ref': iq.get('reference_no') or '',
            # kept with the quotation, so printing it again later gives the same document
            'ref_label': t.get('ref_label') or '',
