@@ -946,3 +946,14 @@ CREATE TABLE IF NOT EXISTS inbound_emails (
     read_at      TIMESTAMP DEFAULT NOW()
 );
 """)
+
+# Dec 19 (D19-01 to D19-07): User Manual 1.3 (Dashboard), 2.4 (signature), 4.2 to 4.4 (notes, customer replies,
+# signing and sending), 6 (Admin role), 7 (no Quick access) and SOP-03 part F. Replaced only where the guide still
+# has a shipped text; the old text stays in History.
+_D19_SHIPPED = {'manual-1': ['f61ec1b153cfa233c1e6287cdd233b7c'], 'manual-2': ['97a7d4ed0ed359d051164599f189cd29'],
+                'manual-4': ['55e9c33e92a96058aff1bd6e5e1eca00'], 'manual-6': ['f31916e87cd0b7d314d2153e4da20d35'],
+                'manual-7': ['e439b009aaf41a262cf58ae92432c782'], 'sop-03': ['b49366ae1bd4222fe3e66fb1a2ec7c60']}
+ONE_TIME_UPDATES.append(("2026_12_19_guides_quotation_signing", _guide_refresh(
+    list(_D19_SHIPPED), "Quotation signing, notifications and Dashboard (Dec 19)",
+    {slug: _GUIDE_OLD_VERSIONS.get(slug, []) + ([_D18_SHIPPED[slug]] if slug in _D18_SHIPPED else [])
+     + _FONT_SHIPPED.get(slug, []) + h for slug, h in _D19_SHIPPED.items()})))

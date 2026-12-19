@@ -44,8 +44,8 @@ The website has two parts: the **public website** that visitors see (Home, About
 | 3 | **Log out** (section 1.4). |
 | 4 | **New today**: inquiries received today (Philippine time). **View today's inquiries** opens them in the inbox. |
 | 5 | Counters: unread and urgent inquiries, open inquiries (and how many are yours), items on the website, active accounts. Click a counter to open that page. |
-| 6 | Quick access: one card for each page in the sidebar. |
-| 7 | Latest inquiries: click one to open it in the inbox. Below Quick access, “Needs attention” lists anything waiting (for example a temporary password). |
+| 6 | **Latest inquiries** (left): the ten newest; click one to open it in the inbox. |
+| 7 | **Notifications** (right): what is waiting for you: quotations to sign or send, customer replies by email, and colleagues' internal notes on inquiries you are involved in (last 7 days). Click one to open the inquiry. Below it, “Needs attention” lists anything else waiting (for example a temporary password). |
 
 ## 1.4 Signing out
 

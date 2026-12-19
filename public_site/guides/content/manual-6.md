@@ -25,7 +25,7 @@ Admin › Accounts lists everyone who can sign in to the admin site. Two account
 | :---- | :---- |
 | 1 | Full name. |
 | 2 | Email: the invite is sent here, and it becomes their login email. |
-| 3 | Role: System Administrator, Operations Director, Systems Consultant or Project Manager. **Job title (optional)**: free text such as “Sales Officer”, shown with the name. It is a label only: what the person can do depends on the Role and the account powers. |
+| 3 | **Admin role** (a short description of each is shown under the box): **Administrator** (runs the admin site; doesn't sign quotations), **Quotation Preparer** (Sales or Service: prepares quotations, signs “Prepared by” and sends them) or **Quotation Checker** (checks quotations and signs “Checked by”, today the Operations Manager; can also prepare). **Job title (optional)**: free text such as “Sales Officer”, shown with the name and printed as the designation on quotations. What the person can change in the admin site depends on the account powers. |
 | 4 | Status: Active. |
 | 5 | Account powers (only shown if you can grant access): leave both off unless Management approved them. |
 | 6 | **Send invite**. “Invite sent” means the person receives their login and temporary password by email. |
@@ -42,7 +42,7 @@ Admin › Accounts lists everyone who can sign in to the admin site. Two account
 | No. | What it is and what to do |
 | :---- | :---- |
 | 1 | The account being managed. |
-| 2 | Role, contact details and **Job title** (free text, e.g. Sales Officer; a label only). |
+| 2 | Admin role, contact details and **Job title** (free text, e.g. Sales Officer; a label only). |
 | 3 | Status: **Inactive** stops the person signing in (use this on their last working day). |
 | 4 | **Reset password**: emails a new temporary password, and their current password stops working. After the email is sent the button reads **Send another recovery email**, with “Recovery email sent at <time>” under it (back to Reset password when the window is closed). If the email can't be sent, the temporary password is shown on screen; give it privately. |
 | 5 | **Delete account**: permanent; their inquiries become unassigned. |

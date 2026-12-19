@@ -18,7 +18,7 @@ Admin › Website Content lets Allura staff change the words, contact details an
 
 | No. | What it is and what to do |
 | :---- | :---- |
-| 1 | **Website Content** in the sidebar (also its Quick access card on the Dashboard). |
+| 1 | **Website Content** in the sidebar. |
 | 2 | Tabs: Site settings, Home, About Us, Services, Allura Bot. Edits are kept while you switch tabs, but nothing reaches the website until you click Save changes on that tab. |
 | 3 | Status: “original website content” (never changed here), or when it was last saved and by whom. |
 | 4 | **View page** opens the public page for this tab in a new browser tab. |
