@@ -1891,6 +1891,7 @@ def close_quote_done(_):
     Output('inq-sign-text', 'children'),
     Output('inq-sign-pending', 'data'),
     Output('inq-q-done', 'is_open', allow_duplicate=True),
+    Output('inq-sign-ok', 'style'),
     Input({'type': 'inq-q-sign', 'qid': ALL, 'who': ALL, 'at': ALL}, 'n_clicks'),
     Input('inq-sign-cancel', 'n_clicks'),
     State('session-admin-email', 'data'),
@@ -1901,7 +1902,7 @@ def ask_to_sign(_n, _c, s_email):
     if not _clicked():
         raise dash.exceptions.PreventUpdate
     if ctx.triggered_id == 'inq-sign-cancel':
-        return False, no_update, None, no_update
+        return False, no_update, None, no_update, no_update
     qid, who = ctx.triggered_id['qid'], ctx.triggered_id['who']
     row = Q.get(qid)
     if not row:
@@ -1911,9 +1912,10 @@ def ask_to_sign(_n, _c, s_email):
     text = [html.P(f"Quotation {row['quotation_no']}, as {Q.label(who)}. Your signature saved in My Account is printed "
                    "above your name.")]
     if not has:
-        text = [html.P(["You have no saved signature yet. Add one in ", html.A("My Account", href="/admin/my-account"),
-                        ", then sign."])]
-    return True, text, {'qid': qid, 'who': who} if has else None, False
+        text = [html.P(["You have no saved signature yet, so the quotation can't be signed. Add one in ",
+                        html.A("My Account", href="/admin/my-account"), ", then come back and sign."])]
+    # without a saved signature there is nothing to sign with: the Sign button is hidden (only Cancel is left)
+    return True, text, {'qid': qid, 'who': who} if has else None, False, None if has else {'display': 'none'}
 
 
 @callback(
@@ -1933,8 +1935,9 @@ def sign_quotation(_, pending, refresh, s_name, s_email):
     The signature saved in My Account is copied onto the quotation, so it prints the same later."""
     if not _clicked():
         raise dash.exceptions.PreventUpdate
-    if not pending:
-        return False, no_update, no_update, no_update
+    if not pending:     # never closes without a word: say why nothing was signed
+        return False, True, ui.problem_body("Not signed", intro="You have no saved signature yet. Add one in My "
+                                            "Account, then sign."), no_update
     row = Q.get(pending['qid'])
     me = _me(s_email) or {}
     who = pending.get('who')
