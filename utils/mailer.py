@@ -85,12 +85,12 @@ def _site():
             'facebook': s.get('facebook_url') or "", 'linkedin': s.get('linkedin_url') or ""}
 
 
-def _branded_html(title, body_html, footer_note="This message was sent by Allura Enterprise."):
+def _branded_html(title, body_html, footer_note="This message was sent by Allura Enterprise.", base=None):
     """D19-08 (Dec 19): one look for every Allura email. Header: the logo on white with an Allura Green band;
     footer: both offices, phone, email, website and social links, then why the person got this email.
     Tables and inline styles only (what email programs show reliably); Arial is the email font."""
     c = _site()
-    base = site_url()
+    base = (base or site_url()).rstrip('/')       # base: given when made outside a request (a thread)
     e = _html.escape
     link = f"color:{BRAND_GREEN};text-decoration:none;font-weight:bold;"
     contact = " · ".join(x for x in (

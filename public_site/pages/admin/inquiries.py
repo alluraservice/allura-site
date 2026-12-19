@@ -317,17 +317,20 @@ def quotations_sent(iq, files, author, s_email):
     for r in Q.mark_sent(qids, author):
         add_inquiry_message(iq['id'], 'event', f"sent quotation {r['quotation_no']} to the customer by email",
                             author=author, author_email=s_email)
-        notify_sent(r, iq, author)
+        notify_sent(r, iq, author, s_email)
 
 
-def notify_sent(row, iq, actor):
-    """Emails the other signatories that the quotation went to the customer (D19-04)."""
-    return False
+def notify_sent(row, iq, actor, actor_email=None):
+    """D19-04: emails the other signatories and the assignee that the quotation went to the customer."""
+    from utils import notify
+    return bool(notify.quotation_sent(row, actor, actor_email))
 
 
-def notify_signer(qid, who, actor):
-    """Emails the person who signs next (D19-04). Returns True if an email went out."""
-    return False
+def notify_signer(qid, who, actor, actor_email=None):
+    """D19-04: emails the person who signs next (who) or, with who=None, the one who sends it. True if emailed."""
+    from utils import notify
+    row = Q.get(qid)
+    return bool(row and notify.quotation_turn(row, who, actor, actor_email))
 
 
 def _new_inquiry_modal(accounts):
@@ -671,7 +674,7 @@ def _quote_stage(h, me_id):
             f"Waiting for {p.get('name') or 'someone to be chosen'} to sign as {Q.label(who)}"
         cls = "q-stage wait"
         if p.get('account_id') and p.get('account_id') == me_id:
-            btn = html.Button(ui.ic(f"Sign as {Q.label(who)}", "edit"), id={'type': 'inq-q-sign', 'qid': h['id'], 'who': who},
+            btn = html.Button(ui.ic(f"Sign as {Q.label(who)}", "edit"), id={'type': 'inq-q-sign', 'qid': h['id'], 'who': who, 'at': 'list'},
                               n_clicks=0, className="a-btn a-btn-primary a-btn-sm")
     else:
         sender = next((p for _, p in Q.needed(doc)), {})
@@ -1483,8 +1486,13 @@ def add_note(_, body, active_id, refresh, s_name, s_email):
     if not body or not body.strip():
         return ui.alert("Write a note first.", 'warn'), no_update, no_update
     me = _me(s_email) or {}
-    add_inquiry_message(active_id, 'note', body.strip(), author=me.get('name') or s_name or 'Admin', author_email=s_email)
-    return ui.alert("Note added to the conversation below.", 'ok'), '', (refresh or 0) + 1
+    author = me.get('name') or s_name or 'Admin'
+    add_inquiry_message(active_id, 'note', body.strip(), author=author, author_email=s_email)
+    # D19-04: everyone else involved in the inquiry gets an email with a button back to it
+    from utils import notify
+    told = notify.internal_note(active_id, body.strip(), author, s_email)
+    return ui.alert("Note added to the conversation below." + (f" Emailed to {', '.join(told)}." if told else ""),
+                    'ok'), '', (refresh or 0) + 1
 
 
 @callback(
@@ -1792,12 +1800,12 @@ def save_quotation(n, n_docx, *args):
     if mine:
         nxt = [html.P("Check the PDF, then sign it:", className="mb-2"),
                html.Button(ui.ic(f"Sign as {Q.label(first_who)}", "edit"),
-                           id={'type': 'inq-q-sign', 'qid': qid, 'who': first_who}, n_clicks=0,
+                           id={'type': 'inq-q-sign', 'qid': qid, 'who': first_who, 'at': 'saved'}, n_clicks=0,
                            className="a-btn a-btn-primary a-btn-lg")]
     else:
-        notified = notify_signer(qid, first_who, author)
+        notified = notify_signer(qid, first_who, author, s_email)
         nxt = [html.P(f"{first.get('name') or 'The signatory'} signs it next as {Q.label(first_who)}"
-                      + (" (an email was sent to them)." if notified else "."), className="mb-0")]
+                      + (" (they get an email)." if notified else "."), className="mb-0")]
     body = html.Div([
         html.Div("✓", className="done-tick"),
         html.H4(f"Quotation {qno} saved", className="fw-bold mb-2"),
@@ -1850,7 +1858,7 @@ def close_quote_done(_):
     Output('inq-sign-text', 'children'),
     Output('inq-sign-pending', 'data'),
     Output('inq-q-done', 'is_open', allow_duplicate=True),
-    Input({'type': 'inq-q-sign', 'qid': ALL, 'who': ALL}, 'n_clicks'),
+    Input({'type': 'inq-q-sign', 'qid': ALL, 'who': ALL, 'at': ALL}, 'n_clicks'),
     Input('inq-sign-cancel', 'n_clicks'),
     State('session-admin-email', 'data'),
     prevent_initial_call=True,
@@ -1922,17 +1930,17 @@ def sign_quotation(_, pending, refresh, s_name, s_email):
     st, nxt = Q.stage(row)
     if st == 'sign':
         np = row['doc']['signatories'].get(nxt) or {}
-        sent = notify_signer(row['id'], nxt, author)
+        sent = notify_signer(row['id'], nxt, author, s_email)
         after = f"{np.get('name') or 'The checker'} signs next as {Q.label(nxt)}" + \
-            (" (an email was sent to them)." if sent else ".")
+            (" (they get an email)." if sent else ".")
     else:
         sender = next((x for _, x in Q.needed(row['doc'])), {})
         if sender.get('account_id') == me.get('id'):
             after = "It is ready: press Send to customer in the Quotations list."
         else:
-            sent = notify_signer(row['id'], None, author)
+            sent = notify_signer(row['id'], None, author, s_email)
             after = f"It is ready for {sender.get('name')} to send to the customer" + \
-                (" (an email was sent to them)." if sent else ".")
+                (" (they get an email)." if sent else ".")
     body = html.Div([html.Div("✓", className="done-tick"),
                      html.H4(f"Quotation {row['quotation_no']} signed", className="fw-bold mb-2"),
                      html.P(after, className="mb-0")], className="inquiry-done text-center")
