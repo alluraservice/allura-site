@@ -1565,11 +1565,16 @@ TERM_IDS = {'type': 'inq-pr-term', 'key': ALL}
 def _new_quote(iq, me, t):
     """A new quotation for this inquiry: the client from the inquiry, everything else from Quotation settings."""
     contact = (iq.get('contact_person') or '').strip()
-    # D19-02: Prepared by = you, if your Admin role prepares quotations; Checked by = the checker, if there is one
+    # D19-02: a Quotation Checker starting a quotation is its Checked by (they choose who prepares it); anyone else
+    # with a preparing role is its Prepared by, and Checked by is the checker if there is only one. A checker is
+    # never pre-filled for someone else without them choosing it (the quotation would wait for the wrong person).
     accounts = [a for a in get_all_accounts() if (a.get('status') or 'Active') == 'Active']
-    checkers = [a for a in accounts if a.get('role') in CHECKER_ROLES and a['id'] != me.get('id')]
-    prep = me if me.get('role') in PREPARER_ROLES else {}
-    chk = checkers[0] if len(checkers) == 1 else {}
+    if me.get('role') in CHECKER_ROLES:
+        prep, chk = {}, me
+    else:
+        checkers = [a for a in accounts if a.get('role') in CHECKER_ROLES and a['id'] != me.get('id')]
+        prep = me if me.get('role') in PREPARER_ROLES else {}
+        chk = checkers[0] if len(checkers) == 1 else {}
     sig = {'prepared': {'on': True, 'account_id': prep.get('id'), 'name': prep.get('name') or '',
                         'title': prep.get('job_title') or ''},
            'checked': {'on': True, 'account_id': chk.get('id'), 'name': chk.get('name') or '',
