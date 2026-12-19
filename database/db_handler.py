@@ -474,7 +474,8 @@ def update_inquiry_fields(inquiry_id, **fields):
 
 
 def add_inquiry_message(inquiry_id, kind, body, author=None, author_email=None, subject=None, sent_ok=True):
-    """kind: 'reply' (email sent to client), 'note' (internal), 'event' (activity log line).
+    """kind: 'reply' (email sent to client), 'note' (internal), 'event' (activity log line), 'customer' (the
+    customer's answer by email, D19-05).
     Returns the new message's id (None if it couldn't be saved)."""
     ok = _run("""
         INSERT INTO inquiry_messages (inquiry_id, kind, author, author_email, subject, body, sent_ok)

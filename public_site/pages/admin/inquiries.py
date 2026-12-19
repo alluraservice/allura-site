@@ -774,7 +774,7 @@ def _thread(iq, messages):
                   html.Div(iq.get('remarks'), className="mc-body")]) if (iq.get('remarks') or '').strip() else None,
     ], className="message-card from-client")]
 
-    reply_ids = [m['id'] for m in messages if m['kind'] == 'reply']
+    reply_ids = [m['id'] for m in messages if m['kind'] in ('reply', 'customer')]
     files = {}
     for a in get_inquiry_attachments(message_ids=reply_ids) if reply_ids else []:
         files.setdefault(a['message_id'], []).append(a)
@@ -782,6 +782,15 @@ def _thread(iq, messages):
         when = ui.fmt_date(m.get('created_at'), True)
         if m['kind'] == 'event':
             items.append(html.Div(f"{m.get('author') or 'System'} {m['body']}  ·  {when}", className="thread-event"))
+        elif m['kind'] == 'customer':
+            # D19-05: the customer's answer by email, read from the website's mailbox (utils/inbound_mail.py)
+            items.append(html.Div([
+                html.Div([html.Span([html.B(m.get('author') or 'Customer'), f"  <{m.get('author_email') or ''}>  replied by email"]),
+                          html.Span(when)], className="mc-head"),
+                html.Div(m.get('subject') or '', className="fw-bold mb-1", style={'fontSize': '.84rem'}) if m.get('subject') else None,
+                html.Div(m['body'], className="mc-body"),
+                _attachment_links(files.get(m['id'])),
+            ], className="message-card from-client"))
         elif m['kind'] == 'note':
             items.append(html.Div([
                 html.Div([html.Span([html.B(m.get('author') or 'Team'), "  added an internal note"]), html.Span(when)], className="mc-head"),

@@ -255,6 +255,10 @@ def update_navbar(pathname):
 
 # Must run after every page (and its callbacks) is imported
 configure_auth(app)
+
+# D19-05: reads customer replies from the website's mailbox (only when IMAP_HOST is set on Render)
+from utils import inbound_mail
+inbound_mail.start()
 flag_default_password()
 
 

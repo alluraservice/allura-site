@@ -935,3 +935,14 @@ ALTER TABLE inquiry_quotations ADD COLUMN IF NOT EXISTS sent_at  TIMESTAMP;
 ALTER TABLE inquiry_quotations ADD COLUMN IF NOT EXISTS sent_by  TEXT;
 ALTER TABLE inquiry_attachments ADD COLUMN IF NOT EXISTS quotation_id INT;
 """)
+
+# D19-05 (Dec 19): customer emails already read from the website's mailbox (utils/inbound_mail.py), so each is added
+# to its inquiry once. inquiry_messages.kind 'customer' = a reply from the customer by email.
+ADMIN_SCHEMA_STEPS.append("""
+CREATE TABLE IF NOT EXISTS inbound_emails (
+    message_id   TEXT PRIMARY KEY,
+    inquiry_id   INT,
+    sender       TEXT,
+    read_at      TIMESTAMP DEFAULT NOW()
+);
+""")

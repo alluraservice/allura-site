@@ -67,8 +67,31 @@ def site_url(fallback=None):
             from flask import request
             url = request.host_url
         except Exception:
-            url = 'http://127.0.0.1:8050/'
+            url = _website_setting() or 'http://127.0.0.1:8050/'
     return url.rstrip('/')
+
+
+def _website_setting():
+    """D19-05: outside a page request (the mailbox reader), links use the website in Site settings."""
+    try:
+        from utils.site_content import settings
+        w = (settings().get('website') or '').strip()
+    except Exception:
+        return None
+    if not w or os.environ.get('RENDER') is None:
+        return None
+    return w if w.startswith('http') else f"https://{w}"
+
+
+def _with_inbound(reply_to):
+    """D19-05: adds the website's mailbox to Reply-To, so the customer's answer also reaches the inquiry."""
+    try:
+        from utils.inbound_mail import reply_address
+        box = reply_address()
+    except Exception:
+        box = None
+    parts = [x for x in (reply_to, box) if x]
+    return ", ".join(dict.fromkeys(parts)) or None
 
 
 def _site():
@@ -337,7 +360,8 @@ def send_inquiry_acknowledgement(to, contact_name, reference_no, source, summary
             f"<p style='color:#5b6b5b;font-size:13px;margin-bottom:4px;'>Your message</p>"
             f"<div style='background:#f4f6f1;border-radius:8px;padding:10px 12px;'>{text_to_html(summary)}</div>"
             f"<p style='margin-top:18px;'>Please mention the reference number if you call or email us about this request.</p>")
-    return send_email(to, title, text, _branded_html(title, body, f"Inquiry received via {source}."), log=log)
+    return send_email(to, title, text, _branded_html(title, body, f"Inquiry received via {source}."), log=log,
+                      reply_to=_with_inbound(None))
 
 
 def inquiry_notice_recipients():
@@ -405,5 +429,5 @@ def send_inquiry_reply(to, subject, reply_text, agent_name=None, reply_to=None, 
     text = (f"Reference no.: {reference_no}\n\n" if reference_no else "") + (reply_text or "")
     return send_email(to, subject, text, _branded_html(subject, body,
                       f"Reply from {agent_name or 'Allura Enterprise'} regarding your inquiry"
-                      + (f" {reference_no}." if reference_no else ".")), reply_to=reply_to, log=log,
+                      + (f" {reference_no}." if reference_no else ".")), reply_to=_with_inbound(reply_to), log=log,
                       attachments=attachments)
