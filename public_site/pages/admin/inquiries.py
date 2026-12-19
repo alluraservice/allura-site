@@ -1022,7 +1022,10 @@ def render_reader(active_id, _refresh, s_email=None):
         _detail_item("Resolved", ui.fmt_date(iq.get('resolved_at'), True) if iq.get('resolved_at') else '—'),
     ], className="detail-grid")
     body = [_pane_card("info", "Details", details),
-            _pane_card("inquiries", "Message and conversation", _thread(iq, get_inquiry_messages(iq['id']))),
+            # D19-06: a long conversation scrolls inside its card and opens at the newest message
+            _pane_card("inquiries", "Message and conversation",
+                       html.Div(_thread(iq, get_inquiry_messages(iq['id'])), className="thread-scroll",
+                                tabIndex="0", **{'aria-label': "Conversation (scrolls)"})),
             _quotations_card(iq, (_me(s_email) or {}).get('id')),
             _email_card(iq)]
 
@@ -1037,6 +1040,19 @@ def render_reader(active_id, _refresh, s_email=None):
             str(iq['assigned_to']) if iq.get('assigned_to') else ANY, labels,
             ui.ic("Starred" if starred else "Star", "star"), "a-btn a-btn-sm " + ("a-btn-primary" if starred else "a-btn-outline"),
             ui.ic("Move to inbox", "restore") if iq.get('is_archived') else ui.ic("Archive", "archive"), subject)
+
+
+clientside_callback(
+    """function(body) {
+        setTimeout(function() {
+            document.querySelectorAll('.thread-scroll').forEach(function(el) { el.scrollTop = el.scrollHeight; });
+        }, 60);
+        return window.dash_clientside.no_update;
+    }""",
+    Output('inq-reader-body', 'className'),
+    Input('inq-reader-body', 'children'),
+    prevent_initial_call=True,
+)
 
 
 # ---------------------------------------------------------------------
