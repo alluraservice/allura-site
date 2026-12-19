@@ -13,6 +13,9 @@ Part E (R4-10, R4-11, Dec 17): the lines follow Allura's quotation format (utils
     (headings, "- bullets", "- part | price"), Qty + Unit, Unit price, and an optional photo: a product photo from
     Items or a picture uploaded here (R4-10).
   - Cost line: not numbered, a title and a price only, e.g. "Travel, transportation, accommodation and other costs".
+  - Part of the item above (one price) (Dec 19): a second machine sold together with the item above it. Its own title,
+    details and Offer details, but in the Price Summary it shares one row and one price with that item, so its Unit
+    price may stay empty (no more "Php 0.00" rows).
 
 The rows live in the page (pattern-matching ids {'type': 'qli', 'col': ..., 'row': ...}); the server reads them only
 when the total is shown and when the quotation is saved. This module is under pages.admin, so its callbacks are
@@ -106,6 +109,7 @@ def _row(r, n, photos):
             dcc.RadioItems(id={'type': 'qli', 'col': 'kind', 'row': k}, value=r.get('kind') or 'item', inline=True,
                            className="qli-kind", inputClassName="me-1", labelClassName="me-3",
                            options=[{'label': "Item (numbered)", 'value': 'item'},
+                                    {'label': "Part of the item above (one price)", 'value': 'bundle'},
                                     {'label': "Cost line (e.g. travel)", 'value': 'cost'}]),
             html.Button(ui.icon("trash"), id={'type': 'qli-del', 'row': k}, n_clicks=0, tabIndex='-1',
                         className="a-btn a-btn-outline a-btn-sm a-btn-icon qli-del ms-auto", **ui.named(f"Remove line {n}")),

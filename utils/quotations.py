@@ -120,8 +120,13 @@ def compute(lines, with_fields=False):
     def bad(where, what, col, ln):
         problems.append((where, what, col, ln.get('key')) if with_fields else (where, what))
     n_item = 0
+    seen_item = False
     for i, ln in enumerate(lines or [], 1):
         kind = 'cost' if ln.get('kind') == 'cost' else 'item'
+        # Dec 19: "Part of the item above (one price)": a second machine sold with the first under one price. It is
+        # an item line of its own (title, details, photo, its own Offer details) but shares the price of the item
+        # above in the Price Summary, so its Unit price may stay empty.
+        bundle = kind == 'item' and ln.get('kind') == 'bundle'
         title = ' '.join(str(ln.get('title') or '').split())
         sub = [s.strip() for s in str(ln.get('sub') or '').split('\n') if s.strip()] if kind == 'item' else []
         details = parse_details(ln.get('details')) if kind == 'item' else []
@@ -131,6 +136,9 @@ def compute(lines, with_fields=False):
         where = f"Line {i}" + (f" ({title[:40]})" if title else "")
         if not title:
             bad(where, "Title is empty.", 'title', ln)
+        if bundle and not seen_item:
+            bad(where, "“Part of the item above” needs an item line above it.", 'kind', ln)
+        seen_item = seen_item or kind == 'item'
         try:
             qty = parse_number(raw_q)
         except ValueError:
@@ -157,15 +165,16 @@ def compute(lines, with_fields=False):
                 except ValueError:
                     bad(where, f"The price of “{b[1][:40]}” (“{b[2]}”) is not a number. {NUMBER_HELP}.", 'details', ln)
             blocks.append(('bullet', b[1], p))
-        if price is None and not any_part and str(raw_p or '').strip() == '':
+        if price is None and not any_part and str(raw_p or '').strip() == '' and not bundle:
             bad(where, "Unit price is empty. Type the price (0 if free of charge)"
                 + (", or add prices to the parts, e.g. “- Flow Sensor | 59,670.00”." if kind == 'item' else "."), 'price', ln)
         unit_price = price if price is not None else (part_sum if any_part else None)
         q = qty if qty is not None else 1
         total = q * unit_price if unit_price is not None else None
-        if kind == 'item':
+        if kind == 'item' and not bundle:
             n_item += 1
-        computed.append({'kind': kind, 'no': n_item if kind == 'item' else None, 'title': title, 'sub': sub,
+        computed.append({'kind': kind, 'no': n_item if kind == 'item' and not bundle else None, 'bundle': bundle,
+                         'title': title, 'sub': sub,
                          'blocks': blocks, 'qty': (qty if qty is not None else 1) if kind == 'item' else None,
                          'unit': str(ln.get('unit') or '').strip() if kind == 'item' else '',
                          'unit_price': unit_price, 'line_price': price, 'total': total,
@@ -244,18 +253,50 @@ OFFER_COLS = ('qty', 'name', 'desc', 'free', 'included')
 _ART_RE = re.compile(r"^\s*\**\s*art\.?\s*n(?:r|o)\.?\s*[:.]", re.I)
 
 
-def offer_items(doc):
-    """(paid, free): the Offer details components to print, each with its Pos. number. Paid components come first
-    (1, 2, 3 …) and the free items continue the numbering. Empty rows are left out."""
-    rows = [r for r in ((doc.get('offer') or {}).get('items') or [])
+def offer_groups(doc):
+    """([(heading, paid components)], free components): the Offer details to print, one group per machine / item.
+    Dec 19: a quotation may offer two or more machines; each has its own Offer Overview and Offer Descriptions
+    (Overview 1, Overview 2, …, Descriptions 1, Descriptions 2, …). Pos. numbers run on through all of them: the paid
+    components of machine 1, then machine 2, …, then the free items of every machine, printed last under
+    "Free Items:". Empty rows and machines without components are left out. A quotation saved before has no
+    'machines': all its components are one machine, as before."""
+    offer = doc.get('offer') or {}
+    machines = offer.get('machines') or [{}]
+    rows = [r for r in (offer.get('items') or [])
             if str(r.get('name') or '').strip() or str(r.get('desc') or '').strip()]
-    paid = [dict(r) for r in rows if not r.get('free')]
-    free = [dict(r) for r in rows if r.get('free')]
-    for n, r in enumerate(paid + free, 1):
+    groups = [[] for _ in machines]
+    free = []
+    for r in rows:
+        m = r.get('machine') or 0
+        m = m if isinstance(m, int) and 0 <= m < len(groups) else len(groups) - 1
+        (free if r.get('free') else groups[m]).append(dict(r))
+    n = 0
+    for r in [x for g in groups for x in g] + free:
+        n += 1
         r['pos'] = n
         r['qty_text'] = qty_display(r.get('qty'))
         r['included'] = r.get('included', True) is not False
-    return paid, free
+    titles = [' '.join(str(ln.get('title') or '').split()) for ln in doc.get('lines') or []
+              if ln.get('kind') != 'cost' and str(ln.get('title') or '').strip()]
+    product = ' '.join(str(doc.get('product') or '').split())
+    out = []
+    for i, (m, g) in enumerate(zip(machines, groups)):
+        if not g:
+            continue
+        name = ' '.join(str((m or {}).get('name') or '').split())
+        if not name:
+            if len(machines) == 1:
+                name = product_name(doc)
+            else:
+                name = (product if i == 0 else '') or (titles[i] if i < len(titles) else '')
+        out.append((name, g))
+    return out, free
+
+
+def offer_items(doc):
+    """(paid, free): every component to print, with its Pos. number (see offer_groups)."""
+    groups, free = offer_groups(doc)
+    return [x for _, g in groups for x in g], free
 
 
 def description_cell(item):

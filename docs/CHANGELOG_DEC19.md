@@ -18,6 +18,14 @@ made-up data; nothing was added to the live database. Evidence: `docs/evidence/d
 | Quotations saved before print exactly as before (10 PDF pages compared pixel by pixel). | Checked |
 | User Manual 4.4 (3 new screenshots) and SOP-03 part F updated; a one-time update brings them to live, keeping the old text in History. | Done |
 
+## D19-10 follow-up · Two or more machines in one quotation
+
+| Change | Status |
+|---|---|
+| Offer details: **Add another machine**. Each machine has its own Offer Overview and Offer Descriptions pages (Overview 1, Overview 2, …, then Descriptions 1, Descriptions 2, …), headed by its name (or the title of its line in the Offer summary). Pos. numbers run on through all machines (machine 1: 1–5, machine 2: 6–8). | Done |
+| Offer summary: a line can be **Part of the item above (one price)**: in the Price Summary it shares one row and one price with the item above (no "Php 0.00" row); its Offer details stay separate. | Done |
+| **Free Items:** red, bold and italic as in the sample, with its own table after the last machine's Overview and Descriptions (no new page, no big heading); numbered after every paid component. | Done |
+
 ## D19-11 · Quotations are PDF only
 
 | Change | Status |

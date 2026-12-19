@@ -1898,7 +1898,7 @@ def save_quotation(n, *args):
     line_values = args[k + 2:k + 2 + len(quote_editor.COLS)]
     active_id, refresh, s_name, s_email = args[k + 2 + len(quote_editor.COLS):k + 6 + len(quote_editor.COLS)]
     rest = args[k + 6 + len(quote_editor.COLS):]
-    term_order, offer_rows = rest[0], offer_editor.rows_from_states(rest[1], rest[2:2 + len(offer_editor.COLS)])
+    term_order, offer_rows = rest[0], offer_editor.rows_from_states(rest[1], rest[2:2 + len(offer_editor.STATES)])
     keep = (no_update,) * 6
     iq = get_inquiry_detail(active_id) if active_id else None
     if not iq:
@@ -1927,7 +1927,7 @@ def save_quotation(n, *args):
         problems.append(("Quotation No.", f"Quotation {qno} was already sent to the customer. Give the changed one "
                                           "a new number, e.g. add rev.01.", 'inq-pr-qno'))
     # D19-10: Offer details: numbers only in Qty, a name on every component
-    problems += [(w, why, {'type': 'qoi', 'col': col, 'row': key}) for w, why, col, key in Q.check_offer(offer_rows)]
+    problems += [(w, why, {'type': 'qoi', 'col': col, 'row': key}) for w, why, col, key in Q.check_offer(offer_editor.components(offer_rows))]
     if not computed and not problems:
         problems.append(("Offer summary", "Add at least one line.", {'type': 'qli', 'col': 'title', 'row': (rows or [{}])[0].get('key')}))
     if problems:

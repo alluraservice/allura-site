@@ -128,6 +128,54 @@ def test_check_offer():
     assert [(p[2], p[3]) for p in probs] == [('qty', 1), ('name', 2)]
 
 
+# ------------------------------------------------------------------ two or more machines (Dec 19)
+def _two_machines(**extra):
+    doc = _service_doc(summary_layout='price', product='', lines=[
+        {'kind': 'item', 'title': 'Sample Imaging System', 'qty': '1', 'unit': 'unit', 'price': '1,000,000.00'},
+        {'kind': 'bundle', 'title': 'Sample Workstation', 'qty': '1', 'unit': 'unit', 'price': ''}],
+        offer={'machines': [{'name': ''}, {'name': ''}], 'items':
+               [{'qty': '1', 'name': f'Sample Part A{i}', 'machine': 0} for i in range(1, 6)]
+               + [{'qty': '1', 'name': 'Sample Free Cable', 'machine': 0, 'free': True}]
+               + [{'qty': '1', 'name': f'Sample Part B{i}', 'machine': 1} for i in range(1, 4)]})
+    doc.update(extra)
+    return doc
+
+
+def test_two_machines_numbering_runs_on():
+    groups, free = Q.offer_groups(_two_machines())
+    assert [h for h, _ in groups] == ['Sample Imaging System', 'Sample Workstation']    # named after the lines
+    assert [r['pos'] for r in groups[0][1]] == [1, 2, 3, 4, 5]
+    assert [r['pos'] for r in groups[1][1]] == [6, 7, 8]
+    assert [(r['pos'], r['name']) for r in free] == [(9, 'Sample Free Cable')]          # free items last
+
+
+def test_machine_names_and_old_docs():
+    groups, _ = Q.offer_groups(_two_machines(offer={'machines': [{'name': 'Sample Main'}, {'name': 'Sample Second'}],
+                                                    'items': [{'name': 'X', 'machine': 0}, {'name': 'Y', 'machine': 1}]}))
+    assert [h for h, _ in groups] == ['Sample Main', 'Sample Second']
+    old = _service_doc(product='Sample Imaging System', offer={'items': [{'name': 'X'}, {'name': 'Y', 'free': True}]})
+    groups, free = Q.offer_groups(old)                                                  # saved before Dec 19
+    assert [(h, [r['pos'] for r in g]) for h, g in groups] == [('Sample Imaging System', [1])]
+    assert [r['pos'] for r in free] == [2]
+
+
+def test_bundle_line_shares_the_price():
+    computed, problems = Q.compute(_two_machines()['lines'])
+    assert problems == []                                       # no Unit price needed on the bundled line
+    assert [(c['no'], c['bundle']) for c in computed] == [(1, False), (None, True)]
+    _, grand, _ = Q.totals(computed, 'none')
+    assert grand == 1000000
+    _, problems = Q.compute([{'kind': 'bundle', 'title': 'Sample', 'price': ''}])
+    assert problems and 'item line above' in problems[0][1]
+
+
+def test_two_machines_pdf_pages():
+    from utils.quotation_pdf import make_pdf
+    one = make_pdf(_two_machines(offer={'items': [{'name': 'X'}]}), dict(TEMPLATE))
+    two = make_pdf(_two_machines(), dict(TEMPLATE))
+    assert _pages(two) == _pages(one) + 2      # Overview 2 and Descriptions 2 each start a page; Free Items don't
+
+
 # ------------------------------------------------------------------ the PDF
 def test_old_quotation_pdf_unchanged_page_count():
     from utils.quotation_pdf import make_pdf

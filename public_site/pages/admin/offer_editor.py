@@ -13,6 +13,11 @@ usually copied from the supplier's quotation. In the PDF they are two separate t
   - Add, delete, move up / down. Qty takes numbers only, with the same message as the lines (R4-15).
   - "Paste rows": rows copied from Excel or Word (Qty, Name, Art. Nr separated by tabs) become components.
   - "Copy from another quotation": the components of an earlier saved quotation are copied in (a copy, not a link).
+  - Two or more machines (Dec 19): "Add another machine" starts a new machine; the components under it belong to it.
+    In the PDF each machine has its own Offer Overview and Offer Descriptions pages (Overview 1, Overview 2, …,
+    Descriptions 1, Descriptions 2, …) and the Pos. numbers run on (machine 1: 1–5, machine 2: 6–8, free items
+    after). Machine n is named after line n of the Offer summary unless a name is typed (utils/quotations.offer_groups).
+    In the store a machine is an entry {'key', 'kind': 'machine', 'name'} before its components.
 
 The rows live in the page (pattern-matching ids {'type': 'qoi', 'col': ..., 'row': ...}); the server reads them
 only when they are added, moved or saved. This module is under pages.admin, so its callbacks are protected by the
@@ -39,11 +44,53 @@ def new_row(key, qty='1', name='', desc='', free=False, included=True):
             'included': included is not False}
 
 
+def new_machine(key, name=''):
+    return {'key': key, 'kind': 'machine', 'name': name or ''}
+
+
+def is_machine(r):
+    return (r or {}).get('kind') == 'machine'
+
+
+def normalize(rows):
+    """Components always sit under a machine: a list with components starts with Machine 1."""
+    rows = list(rows or [])
+    if rows and not is_machine(rows[0]):
+        rows.insert(0, new_machine(max([r['key'] for r in rows] or [0]) + 1))
+    return rows
+
+
+def components(rows):
+    return [r for r in rows or [] if not is_machine(r)]
+
+
+def _machine(r, m, first):
+    """The heading of one machine (Dec 19): its number, an optional name and Remove (not for Machine 1)."""
+    k = r['key']
+    name_id = {'type': 'qom', 'row': k}
+    btn = "a-btn a-btn-outline a-btn-sm a-btn-icon"
+    return html.Div([
+        html.Div([
+            html.Span(f"Machine {m}", className="qli-n"),
+            html.Div([
+                html.Label("Name on its Offer pages (optional)", className="qli-lbl mb-0", htmlFor=_for(name_id)),
+                dcc.Input(id=name_id, value=r.get('name') or '', type='text', autoComplete='off',
+                          placeholder=("Empty: the Name of the offer, else the title of line 1" if first else
+                                       f"Empty: the title of item line {m} of the Offer summary"),
+                          className="a-input qli qom-name"),
+            ], className="qli-cell qom-namecell d-flex align-items-center gap-2 flex-grow-1"),
+            None if first else html.Button(ui.icon("trash"), id={'type': 'qom-del', 'row': k}, n_clicks=0,
+                                           tabIndex='-1', className=btn + " qli-del ms-auto",
+                                           **ui.named(f"Remove machine {m} (its components join machine {m - 1})")),
+        ], className="qli-top flex-wrap"),
+    ], className="qom-head", **{'data-row': str(k)})
+
+
 def _for(bid):
     return json.dumps(bid, sort_keys=True, separators=(',', ':'))
 
 
-def _row(r, n, last):
+def _row(r, n, last, top=None):
     """One component: Qty, Free item, Included and the buttons on top; the Offer overview text and the Offer
     description side by side (both free text, usually copied from the supplier's quotation)."""
     k = r['key']
@@ -63,7 +110,7 @@ def _row(r, n, last):
                          label="Included (●)", className="qoi-tick"),
             html.Div([
                 html.Button(ui.icon("chevron_down"), id={'type': 'qoi-mv', 'row': k, 'dir': 'up'}, n_clicks=0,
-                            tabIndex='-1', disabled=n == 1, className=btn + " mv-up",
+                            tabIndex='-1', disabled=(n == 1) if top is None else top, className=btn + " mv-up",
                             **ui.named(f"Move component {n} up")),
                 html.Button(ui.icon("chevron_down"), id={'type': 'qoi-mv', 'row': k, 'dir': 'down'}, n_clicks=0,
                             tabIndex='-1', disabled=last, className=btn, **ui.named(f"Move component {n} down")),
@@ -93,12 +140,18 @@ def editor():
     return html.Div([
         dcc.Store(id='inq-pr-offer', data=[]),
         html.Div("Optional. For an equipment quotation: the components printed after the signatories, on the Offer "
-                 "Overview and Offer Descriptions pages. Pos. numbers are given when printed: paid components first, "
-                 "then free items. Leave empty for a service quotation.", className="pr-hint mb-2"),
+                 "Overview and Offer Descriptions pages. Two or more machines: click Add another machine and put each "
+                 "machine's components under it; each machine gets its own Overview and Descriptions pages and the "
+                 "Pos. numbers run on (machine 1: 1–5, machine 2: 6–8 …). Free items of every machine are listed "
+                 "last, under Free Items. Leave empty for a service quotation.", className="pr-hint mb-2"),
         html.Div(DESC_HELP, className="pr-hint mb-2"),
         html.Div(id='inq-pr-offer-rows', className="qli-body"),
-        html.Div(html.Button(ui.ic("Add component", "plus"), id='inq-pr-offer-add', n_clicks=0,
-                             className="a-btn a-btn-outline a-btn-sm"), className="mt-2"),
+        html.Div([
+            html.Button(ui.ic("Add component", "plus"), id='inq-pr-offer-add', n_clicks=0,
+                        className="a-btn a-btn-outline a-btn-sm"),
+            html.Button(ui.ic("Add another machine", "plus"), id='inq-pr-offer-addm', n_clicks=0,
+                        className="a-btn a-btn-outline a-btn-sm"),
+        ], className="d-flex gap-2 mt-2"),
         html.Div([
             html.Div([
                 html.Label("Paste rows from Excel or Word", className="a-label", htmlFor='inq-pr-offer-paste'),
@@ -126,32 +179,62 @@ def editor():
 
 
 def rows_from_states(rows, values):
-    """values: the State lists in COLS order (as passed to a callback)."""
+    """values: the State lists of STATES (the component columns in COLS order, then the machine names)."""
     by_col = dict(zip(COLS, values))
-    out = []
-    for i, r in enumerate(rows or []):
+    names = list(values[len(COLS)]) if len(values) > len(COLS) and values[len(COLS)] is not None else []
+    out, i, m = [], 0, 0
+    for r in rows or []:
+        if is_machine(r):
+            out.append(new_machine(r['key'], names[m] if m < len(names) else r.get('name')))
+            m += 1
+            continue
         row = {'key': r['key']}
         for c in COLS:
             vals = by_col.get(c) or []
             row[c] = vals[i] if i < len(vals) else r.get(c)
         row['free'], row['included'] = bool(row.get('free')), row.get('included') is not False
         out.append(row)
+        i += 1
     return out
 
 
 def to_doc(rows):
-    """The rows as stored in the quotation (doc['offer']), or None when every row is empty."""
-    items = [{c: (r.get(c) if c in ('free', 'included') else str(r.get(c) or '').strip()) for c in COLS}
-             for r in rows or []]
-    items = [x for x in items if x['name'] or x['desc']]
-    for x in items:
-        x['qty'] = x['qty'] or '1'
-    return {'items': items} if items else None
+    """The rows as stored in the quotation (doc['offer'] = {'machines': [{'name'}], 'items': [{…, 'machine'}]}), or
+    None when every component is empty. Machines left without components are dropped."""
+    machines, items, cur = [], [], None
+    for r in normalize(rows):
+        if is_machine(r):
+            cur = {'name': ' '.join(str(r.get('name') or '').split()), 'items': []}
+            machines.append(cur)
+            continue
+        x = {c: (r.get(c) if c in ('free', 'included') else str(r.get(c) or '').strip()) for c in COLS}
+        if x['name'] or x['desc']:
+            x['qty'] = x['qty'] or '1'
+            cur['items'].append(x)
+    machines = [m for m in machines if m['items']]
+    for n, m in enumerate(machines):
+        items += [{**x, 'machine': n} for x in m['items']]
+    return {'machines': [{'name': m['name']} for m in machines], 'items': items} if items else None
 
 
-def from_doc(doc):
-    items = ((doc or {}).get('offer') or {}).get('items') or []
-    return [new_row(i, **{c: x.get(c) for c in COLS if c in x}) for i, x in enumerate(items, 1)]
+def from_doc(doc, start=1):
+    """The editor's entries for a saved quotation's Offer details (a machine heading before its components)."""
+    offer = (doc or {}).get('offer') or {}
+    items = offer.get('items') or []
+    if not items:
+        return []
+    machines = offer.get('machines') or [{}]
+    out, key = [], start
+    for n, m in enumerate(machines):
+        out.append(new_machine(key, (m or {}).get('name')))
+        key += 1
+        for x in items:
+            mx = x.get('machine') or 0
+            mx = mx if isinstance(mx, int) and 0 <= mx < len(machines) else len(machines) - 1
+            if mx == n:
+                out.append(new_row(key, **{c: x.get(c) for c in COLS if c in x}))
+                key += 1
+    return out
 
 
 def sources(exclude_id=None):
@@ -169,7 +252,8 @@ def sources(exclude_id=None):
              'value': r['id']} for r in rows if r['id'] != exclude_id]
 
 
-STATES = [State({'type': 'qoi', 'col': c, 'row': ALL}, 'value') for c in COLS]
+STATES = [State({'type': 'qoi', 'col': c, 'row': ALL}, 'value') for c in COLS] + \
+         [State({'type': 'qom', 'row': ALL}, 'value')]
 
 
 # ---------------------------------------------------------------------
@@ -178,10 +262,18 @@ STATES = [State({'type': 'qoi', 'col': c, 'row': ALL}, 'value') for c in COLS]
 @callback(Output('inq-pr-offer-rows', 'children'), Input('inq-pr-offer', 'data'))
 def draw_rows(rows):
     """Draws the components when one is added, removed or moved (never while typing, so the cursor stays)."""
-    rows = rows or []
+    rows = normalize(rows)
     if not rows:
         return html.Div("No components yet.", className="text-muted small")
-    return [_row(r, n, n == len(rows)) for n, r in enumerate(rows, 1)]
+    out, n, m = [], 0, 0
+    for i, r in enumerate(rows):
+        if is_machine(r):
+            m += 1
+            out.append(_machine(r, m, m == 1))
+        else:
+            n += 1
+            out.append(_row(r, n, i == len(rows) - 1, i <= 1))
+    return out
 
 
 @callback(
@@ -189,6 +281,8 @@ def draw_rows(rows):
     Output('inq-pr-offer-msg', 'children'),
     Output('inq-pr-offer-paste', 'value'),
     Input('inq-pr-offer-add', 'n_clicks'),
+    Input('inq-pr-offer-addm', 'n_clicks'),
+    Input({'type': 'qom-del', 'row': ALL}, 'n_clicks'),
     Input({'type': 'qoi-del', 'row': ALL}, 'n_clicks'),
     Input({'type': 'qoi-mv', 'row': ALL, 'dir': ALL}, 'n_clicks'),
     Input('inq-pr-offer-paste-go', 'n_clicks'),
@@ -199,24 +293,34 @@ def draw_rows(rows):
     *STATES,
     prevent_initial_call=True,
 )
-def change_rows(_add, _del, _mv, _paste, _copy, rows, pasted, src, *values):
+def change_rows(_add, _addm, _mdel, _del, _mv, _paste, _copy, rows, pasted, src, *values):
     t = ctx.triggered_id
     if not (ctx.triggered and ctx.triggered[0].get('value')):
         raise dash.exceptions.PreventUpdate
-    now = rows_from_states(rows, values)
+    now = normalize(rows_from_states(rows, values))
     nxt = max([r['key'] for r in now] or [0]) + 1
     if t == 'inq-pr-offer-add':
-        return now + [new_row(nxt)], "", no_update
+        return normalize(now + [new_row(nxt)]), "", no_update
+    if t == 'inq-pr-offer-addm':
+        if not now:                                           # the first machine comes with the first component
+            return normalize([new_row(nxt)]), "", no_update
+        return now + [new_machine(nxt), new_row(nxt + 1)], "", no_update
+    if isinstance(t, dict) and t.get('type') == 'qom-del':  # its components join the machine above
+        left = [r for r in now if r['key'] != t['row']]
+        return left, "", no_update
     if isinstance(t, dict) and t.get('type') == 'qoi-del':
         return [r for r in now if r['key'] != t['row']], "", no_update
     if isinstance(t, dict) and t.get('type') == 'qoi-mv':
         i = next((n for n, r in enumerate(now) if r['key'] == t['row']), None)
         j = None if i is None else (i - 1 if t['dir'] == 'up' else i + 1)
-        if i is None or j < 0 or j >= len(now):
+        # moving past a machine's heading puts the component under the next / previous machine
+        if i is None or j < 1 or j >= len(now):
             raise dash.exceptions.PreventUpdate
         now[i], now[j] = now[j], now[i]
         return now, "", no_update
-    keep = [r for r in now if str(r.get('name') or '').strip() or str(r.get('desc') or '').strip()]
+    keep = [r for r in now if is_machine(r) or str(r.get('name') or '').strip() or str(r.get('desc') or '').strip()]
+    if not components(keep):
+        keep = keep[:1]                                       # nothing typed yet: keep Machine 1 only
     if t == 'inq-pr-offer-paste-go':
         got = Q.paste_rows(pasted)
         if not got:
@@ -225,17 +329,18 @@ def change_rows(_add, _del, _mv, _paste, _copy, rows, pasted, src, *values):
         add = [new_row(nxt + i, qty=g['qty'], name=g['name'], desc=f"Art.Nr: {g['art']}" if g['art'] else '')
                for i, g in enumerate(got)]
         n = len(add)
-        return keep + add, ui.alert(f"{n} row{'s' if n != 1 else ''} added.", 'ok'), ""
+        return normalize(keep + add), ui.alert(f"{n} row{'s' if n != 1 else ''} added.", 'ok'), ""
     if t == 'inq-pr-offer-copy':
         if not src:
             return no_update, ui.alert("Choose a quotation to copy from.", 'warn'), no_update
         row = Q.get(int(src))
-        items = from_doc((row or {}).get('doc'))
-        if not items:
+        add = from_doc((row or {}).get('doc'), start=nxt)
+        if not add:
             return no_update, ui.alert("That quotation has no offer details.", 'warn'), no_update
-        add = [{**x, 'key': nxt + i} for i, x in enumerate(items)]
-        n = len(add)
-        return keep + add, ui.alert(f"{n} component{'s' if n != 1 else ''} copied from quotation "
+        n = len(components(add))
+        # copied machines are added after this quotation's own (into Machine 1 when nothing is typed yet)
+        out = (add if not components(keep) else keep + add)
+        return out, ui.alert(f"{n} component{'s' if n != 1 else ''} copied from quotation "
                                     f"{row['quotation_no']}.", 'ok'), no_update
     raise dash.exceptions.PreventUpdate
 

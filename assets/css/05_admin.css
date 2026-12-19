@@ -948,6 +948,11 @@ a.attach-chip:hover { background: var(--a-select); }
 .qoi-tick { font-size: .84rem; margin: 0; }
 .qoi-tick .form-check-input { margin-top: .2em; }
 .pr-terms > div { min-width: 0; }
+/* Dec 19: a machine's heading in Offer details (two or more machines in one quotation); its components follow */
+.qom-head { border-left: 4px solid var(--green); background: var(--light-green); border-radius: 8px;
+            padding: 8px 12px; margin-top: 6px; }
+.qom-head .qli-n { color: var(--green); }
+.qom-namecell .qom-name { min-width: 0; flex: 1 1 260px; }
 @media (max-width: 700px) { .qoi-pair { grid-template-columns: 1fr; } }
 @media (max-width: 720px) {
   .bl-row { grid-template-columns: 24px 1fr; }

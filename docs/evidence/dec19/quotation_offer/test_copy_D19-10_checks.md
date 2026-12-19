@@ -40,3 +40,14 @@ break, Page X of Y counts all 7 pages, ● shown for included components (compon
 - `tests/test_quotations.py`: 13 passed. `tests/test_inquiry_counts.py`: 3344 combinations, 0 mismatches.
 - 30 components, each with a description of about 2.5 pages: 57-page PDF, 304 KB; making it raised the process's
   peak memory by about 16 MB (a 12-line service quotation: about 3 MB). Released after the download.
+
+## 5. Two or more machines, one shared price, Free Items in red (test copy, Dec 19 follow-up)
+
+- `test_copy_D19-10_two_machines.pdf` (made-up): line 2 "Sample Workstation" is **Part of the item above (one
+  price)**, so the Price Summary has one row "Sample Imaging System / Sample Workstation" with one price, then
+  "Sample Printer". Machine 1 has 5 components (Pos. 1–5) and a free UPS; machine 2 has 3 (Pos. 6–8) and a free cable.
+  Pages: Overview 1 (p3), Overview 2 with **Free Items:** (red, bold, italic) and its own table, Pos. 9–10 (p4),
+  Descriptions 1 (p5–6), Descriptions 2 with Free Items (p7).
+- Form (`test_copy_D19-10_two_machines_form.png`): Add another machine; moving a component past a machine heading
+  moves it to that machine; saved and reopened with both machines and the "Part of the item above" choice kept.
+- The 4 old quotations: still 10 pages, 0 different. `tests/test_quotations.py`: 17 passed.

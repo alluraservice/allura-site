@@ -22,6 +22,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 FONT_DIR = os.path.join(ROOT, 'assets', 'fonts', 'pdf')
 LOGO = os.path.join(ROOT, 'assets', 'logos', 'alluralogo1.png')
 GREEN = '#006400'
+RED = '#C00000'                  # "Free Items:" on the Offer pages, as in Allura's sample (Dec 19)
 _fonts_ready = False
 
 
@@ -42,12 +43,13 @@ def _fonts():
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.lib.fonts import addMapping
-    for name in ('PublicSans-Regular', 'PublicSans-Bold', 'PublicSans-SemiBold', 'PublicSans-Italic'):
+    for name in ('PublicSans-Regular', 'PublicSans-Bold', 'PublicSans-SemiBold', 'PublicSans-Italic',
+                 'PublicSans-BoldItalic'):
         pdfmetrics.registerFont(TTFont(name, os.path.join(FONT_DIR, name + '.ttf')))
     addMapping('PublicSans', 0, 0, 'PublicSans-Regular')
     addMapping('PublicSans', 1, 0, 'PublicSans-Bold')
     addMapping('PublicSans', 0, 1, 'PublicSans-Italic')       # D19-10: "Free Items:" 
-    addMapping('PublicSans', 1, 1, 'PublicSans-Bold')
+    addMapping('PublicSans', 1, 1, 'PublicSans-BoldItalic')   # Dec 19: the red "Free Items:" 
     _fonts_ready = True
 
 
@@ -370,20 +372,34 @@ def _price_summary(doc, computed, extra, grand, grand_label, width, head, cell_b
              ('LEFTPADDING', (0, 0), (-1, -1), 8), ('RIGHTPADDING', (0, 0), (-1, -1), 8)]
     offer_name = ' '.join(str(doc.get('product') or '').split())
     first_item = next((c for c in computed if c['kind'] == 'item'), None)
+    # Dec 19: a line marked "Part of the item above (one price)" joins the row above: one Description cell listing
+    # both machines and one price (the item's price, plus the part's own price if one was typed)
+    groups = []
     for c in computed:
-        # the name of the offer (D19-10) is the Description of the first item; other lines keep their titles
-        top = [offer_name] if (offer_name and c is first_item) else [c['title']] + c['sub']
-        cell = [Paragraph("<br/>".join(_e(x) for x in top if x), cell_b)]
-        if c['kind'] == 'item' and c['qty'] not in (None, 1):
-            cell.append(Paragraph(_e(f"Qty: {Q.qty_text(c['qty'])}" + (f" {c['unit']}" if c['unit'] else '')), plain))
-        for b in c['blocks']:
-            if b[0] == 'gap':
-                cell.append(Spacer(1, 2 * mm))
-            elif b[0] == 'head':
-                cell.append(Paragraph(_e(b[1]), cell_b))
-            else:
-                cell.append(Paragraph(_e(b[1]), bullet, bulletText='•'))
-        rows.append([cell, Paragraph(Q.money(c['unit_price']) if c['unit_price'] is not None else '', cell_cb)])
+        if c.get('bundle') and groups and groups[-1][0]['kind'] == 'item':
+            groups[-1].append(c)
+        else:
+            groups.append([c])
+    for grp in groups:
+        cell = []
+        for c in grp:
+            # the name of the offer (D19-10) is the Description of the first item; other lines keep their titles
+            top = [offer_name] if (offer_name and c is first_item) else [c['title']] + c['sub']
+            if cell:
+                cell.append(Spacer(1, 2.5 * mm))
+            cell.append(Paragraph("<br/>".join(_e(x) for x in top if x), cell_b))
+            if c['kind'] == 'item' and c['qty'] not in (None, 1):
+                cell.append(Paragraph(_e(f"Qty: {Q.qty_text(c['qty'])}" + (f" {c['unit']}" if c['unit'] else '')), plain))
+            for b in c['blocks']:
+                if b[0] == 'gap':
+                    cell.append(Spacer(1, 2 * mm))
+                elif b[0] == 'head':
+                    cell.append(Paragraph(_e(b[1]), cell_b))
+                else:
+                    cell.append(Paragraph(_e(b[1]), bullet, bulletText='•'))
+        prices = [c['unit_price'] for c in grp if c['unit_price'] is not None]
+        price = (grp[0]['unit_price'] if len(grp) == 1 else sum(prices)) if prices else None
+        rows.append([cell, Paragraph(Q.money(price) if price is not None else '', cell_cb)])
         style.append(('LINEBELOW', (0, len(rows) - 1), (-1, len(rows) - 1), 0.6, colors.black))
         style.append(('TOPPADDING', (0, len(rows) - 1), (-1, len(rows) - 1), 7))
         style.append(('BOTTOMPADDING', (0, len(rows) - 1), (-1, len(rows) - 1), 9))
@@ -504,6 +520,7 @@ def _offer_pages(doc, width, body_h, base, PS):
     paid, free = Q.offer_items(doc)
     if not paid and not free:
         return []
+    del paid
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER
     from reportlab.lib.styles import ParagraphStyle
@@ -514,13 +531,15 @@ def _offer_pages(doc, width, body_h, base, PS):
                            alignment=TA_CENTER)
     sec_c = ParagraphStyle('osc', parent=base, fontName='PublicSans-Bold', fontSize=10.5, leading=14, alignment=TA_CENTER)
     sec_l = ParagraphStyle('osl', parent=sec_c, alignment=0)
-    free_st = ParagraphStyle('of', parent=base, fontName='PublicSans-Italic', fontSize=10, leading=13, textColor=green)
+    # Dec 19 (as in Allura's sample): "Free Items:" in red, bold and italic, with its own table under it
+    free_st = ParagraphStyle('of', parent=base, fontName='PublicSans-BoldItalic', fontSize=10, leading=13,
+                             textColor=colors.HexColor(RED))
     cell = ParagraphStyle('oc', parent=base, fontSize=9, leading=12)
     cell_b = ParagraphStyle('ocb', parent=cell, fontName='PublicSans-Bold')
     cell_cb = ParagraphStyle('occb', parent=cell_b, alignment=TA_CENTER)
     hdr = ParagraphStyle('oh', parent=cell_cb, textColor=white)
     bul = ParagraphStyle('obul', parent=cell, leftIndent=14, bulletIndent=4, bulletFontName='PublicSans-Regular')
-    heading = Q.product_name(doc)
+    groups, free = Q.offer_groups(doc)
 
     class Dot(Flowable):
         """The green ● of the Included column (Public Sans has no ● character, so it is drawn)."""
@@ -541,8 +560,11 @@ def _offer_pages(doc, width, body_h, base, PS):
             st.append(('BACKGROUND', (0, 0), (-1, 0), green))
         return st
 
-    def page_head():
+    def page_head(heading):
         return [PageBreak(), Paragraph(_e(heading), title), Spacer(1, 5 * mm)] if heading else [PageBreak()]
+
+    if not groups:                                     # only free items: one section, as before
+        groups = [(Q.product_name(doc), [])]
 
     # ---------------------------------------------------------------- OFFER OVERVIEW
     ow = [14 * mm, 14 * mm, width - 28 * mm - 34 * mm, 34 * mm]
@@ -556,11 +578,16 @@ def _offer_pages(doc, width, body_h, base, PS):
         tb.setStyle(TableStyle(grid_style(len(rows), header)))
         return tb
 
-    out = page_head() + [Paragraph("<u>OFFER OVERVIEW:</u>", sec_c), Spacer(1, 4 * mm)]
-    if paid:
-        out.append(overview(paid, True))
+    # Dec 19: one section per machine (Overview 1, Overview 2, …), each on a new page under its own name; the free
+    # items of every machine follow the last one on the same page, under "Free Items:" (no page, no big heading)
+    out = []
+    for heading, items in groups:
+        out += page_head(heading) + [Paragraph("<u>OFFER OVERVIEW:</u>", sec_c), Spacer(1, 4 * mm)]
+        if items:
+            out.append(overview(items, True))
     if free:
-        out += [Spacer(1, 5 * mm), Paragraph("Free Items:", free_st), Spacer(1, 1.5 * mm), overview(free, not paid)]
+        out += [Spacer(1, 5 * mm), Paragraph("Free Items:", free_st), Spacer(1, 1.5 * mm),
+                overview(free, not any(g for _, g in groups))]
 
     # ---------------------------------------------------------------- OFFER DESCRIPTIONS
     dw = [14 * mm, 14 * mm, width - 28 * mm]
@@ -616,10 +643,12 @@ def _offer_pages(doc, width, body_h, base, PS):
                 parts[1]._addCommand(('LINEABOVE', (0, top), (nc, top), 0.7, colors.black))
             return parts
 
-    out += page_head() + [Paragraph("OFFER DESCRIPTIONS:", sec_l), Spacer(1, 3 * mm)]
-    if paid:
-        out.append(descriptions(paid, True))
+    for heading, items in groups:
+        out += page_head(heading) + [Paragraph("OFFER DESCRIPTIONS:", sec_l), Spacer(1, 3 * mm)]
+        if items:
+            out.append(descriptions(items, True))
     if free:
-        out += [Spacer(1, 6 * mm), Paragraph("Free Items:", free_st), Spacer(1, 2 * mm), descriptions(free, not paid)]
+        out += [Spacer(1, 6 * mm), Paragraph("Free Items:", free_st), Spacer(1, 2 * mm),
+                descriptions(free, not any(g for _, g in groups))]
     del shade
     return out
