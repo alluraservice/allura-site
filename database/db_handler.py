@@ -579,7 +579,8 @@ def email_history(inquiry_id=None, account_id=None, limit=20):
 # admin site is still decided by the account powers (Can manage accounts, Can grant access, ...).
 ACCOUNT_ROLES = ['Administrator', 'Quotation Preparer', 'Quotation Checker']
 ROLE_HELP = {
-    'Administrator': "Runs the admin site (accounts, settings, content). Doesn't sign quotations.",
+    'Administrator': "Doesn't sign quotations. What any account can change in the admin site (accounts, "
+                     "settings, content) comes from the access switches on this form, not from the Admin role.",
     'Quotation Preparer': "Sales or Service: reads inquiries, prepares quotations, signs “Prepared by” and sends "
                           "them to the customer.",
     'Quotation Checker': "Checks quotations before they are sent and signs “Checked by” (today the Operations "
