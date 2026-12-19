@@ -414,3 +414,8 @@ body .dash-dropdown-focus-target { width: 1px !important; max-width: 1px !import
 .chip-src-phone { background: #f1eafa; color: #6d3fa0; border-color: #ddd0ef; }
 .chip-src-email { background: #e3f4f2; color: #0f766e; border-color: #c4e6e1; }
 .chip-src-walkin { background: #fbece4; color: #9a3412; border-color: #f0d3c3; }
+
+/* D19-03: what each Admin role means, under the role box on the Accounts page */
+.role-help { margin: 6px 0 0; padding-left: 18px; font-size: .76rem; color: var(--a-faint); }
+.role-help li { margin: 2px 0; }
+.role-help b { color: var(--a-ink); font-weight: 600; }

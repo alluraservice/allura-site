@@ -161,7 +161,7 @@ ADMIN_SCHEMA_STEPS = [
     # (or, if there are none, the oldest active account). After that, admins manage it on the Accounts page.
     """
     UPDATE accounts SET can_manage_accounts = TRUE, can_grant_access = TRUE
-     WHERE role = 'System Administrator' AND COALESCE(status, 'Active') = 'Active'
+     WHERE role IN ('Administrator', 'System Administrator') AND COALESCE(status, 'Active') = 'Active'
        AND NOT EXISTS (SELECT 1 FROM accounts WHERE can_grant_access);
     UPDATE accounts SET can_manage_accounts = TRUE, can_grant_access = TRUE
      WHERE id = (SELECT MIN(id) FROM accounts WHERE COALESCE(status, 'Active') = 'Active')
@@ -915,3 +915,13 @@ ONE_TIME_UPDATES.append(("2026_12_18_guides_public_sans_only", _guide_refresh(
     list(_FONT_SHIPPED), "Public Sans the only font (Dec 18)",
     {slug: _GUIDE_OLD_VERSIONS.get(slug, []) + ([_D18_SHIPPED[slug]] if slug in _D18_SHIPPED else []) + h
      for slug, h in _FONT_SHIPPED.items()})))
+
+# D19-03 (Dec 19): new Admin roles (Administrator, Quotation Preparer, Quotation Checker; db_handler.ACCOUNT_ROLES).
+# Existing accounts: Operations Director -> Quotation Checker (checks quotations today); Project Manager ->
+# Quotation Preparer; the other old roles -> Administrator. Anyone can be moved to Quotation Preparer on the Accounts page. Account powers don't change.
+ONE_TIME_UPDATES.append(("2026_12_19_admin_roles", """
+UPDATE accounts SET role = 'Quotation Checker' WHERE role = 'Operations Director';
+UPDATE accounts SET role = 'Quotation Preparer' WHERE role = 'Project Manager';
+UPDATE accounts SET role = 'Administrator'
+ WHERE role IS NULL OR role NOT IN ('Administrator', 'Quotation Preparer', 'Quotation Checker');
+"""))

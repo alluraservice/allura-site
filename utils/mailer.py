@@ -213,7 +213,7 @@ def send_admin_invite(to, full_name, temp_password, role, invited_by=None, login
     text = (
         f"Hi {first},\n\n"
         f"{phrase} to be an admin of the Allura Enterprise website"
-        f"{f' as {role}' if role else ''}.\n\n"
+        f"{f' (admin role: {role})' if role else ''}.\n\n"
         f"Sign in with:\n  Email: {to}\n  Temporary password: {temp_password}\n\n"
         f"Go to {url}/home?login=1 and use the Login icon at the top right. "
         f"You'll be asked to choose your own password right after signing in.\n\n"
@@ -222,7 +222,7 @@ def send_admin_invite(to, full_name, temp_password, role, invited_by=None, login
     body = f"""
       <p>Hi {_html.escape(first)},</p>
       <p>{_html.escape(phrase)} to be an <b>admin of the Allura Enterprise website</b>{
-        f' as <b>{_html.escape(role)}</b>' if role else ''}.</p>
+        f' (admin role: <b>{_html.escape(role)}</b>)' if role else ''}.</p>
       <table role="presentation" cellpadding="0" cellspacing="0" style="background:{BRAND_LIGHT};border-radius:10px;padding:16px 20px;margin:18px 0;width:100%;">
         <tr><td style="padding:4px 0;color:#5b6b5b;font-size:13px;">Email</td></tr>
         <tr><td style="padding:0 0 10px 0;font-size:16px;font-weight:bold;">{_html.escape(to)}</td></tr>
@@ -246,7 +246,7 @@ def send_account_credentials(to, full_name, allura_email, temp_password, role, l
         intro = "An administrator reset the password for your Allura Enterprise admin account."
     else:
         title = "Your Allura Enterprise admin account"
-        intro = f"An account has been created for you on the Allura Enterprise admin site with the role <b>{_html.escape(role or '')}</b>."
+        intro = f"An account has been created for you on the Allura Enterprise admin site with the admin role <b>{_html.escape(role or '')}</b>."
     text = (f"Hi {first},\n\n{'An administrator reset your Allura Enterprise account password.' if is_reset else 'An Allura Enterprise admin account has been created for you.'}\n\n"
             f"Login email: {allura_email}\nTemporary password: {temp_password}\n\n"
             f"Sign in at {url}/home?login=1. You will be asked to choose your own password right after signing in.\n\n"

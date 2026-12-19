@@ -26,7 +26,7 @@ from dash import ALL, Input, Output, State, callback, clientside_callback, ctx, 
 
 import admin_ui as ui
 import email_window as mail
-from database.db_handler import (ACCOUNT_ROLES, allura_email_exists, count_access_granters, create_account,
+from database.db_handler import (ACCOUNT_ROLES, ROLE_HELP, allura_email_exists, count_access_granters, create_account,
                                  delete_account, get_account_by_email, get_account_by_id, get_all_accounts,
                                  set_account_password, set_account_permissions, update_account_admin_fields)
 from database.db_handler import email_history
@@ -49,6 +49,11 @@ def _field(label, component, help_text=None, full=False):
 def _role_select(id_, value=None):
     return ui.select(id=id_, options=[{'label': r, 'value': r} for r in ACCOUNT_ROLES],
                       value=value or ACCOUNT_ROLES[1], className="a-input")
+
+
+def _role_help():
+    """D19-03: what each Admin role means, for people choosing one for the first time."""
+    return html.Ul([html.Li([html.B(r + ": "), ROLE_HELP[r]]) for r in ACCOUNT_ROLES], className="role-help")
 
 
 def _status_select(id_, value='Active'):
@@ -104,7 +109,7 @@ def layout():
                 # R4-04: free-text job title; account powers below are unchanged by it
                 _field("Job title (optional)", dbc.Input(id='acc-job', className="a-input", placeholder="e.g. Sales Officer",
                                                          maxLength=80), "Shown with their name, e.g. Sales Officer. A label only: it gives no access."),
-                _field("Role", _role_select('acc-role')),
+                _field("Admin role", _role_select('acc-role'), _role_help()),
                 _field("Status", _status_select('acc-status')),
             ], className="form-grid"),
             html.Div([
@@ -132,7 +137,7 @@ def layout():
                   html.Button(id='acc-manage-x', n_clicks=0, className="btn-close", **{'aria-label': 'Close'})],
                  className="d-flex justify-content-between align-items-start mb-3"),
         html.Div([
-            _field("Role", _role_select('acc-m-role')),
+            _field("Admin role", _role_select('acc-m-role'), _role_help()),
             _field("Status", _status_select('acc-m-status')),
             _field("Backup email (optional)", dbc.Input(id='acc-m-personal-email', type='email', className="a-input"),
                    "Where password notices are sent."),
@@ -192,8 +197,8 @@ def layout():
                 html.Div([
                     ui.labeled("Search", html.Div(dbc.Input(id='acc-search', type='search', className="a-input", debounce=True,
                                        placeholder="Name or email…"), className="a-search"), for_id='acc-search', cls="grow"),
-                    ui.labeled("Role", ui.select(id='acc-f-role', className="a-input", value='all',
-                                        options=[{'label': 'All roles', 'value': 'all'}] + [{'label': r, 'value': r} for r in ACCOUNT_ROLES]),
+                    ui.labeled("Admin role", ui.select(id='acc-f-role', className="a-input", value='all',
+                                        options=[{'label': 'All admin roles', 'value': 'all'}] + [{'label': r, 'value': r} for r in ACCOUNT_ROLES]),
                              for_id='acc-f-role', cls="fit"),
                     ui.labeled("Status", ui.select(id='acc-f-status', className="a-input", value='all',
                                         options=[{'label': 'Any status', 'value': 'all'}, {'label': 'Active', 'value': 'Active'},
@@ -312,14 +317,14 @@ def render_accounts(_, search, role, status, me):
                     **{'data-label': "Name"}),
             html.Td([html.Div(a.get('role') or '—'),
                      html.Div(powers or html.Span("View only", className="acc-meta"), className="acc-pills")],
-                    **{'data-label': "Role"}),
+                    **{'data-label': "Admin role"}),
             html.Td(html.Div(chips, className="acc-pills"), **{'data-label': "Status"}),
             html.Td(html.Button(ui.ic("Manage", "settings"), id={'type': 'acc-manage-open', 'index': a['id']}, n_clicks=0,
                                 className="a-btn a-btn-outline a-btn-sm",
                                 title=f"Manage {a.get('name')}") if can_open else None, className="num acc-action"),
         ]))
     table = html.Table([
-        html.Thead(html.Tr([html.Th("Name"), html.Th("Role and account powers"), html.Th("Status"),
+        html.Thead(html.Tr([html.Th("Name"), html.Th("Admin role and account powers"), html.Th("Status"),
                             html.Th(html.Span("Actions", className="visually-hidden"), className="num")])),
         html.Tbody(body),
     ], className="a-table acc-table")

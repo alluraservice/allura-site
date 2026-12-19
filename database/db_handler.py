@@ -571,7 +571,19 @@ def email_history(inquiry_id=None, account_id=None, limit=20):
 # =====================================================================
 #  Accounts, permissions & authentication
 # =====================================================================
-ACCOUNT_ROLES = ['System Administrator', 'Operations Director', 'Systems Consultant', 'Project Manager']
+# D19-03 (Dec 19): "Admin role" says what the person does with quotations; it is general on purpose, so a new
+# employee can take a role without a title change (the Job title stays free text). What a person may change in the
+# admin site is still decided by the account powers (Can manage accounts, Can grant access, ...).
+ACCOUNT_ROLES = ['Administrator', 'Quotation Preparer', 'Quotation Checker']
+ROLE_HELP = {
+    'Administrator': "Runs the admin site (accounts, settings, content). Doesn't sign quotations.",
+    'Quotation Preparer': "Sales or Service: reads inquiries, prepares quotations, signs “Prepared by” and sends "
+                          "them to the customer.",
+    'Quotation Checker': "Checks quotations before they are sent and signs “Checked by” (today the Operations "
+                         "Manager). Can also prepare quotations.",
+}
+PREPARER_ROLES = ('Quotation Preparer', 'Quotation Checker')     # may be "Prepared by"
+CHECKER_ROLES = ('Quotation Checker',)                            # may be "Checked by"
 
 _ACCOUNT_COLS = """id, name, email, personal_email, contact_number, role, status, created_at, job_title,
                    last_login, must_change_password, password_changed_at,
@@ -778,14 +790,14 @@ def authenticate(email, password):
             return None, "This account is inactive. Please contact an administrator."
     else:
         _run("""INSERT INTO accounts (name, email, role, status, password_hash, must_change_password)
-                VALUES (%s, %s, 'System Administrator', 'Active', %s, FALSE);""",
+                VALUES (%s, %s, 'Administrator', 'Active', %s, FALSE);""",
              [legacy.get('first_name') or email.split('@')[0], legacy['email'], legacy['password_hash']],
              fetch='none', commit=True)
     # If nobody can manage accounts yet (e.g. a database that predates the Accounts page),
     # the first admin who signs in becomes the one who can.
     _run("""UPDATE accounts SET can_manage_accounts = TRUE, can_grant_access = TRUE, can_edit_admin_content = TRUE,
                    can_manage_news = TRUE, can_edit_drive_links = TRUE,
-                   role = COALESCE(role, 'System Administrator')
+                   role = COALESCE(role, 'Administrator')
             WHERE LOWER(email) = LOWER(%s)
               AND NOT EXISTS (SELECT 1 FROM accounts WHERE COALESCE(can_grant_access, FALSE)
                                                        AND COALESCE(status, 'Active') = 'Active');""",

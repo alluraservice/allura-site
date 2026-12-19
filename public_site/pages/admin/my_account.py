@@ -48,10 +48,10 @@ def layout():
                 _field("Personal email", dbc.Input(id='me-personal-email', type='email', className="a-input"),
                        "Used for password resets and security notices."),
                 _field("Contact number", dbc.Input(id='me-contact', className="a-input", placeholder="+63 9XX XXX XXXX")),
-                # R4-04: free-text job title, shown with your name; it gives no access (Role and powers decide that)
+                # R4-04: free-text job title, shown with your name; it gives no access (Admin role and powers decide that)
                 _field("Job title", dbc.Input(id='me-job', className="a-input", placeholder="e.g. Sales Officer", maxLength=80),
                        "Shown with your name, e.g. Sales Officer."),
-                _field("Role", dbc.Input(id='me-role', className="a-input", disabled=True)),
+                _field("Admin role", dbc.Input(id='me-role', className="a-input", disabled=True)),
             ], className="form-grid"),
             html.Div(id='me-profile-feedback', className="mt-3"),
             html.Div(html.Button(ui.ic("Save changes", "save"), id='me-save-profile', n_clicks=0, className="a-btn a-btn-primary"),
